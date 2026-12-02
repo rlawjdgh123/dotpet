@@ -231,6 +231,7 @@ button.hi{box-shadow:inset -2px -3px 0 #A3502A,inset 2px 2px 0 rgba(255,255,255,
 button.sel{outline:none;background:#3E5A8A;box-shadow:inset 0 0 0 2px #8FD3B6,inset -2px -3px 0 rgba(0,0,0,.3)}
 .mini{border-radius:0;border:2px solid #0E2A20;box-shadow:inset -2px -2px 0 rgba(0,0,0,.3)}
 .mini.on{background:#E8B848;color:#2A1E10}
+.tagrow .mini{font-size:12px;padding:4px 7px;white-space:nowrap}
 select.mini{appearance:auto;font-family:inherit}
 .device{border-radius:0;border:3px solid var(--bd);box-shadow:inset -6px -6px 0 var(--shell-dk),inset 4px 4px 0 rgba(255,255,255,.3),4px 4px 0 var(--bd);padding:10px 10px 10px}
 .bezel{border-radius:0;box-shadow:inset 0 0 0 2px #1A2618}
@@ -1722,9 +1723,11 @@ function fireCol(c, lv){
   ['base', 'dark', 'light', 'belly'].forEach(k => { if (!o[k]) return; o[k] = lv > 0 ? satur(shade(o[k], k === 'light' ? -.05 : -.2), .35) : mix(satur(o[k], -.35), k === 'dark' ? '#C8B898' : '#EEE4CC', k === 'belly' ? .2 : .42); });
   return o;
 }
+/* 실제 몸길이 비율 보정 (사육장 60cm=128px 기준으로 너무 벗어난 종만) */
+const ZK = {frogeye:.82, dune:.85, viper:.9, pristurus:.82, satanic:.85, azureus:.7, bumble:.75, redeye:.82, tomato:.85, robo:.78, mantis:.85, stick:.85, stag:.88, redfoot:.85, veiled:1.2, ackie:1.1, beardie:1.1, bts:1.1, uro:1.08, iguana:1.15, tegu:1.08};
 function petSprite(p, f, pose, extra = {}){
   const sp = SPI[p.sp], mo = sp.morphs[p.morph] || sp.morphs[0], c = mo.c, d = sp.spr;
-  const s = sp.g === 'iso' ? [.75, .9, 1][p.stage] : [.86, 1, 1.18][p.stage];
+  const s = (sp.g === 'iso' ? [.75, .9, 1][p.stage] : [.86, 1, 1.18][p.stage]) * (ZK[sp.id] || 1);
   const st = p.stage == null ? 2 : p.stage;
   let dd = d, cc = c; if (st < 2) [dd, cc] = juvenile(sp, d, c, st);
   const flv = fireLv(p); if (flv) cc = fireCol(cc, flv);
@@ -1901,7 +1904,8 @@ function migrate(st){
     if (p.sex === undefined) p.sex = sp.colony ? null : (['stick', 'leafins'].includes(sp.id) ? 'F' : (rnd() < .5 ? 'M' : 'F'));
     if (p.breedCD === undefined) p.breedCD = 0;
     if (!p.known) p.known = {fav:1, hate:1, trait:1, pref:1};
-    if (!st.encs.some(e => e.pid === p.id)) st.encs.push({id:'e' + p.id, type:encTypeFor(sp), eq:{gauge:1, heat:sp.temp[0] >= 22 ? 1 : 0, cool:sp.temp[0] < 19 ? 1 : 0, wheel:sp.play ? 1 : 0}, sub:SUB_DEFAULT[sp.hab], decor:p.decor || [], pid:p.id});
+    if (p.cohab && !st.encs.some(e => e.id === p.cohab && e.pid)) delete p.cohab;   // 합사하던 사육장이 사라졌으면 해제
+    if (!p.cohab && !st.encs.some(e => e.pid === p.id)) st.encs.push({id:'e' + p.id, type:encTypeFor(sp), eq:{gauge:1, heat:sp.temp[0] >= 22 ? 1 : 0, cool:sp.temp[0] < 19 ? 1 : 0, wheel:sp.play ? 1 : 0}, sub:SUB_DEFAULT[sp.hab], decor:p.decor || [], pid:p.id});
     delete p.decor;
   });
   if (!st.ver || st.ver < 2){ ['cricket', 'cgd', 'seed', 'leaf', 'worm'].forEach(k => st.inv[k] = (st.inv[k] || 0) + 10); st.inv.calc = (st.inv.calc || 0) + 20; st.ver = 2; }
@@ -2332,7 +2336,7 @@ function actCore(kind, arg){
     if (sp.g === 'rod'){ p.clean = clamp(p.clean - 15); say('소동물한테 분무하면 안 되긔! 베딩이 젖으면 피부병·감기 걸리긔', p); save(); renderAll(); return; }
     p.hum = clamp(p.hum + 25);
     if (sp.mist) p.water = clamp(p.water + 22);
-    mistT = 12;
+    mistT = 12; actor.mist = frame;
     if (p.hum > sp.hum[1] + 10) say(`습도 ${p.hum.toFixed(0)}%… ${sp.n}에겐 너무 습하긔`, p);
     else say(sp.mist ? '벽에 맺힌 물방울을 핥아 먹긔' : '촉촉해졌긔', p);
   }
@@ -2432,7 +2436,7 @@ const DECOR = {
     const R = 10 * k, H = 8 * k;
     b.ell(cx, by, R, H, '#7A4E2C', 1);
     b.paint((x, y, c) => { const r = Math.floor((x + Math.sin(y * .7) * 1.2) / Math.max(2, 2.4 * k)); return r % 3 === 0 ? '#5A361C' : r % 3 === 1 && hash(x, y, 3) < .5 ? '#94643A' : null; });
-    b.ell(cx + 1, by, R * .46, H * .62, '#2A1A0E', 6); b.ell(cx + 1, by + 1, R * .34, H * .48, '#140C06', 6);
+    b.ell(cx + 1, by, R * .6, H * .86, '#2A1A0E', 6); b.ell(cx + 1, by + 1, R * .48, H * .72, '#140C06', 6);
     for (let i = 0; i < 3 + k * 2; i++){ const a = -2.4 + i * .5, x = cx + Math.cos(a) * R * .85, y = by + Math.sin(a) * H * .9; b.ell(x, y, 1.2 * k, .9 * k, i % 2 ? '#5E9A3A' : '#4E8A30', 2); }
     b.cut(by + 1);
   }},
@@ -2442,9 +2446,9 @@ const DECOR = {
     b.ell(cx - L + 1, by - H / 2, 2 * k, H / 2, '#5A3A20', 1);
     b.paint((x, y, c, t) => t === 1 && (Math.floor((by - y) / Math.max(2, 1.6 * k)) % 2 === 0) && hash(Math.floor(x / 3), y, 9) < .7 ? '#7E5432' : null);
     for (let i = 0; i < 4; i++) b.ell(cx - L * .6 + i * L * .4, by - H * .55, 1.2 * k, .5 * k, '#4A2E18', 1);
-    b.ell(cx + L - 3 * k, by - H / 2, 3 * k, H / 2 + .4, '#C8A070', 2);
-    b.ell(cx + L - 3 * k, by - H / 2, 2.2 * k, H / 2 - k * .8, '#B08A5A', 2);
-    b.ell(cx + L - 3 * k, by - H / 2 + .5, 1.6 * k, H / 2 - k * 1.5, '#1A1008', 6);
+    b.ell(cx + L - 3 * k, by - H / 2, 3.4 * k, H / 2 + .4, '#C8A070', 2);
+    b.ell(cx + L - 3 * k, by - H / 2, 2.8 * k, H / 2 - k * .4, '#B08A5A', 2);
+    b.ell(cx + L - 3 * k, by - H / 2 + .5, 2.4 * k, H / 2 - k * .8, '#1A1008', 6);
     b.cut(by + 1);
   }},
   skull:{n:'해골 은신처', price:70, w:9, h:10, perch:1, art(b, cx, by, k){
@@ -2454,7 +2458,7 @@ const DECOR = {
     [-1, 1].forEach(s => { b.ell(cx + s * R * .4, by - H * .55, R * .24, H * .17, '#2A2018', 5); b.ell(cx + s * R * .4, by - H * .55 + 1, R * .14, H * .1, '#0E0A06', 5); });
     b.ell(cx, by - H * .33, .9 * k, 1.1 * k, '#2A2018', 5);
     for (let i = -3; i <= 3; i++) b.rect(Math.round(cx + i * R * .16), Math.round(by - H * .2), Math.max(1, Math.round(k * .8)), Math.max(2, Math.round(1.4 * k)), i % 2 ? '#F2EEE0' : '#C8C0A8', 2);
-    b.ell(cx, by, R * .42, H * .2, '#140E0A', 6);
+    b.ell(cx, by, R * .52, H * .32, '#140E0A', 6);
     b.line(cx - R * .5, by - H * .95, cx - R * .3, by - H * .75, '#A8A08C', 9); b.line(cx - R * .3, by - H * .75, cx - R * .35, by - H * .6, '#A8A08C', 9);
     b.cut(by + 1);
   }},
@@ -2462,7 +2466,7 @@ const DECOR = {
     const R = 9 * k, H = 8 * k;
     b.ell(cx, by, R, H, '#4E7A5A', 1); b.paint((x, y, c, t) => t === 1 && y < by - H * .5 && hash(x, y, 4) < .25 ? '#5E8E68' : null);
     b.ell(cx, by - H + 1, R * .7, 2 * k, '#2E4A36', 2); b.ell(cx, by - H + 1, R * .58, 1.3 * k, '#5AA8D8', 9); b.set(cx - R * .3, by - H + 1, '#E8F6FF', 9); b.set(cx + (f % 16) / 16 * R * .6 - R * .3, by - H + 1, '#A8D8F2', 9);
-    b.ell(cx, by, R * .42, H * .55, '#1A2418', 6);
+    b.ell(cx, by, R * .58, H * .8, '#1A2418', 6);
     [[-.7, -.5], [.75, -.35], [-.5, -.15]].forEach(([a, c]) => { b.set(cx + a * R, by + c * H, '#BFE6FF', 9); b.set(cx + a * R, by + c * H + 1, '#8AC8F0', 9); });
     b.cut(by + 1);
   }},
@@ -2472,16 +2476,16 @@ const DECOR = {
     for (let y = by - H + 2; y < by; y += Math.max(2, Math.round(1.8 * k))) b.line(cx - W, y, cx + W - 1, y, '#B87244', 1);
     for (let i = 0; i <= RH; i++){ const w = W + 2 - i * (W + 2) / RH; b.line(cx - w, by - H - i, cx + w, by - H - i, i % 2 ? '#A8483A' : '#C25A44', 2); }
     b.rect(Math.round(cx + W * .45), Math.round(by - H - RH * .9), Math.max(2, Math.round(1.6 * k)), Math.round(RH * .7), '#8A3A2A', 2);
-    b.ell(cx - W * .15, by, W * .38, H * .62, '#2A160C', 6);
+    b.ell(cx - W * .15, by, W * .5, H * .86, '#2A160C', 6);
     b.rect(Math.round(cx + W * .4), Math.round(by - H * .72), Math.max(2, Math.round(2.6 * k)), Math.max(2, Math.round(2.6 * k)), '#3A2A1E', 5); b.set(cx + W * .4 + 1.3 * k, by - H * .72, '#C8A070', 5);
     b.cut(by + 1);
   }},
   rockcave:{n:'슬레이트 동굴', price:50, w:11, h:9, perch:1, art(b, cx, by, k){
     const W = 11 * k, H = 9 * k;
     b.ell(cx - W * .25, by - H * .18, W * .55, H * .22, '#6E6A64', 1); b.ell(cx + W * .45, by - H * .2, W * .45, H * .22, '#7A746C', 1);
-    b.ell(cx + W * .05, by - H * .7, W * .95, H * .26, '#8A847A', 2); b.ell(cx - W * .1, by - H * .92, W * .6, H * .14, '#9A948A', 2);
-    b.rect(Math.round(cx - W * .3), Math.round(by - H * .45), Math.round(W * .7), Math.round(H * .45), '#120E0A', 6);
-    b.ell(cx + W * .05, by - H * .7, W * .95, H * .26, '#8A847A', 2);
+    b.ell(cx + W * .05, by - H * .82, W * .95, H * .24, '#8A847A', 2); b.ell(cx - W * .1, by - H * 1.02, W * .6, H * .14, '#9A948A', 2);
+    b.rect(Math.round(cx - W * .36), Math.round(by - H * .6), Math.round(W * .8), Math.round(H * .6), '#120E0A', 6);
+    b.ell(cx + W * .05, by - H * .82, W * .95, H * .24, '#8A847A', 2);
     b.paint((x, y, c, t) => (t === 1 || t === 2) && hash(x, y, 12) < .08 ? '#C2C8A0' : null);
     b.cut(by + 1);
   }},
@@ -2489,7 +2493,7 @@ const DECOR = {
     const R = 8 * k, H = 7 * k;
     b.ell(cx, by, R, H, '#5A3A22', 1);
     b.paint((x, y, c, t) => t === 1 && hash(x, Math.floor(y / 2), 5) < .3 ? '#8A6A44' : t === 1 && hash(x, y, 6) < .2 ? '#3E2614' : null);
-    b.ell(cx + R * .15, by, R * .55, H * .7, '#F2EEDC', 2); b.ell(cx + R * .15, by, R * .45, H * .58, '#120C08', 6);
+    b.ell(cx + R * .15, by, R * .64, H * .86, '#F2EEDC', 2); b.ell(cx + R * .15, by, R * .54, H * .74, '#120C08', 6);
     b.cut(by + 1);
   }},
   tunnel:{n:'나무 터널', price:30, w:12, h:7, art(b, cx, by, k){
@@ -2621,7 +2625,7 @@ const DFX = {
   branch:{climb:1, t:'오르기: 벽에 걸 수 있긔'}, ledge:{climb:1, perch:1, t:'선반: 나무 타는 친구 쉼터'}, hammock:{climb:1, rest:1, t:'해먹: 늘어져서 낮잠'}, brom:{plant:1, hum:1, t:'벽 식물: 습도·은폐'},
   pothos:{climb:1, plant:1, t:'덩굴: 나무 타는 친구↑'}, vine:{climb:1, t:'바인: 천장을 가로지르는 구름다리'}, weed:{water:1, plant:1, t:'수초: 물속 친구↑·수질 유지'},
 };
-const HSZ = {S:1.3, M:1.75, L:2.3}, HSZN = DSZN;
+const HSZ = {S:1.5, M:1.95, L:2.5}, HSZN = DSZN;
 function dScale(k, sz){ return DFX[k] && DFX[k].hide ? HSZ[sz || 'M'] * .9 : DSZ[sz || 'M']; }
 function dPrice(k, sz){ return Math.round(DECOR[k].price * DPR[sz || 'M']); }
 const DART = new Map();
@@ -3276,13 +3280,31 @@ const ACTS = {
   bask:{n:'일광욕', T:70, spot:'bask', w:() => 0, run(t, a, M){ M.dy = t > 4 ? 1 : 0; M.mod = t > 20 && t < 50 ? 'bl' : ''; if (t % 10 < 5) M.fx.push((g, H) => { g.fillStyle = '#FFE89A'; g.fillRect(H.cx - 4, H.top - 4, 1, 2); g.fillRect(H.cx + 2, H.top - 5, 1, 2); g.fillRect(H.cx + 7, H.top - 3, 1, 2); }); }},
   burrow:{n:'파고들기', T:60, spot:'dig', w:() => 0, run(t, a, M, C){ ACTS.dig.run(t, a, M, C); if (t > 30) M.dy = Math.min(6, (t - 30) / 3 | 0); M.under = a.o; }},
   rub:{n:'허물 비비기', T:30, w:(sp, p) => p.shed > 0 ? 6 : 0, run(t, a, M){ M.dx = Math.floor(t / 3) % 2 ? 1 : -1; M.fx.push((g, H) => { g.fillStyle = '#F2EEE0'; g.fillRect(Math.round(H.cx - 6 + hash(t, 1) * 12), Math.round(H.foot - 2 - (t % 6)), 1, 1); }); }},
+  hunt:{n:'사냥 자세', T:36, w:(sp) => ['liz', 'amph'].includes(sp.g) && sp.diet && (sp.diet.cricket || sp.diet.dubia || sp.diet.meal) ? 3 : 0, run(t, a, M){ M.mod = 'hd' + (t > 6 && t % 3 === 0 ? '+tu' : t > 6 && t % 3 === 1 ? '+td' : ''); M.dy = 1; if (t > 30) M.dx = actor.dir; }},
+  tailvib:{n:'꼬리 흔들어 위협', T:40, w:(sp) => sp.id === 'viper' ? 4 : ['leo', 'fattail', 'frogeye'].includes(sp.id) ? .6 : 0, run(t, a, M){ M.mod = 'hu+' + (Math.floor(t / 4) % 2 ? 'tu' : 'td'); }},
+  dew:{n:'물방울 핥기', T:26, w:(sp) => sp.mist || sp.arb ? 2 : 0, run(t, a, M){ M.mod = 'hu'; if (t % 8 < 4) M.fx.push((g, H) => { g.fillStyle = '#8AD0F2'; g.fillRect(H.mx + 2 * H.d, H.my - 3, 1, 2); g.fillStyle = '#F28AA0'; if (t % 8 < 2) g.fillRect(H.mx + H.d, H.my - 1, 1, 1); }); }},
+  scratch:{n:'긁적긁적', T:20, w:(sp) => sp.g === 'rod' ? 2.5 : sp.g === 'liz' ? .8 : 0, run(t, a, M){ M.mod = (t % 4 < 2 ? 'ls' : 'ls2') + '+hd'; }},
+  sneeze:{n:'에취', T:14, w:(sp) => ['turt', 'liz', 'rod'].includes(sp.g) ? .6 : 0, run(t, a, M){ if (t < 6) M.mod = 'hu'; else if (t < 9){ M.mod = 'hd'; M.fx.push((g, H) => { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(H.mx + 2 * H.d, H.my, 1, 1); g.fillRect(H.mx + 3 * H.d, H.my - 1, 1, 1); g.fillRect(H.mx + 3 * H.d, H.my + 1, 1, 1); }); } }},
+  jaw:{n:'턱 맞추기', T:24, w:(sp) => sp.g === 'snake' ? 1 : 0, run(t, a, M){ if (t > 4 && t < 20){ M.mod = 'hu2'; const o = t < 12 ? t - 4 : 20 - t; M.fx.push((g, H) => { g.fillStyle = '#4A1A20'; g.fillRect(H.mx, H.my, 2 * H.d || 2, Math.min(4, Math.max(1, o >> 1))); }); } }},
+  swallow:{n:'눈 꾹 (삼키기)', T:12, w:(sp) => sp.spr.k === 'frog' ? 1 : 0, run(t, a, M){ if (t > 2 && t < 10) M.mod = 'bl+hd'; }},
+  cheeks:{n:'볼주머니 정리', T:28, w:(sp) => ['syrian', 'dwarf', 'robo'].includes(sp.id) ? 2 : 0, run(t, a, M){ M.mod = t % 6 < 3 ? 'lu+hd' : 'lu'; if (t > 6 && t < 22) M.fx.push((g, H) => { g.fillStyle = '#F2C8A0'; g.fillRect(H.mx - 2 * H.d, H.my + 1, 2, 2); }); }},
+  leggroom:{n:'다리 손질', T:30, w:(sp) => sp.g === 'arth' && !sp.beetle ? 2 : 0, run(t, a, M){ M.mod = t % 6 < 3 ? 'lu' : 'hd'; }},
+  stalk:{n:'살금살금', T:40, w:(sp) => ['mantis', 'tara', 'scorp', 'centi'].includes(sp.spr.k) || sp.g === 'snake' ? 1.5 : 0, run(t, a, M){ M.mod = 'hd'; if (t % 6 === 0) actor.x = Math.max(14, Math.min(114, actor.x + actor.dir)); }},
+  curlup:{n:'꼬리 말고 자기', T:60, sleep:1, w:(sp) => GECKO.has(sp.id) || sp.g === 'rod' ? 1.5 : 0, run(t, a, M){ M.mod = t > 6 ? 'td+hd' : 'td'; }},
+  lookup:{n:'천장 쳐다보기', T:30, w:(sp) => !sp.aq && sp.g !== 'snake' ? 1 : 0, run(t, a, M){ if (t > 3 && t < 27) M.mod = 'hu2'; if (t === 15 && rnd() < .5) M.flipT = 1; }},
+  peekout:{n:'빼꼼', T:40, w:(sp) => !sp.aq ? 2 : 0, run(t, a, M){ if (t > 6 && t < 34) M.mod = 'hu'; }},
+  wingflick:{n:'날개 펴기', T:18, w:(sp) => sp.beetle ? 1.5 : 0, run(t, a, M){ if (t > 3 && t < 15) M.fx.push((g, H) => { g.fillStyle = 'rgba(220,200,160,.55)'; const w = Math.min(5, t - 3); g.fillRect(Math.round(H.cx - w), H.top + 1, w, 3); g.fillRect(Math.round(H.cx), H.top + 1, w, 3); }); }},
+  snakestretch:{n:'몸 쭉 펴기', T:30, w:(sp) => sp.g === 'snake' ? 1.5 : 0, run(t, a, M){ if (t > 4 && t < 26){ M.mod = 'hu'; M.dx = actor.dir * Math.min(3, (t - 4) >> 2); } }},
+  bellyflat:{n:'배 깔고 납작', T:50, w:(sp) => sp.g === 'liz' || sp.g === 'turt' ? 1 : 0, run(t, a, M){ if (t > 4) { M.mod = 'hd'; M.dy = 1; } }},
+  zoomies2:{n:'신나서 뛰어다니기', T:30, w:(sp) => ['guinea', 'degu', 'gerbil', 'chin'].includes(sp.id) ? 2 : 0, run(t, a, M){ actor.x = Math.max(14, Math.min(114, actor.x + actor.dir * 2)); if (actor.x <= 14 || actor.x >= 114) actor.dir *= -1; if (t % 6 < 2) M.dy = -2; }},
+  shellbask:{n:'등껍질 데우기', T:60, w:(sp) => sp.g === 'turt' ? 1.5 : 0, run(t, a, M){ M.mod = t > 8 ? 'hu' : ''; }}
 };
 /* 상황 판단: 지금 어디 있는지(은신처 안·높은 곳·바닥) + 상태(배고픔·목마름·탈피·막 먹음·막 깸)로 할 행동을 고르긔.
    같은 행동은 한동안 다시 안 하고, 행동 사이엔 쉬는 틈이 있어서 정신없이 굴지 않긔 */
 const BURROW = new Set(['uro', 'leo', 'fattail', 'bts', 'tiger', 'rose', 'cobalt', 'pulchra', 'sulcata', 'russian', 'hermann']);
 function ctxW(id, sp, p, C){
   const A = ACTS[id]; let w = A.w(sp, p, C) || 0; if (!w) return 0;
-  if (C.inHide) return ['blink', 'look'].includes(id) ? w * .6 : 0;                      // 은신처 안: 눈만 깜빡·두리번
+  if (C.inHide) return ['blink', 'look'].includes(id) ? w * .6 : id === 'peekout' ? w * 2 : 0;                      // 은신처 안: 눈만 깜빡·두리번
   if (C.onPerch && ['dig', 'glass', 'zoom', 'popcorn', 'playdead', 'web', 'spin', 'shake', 'hop'].includes(id) && !(id === 'hop' && sp.spr.jump)) return 0; // 높은 데선 땅 파기 등 X
   if (id === 'dig') w = (BURROW.has(sp.id) || sp.g === 'rod') && !C.onPerch ? w * (C.dig ? 1.5 : .6) : 0;
   if (id === 'tongue') w *= C.hungry || C.foodNear ? 1.5 : C.arrived ? .8 : .08;      // 혀는 냄새 맡을 이유가 있을 때
@@ -3295,6 +3317,13 @@ function ctxW(id, sp, p, C){
   if (id === 'zoom' || id === 'popcorn' || id === 'spin') w *= (p.mood || 0) > 70 && !C.hungry ? 1 : 0;
   if (id === 'glass') w *= (p.mood || 0) < 45 ? 2 : .25;                                  // 유리벽 타기는 답답할 때
   if (id === 'nap') w *= C.hungry || C.justWoke ? 0 : 1;
+  if (id === 'peekout') return 0;                                                          // 빼꼼은 은신처 안에서만
+  if (id === 'hunt' || id === 'stalk') w *= C.foodNear ? 8 : C.hungry ? 1.2 : .1;          // 먹이가 보이면 사냥 자세
+  if (id === 'dew') w *= C.misted ? 8 : .05;                                               // 분무한 직후에만 물방울 핥기
+  if (id === 'jaw' || id === 'swallow' || id === 'cheeks') w *= C.justAte ? 6 : .1;        // 먹고 나서
+  if (id === 'bellyflat' || id === 'shellbask') w *= C.bask ? 4 : .2;                       // 바스킹 자리에서
+  if (id === 'scratch' || id === 'sneeze') w *= C.arrived ? .5 : 1;
+  if (id === 'zoomies2') w *= (p.mood || 0) > 70 ? 1 : 0;
   if (id === 'startle') w *= .3;
   if (id === 'rub') w *= C.onPerch ? 0 : 1;
   return w;
@@ -3352,7 +3381,7 @@ function actorScene(p, sp, pose, extra, aw, gy){
   const walking = moving && Math.abs(actor.x - actor.tx) > 1 && actor.wait <= 0;
   if (actor.wasAw === false && aw) actor.woke = frame; actor.wasAw = aw;
   if (atSpot && actor.lastSpot !== sp0){ actor.lastSpot = sp0; actor.arrive = frame; } else if (!atSpot && !walking && actor.wait === 1) actor.arrive = frame;
-  const C = {p, sp, dec, sp0, dig:atSpot && !!(sp0 && sp0.dig), onPerch:!!(atSpot && sp0 && sp0.y != null), inHide:!!(atSpot && sp0 && sp0.hide), bask:!!(atSpot && sp0 && sp0.bask),
+  const C = {misted:frame - (actor.mist || -9999) < 360, p, sp, dec, sp0, dig:atSpot && !!(sp0 && sp0.dig), onPerch:!!(atSpot && sp0 && sp0.y != null), inHide:!!(atSpot && sp0 && sp0.hide), bask:!!(atSpot && sp0 && sp0.bask),
     hungry:(p.food || 0) < 45, thirsty:!sp.aq && (p.water || 0) < 45, foodNear:!!foodItems.length, justAte:frame - (actor.ate || -1e9) < 200, justWoke:frame - (actor.woke || -1e9) < 160, arrived:frame - (actor.arrive || -1e9) < 60};
   // 새 행동 고르기
   if (!actor.act && !target && (pose === 'idle' || pose === 'sleep') && frame % 2 === 0){
@@ -3945,8 +3974,8 @@ function doMate(a, b, chance){
   save(); resetActor(); renderAll();
 }
 function modal(html){ $('mbox').innerHTML = html; $('modal').hidden = false; const c = $('mClose'); if (c) c.onclick = closeModal; }
-function closeModal(){ $('modal').hidden = true; }
-$('modal').addEventListener('click', e => { if (e.target === $('modal') && S.started && !JOB && !BAT) closeModal(); });
+function closeModal(){ $('modal').hidden = true; if (typeof FIELD !== 'undefined' && FIELD){ cancelAnimationFrame(FIELD.raf); FIELD = null; } }
+$('modal').addEventListener('click', e => { if (e.target === $('modal') && S.started && !JOB && !BAT && !COL) closeModal(); });
 
 /* 시작 */
 function starter(){
@@ -4585,23 +4614,104 @@ function colEvent(){
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const msg = E.o[+b.dataset.o][1](T); document.querySelectorAll('[data-o]').forEach(x => x.disabled = true); $('cevFb').textContent = msg; T.step++; renderTop();
     const nx = document.createElement('button'); nx.className = 'hi'; nx.textContent = T.caught ? '돌아가기' : T.step >= T.evs.length ? '채집 포인트로' : '계속 가기'; nx.style.marginTop = '8px'; nx.onclick = colEvent; $('cevFb').after(nx); });
 }
+/* ===== 채집 필드: 풍경 속 탐색 포인트 + 단서 읽기 + 잡기 타이밍 ===== */
+const FW = 128, FH = 80;
+const BIOME = {   // 하늘·먼 배경·땅 색, 탐색 포인트 구성
+  park:{sky:['#BFE0F0', '#E4F2E0'], far:'#8CC07A', gr:['#6EA850', '#5A9440'], spots:['leaf', 'rock', 'bush', 'leaf', 'rock', 'grass']},
+  night:{sky:['#141A34', '#2A2E50'], far:'#20283E', gr:['#2E3A2A', '#262E22'], night:1, spots:['lamp', 'grass', 'rock', 'leaf', 'bush', 'lamp']},
+  hill:{sky:['#A8D4E8', '#D8ECD8'], far:'#4E8A44', gr:['#5A7A3A', '#4A6830'], spots:['bark', 'log', 'leaf', 'rock', 'bark', 'leaf']},
+  valley:{sky:['#B8DCEC', '#E0F0EC'], far:'#5A9A6A', gr:['#7A8A6A', '#6A7A5A'], spots:['pond', 'rock', 'rock', 'pond', 'leaf', 'log']},
+  jeju:{sky:['#9AC8DC', '#CDE6D8'], far:'#2E6A40', gr:['#3E5A30', '#344E28'], spots:['bark', 'rock', 'log', 'bark', 'leaf', 'rock']},
+  sea:{sky:['#8AC4B8', '#CDE8C8'], far:'#1E6A3A', gr:['#3A5A2A', '#2E4A22'], spots:['bark', 'leaf', 'pond', 'log', 'bush', 'bark']},
+  mada:{sky:['#A8D0C8', '#E2EED0'], far:'#3A7A44', gr:['#6A5A3A', '#5A4A30'], spots:['bark', 'leaf', 'log', 'bush', 'rock', 'bark']},
+  latam:{sky:['#7ABCA8', '#C8E6C0'], far:'#1A5E34', gr:['#2E4E26', '#26421E'], spots:['leaf', 'pond', 'bark', 'bush', 'log', 'pond']},
+  desert:{sky:['#F0C888', '#F8E4B8'], far:'#D8A86A', gr:['#E4C48A', '#D6B47A'], spots:['rock', 'grass', 'rock', 'sand', 'sand', 'rock']},
+  newcal:{sky:['#9ACCD8', '#D4ECD8'], far:'#2E6E44', gr:['#4A5E34', '#3E5028'], spots:['bark', 'bark', 'leaf', 'bush', 'log', 'bark']},
+  aus:{sky:['#F0B878', '#F8DCA8'], far:'#C87A4A', gr:['#C8844E', '#B8743E'], spots:['rock', 'grass', 'bush', 'rock', 'log', 'bark']},
+};
+const SPOTN = {leaf:'낙엽 더미', rock:'돌', bush:'덤불', grass:'풀숲', lamp:'가로등 아래', bark:'나무껍질', log:'쓰러진 통나무', pond:'물웅덩이', sand:'모래 구멍'};
+const AGI = sp => sp.spr.k === 'frog' ? 34 : sp.g === 'amph' ? 26 : GECKO.has(sp.id) ? 30 : sp.g === 'liz' ? 26 : sp.g === 'rod' ? 28 : sp.g === 'snake' ? 18 : sp.beetle ? 0 : sp.g === 'arth' ? 14 : 12;
+function fieldSpots(C, T){
+  const B = BIOME[C.id] || BIOME.park, n = B.spots.length;
+  return B.spots.map((k, i) => { const x = 12 + i * (104 / (n - 1)) + (rnd() * 6 - 3), y = 52 + (i % 2) * 12 + rnd() * 4; return {k, x:Math.round(x), y:Math.round(y), loot:null, clue:null, done:0}; });
+}
+function fieldClue(C, T, s){
+  const l = s.loot, sp = l && (l[0] === 's' || l[0] === 'o') && SPI[l[1]], night = (BIOME[C.id] || {}).night || T.nightOn;
+  if (sp){ if (sp.g === 'amph') return s.k === 'pond' || rnd() < .5 ? 'ripple' : 'rustle';
+    if (night && (sp.g === 'liz' || sp.g === 'arth')) return hasGear('lamp') || rnd() < .35 ? 'eyes' : null;
+    if (sp.beetle) return rnd() < .7 ? 'rustle' : 'tracks';
+    return rnd() < .75 ? (rnd() < .5 ? 'rustle' : 'tracks') : null; }
+  if (l && l[0] === 'f') return rnd() < .45 ? 'rustle' : null;
+  return rnd() < .22 ? 'rustle' : null;     // 바람에 흔들린 가짜 단서
+}
+function fieldPlace(C, T, s){ s.loot = rollLoot(C, T); s.clue = fieldClue(C, T, s); }
+function drawField(cv, C, T, t){
+  const g = cv.getContext('2d'), B = BIOME[C.id] || BIOME.park;
+  for (let y = 0; y < 40; y++){ g.fillStyle = y < 20 ? B.sky[0] : B.sky[1]; g.fillRect(0, y, FW, 1); }
+  if (B.night){ g.fillStyle = '#F4EEDC'; [[14, 6], [40, 10], [70, 4], [98, 12], [118, 7]].forEach(([x, y]) => g.fillRect(x, y, 1, 1)); g.fillStyle = '#F2E6B0'; g.fillRect(100, 5, 4, 4); }
+  g.fillStyle = B.far; for (let x = 0; x < FW; x++){ const h = 6 + Math.round(Math.sin(x * .09) * 3 + Math.sin(x * .23 + 1) * 2); g.fillRect(x, 40 - h, 1, h); }
+  for (let y = 40; y < FH; y++){ g.fillStyle = y % 7 < 4 ? B.gr[0] : B.gr[1]; g.fillRect(0, y, FW, 1); }
+  T.spots.forEach((s, i) => {
+    const x = s.x, y = s.y, sh = s.done ? 0 : (s.clue === 'rustle' && Math.floor(t / 6) % 4 === 0 ? (i % 2 ? 1 : -1) : 0);
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x - 7, y + 1, 14, 2);
+    const R = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x + a + sh), Math.round(y + b), w, h); };
+    if (s.k === 'rock' || s.k === 'sand'){ R(s.k === 'sand' ? '#B89A62' : '#7A7670', -7, -6, 14, 6); R(s.k === 'sand' ? '#CDB078' : '#9A948C', -5, -8, 10, 3); R('#5A5650', -7, -1, 14, 1); if (s.k === 'sand'){ R('#4A3A22', -2, -4, 4, 3); } }
+    else if (s.k === 'leaf'){ ['#B8782E', '#D89A3A', '#8A5A22', '#C8862E'].forEach((c, j) => R(c, -7 + j * 3, -4 - (j % 2) * 2, 5, 3)); R('#6A4418', -6, -1, 12, 1); }
+    else if (s.k === 'bush' || s.k === 'grass'){ const c = s.k === 'bush' ? ['#3E7A34', '#2E6228', '#56963E'] : ['#6AA84A', '#4E8A34', '#86C05A']; for (let j = 0; j < 7; j++) R(c[j % 3], -7 + j * 2, -(s.k === 'bush' ? 9 : 6) + (j % 3), 2, s.k === 'bush' ? 9 : 6); }
+    else if (s.k === 'log'){ R('#6A4428', -9, -5, 18, 5); R('#C8A070', 7, -5, 3, 5); R('#8A5A34', -9, -5, 18, 1); R('#3A2414', 8, -4, 1, 3); }
+    else if (s.k === 'bark'){ R('#5A3A22', -3, -26, 7, 26); R('#6E4A2C', -2, -26, 2, 26); R('#3A2414', 2, -18, 1, 4); R('#3A2414', -2, -10, 1, 3); R('#4E8A30', -6, -28, 13, 4); }
+    else if (s.k === 'pond'){ R('#3A6A8A', -9, -2, 18, 4); R('#5A9AC0', -7, -2, 14, 2); if (s.clue === 'ripple' && !s.done){ const r = (t >> 2) % 6; g.strokeStyle = 'rgba(220,240,255,.8)'; g.strokeRect(Math.round(x - r), y - 1, r * 2 + 1, 1); } }
+    else if (s.k === 'lamp'){ R('#3A3A44', -1, -34, 2, 34); R('#5A5A64', -4, -36, 8, 2); g.fillStyle = 'rgba(255,230,140,.18)'; g.beginPath(); g.moveTo(x - 1, y - 34); g.lineTo(x - 12, y); g.lineTo(x + 12, y); g.closePath(); g.fill(); R('#FFE88A', -2, -34, 4, 1); }
+    if (!s.done){
+      if (s.clue === 'eyes' && Math.floor(t / 10) % 5 !== 0){ g.fillStyle = '#F2E860'; g.fillRect(x - 2, y - 3, 1, 1); g.fillRect(x + 1, y - 3, 1, 1); }
+      if (s.clue === 'tracks'){ g.fillStyle = 'rgba(40,24,10,.55)'; [[-12, 2], [-9, 1], [-6, 2], [-3, 1]].forEach(([a, b]) => g.fillRect(x + a, y + b, 1, 1)); }
+    } else { g.fillStyle = s.done === 2 ? '#F2E860' : '#E8E4DC'; g.font = '6px monospace'; g.fillText(s.done === 2 ? '✓' : '·', x - 2, y - 10); }
+  });
+}
+var FIELD = null;
 function colDig(){
   const T = COL, C = T.C;
   if (T.caught){ colEnd(); return; }
-  T.left = Math.max(1, T.left); T.cells = Array(9).fill(null);
-  const icons = C.area === 'abr' ? ['🌴', '🪵', '🍃'] : C.id === 'hill' || C.id === 'jeju' ? ['🌳', '🪵', '🍂'] : C.night ? ['💡', '🌿', '🪨'] : C.wet ? ['🪨', '🌿', '💧'] : ['🌿', '🪨', '🍂'];
-  modal(`<h2>${C.ic} ${C.n}</h2><p class="sub" style="margin:0">${C.watch ? '관찰할' : '뒤져볼'} 곳을 고르시긔 · 남은 기회 <b id="colN">${T.left}</b> · 운 ${T.luck}</p><div class="cgrid colg" id="colG">${Array.from({length:9}, (_, i) => `<button data-c="${i}">${icons[i % 3]}</button>`).join('')}</div><div class="sub" id="colFb">어디에 뭐가 숨어 있을까긔…</div><button id="colDone" class="hi" hidden>정리하고 돌아가기</button>`);
-  document.querySelectorAll('#colG button').forEach(b => b.onclick = () => {
-    if (!COL || COL.left <= 0 || COL.cells[+b.dataset.c]) return;
-    const l = rollLoot(C, T); COL.cells[+b.dataset.c] = l; COL.left--; $('colN').textContent = COL.left; b.disabled = true;
-    if (l[0] === 'f'){ const n = l[3] + Math.floor(rnd() * (l[4] - l[3] + 1)); S.inv[l[1]] = (S.inv[l[1]] || 0) + n; b.textContent = '🦗'; b.className = 'hit'; $('colFb').textContent = `${FOODS[l[1]].n} ${n}회분을 잡았긔!`; T.found.push(`${FOODS[l[1]].n} ${n}회분`); bump('wcfood', n); }
-    else if (l[0] === 's'){ colCatch(l[1]); b.textContent = '✨'; b.className = 'hit'; const sp = SPI[l[1]]; $('colFb').textContent = `${sp.n}을(를) 발견했긔!${sp.rar >= 3 ? ' 희귀종이긔!!' : ''}`; }
-    else if (l[0] === 'o'){ const sp = SPI[l[1]]; T.obs.push(sp.id); S.dex[sp.id] = S.dex[sp.id] || 0; S.seen = S.seen || {}; S.seen[sp.id] = 1; b.textContent = '📷'; b.className = 'hit'; $('colFb').textContent = `야생 ${sp.n}을(를) 관찰하고 사진으로 남겼긔!`; }
-    else { b.textContent = '·'; b.className = 'oops'; $('colFb').textContent = pick(['아무것도 없긔', '돌 밑엔 개미만 있긔', '거미줄만 잔뜩이긔', '헛탕이긔']); }
-    if (COL.left <= 0) $('colDone').hidden = false;
-  });
-  $('colDone').onclick = colEnd;
+  T.left = Math.max(1, T.left); T.spots = fieldSpots(C, T); T.spots.forEach(s => fieldPlace(C, T, s));
+  modal(`<h2>${C.ic} ${C.n}</h2><p class="sub" style="margin:0">단서를 보고 ${C.watch ? '관찰할' : '뒤져볼'} 곳을 고르시긔 · 남은 기회 <b id="colN">${T.left}</b> · 운 ${T.luck}</p>
+    <canvas id="fCv" width="${FW}" height="${FH}" style="width:100%;image-rendering:pixelated;border-radius:8px;margin:8px 0;cursor:pointer;touch-action:manipulation"></canvas>
+    <div class="sub" id="colFb" style="min-height:2.6em;line-height:1.4">흔들리는 낙엽, 반짝이는 눈, 물결, 발자국… 진짜 단서일까 바람일까긔?</div>
+    <div id="fCatch" hidden style="margin:6px 0"><div style="position:relative;height:18px;background:#2A2018;border-radius:9px;overflow:hidden"><i id="fZone" style="position:absolute;top:0;bottom:0;background:#5EA84A"></i><i id="fMark" style="position:absolute;top:0;bottom:0;width:4px;background:#F4EEDC"></i></div><button class="hi" id="fGrab" style="width:100%;margin-top:6px">잡기!</button></div>
+    <div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button id="fWait">숨죽이고 기다리기 (기회 −1)</button><button id="colDone" class="hi" hidden>정리하고 돌아가기</button></div>`);
+  const cv = $('fCv'); FIELD = {t:0, raf:0, catching:null};
+  const loop = () => { if (!FIELD || !$('fCv')) return; FIELD.t++; drawField(cv, C, T, FIELD.t); fieldCatchTick(); FIELD.raf = requestAnimationFrame(loop); }; loop();
+  const fb = m => { $('colFb').textContent = m; }, useTurn = () => { T.left--; $('colN').textContent = T.left; if (T.left <= 0) $('fWait').disabled = true; };
+  cv.onclick = ev => { if (!COL || FIELD.catching || T.left <= 0) return; const r = cv.getBoundingClientRect(), mx = (ev.clientX - r.left) / r.width * FW, my = (ev.clientY - r.top) / r.height * FH;
+    const s = T.spots.filter(s => !s.done).sort((a, b) => Math.hypot(a.x - mx, a.y - 4 - my) - Math.hypot(b.x - mx, b.y - 4 - my))[0]; if (!s || Math.hypot(s.x - mx, s.y - 4 - my) > 16) return;
+    useTurn(); const l = s.loot;
+    if (l[0] === 'f'){ const n = l[3] + Math.floor(rnd() * (l[4] - l[3] + 1)); S.inv[l[1]] = (S.inv[l[1]] || 0) + n; s.done = 2; fb(`${SPOTN[s.k]}을(를) 들춰보니 ${FOODS[l[1]].n} ${n}회분이 있었긔!`); T.found.push(`${FOODS[l[1]].n} ${n}회분`); bump('wcfood', n); }
+    else if (l[0] === 's' || l[0] === 'o'){ const sp = SPI[l[1]]; fb(`${SPOTN[s.k]}에서 ${sp.n}이(가) 보이긔! ${l[0] === 'o' ? '초점 맞춰서 찍으시긔' : '놓치기 전에 잡으시긔'}`); fieldStartCatch(s, sp, l[0] === 'o'); }
+    else { s.done = 1; fb(pick([`${SPOTN[s.k]} 밑엔 개미만 있긔`, '바람에 흔들린 거였긔…', '아무것도 없긔', '거미줄만 잔뜩이긔'])); }
+    if (T.left <= 0 && !FIELD.catching) $('colDone').hidden = false; };
+  $('fWait').onclick = () => { if (FIELD.catching || T.left <= 0) return; useTurn(); if (T.left <= 0) $('colDone').hidden = false; T.nightOn = 1;
+    let moved = 0; T.spots.forEach(s => { if (s.done === 1 && rnd() < .3){ s.done = 0; fieldPlace(C, T, s); if (s.loot[0] !== 'x') moved++; } else if (!s.done) s.clue = fieldClue(C, T, s); });
+    fb(moved ? '가만히 기다렸더니 빈자리에 뭔가 들어온 것 같긔…' : '숨죽이고 지켜봤긔. 단서가 조금 달라 보이긔'); };
+  $('colDone').onclick = () => { if (FIELD) cancelAnimationFrame(FIELD.raf); FIELD = null; colEnd(); };
 }
+function fieldStartCatch(s, sp, photo){
+  const zone = Math.max(10, 34 - AGI(sp) * .6 + COL.luck * 3 + (hasGear('net') ? 8 : 0) + (photo ? 10 : 0)), speed = 1.2 + AGI(sp) / 18 + (photo ? -.3 : 0);
+  const z0 = 8 + rnd() * (92 - zone - 8);
+  FIELD.catching = {s, sp, photo, zone, z0, pos:0, dir:1, speed, tries:hasGear('kit') && !photo ? 2 : 1};
+  $('fCatch').hidden = false; $('fWait').disabled = true; $('fZone').style.left = z0 + '%'; $('fZone').style.width = zone + '%'; $('fGrab').textContent = photo ? '📷 찰칵!' : '잡기!';
+  $('fGrab').onclick = () => fieldGrab();
+}
+function fieldCatchTick(){ const K = FIELD && FIELD.catching; if (!K) return; K.pos += K.dir * K.speed; if (K.pos >= 98){ K.pos = 98; K.dir = -1; } if (K.pos <= 0){ K.pos = 0; K.dir = 1; } const m = $('fMark'); if (m) m.style.left = K.pos + '%'; }
+function fieldGrab(){
+  const K = FIELD && FIELD.catching; if (!K) return; const T = COL, hit = K.pos >= K.z0 - 1 && K.pos <= K.z0 + K.zone + 1, fb = m => { $('colFb').textContent = m; };
+  if (hit){ K.s.done = 2;
+    if (K.photo){ T.obs.push(K.sp.id); S.dex[K.sp.id] = S.dex[K.sp.id] || 0; fb(`야생 ${K.sp.n}을(를) 선명하게 찍었긔! 📷`); }
+    else { colCatch(K.sp.id); fb(`${K.sp.n}을(를) 조심스럽게 잡았긔!${K.sp.rar >= 3 ? ' 희귀종이긔!!' : ''} (보관함으로)`); } }
+  else if (--K.tries > 0){ fb('아깝긔! 한 번 더!'); K.speed *= 1.15; return; }
+  else { K.s.done = 1; fb(K.photo ? '흔들려서 사진이 안 나왔긔… 날아가버렸긔' : pick([`${K.sp.n}이(가) 후다닥 도망갔긔!`, '손끝에서 빠져나갔긔…', '폴짝 뛰어서 사라졌긔']));
+    if (K.sp.g === 'snake' && !K.photo && rnd() < .3){ const st = stam(); st.v = Math.max(0, st.v - 6); fb(`${K.sp.n}한테 살짝 물렸긔… 독은 없지만 따끔하긔 (체력 −6)`); } }
+  FIELD.catching = null; $('fCatch').hidden = true; $('fWait').disabled = T.left <= 0; if (T.left <= 0) $('colDone').hidden = false;
+}
+
 function colCatch(id){ const T = COL, sp = SPI[id];
   const st = sp.beetle ? (rnd() < .5 ? 0 : 2) : sp.colony ? 2 : (rnd() < .4 ? 1 : 2); const bb = {morph:0, sex:sp.colony ? null : (rnd() < .5 ? 'M' : 'F'), stage:st, sale:false};
   let n = S.nursery.find(x => x.wc && x.sp === sp.id && x.ready); if (!n){ n = {sp:sp.id, wc:1, ready:true, from:T.C.n, babies:[], label:'채집'}; S.nursery.push(n); } n.babies.push(bb);
@@ -4620,7 +4730,7 @@ function colEnd(){
   const hrs = T.hrs; COL = null;
   modal(`<h2>${C.ic} ${C.area === 'abr' ? '원정 끝!' : '채집 끝!'}</h2><div style="line-height:1.8;margin:8px 0">${T.found.length ? T.found.map(x => '· ' + x).join('<br>') : '· 빈손으로 돌아왔긔'}${T.obs.length ? `<br>· 관찰 기록 ${T.obs.length}건 (평판 +${T.obs.length * 2})` : ''}</div>${T.illegal ? '<p class="sub" style="color:var(--warn)">허가 구역 밖에서 잡은 개체는 서류가 없긔. 이번엔 운이 좋았을 뿐이긔</p>' : ''}${shopList.length ? `<p class="sub" style="margin:6px 0 2px">현지 농장의 정식 CB 개체</p><div class="bt" id="cbShop">${shopList.map(l => { const sp = SPI[l[1]]; return `<button data-cb="${sp.id}">${sp.n} ${Math.round(sp.price * .7)}</button>`; }).join('')}</div>` : ''}<p class="sub">${hrs >= 24 ? `집을 ${Math.round(hrs / 24)}일 비웠긔` : `${hrs}시간 다녀왔긔`}. 채집한 친구는 사육장 → 보관함에 있긔</p><button class="hi" id="colOk">집으로</button>`);
   document.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { const sp = SPI[b.dataset.cb], pr = Math.round(sp.price * .7); if (S.coins < pr){ toast('코인이 부족하긔'); return; } spendCoins(pr, 'pet_buy'); let n = S.nursery.find(x => !x.wc && x.sp === sp.id && x.ready && x.cb); if (!n){ n = {sp:sp.id, ready:true, cb:1, from:`${C.n} 농장`, label:'CB 입양', morphs:[0], babies:[]}; S.nursery.push(n); } n.babies.push({morph:0, sex:rnd() < .5 ? 'M' : 'F', sale:false}); b.disabled = true; b.textContent = `${sp.n} 샀긔`; renderTop(); });
-  $('colOk').onclick = () => { closeModal(); if (hrs >= 6) { advance(Math.min(hrs, 72)); addLog(`${C.n}에 다녀오는 동안 ${hrs}시간이 흘렀긔`); } save(); renderAll(); renderJob(); };
+  $('colOk').onclick = () => { closeModal(); if (hrs >= 6){ let left = Math.min(hrs, 72); while (left > 0){ const st = Math.min(12, left); advance(st); left -= st; if (!helperOn()) S.pets.forEach(p => careOne(p, 35)); } addLog(`${C.n}에 다녀오는 동안 ${hrs}시간이 흘렀긔${helperOn() ? '' : ' (떠나기 전에 먹이·물을 넉넉히 놓고 갔긔)'}`); } save(); renderAll(); renderJob(); };
   save(); renderTop();
 }
 
@@ -5266,7 +5376,7 @@ if (!S.pets.length) starter(); else { S.started = true; resetActor(); }
 /* ===== 계정 저장 =====
    claude.ai 안에서 열면 claude 계정 저장(db), 웹 주소로 열면 수파베이스 + 구글 로그인 */
 const SB_URL = 'https://licbbhlplqfqcwyvxuas.supabase.co', SB_KEY = 'sb_publishable_oEDoeb1NaC0u253_ty5UOg_tLY-wXOD';
-const CL = {be:null, kind:'', ready:false, busy:false, again:false, last:0, t:null, cloudSaved:0, err:'', who:''};
+var CL = {be:null, kind:'', ready:false, busy:false, again:false, last:0, t:null, cloudSaved:0, err:'', who:''};
 const CHUNK = 50000;
 function cloudInfo(){ const el = $('cloudInfo'); if (!el) return; const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
   const who = CL.who ? ` (${CL.who})` : '';
@@ -5293,8 +5403,8 @@ async function cloudPush(){
   CL.busy = false; cloudInfo();
   if (CL.again){ CL.again = false; cloudSoon(); }
 }
-function cloudSoon(){ if (!CL.be || CL.t) return; const wait = Math.max(3000, 20000 - (Date.now() - CL.last)); CL.t = setTimeout(() => { CL.t = null; cloudPush(); }, wait); }
-function cloudNow(){ if (CL.t){ clearTimeout(CL.t); CL.t = null; } cloudPush(); }
+function cloudSoon(){ if (!CL || !CL.be || CL.t) return; const wait = Math.max(3000, 20000 - (Date.now() - CL.last)); CL.t = setTimeout(() => { CL.t = null; cloudPush(); }, wait); }
+function cloudNow(){ if (!CL) return; if (CL.t){ clearTimeout(CL.t); CL.t = null; } cloudPush(); }
 function adoptCloud(obj){
   S = migrate(Object.assign(fresh(), obj));
   const hrs = Math.min(12, (Date.now() - (S.saved || Date.now())) / 60000 * (S.speed || 1));
