@@ -4218,7 +4218,7 @@ function jobCost(k){ return Math.max(5, COST[k] - (hasJG('shoes') ? 5 : 0)); }
 function renderJGear(){ const el = $('jgL'); if (!el) return;
   el.innerHTML = `<div class="bt" style="flex-wrap:wrap">${Object.entries(JGEAR).map(([k, G]) => `<button class="mini${hasJG(k) ? ' on' : ''}" data-jg="${k}">${hasJG(k) ? '✓ ' : ''}${G.n}${hasJG(k) ? '' : ` ${G.price}`}</button>`).join('')}</div><div class="sub" style="margin-top:6px;line-height:1.55">${Object.entries(JGEAR).map(([k, G]) => `${hasJG(k) ? '✓' : '·'} ${G.n}: ${G.d}`).join('<br>')}</div>`;
   el.querySelectorAll('[data-jg]').forEach(b => b.onclick = () => { const k = b.dataset.jg, G = JGEAR[k]; if (hasJG(k)){ toast(`${G.n}: ${G.d}`); return; } if (S.coins < G.price){ toast('코인이 부족하긔'); return; } spendCoins(G.price, 'gear'); S.jgear = S.jgear || {}; S.jgear[k] = 1; addLog(`알바 장비 「${G.n}」을(를) 샀긔`); save(); renderTop(); renderJob(); }); }
-const STAM_RE = {n:10, ms:40 * 60e3};   // 실제 40분마다 +10 (배속과 무관)
+const STAM_RE = {n:15, ms:10 * 60e3};   // 실제 10분마다 +15 (배속과 무관)
 function stam(){ const mx = stamMax(), now = Date.now(); let st = S.stam; if (!st || st.t == null){ st = S.stam = {v:Math.min(mx, st ? st.v : mx), t:now}; }
   if (st.v >= mx){ st.t = now; } else { const k = Math.floor((now - st.t) / STAM_RE.ms); if (k > 0){ st.v = Math.min(mx, st.v + k * STAM_RE.n); st.t = st.v >= mx ? now : st.t + k * STAM_RE.ms; } }
   return st; }
@@ -4228,15 +4228,15 @@ function stamMult(v){ return v >= 70 ? 1 : v >= 40 ? .85 : .7; }
 function useStam(n){ const st = stam(); if (st.v < n) return 0; const m = stamMult(st.v); if (st.v >= stamMax()) st.t = Date.now(); st.v -= n; return m; }
 function fatigue(){ return stamMult(stam().v); }
 function jobLeft(){ if (S.gh < (S.job.ban || 0)) return 0; return stam().v >= jobCost('job') ? 1 : 0; }
-function renderStam(){ const st = stam(), mx = stamMax(), m = stamMult(st.v); $('stamV').textContent = `${st.v}/${mx}`; $('stamBar').style.width = Math.min(100, st.v / mx * 100) + '%'; $('stamBar').style.background = st.v >= 70 ? 'var(--good)' : st.v >= 40 ? 'var(--warn)' : 'var(--bad)'; $('stamTip').textContent = `${m < 1 ? `피곤해서 수입 ${Math.round(m * 100)}% · ` : ''}${st.v >= mx ? '체력 가득' : `실제 40분마다 +10 · 다음 충전 ${stamNext()}분 뒤`} · 오늘 돌봄 보상 ${CARE.cap - careLeft()}/${CARE.cap}${S.room && roomComfort() ? ` (방 쾌적도 보너스 +${mx - 80})` : ' · 내 방을 꾸미면 최대치가 늘어나긔'}`; }
-function renderJob(){ renderStam(); renderOrders(); renderJob2(); renderJob3(); renderJGear(); renderCollect(); const l = jobLeft(), banned = S.gh < (S.job.ban || 0); $('jobLeft').textContent = banned ? '출근 금지 중' : `${isExpo() ? '🎪 오늘은 주말 박람회 부스! 손님 8명 · 급여 ×1.4 · ' : ''}체력 −${jobCost('job')}`; $('bJob').disabled = l <= 0; $('bJob').textContent = banned ? `잘렸긔… ${Math.ceil((S.job.ban - S.gh) / 24)}일 뒤 재입사 가능` : l > 0 ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +10)`;
+function renderStam(){ const st = stam(), mx = stamMax(), m = stamMult(st.v); $('stamV').textContent = `${st.v}/${mx}`; $('stamBar').style.width = Math.min(100, st.v / mx * 100) + '%'; $('stamBar').style.background = st.v >= 70 ? 'var(--good)' : st.v >= 40 ? 'var(--warn)' : 'var(--bad)'; $('stamTip').textContent = `${m < 1 ? `피곤해서 수입 ${Math.round(m * 100)}% · ` : ''}${st.v >= mx ? '체력 가득' : `실제 10분마다 +15 · 다음 충전 ${stamNext()}분 뒤`} · 오늘 돌봄 보상 ${CARE.cap - careLeft()}/${CARE.cap}${S.room && roomComfort() ? ` (방 쾌적도 보너스 +${mx - 80})` : ' · 내 방을 꾸미면 최대치가 늘어나긔'}`; }
+function renderJob(){ renderStam(); renderOrders(); renderJob2(); renderJob3(); renderJGear(); renderCollect(); const l = jobLeft(), banned = S.gh < (S.job.ban || 0); $('jobLeft').textContent = banned ? '출근 금지 중' : `${isExpo() ? '🎪 오늘은 주말 박람회 부스! 손님 8명 · 급여 ×1.4 · ' : ''}체력 −${jobCost('job')}`; $('bJob').disabled = l <= 0; $('bJob').textContent = banned ? `잘렸긔… ${Math.ceil((S.job.ban - S.gh) / 24)}일 뒤 재입사 가능` : l > 0 ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`;
   const r = jobRank(); $('jobRank').textContent = RANKS[r][0]; $('jobPay').textContent = `시급 ×${RANKS[r][1]} · 신뢰도 ${Math.round(S.job.trust)}/100`; $('jobTrust').style.width = S.job.trust + '%'; $('jobTrust').style.background = S.job.trust < 25 ? 'var(--bad)' : S.job.trust < 50 ? 'var(--warn)' : 'var(--good)'; $('jobRec').textContent = S.job.total ? `지금까지 ${S.job.total}코인 벌었긔 · 최고 일당 ${S.job.best}코인` : '아직 출근한 적이 없긔'; }
 $('bJob').onclick = () => startJob();
 /* 청소 알바 (쉬움) */
 let CJ = null;
 function job2(){ S.job2 = S.job2 || {day:0, n:0, best:0, total:0}; if (S.job2.day !== dayOf()){ S.job2.day = dayOf(); S.job2.n = 0; } return S.job2; }
 function job2Left(){ return stam().v >= jobCost('job2') ? 1 : 0; }
-function renderJob2(){ const l = job2Left(); $('job2Left').textContent = `체력 −${jobCost('job2')}`; $('bJob2').disabled = l <= 0; $('bJob2').textContent = l > 0 ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +10)`; }
+function renderJob2(){ const l = job2Left(); $('job2Left').textContent = `체력 −${jobCost('job2')}`; $('bJob2').disabled = l <= 0; $('bJob2').textContent = l > 0 ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`; }
 $('bJob2').onclick = () => {
   if (job2Left() <= 0 || CJ) return;
   const j = job2(); const fat = useStam(jobCost('job2')); if (!fat) return; j.n++;
@@ -4280,7 +4280,7 @@ function endJob2(){
 /* 수족관 뜰채 알바 */
 var AJ = null;
 function job3Left(){ return stam().v >= jobCost('job3') ? 1 : 0; }
-function renderJob3(){ const b = $('bJob3'); if (!b) return; const l = job3Left(); $('job3Left').textContent = `체력 −${jobCost('job3')}`; b.disabled = !l; b.textContent = l ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +10)`; }
+function renderJob3(){ const b = $('bJob3'); if (!b) return; const l = job3Left(); $('job3Left').textContent = `체력 −${jobCost('job3')}`; b.disabled = !l; b.textContent = l ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`; }
 function ajSpawn(f, edge){ const d = rnd() < .5 ? -1 : 1; return {sp:f.id, s:Math.min(1, fishScale(f)), x:edge ? (d > 0 ? 8 : 152) : 14 + rnd() * 132, y:12 + rnd() * 66, vx:d * (.25 + rnd() * .35), ph:rnd() * 6, gone:0}; }
 function ajQ(){ const q = $('ajQ'); if (q && AJ && AJ.order) q.innerHTML = `<span><b>${FSI[AJ.order.sp].n}</b> ${AJ.order.n}마리 주세요! <span class="sub">(${AJ.order.got}/${AJ.order.n})</span></span>`; }
 function ajOrder(){ const live = AJ.fish.filter(o => !o.gone); const sp = pick(live).sp, cnt = live.filter(o => o.sp === sp).length; AJ.order = {sp, n:Math.max(1, Math.min(cnt, 1 + Math.floor(rnd() * 3))), got:0}; AJ.lock = 0;
