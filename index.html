@@ -732,7 +732,7 @@ const FOODS = {
   cricket:{n:'귀뚜라미', ins:true, v:32, col:'#7A5232'},
   dubia:{n:'듀비아', ins:true, v:40, col:'#4B2E1C'},
   meal:{n:'밀웜', ins:true, v:30, col:'#D9A54A'},
-  cgd:{n:'슈퍼푸드(CGD)', v:40, col:'#E99B5A', calc:8},
+  cgd:{n:'슈퍼푸드(CGD)', v:40, col:'#E99B5A', calc:14},
   fruit:{n:'과일 퓨레', v:28, col:'#F06A7A'},
   veg:{n:'채소', v:30, col:'#6FBF4A'},
   leaf:{n:'낙엽·발효목', v:34, col:'#A8652E'},
@@ -2050,7 +2050,14 @@ const GROUND = {desert:86, trop:84, forest:84, cage:88, aqua:66};
 const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
+/* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
+const SAVE_VER = 41;
+const MIGRATIONS = {
+  // 예) 42: st => { st.newField ??= 0; },
+};
+function runMigrations(st){ let v = st.ver || 0; Object.keys(MIGRATIONS).map(Number).sort((a, b) => a - b).forEach(k => { if (v < k){ MIGRATIONS[k](st); v = k; } }); st.ver = SAVE_VER; return st; }
 function migrate(st){
+  runMigrations(st);
   for(const e of [...(st.encs||[]),...(st.storedEncs||[])])clearDecorPreview(e);
   for(const tank of st.aq?.tanks||[]){
     tank.scape=(tank.scape||[]).filter(item=>!item.pend);
@@ -2085,7 +2092,7 @@ function serializeSave(state){
   });
 }
 function load(){ try { const r = localStorage.getItem(KEY); if (r) return migrate(Object.assign(fresh(), JSON.parse(r))); } catch(e){} return fresh(); }
-function save(){ S.saved = Date.now(); try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
+function save(){ S.saved = Date.now(); S.ver = SAVE_VER; try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
 S = load();
 const BOOT_SAVED = (() => { try { return localStorage.getItem(KEY) ? (S.saved || 0) : 0; } catch(e){ return 0; } })();
 
@@ -5577,9 +5584,9 @@ function nextCust(){
   modal(`<div class="job"><div class="jobst"><span>${JOB.expo ? '🎪 ' : ''}손님 ${JOB.i}/${JOB.total}</span><span>콤보 ${JOB.combo}</span><span>번 돈 ${JOB.earn}</span></div><div class="cust"><canvas id="jCv"></canvas><div class="q">${JOB.q.text}</div></div><div class="tbar"><i id="jBar" style="width:100%"></i></div><div class="opts" id="jOpts"></div><div class="sub" id="jFb">&nbsp;</div></div>`);
   drawCust($('jCv'));
   JOB.q.opts.forEach(o => { const b = document.createElement('button'); b.textContent = o; b.onclick = () => answer(b, o); $('jOpts').appendChild(b); });
-  jobTimer = setInterval(() => { if (!JOB) return clearInterval(jobTimer); JOB.left -= .1; const bar = $('jBar'); if (bar) bar.style.width = Math.max(0, JOB.left / 12 * 100) + '%'; if (JOB.left <= 0) answer(null, null); }, 100);
+  jobTimer = setInterval(() => { if (!JOB) return clearInterval(jobTimer); if (!$('jFb')){ clearInterval(jobTimer); endJob(); return; } JOB.left -= .1; const bar = $('jBar'); if (bar) bar.style.width = Math.max(0, JOB.left / 12 * 100) + '%'; if (JOB.left <= 0) answer(null, null); }, 100);
 }
-function answer(btn, o){
+function answer(btn, o){ if (!$('jFb')) return;
   if (!JOB || JOB.locked) return; JOB.locked = true; clearInterval(jobTimer);
   const right = o === JOB.q.ans;
   document.querySelectorAll('#jOpts button').forEach(b => { if (b.textContent === JOB.q.ans) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });

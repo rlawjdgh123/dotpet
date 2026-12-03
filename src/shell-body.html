@@ -1,0 +1,203 @@
+
+
+<div class="app">
+  <div class="top">
+    <h1>도트 사육일기<small>DOT PET</small></h1>
+    <div class="chips">
+      <span class="chip" id="cClock">DAY 1 08:00</span>
+      <span class="chip"><i class="coin"></i><span id="cCoin">0</span></span>
+      <button class="mini" id="bRep" type="button">평판</button><button class="mini xlbtn" id="bXL" aria-label="엑셀 위장 모드">엑셀</button>
+      <button class="mini" id="bSetG" aria-label="설정">⚙</button>
+    </div>
+  </div>
+
+  <div class="top-care">
+    <button id="bAll" type="button">전체 관리</button>
+
+    <button id="bTodo" type="button" aria-controls="questPanel" aria-expanded="false">오늘 할 일 <span class="sub" id="questInfo"></span></button>
+  </div>
+  <div class="panel" id="questPanel" hidden>
+    <div id="quests"></div>
+    <div class="sub" id="todoDone" hidden>오늘 할 일은 다 했긔!</div>
+  </div>
+  <div class="zoneBar" id="zoneBar"></div>
+  <section id="vHome">
+    <div class="pfbar"><div class="pfil" id="pFil"></div><button class="mini" id="bAllList" aria-label="전체 목록">▦ 전체</button></div>
+    <div class="strip" id="strip"></div>
+    <div class="pinfo"><span class="pn"><b id="pName">-</b><button type="button" class="pet-info" id="bPetInfo" aria-label="개체 정보" hidden><span aria-hidden="true">i</span></button></span><span class="sp" id="pSp"></span><span class="rar" id="pRar"></span><button class="star" id="bStar" aria-label="즐겨찾기">☆</button><span id="pIdx" hidden></span></div>
+    <div class="device" id="device">
+      <div class="bezel">
+        <canvas id="lcd" width="128" height="96" aria-label="사육장 화면"></canvas>
+        <div class="hud" id="hud"></div>
+        <div class="bubble off" id="bubble"></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="nameplate"><span class="sub" id="pStage"></span><span class="sub" id="pDo" style="flex:1;margin-left:6px;white-space:nowrap;overflow:hidden">· </span></div>
+      <div class="pet-social" id="petSocial" hidden>
+        <div class="pet-affinity" id="petAffinity"><span>친밀도</span><span id="pBond" class="bond" aria-hidden="true"></span><span id="pBondValue"></span></div>
+        <div class="acts" id="socialActs" aria-label="교감 행동"></div>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="acts" id="acts"></div>
+      <div id="foodBox" hidden>
+        <div class="foods" id="foods"></div>
+        <label class="tg" id="dustRow"><input type="checkbox" id="dust" checked> 곤충에 칼슘 더스팅하기</label>
+      </div>
+      <div class="care-tools">
+        <button id="homeSwap">사육장 변경</button><button id="homeBuild">꾸미기</button>
+        <button id="bGear" type="button" aria-controls="decoBox" aria-expanded="false">사육장 장비</button>
+      </div>
+      <div id="decoBox" hidden>
+        <div class="eb mgh" id="mgHead"></div>
+        <div class="tabseg" id="mgSeg"><button data-m="eq" class="sel">설치 장비</button><button data-m="sub">바닥재</button><button data-m="deco">꾸미기 ▸</button></div>
+        <div class="sub mg-summary" id="mgSummary"></div>
+        <div id="mgEq"></div><div id="mgSub" hidden></div>
+      </div>
+      <div id="extraBox"></div>
+    </div>
+    <div id="evCard"></div>
+    <div class="tabseg hseg" id="homeSeg"><button data-h="env" class="sel">환경</button><button data-h="diary">사육일지</button><button data-h="nest" id="hsNest">보관함</button></div>
+    <div class="panel hpane" id="homePane" data-tab="env">
+      <div data-pane="env"><h3><span>사육 환경</span><span class="sub" id="pAct"></span></h3><div class="env" id="env"></div></div>
+      <div data-pane="diary"><h3>사육일지</h3><div id="diary"></div><details class="ib"><summary>전체 사육 기록</summary><div class="log" id="log"></div></details></div>
+      <div data-pane="nest"><div id="storedHouses" hidden></div><div id="nurseryPanel" hidden><h3>알·새끼 보관함 <span class="sub" id="incInfo"></span></h3><div id="nursery"></div></div><div class="sub" id="nestEmpty">보관함이 비어 있긔. 메이팅에 성공하면 알·새끼가 여기로 오긔</div></div>
+    </div>
+  </section>
+
+  <section id="vRoom" hidden>
+    <div class="panel">
+      <h3><span>내 방</span><span class="sub" id="roomInfo"></span></h3>
+      <div class="rwrap"><canvas id="roomCv" width="240" height="150"></canvas></div>
+    <button id="bRoomView" type="button">방 관상 모드</button>
+      
+      <div class="bsel" id="rSel"></div>
+    </div>
+    <div class="panel">
+      <div class="tabseg" id="rSeg" style="grid-template-columns:repeat(3,1fr)"><button data-r="furn" class="sel">가구</button><button data-r="wall">벽지</button><button data-r="floor">바닥</button></div>
+      <div class="decoGrid" id="rGrid"></div>
+    </div>
+  </section>
+  <section id="vAqua" hidden>
+    <div class="strip" id="aqStrip"></div>
+    <div class="panel" id="aqEmpty"><h3>어항</h3><div class="sub" style="line-height:1.7">아직 어항이 없긔. 위의 ＋를 눌러 수조를 들이시긔.<br>① 수조 → ② 여과기·바닥재 → ③ 레이아웃(돌·수초) → ④ 물잡이(박테리아 키우기, 하루쯤) → ⑤ 물고기 입수!</div></div>
+    <div id="aqMain" hidden>
+      <div class="aqL">
+        <div class="aqhd"><div><b id="aqName"></b> <button class="infoDot" id="aqInfo" aria-label="어항 정보">ⓘ</button></div><button id="aqWatch">관상 모드</button></div><div id="aqCycle"></div>
+        <div class="tank" style="margin-top:6px"><canvas id="aqCv" width="160" height="100" aria-label="어항 화면"></canvas><div class="bubble off" id="aqBubble"></div><div class="stand"></div></div>
+        <details class="aqWater"><summary>수질 상태</summary><div id="aqMeters"></div></details>
+        <div class="sub" id="aqLoad" style="margin:6px 2px"></div><div id="aqContest"></div>
+        <div class="dock"><div id="aqActs"></div></div>
+      </div>
+      <div class="aqR">
+        <div class="tabseg" id="aqSeg" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><button data-a="fish" class="sel">물고기</button><button data-a="equipment">어항 장비</button><button data-a="water">사육일지</button></div>
+        <div class="panel" id="aqPane" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+  <section id="vShop" hidden>
+    <div id="shopDirectory"></div><div id="storeTop"></div>
+    <div class="tabseg" id="shopSeg"></div>
+    <div class="panel" id="shopHead" style="margin-top:10px">
+      <h3>입양샵 <span class="sub" id="slotInfo"></span></h3>
+      <div class="filters" id="shopF"></div>
+    </div>
+    <div class="grid" id="shopG" style="margin-top:10px"></div>
+  </section>
+
+  <section id="vJob" hidden><div class="activity-heading"><h2>활동</h2><button id="activityGear">알바 장비</button></div><div class="tabseg" id="activityTabs"><button data-job="jobs">알바</button><button data-job="travel">채집·출장</button><button data-job="orders">의뢰</button></div>
+    <div class="panel stam" style="margin-bottom:10px">
+      <h3><span>오늘 체력</span><span class="sub" id="stamV"></span></h3>
+      <div class="tbar" style="height:10px"><i id="stamBar" style="width:100%"></i></div>
+      <div class="sub" id="stamTip" style="margin-top:6px"></div>
+    </div>
+    <div class="panel" style="margin-bottom:10px">
+      <h3><span>야외 채집 · 원정</span><span class="sub">국내 지역부터 해외 원정까지</span></h3>
+      <div id="colL"></div>
+      <div class="sub" style="margin-top:6px;line-height:1.5"><details><summary>채집 안내</summary>야생 채집 개체(WC)는 처음엔 예민하고 기생충이 있을 수 있긔. 실제로는 국립공원·보호구역 채집이 금지돼 있고, 양서류는 병을 옮길 수 있어서 함부로 데려오면 안 되긔.</details></div>
+    </div>
+    <div class="panel" style="margin-bottom:10px">
+      <h3>단골 주문 게시판 <span class="sub" id="repInfo"></span></h3>
+      <div class="ib" style="margin-top:0"><div class="t"><b id="repName">동네 손님</b><span class="sub" id="repPerk"></span></div><div class="tbar"><i id="repBar" style="width:0%;background:var(--good)"></i></div></div>
+      <div id="expeditionOrder"></div><div id="orderL"></div>
+    </div>
+    <div class="panel" style="margin-bottom:10px">
+      <h3><span>사육장 청소 알바 <span class="tagok">평타·안전</span></span> <span class="sub" id="job2Left"></span></h3>
+      <p class="sub" style="margin:0;line-height:1.6">20초 동안 사육장의 똥을 치우긔. 치운 만큼 벌고, 동물을 누르면 점수가 깎이긔.</p>
+      <div class="row" style="margin-top:12px"><button class="hi" id="bJob2">출근하기</button></div>
+    </div>
+    <div class="panel" style="margin-bottom:10px">
+      <h3><span>수족관 뜰채 알바 <span class="tagok">눈썰미</span></span> <span class="sub" id="job3Left"></span></h3>
+      <p class="sub" style="margin:0;line-height:1.6">30초 동안 주문에 맞는 물고기를 건지긔. 다른 물고기를 건지면 2점이 깎이긔.</p>
+      <div class="row" style="margin-top:12px"><button class="hi" id="bJob3">출근하기</button></div>
+    </div>
+    <div class="panel">
+      <h3><span>파충류샵 상담 알바 <span class="tagno">고수익·고위험</span></span> <span class="sub" id="jobLeft"></span></h3>
+      <p class="sub" style="margin:0;line-height:1.6">사육 질문에 답해 청소 알바의 2~3배를 벌긔. 오답은 신뢰 −12, 시간 초과는 −16이긔. 신뢰가 0이면 3일간 출근을 쉬긔.</p>
+      <div class="ib"><div class="t"><b id="jobRank">알바생</b><span class="sub" id="jobPay"></span></div><div class="d">점장 신뢰도</div><div class="tbar"><i id="jobTrust" style="width:50%"></i></div></div>
+      <div class="row" style="margin-top:12px"><button class="hi" id="bJob">출근하기</button></div>
+    </div>
+    <div class="panel" style="margin-top:10px"><h3>알바 기록</h3><div class="sub" id="jobRec">아직 출근한 적이 없긔</div></div>
+  </section>
+
+  <section id="vDex" hidden>
+    <div class="panel"><h3>도감 <span class="sub" id="dexInfo"></span></h3><div class="filters" id="dexF"></div></div>
+    <div class="dexgrid" id="dexG" style="margin-top:10px"></div>
+    <div class="panel" style="margin-top:10px"><h3>물고기 도감 <span class="sub" id="fishDexInfo"></span></h3><div id="fishDex"></div></div>
+    <div class="panel" style="margin-top:10px"><h3>업적 <span class="sub" id="achInfo"></span></h3><div id="achList"></div></div>
+  </section>
+
+  <section id="vSet" hidden>
+    <div class="panel set">
+      <h3>시간 흐름</h3>
+      <div class="speed" id="speed"></div>
+      <p class="sub" style="margin:0">기본은 현실 1분 = 사육장 1시간이긔. 하루가 24분이고, 창을 닫아도 최대 12시간까지는 시간이 흘러 있긔. 건강이 0인 채로 36시간을 버티지 못하면 무지개다리를 건너니까 자주 들여다봐 주시긔.</p>
+    </div>
+    <div class="panel set" style="margin-top:10px">
+      <h3>도움말</h3>
+      <p class="sub" style="margin:0;line-height:1.6">종마다 적정 온도·습도·먹이·활동 시간이 다르긔. 환경 칸이 빨간색이면 바로 맞춰주시긔. 야행성은 낮에 자니까 만지면 싫어하긔. 파충류·양서류는 칼슘이 떨어지면 건강이 깎이니 곤충 줄 때 더스팅을 켜두시긔. 상태가 좋으면 경험치가 쌓여 성장하고, 기분이 좋을수록 코인이 잘 모이긔.</p>
+    </div>
+    <div class="panel set" style="margin-top:10px">
+      <h3>계정 저장</h3>
+      <p class="sub" style="margin:0 0 6px;line-height:1.6">로그인하면 기록이 계정에 자동으로 저장되긔. 폰이든 PC든 같은 계정으로 열면 이어서 하긔. 기록은 본인만 볼 수 있긔.</p>
+      <div class="sub" id="cloudInfo" style="margin-bottom:6px">계정 확인 중…</div>
+      <div class="row"><button class="hi" id="bLogin" hidden>구글로 로그인</button><button id="bLogout" hidden>로그아웃</button></div>
+      <div class="row"><button id="bCloudUp">지금 계정에 저장</button><button id="bCloudDown">계정 기록 불러오기</button></div>
+      <div class="row" id="cloudConfirm" hidden><button class="hi" id="bCloudDown2">이 기기 기록 덮어쓰고 불러오기</button><button id="bCloudDown3">취소</button></div>
+    </div>
+    <div class="panel set" style="margin-top:10px">
+      <h3>세이브 코드 (수동 백업)</h3>
+      <p class="sub" style="margin:0;line-height:1.6">로그인 없이 쓰거나 혹시 몰라 따로 보관하고 싶을 때 쓰시긔. 코드를 다른 기기에 붙여넣으면 이어서 할 수 있긔.</p>
+      <div class="sub" id="bakInfo" style="margin-bottom:6px"></div><div class="row"><button id="bExport">세이브 코드 만들기</button><button id="bCopy">복사</button></div>
+      <textarea id="saveCode" rows="4" aria-label="세이브 코드" placeholder="여기에 코드가 나오거나, 다른 기기 코드를 붙여넣으면 되긔"></textarea>
+      <div class="row"><button id="bImport">이 코드로 불러오기</button></div>
+      <div class="row" id="importConfirm" hidden><button class="hi" id="bImport2">지금 기록 덮어쓰고 불러오기</button><button id="bImport3">취소</button></div>
+      <div class="sub" id="saveMsg"></div>
+    </div>
+    <div class="panel set" style="margin-top:10px">
+      <h3>기록</h3>
+      <div class="row"><button id="bReset">처음부터 다시 하기</button></div>
+      <div class="row" id="resetConfirm" hidden><button class="hi" id="bReset2">진짜 다 지우긔</button><button id="bReset3">취소</button></div>
+    </div>
+  </section>
+</div>
+
+<nav class="nav"><div class="in">
+  <button data-v="vHome" class="on">사육장</button>
+  <button data-v="vRoom">내 방</button>
+  <button data-v="vShop">샵</button>
+  <button data-v="vJob">활동</button>
+  <button data-v="vDex">도감</button>
+</div></nav>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div id="xl" hidden>
+  <div class="xl-title"><span class="xl-save">자동 저장 <i></i></span><b id="xlFile">2026_4분기_매출분석_최종_진짜최종.xlsx</b><span class="xl-user">사용자</span></div>
+  <div class="xl-tabs"><span>파일</span><span class="on">홈</span><span>삽입</span><span>그리기</span><span>페이지 레이아웃</span><span>수식</span><span>데이터</span><span>검토</span><span>보기</span></div>
+  <div class="xl-ribbon"><div><b>붙여넣기</b><small>클립보드</small></div><div><b>맑은 고딕 · 11</b><small>글꼴</small></div><div><b>≡ ≡ ≡</b><small>맞춤</small></div><div><b>일반 · % ,</b><small>표시 형식</small></div><div><b>조건부 서식</b><small>스타일</small></div><div><b>Σ 정렬 찾기</b><small>편집</small></div></div>
+  <div class="xl-fx"><span id="xlRef">B2</span><span class="fx">fx</span><span id="xlFormula"></span></div>
+  <div class="xl-grid"><table id="xlTable"></table></div>
+  <div class="xl-sheets"><span class="on">매출현황</span><span>거래처</span><span id="xlBack">Sheet3</span><span>+</span></div>
+  <div class="xl-status"><span id="xlMsg">준비</span><span id="xlSum"></span></div>
+</div>
+
