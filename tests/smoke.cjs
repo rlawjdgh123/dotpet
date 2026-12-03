@@ -19,7 +19,8 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(await E('S.pets.length') === 1, '첫 친구 입양'); ok(await E('S.encs[0].decor.length') > 0, '기본 꾸미기');
     await E('S.coins = 99999; S.stam = {v:300, t:Date.now()}; ["cgd", "jelly", "cricket", "fruit", "seed", "veg", "calc"].forEach(k => S.inv[k] = 999); save()');
     console.log('2. 알바'); await E(`show('vJob'); renderAll()`);
-    for (const id of ['bJob2', 'bJob3', 'bJob']){ await pg.click('#' + id); await pg.waitForTimeout(500); await E(`(() => { if (CJ) CJ.t = .05; if (AJ) AJ.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }
+    // 동네 지도에서 건물을 누르고 '알바'를 고르긔 (공방=청소, 물방울=뜰채, 파충류점=상담)
+    for (const pl of ['work', 'aq0', 'pet1']){ await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(200); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(200); await pg.click('[data-po="1"]'); await pg.waitForTimeout(500); await E(`(() => { if (CJ) CJ.t = .05; if (AJ) AJ.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }
     ok(await E('(S.job2 && S.job2.n) >= 1 && (S.job3 && S.job3.n) >= 1'), '청소·수족관 알바 완료');
     console.log('3. 곤충 배틀');
     await E(`(() => { const p = newPet('kabuto'); p.stage = 2; p.health = 100; p.sick = false; p.molt = null; p.fast = 0; S.pets.push(p); S.encs.push({id:'eb', type:'bin', eq:{}, sub:null, decor:[], pid:p.id}); window.__bp = p; openArena(p); })()`); await pg.waitForTimeout(400);
@@ -29,13 +30,21 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(await E('BAT && BAT.over'), '배틀이 끝까지 진행'); await E('closeModal(); BAT = null');
     console.log('4. 인연');
     await E(`S.speed = 1; S.gh = 24 * 2 + 10; shopRelation('pet0').xp = 50; renderAll(); enterStore('pet0')`); await pg.waitForTimeout(300);
-    await pg.click('#storeRelation .vn-choices button:has-text("오늘의 안부")'); await pg.waitForTimeout(200);
-    await pg.click('#storeRelation .vn-choices button:has-text("약속 잡기")'); await pg.click('[data-ds="0"]'); await pg.waitForTimeout(200);
+    await pg.click('.phero'); await pg.waitForTimeout(200);
+    await pg.click('#pRel .vn-choices button:has-text("오늘의 안부")'); await pg.waitForTimeout(200);
+    await pg.click('#pRel .vn-choices button:has-text("약속 잡기")'); await pg.click('[data-ds="0"]'); await pg.waitForTimeout(200);
     await E(`(() => { const d = S.vn.dates[0], T = (d.day - 1) * 24 + d.h + .5; while (S.gh < T){ advance(Math.min(6, T - S.gh)); S.pets.forEach(p => careOne(p, 80)); } renderAll(); })()`); await pg.waitForTimeout(300);
     const bar = await pg.$('#vnBar button'); ok(!!bar, '약속 알림'); if (bar){ await bar.click(); await pg.click('[data-dc="0"]'); await pg.waitForTimeout(200); await E('closeModal()'); }
     ok(await E('S.vn.dates.length === 0 && shopRelation("pet0").xp > 50'), '약속 완료');
     await E(`closeModal(); enterStore('pet2')`); await pg.waitForTimeout(200); await pg.click('#shopSeg button[data-s="farm"]'); await pg.waitForTimeout(200);
     ok(await pg.$('#shopG button.hi'), '먹이 농장 탭 (곤충·등각류·소동물 가게)');
+    console.log('4-1. 입고 · 자격증');
+    await E(`closeModal(); S.coins = 99999; S.encs.push({id:'ex1', type:'glass', eq:{}, sub:null, decor:[], pid:null}, {id:'ex2', type:'glass', eq:{}, sub:null, decor:[], pid:null}); enterStore('pet0'); shopSeg = 'pet'; renderShop()`); await pg.waitForTimeout(200);
+    const nCards = await pg.$$eval('#shopG .card', x => x.length); ok(nCards >= 4 && nCards <= 7, `가게 입고 종 수 제한 (${nCards}종)`);
+    ok(await E(`petStock(0).every(sp => !speciesLocked(sp))`), '자격증 없는 희귀종은 입고 안 됨');
+    ok(await E(`(() => { const sp = petStock(0).find(x => stockLeft('pet0', x) > 0); const b = stockLeft('pet0', sp); adopt(sp.id, sp.price, null, 0); return stockLeft('pet0', sp) === b - 1; })()`), '입양하면 남은 마리 수가 줄어듦');
+    await E(`S.stat.adult_liz = 3; S.stat.lay_liz = 1; show('vTown'); enterStore('pet0'); shopSeg = 'pet'; renderShop()`); await pg.waitForTimeout(200);
+    await pg.click('[data-lic="liz"]'); await pg.waitForTimeout(200); ok(await E(`hasLic('liz') && !speciesLocked(SP.find(sp => sp.g === 'liz' && sp.rar === 3))`), '자격증을 따면 희귀 도마뱀 해금');
     console.log('5. 어항 · 방');
     await E(`(() => { const A = aqInit(); const t = newTank('t60'); t.eq = {hang:1, heater:1}; t.sub = 'sand'; t.cycled = 1; t.fish = [{id:'f1', sp:'neon', morph:0, n:8, hp:90, hun:60, mood:80}]; A.tanks.push(t); A.cur = A.tanks.length - 1; show('vAqua'); renderAll(); })()`); await pg.waitForTimeout(400);
     ok(await pg.$('#aqContest details'), '레이아웃 콘테스트'); await E(`show('vRoom'); renderAll()`); await pg.waitForTimeout(400); ok(await pg.$('#roomCv'), '내 방');

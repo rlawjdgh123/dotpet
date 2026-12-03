@@ -300,6 +300,7 @@ function hourTick(p){
 }
 function lay(p){
   const sp = SPI[p.sp], g = p.gravid; p.gravid = null; p.breedCD = 72;
+  bump('lay_' + sp.g);
   let kind = 'egg', n = 2, t = 60, label = '알';
   if (sp.clutch){ n = sp.clutch[0] + Math.floor(rnd() * (sp.clutch[1] - sp.clutch[0] + 1)); t = sp.g === 'turt' ? 80 : 60; if (sp.live){ kind = 'live'; t = 6; label = '새끼'; } }
   else if (sp.g === 'liz'){ if (sp.id === 'bts'){ kind = 'live'; n = 2 + Math.floor(rnd() * 3); t = 6; label = '새끼'; } else { n = sp.id === 'beardie' ? 4 + Math.floor(rnd() * 3) : 2; t = 60; } }
@@ -419,6 +420,7 @@ function givePrice(p){ const sp = SPI[p.sp]; const bzv = BSIZE[p.sp] && p.stage 
 function vetCost(sp){ return Math.round((30 + sp.rar * 15) * (S.room && typeof roomSetOn === 'function' && roomSetOn('lab') ? .7 : 1)); }
 function growMsg(p){
   const sp = SPI[p.sp];
+  if (p.stage === 2) bump(['snake', 'turt'].includes(sp.g) ? 'adult_snaketurt' : 'adult_' + sp.g);
   diaryAdd(p, `${stageName(sp, p.stage)}(으)로 자랐긔! (체중 약 ${fmtW(wtOf(p))})`);
   if (sp.beetle){ if (p.stage === 1){ beetleR(p); say('번데기가 됐긔! 이 기간엔 먹지도 움직이지도 않긔. 애벌레 때 먹은 매트로 크기가 정해졌긔', p); return; }
     const mm = beetleMM(p); if (mm){ S.bigRec ||= {}; const rec = !S.bigRec[sp.id] || mm > S.bigRec[sp.id]; if (rec) S.bigRec[sp.id] = mm; diaryAdd(p, `성충 체장 ${mm}mm${rec ? ' · 우리 집 최대 기록!' : ''}`); say(`성충이 됐긔!! 체장 ${mm}mm${rec ? ' — 우리 집 최대 기록이긔!' : ''} 이제 곤충젤리를 먹긔`, p); return; }

@@ -1,3 +1,7 @@
+/* 친밀도는 천천히 오르긔: 모든 상승에 VN_GAIN을 곱하긔 (깎이는 건 그대로) */
+const VN_GAIN = .3;
+let vnLast = 0;
+function vnGain(rel, n){ const g = n > 0 ? Math.max(1, Math.round(n * VN_GAIN)) : n; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + g)); vnLast = g; return g; }
 /* ================= 인연 2.0 — 엔진 ================= */
 function gameCal(day){ const d0 = (day == null ? dayOf() : day) - 1; return {y:Math.floor(d0 / 112), s:Math.floor((d0 % 112) / 28), d:d0 % 28 + 1, w:d0 % 7}; }
 function calTxt(day){ const c = gameCal(day); return `${SEASONS[c.s]} ${c.d}일 (${WEEK[c.w]})`; }
@@ -36,7 +40,7 @@ function vnCard(el, key, intro){
   el.append(card); card.querySelector('b').textContent = N.name; card.querySelector('.vn-name span').textContent = '♥ ' + rel.xp + '/' + VN_MAX + ' · ' + vnTier(rel.xp); card.querySelector('.vn-st').textContent = st.txt;
   const line = card.querySelector('.vn-line'), choices = card.querySelector('.vn-choices');
   const button = (label, fn, dis) => { const b = document.createElement('button'); b.textContent = label; if (dis) b.disabled = true; else b.onclick = fn; choices.append(b); return b; };
-  const finish = (words, gain = 10) => { rel.lastLine = words; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + gain)); save(); renderAll(); if (storeKey) renderShop(); };
+  const finish = (words, gain = 10) => { rel.lastLine = words; vnGain(rel, gain); save(); renderAll(); if (storeKey) renderShop(); };
   line.textContent = st.in || st.after ? (rel.lastLine || intro || N.talk.a[0]) : `(${N.name}은(는) 지금 자리에 없긔) ${rel.lastLine ? '· 마지막으로 들은 말: "' + rel.lastLine + '"' : ''}`;
   const here = st.in || st.after;
   // 이야기(챕터)
@@ -61,7 +65,7 @@ function vnScene(key, i){ const N = NPC[key], c = vnCh(key)[i], rel = vnRel(key)
   modal(`<h2>${i + 1}장 · ${c.t}</h2>${vnPic(key)}<p>${c.line}</p><div class="all">${c.opts.map((o, k) => `<button data-vo="${k}">${o}</button>`).join('')}</div><button id="mClose">다음에</button>`);
   document.querySelectorAll('[data-vo]').forEach(b => b.onclick = () => { if (rel.after[i]) return; const k = +b.dataset.vo; rel.after[i] = {day:today, choice:k}; rel.afterDay = today; if (!i && key !== 'rival') rel.afterHours = rel.after[0];
     rel.rt = rel.rt || [0, 0, 0]; rel.rt[k]++; const gift = [0, 60, 120, 300][i] || (i >= 4 ? 80 : 0); if (gift){ addCoins(gift, 'exhibit'); S.rep ||= {xp:0}; S.rep.xp += 5; }
-    rel.lastLine = c.reps[k]; rel.xp = Math.min(VN_MAX, rel.xp + 12); vnMem(rel, `${i + 1}장 ${c.t}`, c.opts[k], c.reps[k]);
+    rel.lastLine = c.reps[k]; vnGain(rel, 12); vnMem(rel, `${i + 1}장 ${c.t}`, c.opts[k], c.reps[k]);
     const last = i === vnCh(key).length - 1;
     if (last){ rel.ending = today; addCoins(500, 'exhibit'); S.rep.xp += 50; }
     save(); closeModal();
@@ -76,7 +80,7 @@ function vnGift(key){ const N = NPC[key], V = vnState(), rel = vnRel(key), today
     const r = N.love.includes(k) ? 'love' : N.like.includes(k) ? 'like' : N.hate.includes(k) ? 'hate' : 'meh'; (V.known[key] ||= {})[k] = r;
     let gain = {love:15, like:8, meh:3, hate:-5}[r], words = pick(N.gift[r]);
     if (bday && !V.bday[bk]){ V.bday[bk] = 1; gain = Math.max(gain, 0) * 2 + 10; words = N.bdayLine; vnMem(rel, '생일', G.n, N.bdayLine); }
-    rel.lastLine = words; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + gain)); save(); closeModal();
+    rel.lastLine = words; vnGain(rel, gain); save(); closeModal();
     modal(`<h2>${G.n}</h2>${vnPic(key)}<p><b>${N.name}</b> ${words}</p><p class="sub">친밀도 ${gain >= 0 ? '+' : ''}${gain}</p><button id="mClose">닫기</button>`); renderTop(); if (storeKey) renderShop(); }); }
 /* 약속 */
 function vnSlots(key){ const N = NPC[key], out = [], d0 = dayOf();
@@ -88,8 +92,8 @@ function vnDatePick(key){ const N = NPC[key], V = vnState(), sl = vnSlots(key);
     rel.lastLine = `그럼 ${calTxt(s.day)} ${s.h}시에 ${N.dates[s.place][0]}에서 봐요. 늦으면 안 돼요.`; save(); closeModal(); toast('약속을 잡았긔!'); renderAll(); if (storeKey) renderShop(); }); }
 function vnDateScene(d){ const N = NPC[d.key], D = N.dates[d.place], rel = vnRel(d.key), V = vnState();
   modal(`<h2>📅 ${N.name} · ${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[1]}</p><div class="all">${D[2].map((o, k) => `<button data-dc="${k}">${o}</button>`).join('')}</div>`);
-  document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { if (!V.dates.includes(d)) return; const k = +b.dataset.dc; V.dates = V.dates.filter(x => x !== d); rel.xp = Math.min(VN_MAX, rel.xp + 14); rel.lastLine = D[3][k]; rel.dates = (rel.dates || 0) + 1; vnMem(rel, '약속 · ' + D[0], D[2][k], D[3][k]);
-    save(); closeModal(); modal(`<h2>${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[3][k]}</p><p class="sub">친밀도 +14</p><button id="mClose">닫기</button>`); renderAll(); }); }
+  document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { if (!V.dates.includes(d)) return; const k = +b.dataset.dc; V.dates = V.dates.filter(x => x !== d); vnGain(rel, 14); rel.lastLine = D[3][k]; rel.dates = (rel.dates || 0) + 1; vnMem(rel, '약속 · ' + D[0], D[2][k], D[3][k]);
+    save(); closeModal(); modal(`<h2>${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[3][k]}</p><p class="sub">친밀도 +${vnLast}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 /* 매 게임 시간 */
 function vnHour(H){ if (!S.started) return; const V = vnState(), h = H % 24, day = Math.floor(H / 24) + 1; roomDaily(H);
   V.dates.slice().forEach(d => { const abs = (d.day - 1) * 24 + d.h;
@@ -130,22 +134,22 @@ function vnFest(fi, fk){ const F = FESTS[fi], V = vnState(), ks = VN_KEYS.filter
   modal(`<h2>🎆 ${F.n}</h2><p>${F.line}</p>${ks.length ? `<div class="all">${ks.map(k => `<button data-fs="${k}">${NPC[k].name}와 가기 (♥${vnRel(k).xp})</button>`).join('')}</div>` : '<p class="sub">같이 갈 만큼 친한 사람이 아직 없긔 (친밀도 30 이상)</p>'}<button data-fs="">혼자 구경하기</button><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { if (V.fest[fk]) return; V.fest[fk] = 1; const k = b.dataset.fs; closeModal();
     if (!k){ addLog(`${F.n}을(를) 혼자 구경했긔`); S.rep ||= {xp:0}; S.rep.xp += 3; save(); renderAll(); return; }
-    const rel = vnRel(k), w = F.say[k]; rel.xp = Math.min(VN_MAX, rel.xp + 15); rel.lastLine = w; vnMem(rel, F.n, '같이 가기', w); save();
-    modal(`<h2>${F.n} · ${NPC[k].name}</h2>${vnPic(k)}<p><b>${NPC[k].name}</b> ${w}</p><p class="sub">친밀도 +15</p><button id="mClose">닫기</button>`); renderAll(); }); }
+    const rel = vnRel(k), w = F.say[k]; vnGain(rel, 15); rel.lastLine = w; vnMem(rel, F.n, '같이 가기', w); save();
+    modal(`<h2>${F.n} · ${NPC[k].name}</h2>${vnPic(k)}<p><b>${NPC[k].name}</b> ${w}</p><p class="sub">친밀도 +${vnLast}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function vnEncScene(p){ const N = NPC[p.key], E = N.enc[p.kind], rel = vnRel(p.key), V = vnState();
   modal(`<h2>✨ 우연한 만남</h2>${vnPic(p.key)}<p>${E[0]}</p><div class="all">${E[1].map((o, k) => `<button data-ec="${k}">${o}</button>`).join('')}</div>`);
-  document.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.ec; V.pend = V.pend.filter(x => x !== p); rel.xp = Math.min(VN_MAX, rel.xp + 7); rel.lastLine = E[2][k]; vnMem(rel, '우연한 만남', E[1][k], E[2][k]); save(); closeModal();
-    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${E[2][k]}</p><p class="sub">친밀도 +7</p><button id="mClose">닫기</button>`); renderAll(); }); }
+  document.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.ec; V.pend = V.pend.filter(x => x !== p); vnGain(rel, 7); rel.lastLine = E[2][k]; vnMem(rel, '우연한 만남', E[1][k], E[2][k]); save(); closeModal();
+    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${E[2][k]}</p><p class="sub">친밀도 +${vnLast}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function vnGroup(p, g){ const V = vnState();
   modal(`<h2>👥 ${g.t}</h2><div class="vn-duo">${g.who.map(k => vnPic(k)).join('')}</div><p>${g.line}</p><div class="all">${g.o.map((o, k) => `<button data-gc="${k}">${o[0]}</button>`).join('')}</div>`);
-  document.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (V.grp[g.id]) return; const k = +b.dataset.gc; V.grp[g.id] = 1; V.pend = V.pend.filter(x => x !== p); g.who.forEach(w => { const r = vnRel(w); r.xp = Math.min(VN_MAX, r.xp + 10); vnMem(r, g.t, g.o[k][0], g.o[k][1]); });
+  document.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (V.grp[g.id]) return; const k = +b.dataset.gc; V.grp[g.id] = 1; V.pend = V.pend.filter(x => x !== p); g.who.forEach(w => { const r = vnRel(w); vnGain(r, 10); vnMem(r, g.t, g.o[k][0], g.o[k][1]); });
     save(); closeModal(); modal(`<h2>${g.t}</h2><p>${g.o[k][1]}</p><p class="sub">${g.who.map(w => NPC[w].name).join(', ')} 친밀도 +10</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function vnCrisis(p){ const N = NPC[p.key], C = N.crisis, V = vnState(), rel = vnRel(p.key);
   modal(`<h2>🚨 ${N.name}의 위기</h2>${vnPic(p.key)}<p>${C[0]}</p><div class="all">${C[1].map((o, k) => `<button data-cc="${k}" ${o[1] > 0 ? (S.coins < o[1] ? 'disabled' : '') : (stam().v < -o[1] ? 'disabled' : '')}>${o[0]}</button>`).join('')}</div><p class="sub">도와주면 보상: ${C[2]}</p><button id="mClose">나중에</button>`);
   document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const o = C[1][+b.dataset.cc];
     if (o[1] > 0){ if (S.coins < o[1]) return; spendCoins(o[1], 'gift'); } else { const s = stam(); if (s.v < -o[1]) return; s.v += o[1]; }
-    V.pend = V.pend.filter(x => x !== p); V.crisis[p.key] = 1; rel.perk = 1; rel.xp = Math.min(VN_MAX, rel.xp + 20); rel.lastLine = o[2]; vnMem(rel, '위기', o[0], o[2]); save(); closeModal();
-    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${o[2]}</p><p class="sub">친밀도 +20 · ${C[2]}</p><button id="mClose">닫기</button>`); renderAll(); }); }
+    V.pend = V.pend.filter(x => x !== p); V.crisis[p.key] = 1; rel.perk = 1; vnGain(rel, 20); rel.lastLine = o[2]; vnMem(rel, '위기', o[0], o[2]); save(); closeModal();
+    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${o[2]}</p><p class="sub">친밀도 +${vnLast} · ${C[2]}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 /* 인연 수첩 */
 function vnNotebook(){ const V = vnState(), c = gameCal(), today = dayOf();
   const up = []; for (let d = today; d < today + 28; d++){ const g = gameCal(d); FESTS.forEach(f => { if (f.s === g.s && f.d === g.d) up.push(`${calTxt(d)} · 🎆 ${f.n}`); }); VN_KEYS.forEach(k => { const N = NPC[k]; if (vnRel(k).xp >= 20 && N.bday[0] === g.s && N.bday[1] === g.d) up.push(`${calTxt(d)} · 🎂 ${N.name} 생일`); }); }

@@ -9,7 +9,13 @@
 - 그림(`*.jpg`)은 루트에 두고 코드에서 파일 이름으로 바로 부른다.
 
 ## 파일 지도 (src/js)
-00 core · 01 color · 02 pixel-buffer · 03 foods(먹이·벌레 애벌레) · 04 species(생물 데이터) · 05 sprites · 06 backgrounds · 07 state-save(저장·불러오기·SAVE_VER) · 08 actions(돌봄 행동) · 09 decor(비바리움 소품) · 10 room(내 방·가구·세트) · 11 scene-fx · 12 motions · 13 render · 14 zones(사육장↔어항) · 15 vn-data(인연 대사·이야기 데이터) · 16 vn-engine(인연 시스템) · 17 smallpets-shops-trips(소동물·상점·상점 이야기) · 18 jobs(알바) · 19 insect-battle(곤충 배틀·리그·라이벌) · 20 excel-mode · 21 bond-diary · 22 collecting(채집·원정) · 23 aquarium · 24 aquarium-fish2 · 25 aquarium-decor-events · 26 cloud-save(Supabase 계정 저장)
+00 core · 01 color · 02 pixel-buffer · 03 foods(먹이·벌레 애벌레) · 04 species(생물 데이터) · 05 sprites · 06 backgrounds · 07 state-save(저장·불러오기·SAVE_VER) · 08 actions(돌봄 행동) · 09 decor(비바리움 소품) · 10 room(내 방·가구·세트) · 11 scene-fx · 12 motions · 13 render · 14 zones(사육장↔어항) · 15 vn-data(인연 대사·이야기 데이터) · 16 vn-engine(인연 시스템) · 17 smallpets-shops-trips(소동물·상점·상점 이야기) · 18 jobs(알바) · 19 insect-battle(곤충 배틀·리그·라이벌) · 20 excel-mode · 21 bond-diary · 22 collecting(채집·원정) · 23 aquarium · 24 aquarium-fish2 · 25 aquarium-decor-events · 26 cloud-save(Supabase 계정 저장) · 27 ui-town(화면 구성: 집·동네 지도·도감 3탭, 가게 선택지, 알바 친밀도) · 99 end(전체 스크립트를 닫는 줄, 항상 마지막)
+
+## 정해진 운영 규칙
+- 실시간 운영형으로 간다(현실 1분 = 게임 1시간).
+- 가게 입고는 현실 시간 기준 6시간마다(한국 시간 0·6·12·18시) 바뀐다. 생물 가게 6종, 물고기 가게 7종. 종마다 흔함 3·보통 2·희귀 이상 1마리.
+- 희귀(rar 3) 종은 분류별 사육 자격증, 전설(rar 4)은 마스터 브리더 자격증이 있어야 입고된다(`LICENSES`, 14번 파일).
+- 인연 친밀도 상승은 `vnGain()`으로만 올린다(`VN_GAIN` = 0.3배).
 
 ## 저장 데이터
 - 저장 키 `dotpet-v1`. 구조를 바꾸면 `07-state-save.js`의 `SAVE_VER`를 올리고 `MIGRATIONS`에 변환 함수를 넣는다. 예전 기록이 깨지면 안 된다.

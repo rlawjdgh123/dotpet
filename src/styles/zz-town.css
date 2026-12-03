@@ -1,4 +1,4 @@
-/* UI 시제품 2차 (ui-proto 브랜치 전용) */
+/* 화면 구성: 집 · 동네 · 도감 */
 body.proto .top h1,body.proto .top-care,body.proto #zoneBar{display:none!important}
 body.proto .top .chips{width:100%;justify-content:space-between}
 body.proto .pbtn{display:inline-flex;align-items:center;gap:4px;min-height:34px}

@@ -51,7 +51,7 @@ function aqContestRender(){ const el = $('aqContest'); const A = aqInit(), tk = 
     const rivals = [['수초 동호회 회장', 62 + seed(1) * 30], ['강변 단골 할아버지', 50 + seed(2) * 30], ['초보 아쿠아리스트', 35 + seed(3) * 30]], me = Math.round(sc), all = [...rivals.map(r => [r[0], Math.round(r[1])]), ['나', me]].sort((a, b) => b[1] - a[1]), rank = all.findIndex(r => r[0] === '나') + 1;
     const prize = [400, 200, 100, 30][rank - 1]; A.contest = {wk, rank, tank:tk.name}; addCoins(prize, 'aq_sale'); S.rep ||= {xp:0}; S.rep.xp += [20, 10, 5, 2][rank - 1];
     const dl = rank === 1 ? '다온: "이 어항 엽서로 그려도 돼요? 진짜 1등이에요!" 민재: "…말이 필요 없네요."' : rank === 2 ? '다온: "조금만 더 다듬으면 1등이었어요!" 민재: "테마를 잘 읽었어요."' : rank === 3 ? '다온: "물고기들 표정이 좋아요." 민재: "다음 주가 기대되네요."' : '다온: "출품한 것만으로도 멋져요!" 민재: "처음은 다 그래요. 같이 다듬어요."';
-    ['aq0', 'aq1'].forEach(k => { const r = vnRel(k); r.xp = Math.min(VN_MAX, r.xp + (rank === 1 ? 8 : 4)); });
+    ['aq0', 'aq1'].forEach(k => { const r = vnRel(k); vnGain(r, (rank === 1 ? 8 : 4)); });
     aqLog(`레이아웃 콘테스트 「${T.n}」 ${rank}위 · ${prize}코인`); save();
     modal(`<h2>🏆 콘테스트 결과 · ${T.n}</h2>${all.map((r, i) => `<div class="sub">${i + 1}위 · ${r[0]} ${r[1]}점</div>`).join('')}<p>${dl}</p><p class="sub">상금 ${prize}코인 · 다온·민재 친밀도 +${rank === 1 ? 8 : 4}</p><button id="mClose">닫기</button>`); renderAll(); };
 }

@@ -1,4 +1,4 @@
-/* ===== UI 시제품 2차 (ui-proto 브랜치 전용): 집(방 → 사육장) · 동네 지도(가게·알바·의뢰) · 도감 ===== */
+/* ===== 화면 구성: 집(방 → 사육장) · 동네 지도(가게·알바·의뢰) · 도감 ===== */
 (function uiProto(){
   document.body.classList.add('proto');
   const P = {
@@ -154,6 +154,10 @@
   };
   const oRA = renderAll;
   renderAll = function(){ oRA(); if (!$('vRoom').hidden) paintShelf(); };
+
+  /* 알바를 마치면 그 가게 사장님 친밀도가 조금 오르긔 */
+  const jobRel = (f, key) => function(){ const c0 = S.coins, r = f.apply(this, arguments); if (S.coins > c0){ const g = vnGain(shopRelation(key), 6); if (NPC[key]) addLog(`${NPC[key].name} 친밀도 +${g} (같이 일함)`); save(); } return r; };
+  endJob = jobRel(endJob, 'pet1'); endAqJob = jobRel(endAqJob, 'aq0'); endJob2 = jobRel(endJob2, 'work');
 
   show('vRoom'); renderAll();
 })();
