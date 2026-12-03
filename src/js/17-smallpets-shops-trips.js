@@ -411,7 +411,7 @@ function show(v){
 }
 document.querySelectorAll('.nav button').forEach(b => b.onclick = () => b.dataset.v==='vShop' ? shopDirectory() : show(b.dataset.v));
 function renderSet(){ const bd = S.bak ? Math.floor((Date.now() - S.bak) / 864e5) : null; $('bakInfo').innerHTML = bd == null ? '<span style="color:var(--warn)">아직 백업한 적이 없긔</span>' : `마지막 백업: ${bd ? bd + '일 전' : '오늘'}`;
-  $('speed').innerHTML = [[1, '보통 (1분=1시간)'], [4, '빠르게 ×4'], [12, '폭주 ×12']].map(([v, n]) => `<button data-s="${v}" class="${S.speed === v ? 'sel' : ''}">${n}</button>`).join('');
+  $('speed').innerHTML = [[1, '보통 (1분=1시간)'], [2, '×2'], [3, '×3'], [5, '×5']].map(([v, n]) => `<button data-s="${v}" class="${S.speed === v ? 'sel' : ''}">${n}</button>`).join('');
   $('speed').querySelectorAll('button').forEach(b => b.onclick = () => { S.speed = +b.dataset.s; save(); renderSet(); });
 }
 function enc64(o){ return 'DOT1:' + btoa(unescape(encodeURIComponent(serializeSave(o)))); }
