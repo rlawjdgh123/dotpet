@@ -161,7 +161,7 @@ function makeFish(f, c, s, fr){
   const base = c.base, fin = c.fin || shade(base, -.1), fin2 = c.fin2 || shade(fin, -.25);
   if (d.k === 'shrimp'){
     const L = S(d.big ? 9 : 6.5), hh = S(d.big ? 2.6 : 2.2);
-    for (let i = 0; i <= 10; i++){ const u = i / 10, x = cx + L / 2 - u * L, y = cy - Math.sin(u * Math.PI) * hh * .8; b.ell(x, y, hh * (1 - u * .5), hh * (1 - u * .4), c.clear ? mix(base, '#E8E4DC', .4) : base, 1); }
+    for (let i = 0; i <= 10; i++){ const u = i / 10, x = cx + L / 2 - u * L, y = cy - Math.sin(u * Math.PI) * hh * .8; inkPart(b,'segment',x, y, hh * (1 - u * .5), hh * (1 - u * .4), c.clear ? mix(base, '#E8E4DC', .4) : base, 1); }
     b.line(cx - L / 2 - 1, cy - 1, cx - L / 2 - S(2), cy + 1, shade(base, -.2), 3, 1); b.line(cx - L / 2 - S(2), cy + 1, cx - L / 2 - S(1), cy + 2, shade(base, -.2), 3, 1);
     b.line(cx + L / 2, cy - 1, cx + L / 2 + S(4), cy - S(3), shade(base, .2), 9, 1); b.line(cx + L / 2, cy, cx + L / 2 + S(4.5), cy - S(1), shade(base, .2), 9, 1);
     for (let k = 0; k < 5; k++) b.line(cx + L / 2 - 1 - k * L / 6, cy + hh * .6, cx + L / 2 - 1 - k * L / 6 + (fr % 2 ? 1 : 0), cy + hh * .6 + S(1.6), shade(base, -.15), 4, 1);
@@ -170,7 +170,7 @@ function makeFish(f, c, s, fr){
     b.outline(OUT); return b;
   }
   if (d.k === 'snail'){
-    b.ell(cx - S(1), cy, S(5), S(4.5), base, 1); b.recolor((x, y, col, t) => t === 1 && Math.floor((x + y) / Math.max(1, S(1.3))) % 2 === 0 ? c.lines : null);
+    inkPart(b,'spiral',cx - S(1), cy, S(5), S(4.5), base, 1); b.recolor((x, y, col, t) => t === 1 && Math.floor((x + y) / Math.max(1, S(1.3))) % 2 === 0 ? c.lines : null);
     b.ell(cx + S(4), cy + S(3), S(4), S(1.5), '#5A5048', 2); b.set(cx + S(7), cy + S(2), '#120E0A', 5);
     b.outline(OUT); return b;
   }
@@ -179,7 +179,7 @@ function makeFish(f, c, s, fr){
   let bl = S(shape[0]) * (d.long ? 1.15 : 1) * (d.small ? .7 : 1), bh = S(shape[1]) * (d.deep ? 1.25 : 1) * (d.tall ? 1.2 : 1) * (d.small ? .8 : 1);
   // 꼬리
   const tx = cx - bl, tail = d.tail || (d.k === 'veil' ? 'veil' : d.k === 'gold' ? 'double' : d.k === 'disc' || d.k === 'puffer' || d.k === 'pleco' ? 'round' : d.tailFan ? 'fan' : 'fork');
-  if (tail === 'fan' || tail === 'veil'){ const tl = S(tail === 'veil' ? (c.short ? 4 : 9) : 6.5), th = S(tail === 'veil' ? (c.short ? 4 : 8) : 5.5); for (let i = 0; i <= 8; i++){ const u = i / 8; b.line(tx + 1, cy, tx - tl, cy - th + u * th * 2 + sw, u < .2 || u > .8 ? fin2 : fin, 3, 1.6); } b.ell(tx - tl * .55, cy + sw * .5, tl * .5, th * .85, fin, 3); }
+  if (tail === 'fan' || tail === 'veil'){ const tl = S(tail === 'veil' ? (c.short ? 4 : 9) : 6.5), th = S(tail === 'veil' ? (c.short ? 4 : 8) : 5.5); for (let i = 0; i <= 8; i++){ const u = i / 8; b.line(tx + 1, cy, tx - tl, cy - th + u * th * 2 + sw, u < .2 || u > .8 ? fin2 : fin, 3, 1.6); } inkPart(b,'foldedLeaf',tx - tl * .55, cy + sw * .5, tl * .5, th * .85, fin, 3); }
   else if (tail === 'double'){ [-1, 1].forEach(k => { for (let i = 0; i <= 5; i++) b.line(tx + 1, cy, tx - S(7), cy + k * S(1) + k * i * S(.9) + sw, fin, 3, 1.4); }); }
   else if (tail === 'round'){ b.ell(tx - S(1.8), cy + sw * .4, S(2.6), S(2.6) * (c.lyre ? 1.4 : 1), fin, 3); }
   else { b.line(tx + 1, cy, tx - S(3.5), cy - S(2.6) + sw, fin, 3, 1.6); b.line(tx + 1, cy, tx - S(3.5), cy + S(2.6) + sw, fin, 3, 1.6); }
@@ -190,7 +190,7 @@ function makeFish(f, c, s, fr){
   else if (d.k !== 'puffer'){ b.line(cx - bl * .1, cy - bh * .9, cx - bl * .45, cy - bh * 1.5, fin, 3, 1.2); b.line(cx - bl * .2, cy + bh * .9, cx - bl * .5, cy + bh * 1.4, fin, 3, 1.2); }
   if (d.k === 'gourami'){ b.line(cx + bl * .3, cy + bh * .7, cx - bl * .2, cy + bh * 2.6, shade(fin, .2), 3, 1); }
   // 몸
-  b.ell(cx, cy, bl, bh, base, 1);
+  inkPart(b,['pleco','cory','lung'].includes(d.k) ? 'bottomFish' : ['disc','gold','gourami','tall','puffer'].includes(d.k) ? 'deepFish' : 'fish',cx, cy, bl, bh, base, 1);
   if (d.k === 'live' && !d.tall) b.ell(cx + bl * .1, cy + bh * .2, bl * .8, bh * .9, base, 1);
   if (d.k === 'lung'){ b.ell(cx + bl * .7, cy, S(3.8), S(2.5), base, 2); b.ell(cx + S(3), cy + S(3), S(3), S(1.2), fin, 4); b.ell(cx - S(4), cy + S(3), S(2), S(1), fin, 4); }
   if (d.k === 'arow'){ b.ell(cx + bl * .8, cy - bh * .2, S(3), bh * .9, base, 2); b.line(cx + bl, cy - bh * .4, cx + bl + S(2), cy - bh * 1.1, shade(base, -.2), 6, 1); b.line(cx + bl + 1, cy - bh * .1, cx + bl + S(3), cy - bh * .2, shade(base, -.3), 6, 1); }
@@ -210,7 +210,7 @@ function makeFish(f, c, s, fr){
     if (c.koi && hash(Math.floor(x / 3), Math.floor(y / 3), 77) < .4) return c.koi;
     if (c.cap && nx > .5 && ny < -.1) return c.cap;
     if (c.wave && (Math.floor(x + Math.sin(y) * 2) % 3 === 0)) return c.wave;
-    if ((c.spots || c.dots) && hash(x, y, 31) < .18) return c.spots || c.dots;
+    if ((c.spots || c.dots) && hash(Math.floor(x/2), Math.floor(y/2), 31) < .19) return c.spots || c.dots;
     if (c.scale && (x + y) % 3 === 0) return shade(col, .2);
     if (c.mickey && nx < -.75 && Math.abs(ny) < .5) return '#1A1A20';
     if (c.spotb && nx > -.1 && nx < .15 && Math.abs(ny) < .25) return '#1A1A20';
