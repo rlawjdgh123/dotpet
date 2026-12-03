@@ -38,6 +38,10 @@ const NEW_ART = {"crested":{"srcs":{"normal":{"palette":[null,"#260819","#ffc17a
       const src = A.srcs[(PICK[id] || (() => 'normal'))(m)] || A.srcs.normal;
       const f = {palette:ROLE[id] ? roleMap(src, m.c, ROLE[id]) : i === 0 && id !== 'crested' ? src.palette : remap(src, m.c, keep)};
       if (m.c && m.c.base){ const b = m.c.base, l = m.c.light || shade(b, .3); f.rim = lum(b) < .25 ? mix(l, '#b0a49a', .45) : b; }
+      /* 외곽선은 몸 색을 어둡게 한 색으로(생물마다 다르게), 채도는 배경과 어울리게 살짝 낮추긔 */
+      const bc = (m.c && m.c.base) || '#6a4a3a';
+      f.outC = mix(shade(lum(bc) < .25 ? mix(bc, '#6a5a50', .5) : bc, -.62), '#2a1018', .35);
+      f.palette = f.palette.map(h => { if (!h) return h; if (lum(h) < .13) return f.outC; const [hh, ss, ll] = toHsl(h); return fromHsl(hh, ss * .86, ll); });
       Object.entries(src.acts).forEach(([act, ids]) => { f[act] = ids.map(k => src.frames[k]); });
       forms[m.n] = f;
     });
@@ -51,7 +55,7 @@ const _refSprite0 = referenceSprite;
 referenceSprite = function(sp, morph, stage, frame, pose, extra, fire){
   const b = _refSprite0(sp, morph, stage, frame, pose, extra, fire);
   const atlas = referencePets[sp.id]; if (!b || !atlas || !atlas.newArt) return b;
-  const form = atlas.forms[morph.n]; const rim = form && form.rim, W = b.w, H = b.h, OUTC = '#26081a';
+  const form = atlas.forms[morph.n]; const rim = form && form.rim, W = b.w, H = b.h, OUTC = (form && form.outC) || '#26081a';
   const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !!b.c[y * W + x];
   const lumH = h => { const [r, g, bl] = hex2rgb(h); return (Math.max(r, g, bl) + Math.min(r, g, bl)) / 510; };
   const edge = new Uint8Array(W * H);
@@ -62,5 +66,6 @@ referenceSprite = function(sp, morph, stage, frame, pose, extra, fire){
     if (!(edge[i - 1] || edge[i + 1] || (y > 0 && edge[i - W]) || (y < H - 1 && edge[i + W]))) continue;
     const v = lumH(b.c[i]); if (v > .12 && v < .4) b.c[i] = rim;
   }
-  b._cv = null; return b;
+  let x0 = W, x1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (b.c[y * W + x]){ if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  b.artW = x1 - x0 + 1; b._cv = null; return b;
 };
