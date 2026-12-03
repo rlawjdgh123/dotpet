@@ -84,15 +84,7 @@ function makeLiz(d, c, s, f, pose, extra = {}){
   // 배
   if (c.belly) b.recolor((x, y, col, t) => (t === 1 || t === 3) && y > by + bh * .38 ? c.belly : null);
   // 무늬
-  if (c.pat && c.pat !== 'none') b.recolor((x, y, col, t) => {
-    if (col === c.belly) return null;
-    if (c.pat==='tokay' || c.pat==='tokay2'){
-      if(t!==1 && t!==3)return null;
-      const row=Math.floor((y-by+16)/3);
-      return (x+48+row*3)%7<2 && (y-Math.floor(by)+15)%3===0 ? c.light : null;
-    }
-    return t===1 || t===3 || (t===2 && /retic|mossy|dalma|leo|spots|veins|tiger|fire/.test(c.pat)) ? patColor(c.pat,x,y,base,c,by,bh,s) : null;
-  });
+  if (c.pat && c.pat !== 'none') b.recolor((x, y, col, t) => (t === 1 || t === 3 || (t === 2 && /retic|mossy|dalma|leo|spots|tokay|veins|tiger|fire/.test(c.pat))) && col !== c.belly ? patColor(c.pat, x, y, base, c, by, bh, s) : null);
   // 다리 (가까운쪽)
   if (!d.nolegs){ limb(fxp, by + bh * .35, fxp + step, base); limb(bxp, by + bh * .35, bxp - step, base, true); }
   if (!d.nolegs && d.toe === 'pad'){ [fxp + step, bxp - step].forEach(x => b.rect(x - 1, Gy, 3, 1, shade(base, .18), 4)); }
@@ -667,10 +659,7 @@ function petSprite(p, f, pose, extra = {}){
     SCACHE.set(artKey,b); return b;
   }
   switch (d.k){
-    case 'liz':
-      b = makeLiz(dd,cc,sp.g === 'liz' ? s*.9 : s,f,pose,extra);
-      if (sp.g === 'liz') tidyScalePixels(b);
-      break;
+    case 'liz': b = makeLiz(dd, cc, s, f, pose, extra); break;
     case 'frog': b = makeFrog(dd, cc, s, f, pose, extra); break;
     case 'rod': b = makeRod(dd, cc, s, f, pose, extra); break;
     case 'hedge': b = makeHedge(cc, s, f, pose); break;
@@ -689,7 +678,7 @@ function petSprite(p, f, pose, extra = {}){
     case 'snake': b = makeSnake(dd, cc, s, f, pose); break;
     case 'turt': b = makeTurtle(dd, cc, s, f, pose); break;
   }
-  if (!extra.glow) { b.shade3d(); finishPetPixels(b); }
+  if (!extra.glow) { b.shade3d(); if (sp.g !== 'liz') finishPetPixels(b); }
   if (SCACHE.size > 600) SCACHE.clear();
   SCACHE.set(artKey, b); return b;
 }

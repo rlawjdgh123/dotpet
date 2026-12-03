@@ -48,17 +48,3 @@ function finishPetPixels(b) {
   });
   return b;
 }
-
-// Merge isolated speckles only inside a single anatomical region. Eye,
-// digit, contour and silhouette pixels never participate in the vote.
-function tidyScalePixels(b){
-  const source=b.c.slice(),width=b.w;
-  b.each((x,y,i,tag)=>{
-    if(tag!==1 && tag!==2 && tag!==3)return;
-    const near=[i-width,i-1,i+1,i+width];
-    if(near.some(j=>b.t[j]!==tag || source[j]===source[i]))return;
-    for(const j of near){
-      if(near.filter(n=>source[n]===source[j]).length>=3){b.c[i]=source[j];return;}
-    }
-  });
-}
