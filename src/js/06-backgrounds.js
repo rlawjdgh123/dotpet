@@ -65,24 +65,21 @@ function bg2(hab, sub, screen, extra=0){
   const key = [hab, sub, screen, extra].join('|'); if (BG[key]) return BG[key];
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96+extra; const g = cv.getContext('2d');
   g.fillStyle = hab === 'aqua' ? '#abcacb' : '#c2ceca'; g.fillRect(0,0,128,cv.height);
+  if(!screen){
+    const water=hab==='aqua';
+    g.fillStyle=water?'#aac5c4':'#b7c4bc';g.fillRect(0,Math.floor(cv.height*.58),128,cv.height);
+    g.fillStyle=water?'#98b7b8':'#aab9b0';g.fillRect(0,SUBY[hab]+extra-5,128,5);
+    g.fillStyle=water?'#b9d4d0':'#ced8cb';
+    for(let n=0;n<6;n++)g.fillRect(8+n*2,8+n*2,2,3);
+    g.fillRect(18,7,2,2);g.fillRect(20,9,2,2);
+  }
   if(screen && BGW[screen]) drawBackWall(g,screen,hab,extra);
   g.translate(0,extra);
   g.fillStyle = '#afbebb'; g.fillRect(0,SUBY[hab],128,96-SUBY[hab]);
   const y0 = SUBY[hab], S2 = SUBS[sub];
   if (!S2 && hab !== 'aqua'){ g.fillStyle = '#B8C8CC'; g.fillRect(0, y0, 128, 96 - y0); g.fillStyle = '#D8E6EA'; for (let x = 0; x < 128; x += 9) g.fillRect(x, y0 + 2, 5, 1); }
   else if (S2 && S2.col){
-    g.fillStyle = S2.col[0]; g.fillRect(0, y0, 128, 96 - y0);
-    for (let x = 0; x < 128; x++){ const off = Math.round(Math.sin(x * .27) * .8 + Math.sin(x * .09 + 1) * 1.2); if (off < 0){ g.fillStyle = S2.col[0]; g.fillRect(x, y0 + off, 1, -off); } g.fillStyle = shade(S2.col[0], .12); g.fillRect(x, y0 + Math.min(0, off), 1, 1); }
-    for (let i = 0; i < 500; i++){ const x = Math.floor(hash(i, 131) * 128), y = y0 + 1 + Math.floor(hash(i, 137) * (95 - y0)); g.fillStyle = shade(S2.col[0], (hash(i, 139) - .5) * .22); g.fillRect(x, y, 1, 1); }
-    if (sub === 'sand' || sub === 'soil' || sub === 'bio' || sub === 'fine') for (let i = 0; i < 14; i++){ const x = Math.floor(hash(i, 141) * 126), y = y0 + 2 + Math.floor(hash(i, 143) * (93 - y0)); g.fillStyle = shade(S2.col[1], -.25); g.fillRect(x, y + 1, 2, 1); g.fillStyle = S2.col[1]; g.fillRect(x, y, 2, 1); g.fillStyle = shade(S2.col[1], .3); g.fillRect(x, y, 1, 1); }
-    for (let y = y0; y < 96; y++){ g.fillStyle = `rgba(0,0,0,${(y - y0) / (96 - y0) * .14})`; g.fillRect(0, y, 128, 1); }
-    for (let i = 0; i < 220; i++){ const x = Math.floor(hash(i, 31) * 128), y = y0 + Math.floor(hash(i, 37) * (96 - y0)); g.fillStyle = S2.col[1];
-      if (sub === 'gravel'){ g.fillRect(x, y, 2, 2); if (i % 3 === 0){ g.fillStyle = '#B8B8C0'; g.fillRect(x, y, 1, 1); } }
-      else if (sub === 'litter'){ g.fillStyle = ['#8A4A1E', '#C88A3A', '#6A3A1A', '#B8682E'][i % 4]; g.fillRect(x, y, 3, 2); }
-      else if (sub === 'towel'){ if (i < 20){ g.fillStyle = '#E0E0DA'; g.fillRect(x, y0, 1, 96 - y0); } }
-      else if (sub === 'bio'){ g.fillStyle = i % 4 === 0 ? '#6EB850' : i % 4 === 1 ? '#5E8A36' : '#2E2016'; g.fillRect(x, y, i % 4 < 2 ? 2 : 1, 1); }
-      else g.fillRect(x, y, 1, 1); }
-    g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, y0, 128, 1);
+    drawBedding(g,sub,y0);
   }
   return (BG[key] = cv);
 }

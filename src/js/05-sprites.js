@@ -644,6 +644,7 @@ function fireCol(c, lv){
 /* 실제 몸길이 비율 보정 (사육장 60cm=128px 기준으로 너무 벗어난 종만) */
 const ZK = {frogeye:.82, dune:.85, viper:.9, pristurus:.82, satanic:.85, azureus:.7, bumble:.75, redeye:.82, tomato:.85, robo:.78, mantis:.85, stick:.85, stag:.88, redfoot:.85, veiled:1.2, ackie:1.1, beardie:1.1, bts:1.1, uro:1.08, iguana:1.15, tegu:1.08};
 function petSprite(p, f, pose, extra = {}){
+  if (pose === 'sleep') f = 0;
   const sp = SPI[p.sp], mo = sp.morphs[p.morph] || sp.morphs[0], c = mo.c, d = sp.spr;
   const s = (sp.g === 'iso' ? [.75, .9, 1][p.stage] : [.86, 1, 1.18][p.stage]) * (ZK[sp.id] || 1);
   const st = p.stage == null ? 2 : p.stage;
@@ -678,7 +679,6 @@ function petSprite(p, f, pose, extra = {}){
     case 'turt': b = makeTurtle(dd, cc, s, f, pose); break;
   }
   if (!extra.glow) { b.shade3d(); finishPetPixels(b); }
-  b = framePetPortrait(b, d.k);
   if (SCACHE.size > 600) SCACHE.clear();
   SCACHE.set(artKey, b); return b;
 }

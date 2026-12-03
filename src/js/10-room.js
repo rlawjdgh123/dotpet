@@ -77,13 +77,20 @@ function roomExtraComfort(){ let c = 0; if (!S.room) return 0; if (!isNight() &&
 const RWALK = new Map();
 function roomWalkers(){ return S.pets.filter(p => { const sp = SPI[p.sp]; if (!sp || sp.aq || sp.colony || boarded(p) || p.sick) return false; if (ROD[p.sp]) return (p.tame || 0) >= 4; return ['liz', 'turt'].includes(sp.g) && bondLv(p) >= 4; }).slice(0, 3); }
 function roomWalkDraw(g, list){ const ws = roomWalkers(); ws.forEach((p, i) => { let w = RWALK.get(p.id); if (!w){ w = {x:40 + i * 50, y:RFL + 30 + i * 12, tx:120, ty:RFL + 40, dir:1, nap:0}; RWALK.set(p.id, w); }
+    if (!awake(SPI[p.sp]) || p.fastK==='brum'){ list.push({y:w.y,walk:{p,w,pose:'sleep',action:'idle'}}); return; }
+    const previousX=w.x, previousY=w.y;
     if (Math.hypot(w.tx - w.x, w.ty - w.y) < 1.5){ if (rnd() < .02){ const cat = roomHas('cat') && rnd() < .4 && (S.room.items || []).find(o => o.k === 'cat'); w.tx = cat ? cat.x : 20 + rnd() * (RW - 40); w.ty = cat ? cat.y : RFL + 14 + rnd() * (RH - RFL - 20); } }
     else { const sp = ROD[p.sp] ? .45 : .2; const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy); w.x += dx / d * sp; w.y += dy / d * sp; w.dir = dx > 0 ? 1 : -1; }
-    list.push({y:w.y, walk:{p, w}}); }); }
-function roomWalkPaint(g, it){ const {p, w} = it.walk; let c = RWALK_CV.get(p.id + '|' + (frame % 8 < 4)); if (!c){ c = document.createElement('canvas'); c.width = 84; c.height = 52; petSprite(p, frame % 8 < 4 ? 0 : 1, 'idle', {artAction:'walk',noTail:p.tail === false}).draw(c.getContext('2d'), 0, 0); RWALK_CV.set(p.id + '|' + (frame % 8 < 4), c); if (RWALK_CV.size > 40) RWALK_CV.clear(); }
-  const s = .42; g.fillStyle = 'rgba(30,20,10,.2)'; g.fillRect(Math.round(w.x - 8), Math.round(w.y - 1), 16, 2);
-  g.save(); if (w.dir < 0){ g.translate(Math.round(w.x) * 2, 0); g.scale(-1, 1); } g.drawImage(c, Math.round(w.x - 42 * s), Math.round(w.y - 46 * s), Math.round(84 * s), Math.round(52 * s)); g.restore(); }
-const RWALK_CV = new Map();
+    list.push({y:w.y, walk:{p,w,pose:'idle',action:w.x!==previousX || w.y!==previousY ? 'walk' : 'idle'}}); }); }
+function roomWalkPaint(g, it){
+  const {p,w,pose,action}=it.walk;
+  const step=pose==='sleep' ? 0 : Math.floor(frame/(action==='walk' ? 3 : 12))%4;
+  const b=petSprite(p,step,pose,{artAction:action,noTail:p.tail===false});
+  const x=Math.round(w.x), y=Math.round(w.y);
+  g.fillStyle='rgba(30,20,10,.2)'; g.fillRect(x-8,y-1,16,2);
+  g.save(); g.imageSmoothingEnabled=false;
+  g.translate(x,y); g.scale(.5,.5); b.draw(g,-42,-46,w.dir<0); g.restore();
+}
 function roomVisitorPaint(g){ const V = S.vn && S.vn.pend && S.vn.pend.find(p => p.type === 'visit'); if (!V) return; const x = 18, y = RFL + 26, col = {pet0:'#6A4A2A', pet1:'#C8C8D0', pet2:'#C8783A', aq0:'#3A4A8A', aq1:'#2A2A30', work:'#8A6A4A', rival:'#1A1A22'}[V.key] || '#3A3A3A';
   R(g, x - 4, y - 22, 8, 8, '#F2D2B0'); R(g, x - 5, y - 24, 10, 4, col); R(g, x - 5, y - 14, 10, 10, ['#5E8A5A', '#3A3A4A', '#E8A040', '#4A7AB8', '#3A5A6A', '#8A5A34', '#B8302A'][VN_KEYS.indexOf(V.key)] || '#5A5A6A'); R(g, x - 4, y - 4, 3, 4, '#2A2A30'); R(g, x + 1, y - 4, 3, 4, '#2A2A30'); R(g, x - 2, y - 19, 1, 1, '#1A1A22'); R(g, x + 2, y - 19, 1, 1, '#1A1A22');
   if (frame % 20 < 14){ R(g, x + 6, y - 32, 18, 9, '#FFFDF3'); R(g, x + 8, y - 29, 2, 2, '#E8402A'); R(g, x + 12, y - 29, 2, 2, '#E8402A'); R(g, x + 16, y - 29, 2, 2, '#E8402A'); } }
@@ -183,12 +190,27 @@ function drawCage(g, o, idx){
     // 프레임 + 진짜 배경(축소) + 바닥재
     R(g, x - 1, y - 1, w + 2, h + 2, e.type === 'big' ? '#5A3A22' : '#14141C');
     const m = bg2(sp?.hab || e.hab || 'desert', e.sub, e.bgw,enclosureExtra(e));
-    g.imageSmoothingEnabled = false; g.drawImage(m, 0, 10, 128, m.height-10, x, y, w, h);
-    if (e.type === 'cage'){ for (let i = 2; i < w; i += 3) R(g, x + i, y, 1, h - 3, 'rgba(200,200,210,.9)'); R(g, x, y + h - 4, w, 4, '#5AA8C8'); }
-    if (e.type === 'tank' || (sp && sp.aq)){ g.fillStyle = 'rgba(90,170,220,.45)'; g.fillRect(x, y + 4, w, h - 4); }
-    // 친구: 사육장 안에서 어슬렁
-    if (p){ const tc = thumbCache(p), sc = Math.min(1, (w * .55) / 48), dw = Math.round(48 * sc), dh = Math.round(30 * sc), t = frame / 60 + idx * 1.7, px = x + (w - dw) / 2 + Math.sin(t) * (w - dw) * .35, fl = Math.cos(t) < 0;
-      g.save(); if (fl){ g.translate(Math.round(px) * 2 + dw, 0); g.scale(-1, 1); } g.drawImage(tc, 18, 18, 48, 30, Math.round(px), y + h - dh - 1, dw, dh); g.restore(); }
+    g.imageSmoothingEnabled = false; g.drawImage(m,x,y,w,h);
+    // Render the same installed objects and front/back layers as the editor.
+    const habitat=sp || {hab:e.hab || 'desert',aq:e.type==='tank'};
+    const extra=enclosureExtra(e);
+    g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+    g.translate(x,y);g.scale(w/128,h/m.height);
+    paintEquipment(g,e,m.height);g.translate(0,extra);
+    const layer=front=>(e.decor||[]).forEach(item=>{
+      const d=DECOR[item.k];
+      if(d && !item.pend && !!(d.top || item.z)===front)decoDraw(g,item,decoYo(item,habitat,extra),frame);
+    });
+    layer(false);
+    if(p){
+      const active=awake(sp) && p.fastK!=='brum',t=frame/60+idx*1.7;
+      const px=active?64+Math.sin(t)*23:64;
+      const actor=petSprite(p,active?Math.floor(frame/5)%4:0,active?'idle':'sleep',{artAction:active?'walk':'idle',noTail:p.tail===false});
+      actor.draw(g,Math.round(px)-Math.floor(actor.w/2),(sp.aq?66:GROUND[sp.hab])-(sp.colony?10:TOPV.has(sp.spr.k)?38:46),active && Math.cos(t)<0);
+    }
+    layer(true);g.restore();
+    if(e.type==='cage'){for(let i=2;i<w;i+=4)R(g,x+i,y,1,h-3,'rgba(200,200,210,.55)');R(g,x,y+h-4,w,4,'#5a8791');}
+    if(e.type==='tank' || sp?.aq){g.fillStyle='rgba(90,170,220,.18)';g.fillRect(x,y+4,w,h-4);}
     // 뚜껑·조명
     R(g, x - 1, y - 2, w + 2, 1, '#8A8A94'); for (let i = 0; i < w; i += 2) R(g, x + i, y - 1, 1, 1, '#5A5A64');
     if (e.eq && (e.eq.heat || e.eq.dome)){ R(g, x + w - 9, y - 5, 6, 3, '#3A3A44'); R(g, x + w - 8, y - 3, 4, 1, '#FFE8A0'); }
@@ -438,6 +460,7 @@ function renderMg(){
       if (k === 'uvb' && (sp.g === 'liz' || sp.g === 'turt' || sp.g === 'amph') && sp.act === 'd') need = '<span class="tagno">이 친구는 필수</span>';
     }
     d.innerHTML = `<div class="t"><b>${q.n}</b>${has ? '<span class="tagok">' + (mgTab === 'eq' ? '설치됨' : '깔려 있음') + '</span>' : need || (good ? '<span class="tagok">이 친구한테 잘 맞음</span>' : '')}</div><div class="d">${q.d}</div>`;
+    if(mgTab==='eq')d.querySelector('.t b').prepend(equipmentIcon(k));
     if (!has){
       const bt = document.createElement('div'); bt.className = 'bt';
       const b = document.createElement('button'); b.className = S.coins >= q.price ? 'hi' : ''; b.disabled = S.coins < q.price;
