@@ -29,3 +29,13 @@ body.proto .pdeco{display:flex;align-items:center;justify-content:center;gap:6px
 body.proto:not(.pdeco-open) #vRoom .pdecoP,body.proto:not(.pdeco-open) #bRoomView,body.proto:not(.pdeco-open) #rSel{display:none!important}
 body.proto #vHome .pfbar{display:none!important}
 body.proto:not(.pdeco-open) #roomInfo{display:none}
+body.proto #storeRelation{display:none}
+.pdim{position:fixed;inset:0;z-index:40;background:rgba(8,6,20,.55)}
+.pdim[hidden]{display:none}
+.pmenu{position:fixed;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.pmenu>b{font-weight:400;font-size:13px;padding:2px 10px;background:#1A1430;border:2px solid #F08A55;border-radius:3px}
+.pmenu-o{display:flex;gap:8px}
+.pmenu-o button{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:8px 4px;font-size:12px;background:#2C2650;border:2px solid #F4EEDC;border-radius:4px;animation:ppop .14s ease-out}
+.pmenu-o .action-icon,.pmenu-o .ic{width:28px;height:28px}
+@keyframes ppop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pmenu-o button{animation:none}}

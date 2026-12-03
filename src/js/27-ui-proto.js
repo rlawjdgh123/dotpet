@@ -66,28 +66,27 @@
       if (PLACES.some(([, px, py]) => Math.abs(px / 100 * W - x) < 12 && Math.abs(py / 100 * H - y) < 14)) continue;
       R(x, y, 4, 4, '#2F5A2A'); R(x + 1, y + 4, 2, 2, '#5A3A22'); }
   })();
-  town.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { const k = b.dataset.pl;
-    if (k === 'bus'){ show('vJob'); selectJobPane('travel'); return; }
-    if (k === 'board'){ show('vJob'); selectJobPane('orders'); return; }
-    if (k === 'vet'){ toast('동물병원은 아직 공사 중이긔'); return; }
-    enterStore(k); });
-
-  /* 가게 안에 알바 탭: 상담(파충류점) · 뜰채(물방울) · 청소(공방) */
-  const JOBAT = {pet1:['bJob', 'chat', '사육 상담', 'job'], aq0:['bJob3', 'net', '뜰채잡이', 'job3'], work:['bJob2', 'broom', '사육장 청소', 'job2']};
-  const oTabs = storeTabs;
-  storeTabs = function(){ const t = oTabs(); return JOBAT[storeKey] ? [['pjob', '알바'], ...t] : t; };
-  const oShop = renderShop;
-  renderShop = function(){
-    if (shopSeg !== 'pjob') return oShop();
-    shopSeg = oTabs()[0][0]; oShop(); shopSeg = 'pjob';
-    $('shopSeg').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.s === 'pjob'));
-    $('shopHead').hidden = true; renderJob();
-    const [id, ico, n, c] = JOBAT[storeKey], bt = $(id);
-    $('shopG').innerHTML = `<button class="pjob" id="pJobGo" style="grid-column:1/-1">${activityIcon(ico)}<b>${n}</b><small>체력 ${jobCost(c)} · 지금 ${stam().v}</small><span class="hi">${bt.disabled ? bt.textContent : '출근하기'}</span></button>`;
-    $('pJobGo').onclick = () => { if (bt.disabled){ toast(bt.textContent); return; } bt.click(); };
-  };
-  const oEnter = enterStore;
-  enterStore = function(key){ oEnter(key); };
+  /* 건물을 누르면 화면이 살짝 어두워지고, 건물 위에 선택지가 뜨긔: 알바 / 사장님 / 가게 */
+  const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['bJob2', 'broom', '청소 알바']};
+  const ownerOf = k => k === 'rival' ? '한카이' : k === 'work' ? '태오' : k.startsWith('aq') ? AQUA_SHOPS[+k.slice(2)].owner : PET_SHOPS[+k.slice(3)].owner;
+  function setStoreCtx(k){ storeKey = k; if (k.startsWith('aq')) fishStore = +k.slice(2); else if (k.startsWith('pet')) petStore = +k.slice(3); }
+  function placeOpts(k){
+    if (k === 'bus') return [[activityIcon('map'), '국내 채집', () => { show('vJob'); selectJobPane('travel'); }], [pi('bus'), '해외 원정', () => { show('vJob'); selectJobPane('travel'); const b = [...document.querySelectorAll('#colL button')].find(x => x.textContent.includes('해외 원정')); if (b) b.click(); }]];
+    if (k === 'board') return [[activityIcon('note'), '의뢰 보기', () => { show('vJob'); selectJobPane('orders'); }]];
+    if (k === 'vet') return [[ic('a-vet'), '공사 중', () => toast('동물병원은 아직 공사 중이긔')]];
+    const o = [];
+    if (JOBAT[k]){ const [id, ico, n] = JOBAT[k]; o.push([activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
+    o.push([ic('a-mate'), ownerOf(k), () => { setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq')); $('pRelX').onclick = () => { closeModal(); storeKey = ''; }; }]);
+    o.push(k === 'rival' ? [ic('a-fight'), '배틀', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]);
+    return o;
+  }
+  const dim = document.createElement('div'); dim.className = 'pdim'; dim.hidden = true; document.body.appendChild(dim);
+  dim.onclick = e => { if (e.target === dim) dim.hidden = true; };
+  town.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => {
+    const k = b.dataset.pl, r = b.getBoundingClientRect(), opts = placeOpts(k);
+    dim.innerHTML = `<div class="pmenu" style="left:${Math.min(Math.max(r.left + r.width / 2, 120), innerWidth - 120)}px;top:${r.top < 220 ? r.bottom + 6 : r.top - 6}px;transform:translate(-50%,${r.top < 220 ? '0' : '-100%'})"><b>${b.textContent}</b><div class="pmenu-o">${opts.map(([i, n], j) => `<button data-po="${j}">${i}<span>${n}</span></button>`).join('')}</div></div>`;
+    dim.querySelectorAll('[data-po]').forEach(x => x.onclick = () => { dim.hidden = true; opts[+x.dataset.po][2](); });
+    dim.hidden = false; });
   shopDirectory = function(){ storeKey = ''; show('vTown'); };
 
   /* 활동 화면은 채집·의뢰만 (알바는 가게 안으로) */
