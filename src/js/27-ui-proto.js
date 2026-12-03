@@ -10,6 +10,7 @@
     shop:['kkkkkkkk', 'owowowow', 'owowowow', 'kkkkkkkk', '.k....k.', '.k.ww.k.', '.k.ww.k.', '.kkkkkk.', {o:'#FF8A5A', w:'#F2EEDC'}],
     fish:['........', '.....k..', '.kkkkok.', 'kooooook', 'kowooook', '.kkkkok.', '.....k..', '........', {o:'#5AB0F0', w:'#F2EEDC'}],
     bus:['.kkkkkk.', 'kwwwwwwk', 'kwkwwkwk', 'kooooook', 'kooooook', 'kkkkkkkk', '.k....k.', '........', {o:'#FFD447', w:'#BFE6FF'}],
+    viv:['kkkkkkkk', 'kwwwwwwk', 'kwwwowwk', 'kwwooowk', 'kwgggggk', 'kggggggk', 'kkkkkkkk', '.k....k.', {o:'#C8884A', w:'#BFE6D2', g:'#6EB850'}],
     deco:['...k....', '..kok...', '.kokok..', 'kok.kok.', '...k....', '..kkk...', '.kwwwk..', '.kkkkk..', {o:'#6EB850', w:'#C8784A'}],
   };
   const css = Object.entries(P).map(([k, rows]) => {
@@ -93,23 +94,40 @@
   const oSel = selectJobPane;
   selectJobPane = function(key){ if (key === 'jobs') key = 'travel'; oSel(key); ['bJob2', 'bJob3', 'bJob'].forEach(id => $(id).closest('.panel').hidden = true); $('jobRec').closest('.panel').hidden = true; };
 
-  /* 집 = 방. 방 아래 진열장에서 사육장·어항으로 들어가긔 */
-  const roomP = $('vRoom').querySelector('.panel'), decoP = $('vRoom').querySelectorAll('.panel')[1];
-  const shelf = document.createElement('div'); shelf.id = 'pShelf'; shelf.className = 'pshelf';
-  roomP.querySelector('.rwrap').after(shelf);
-  const decoBtn = document.createElement('button'); decoBtn.className = 'pdeco'; decoBtn.innerHTML = pi('deco') + '<span>방 꾸미기</span>';
-  decoBtn.onclick = () => { document.body.classList.toggle('pdeco-open'); };
-  roomP.appendChild(decoBtn); decoP.classList.add('pdecoP');
+  /* 집 = 방 전체가 배경. 옆에 작은 버튼(사육장 목록 · 방 꾸미기), 방 안의 사육장을 누르면 바로 들어가긔 */
+  const roomP = $('vRoom').querySelector('.panel'), decoP = $('vRoom').querySelectorAll('.panel')[1], rwrap = roomP.querySelector('.rwrap');
+  roomP.classList.add('proomP'); decoP.classList.add('pdecoP');
+  const stage = document.createElement('div'); stage.className = 'pstage'; const inner = document.createElement('div'); inner.className = 'pinner';
+  rwrap.before(stage); stage.appendChild(inner); inner.appendChild($('roomCv')); rwrap.remove();
+  const spots = document.createElement('div'); spots.className = 'pspots'; inner.appendChild(spots);
+  const side = document.createElement('div'); side.className = 'pside';
+  side.innerHTML = `<button id="pSideCase" title="사육장">${pi('viv')}<span>사육장</span></button><button id="pSideDeco" title="방 꾸미기">${pi('deco')}<span>꾸미기</span></button>`;
+  stage.after(side);
+  const drawer = document.createElement('div'); drawer.className = 'pdrawer'; drawer.hidden = true; side.after(drawer);
+  $('pSideCase').onclick = () => { drawer.hidden = !drawer.hidden; document.body.classList.remove('pdeco-open'); };
+  $('pSideDeco').onclick = () => { document.body.classList.toggle('pdeco-open'); drawer.hidden = true; };
+  const goPet = i => { S.cur = i; S.zone = 'viv'; show('vHome'); renderAll(); }, goTank = i => { S.aq.cur = i; S.zone = 'aq'; show('vAqua'); };
   function paintShelf(){
     const pets = S.pets.map((p, i) => ({p, i})), tanks = (S.aq ? S.aq.tanks : []).map((t, i) => ({t, i}));
-    shelf.innerHTML = pets.map(({p, i}) => `<button class="pcase${petAlert(p) ? ' al' : ''}" data-pc="${i}"><canvas width="48" height="36"></canvas><span>${p.name}</span></button>`).join('')
+    /* 방 안: 뒷벽 앞 바닥에 사육장·어항을 나란히 놓긔 */
+    const all = [...pets.map(o => ['p', o]), ...tanks.map(o => ['t', o])], n = all.length, gap = Math.min(26, 200 / Math.max(1, n)), x0 = 120 - (Math.min(n, 99) - 1) * gap / 2 - 8;
+    spots.innerHTML = all.map(([kind, o], j) => { const x = x0 + j * gap, y = RFL - 4 + (j % 2) * 12, al = kind === 'p' ? petAlert(o.p) : aqAlert(o.t);
+      return `<button class="pspot${al ? ' al' : ''}" data-k="${kind}" data-i="${o.i}" style="left:${x / RW * 100}%;top:${y / RH * 100}%" aria-label="${kind === 'p' ? o.p.name : o.t.name}"><canvas width="48" height="36"></canvas><span>${kind === 'p' ? o.p.name : o.t.name}</span></button>`; }).join('');
+    spots.querySelectorAll('.pspot').forEach(b => { const i = +b.dataset.i;
+      if (b.dataset.k === 'p'){ const p = S.pets[i], e = S.encs.find(x => x.pid === p.id); try { drawEncIcon(b.querySelector('canvas'), e ? e.type : 'glass', e); } catch (er){} b.onclick = () => goPet(i); }
+      else { const g = b.querySelector('canvas').getContext('2d'), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+        R(5, 9, 38, 22, '#1A1A22'); R(6, 10, 36, 20, '#5AA8E0'); R(6, 10, 36, 3, '#8CCBF0'); R(6, 26, 36, 4, '#C8B07A'); R(12, 16, 5, 3, '#FF8A5A'); R(28, 20, 5, 3, '#FFD447'); R(34, 13, 1, 13, '#3E8A5A'); R(9, 18, 1, 8, '#3E8A5A'); R(4, 31, 40, 4, '#6A4428');
+        b.onclick = () => goTank(i); } });
+    /* 옆 버튼 목록 */
+    drawer.innerHTML = pets.map(({p, i}) => `<button class="pcase${petAlert(p) ? ' al' : ''}" data-pc="${i}"><canvas width="48" height="36"></canvas><span>${p.name}</span></button>`).join('')
       + tanks.map(({t, i}) => `<button class="pcase tank${aqAlert(t) ? ' al' : ''}" data-pt="${i}">${pi('fish')}<span>${t.name}</span></button>`).join('')
       + `<button class="pcase add" data-padd="1">${pi('town')}<span>입양하러</span></button>`;
-    shelf.querySelectorAll('[data-pc]').forEach(b => { const p = S.pets[+b.dataset.pc]; try { drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); } catch (e){}
-      b.onclick = () => { S.cur = +b.dataset.pc; S.zone = 'viv'; show('vHome'); renderAll(); }; });
-    shelf.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { S.aq.cur = +b.dataset.pt; S.zone = 'aq'; show('vAqua'); });
-    shelf.querySelector('[data-padd]').onclick = () => show('vTown');
+    drawer.querySelectorAll('[data-pc]').forEach(b => { const p = S.pets[+b.dataset.pc]; try { drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); } catch (e){} b.onclick = () => goPet(+b.dataset.pc); });
+    drawer.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => goTank(+b.dataset.pt));
+    drawer.querySelector('[data-padd]').onclick = () => show('vTown');
   }
+  let centered = false;
+  const centerRoom = () => { if (centered || !stage.clientWidth) return; stage.scrollLeft = (inner.clientWidth - stage.clientWidth) / 2; centered = true; };
 
   /* 화면 전환 */
   const NAVOF = {vRoom:'vRoom', vHome:'vRoom', vAqua:'vRoom', vTown:'vTown', vShop:'vTown', vJob:'vTown', vDex:'vDex', vSet:''};
@@ -121,7 +139,7 @@
     const cur = v === 'vTown' ? 'vTown' : curView();
     nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.pv === NAVOF[cur]));
     const bk = BACK[cur]; backBar.hidden = !bk; if (bk){ backBar.innerHTML = `‹ ${bk[1]}`; backBar.onclick = () => show(bk[0]); }
-    if (cur === 'vRoom') paintShelf();
+    if (cur === 'vRoom'){ paintShelf(); requestAnimationFrame(centerRoom); }
   };
   const oRA = renderAll;
   renderAll = function(){ oRA(); if (!$('vRoom').hidden) paintShelf(); };
