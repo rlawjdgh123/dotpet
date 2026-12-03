@@ -256,7 +256,7 @@ function storeTabs(){
   if (storeKey === 'work') return [['work','알바 장비']];
   if (storeKey === 'rival') return [['rival','곤충 배틀']];
   return (storeKey.startsWith('aq') ? [['fish','물고기'],['tank','어항·장비'],['aqfood','먹이']] :
-    [['pet','생물'],['gear','사육장·장비'],['food','먹이'],['farm','먹이 농장']]).concat([['hotel','호텔링']]);
+    [['pet','생물'],['gear','사육장·장비'],['food','먹이'],...(petStore===2 ? [['farm','먹이 농장']] : [])]).concat([['hotel','호텔링']]);
 }
 function storeFront(){
   const descriptions = ['도마뱀 · 양서류','뱀 · 거북 · 도마뱀','곤충 · 등각류 · 소동물','소형어 · 군영어','중대형 관상어'];
