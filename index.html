@@ -597,6 +597,54 @@ body.proto .pcost{display:block;font-size:10px;color:var(--muted)}
 .ach-cat summary b{font-weight:400}
 .ach-cat .gb{display:block;height:6px;background:#2A2546;border-radius:3px;overflow:hidden}
 .ach-cat .gb i{display:block;height:100%;background:#EF9F27}
+
+/* Shared controls use the same ink; each play area has its own surface. */
+body.proto {
+  --night:#202720; --panel:#303a31; --panel2:#414b3e; --bd:#1b231f;
+  --ink:#fff5df; --muted:#c2c8b7; --shell:#abd29b; --accent:#ffc580;
+  background:#202720; background:linear-gradient(150deg,#30372c,#212820 42%,#202824);
+  min-height:100vh;
+}
+body.proto .top {border-bottom:1px solid #59614f;padding-bottom:7px}
+body.proto .chip {background:transparent;border:0;box-shadow:none}
+body.proto .top .mini,body.proto .pbtn {background:#374437;color:#f8eed7;border:1px solid #596653;box-shadow:none;border-radius:6px!important}
+body.proto .nav {background:#222c25;border-top:1px solid #63715d;box-shadow:none}
+body.proto .nav button {background:transparent;color:#d2d8c9;box-shadow:none}
+body.proto .nav button.on {color:#fff2be;background:#3b4d39;box-shadow:inset 0 -3px 0 #f1c477}
+body.proto .panel {background:var(--panel);border:1px solid #505b4b;box-shadow:none;border-radius:9px!important}
+body.proto .panel h3 {color:#ece2c7}
+body.proto .panel .ib {background:transparent;border:0;border-top:1px solid #626b58;box-shadow:none}
+body.proto .tabseg {background:#242e26;padding:3px;gap:3px;border:0}
+body.proto .tabseg button {border:0;box-shadow:none;background:transparent;color:#d8dccd}
+body.proto .tabseg button.sel {background:#48583f;color:#fff1c6;box-shadow:inset 0 -2px 0 #efc178}
+body.proto .pstage {border-color:#58442e;box-shadow:0 3px 0 #1c2119;border-radius:10px!important}
+body.proto .proomP {padding:0;background:transparent;border:0;box-shadow:none}
+body.proto .pside button {border:1px solid #8c825f;background:#29392fea;color:#f7ecd3;border-radius:9px!important;box-shadow:0 2px 0 #292c20}
+body.proto .pdrawer {background:#303d33;border-color:#998969}
+body.proto .pcase {background:#445441;border-color:#66765c}
+body.proto .device {background:#86ae8e;border-color:#425d4b;box-shadow:inset 0 -4px 0 #60866e}
+body.proto .dock {background:transparent;border:0;box-shadow:none;padding-inline:0}
+body.proto #acts,body.proto #aqActs {gap:6px}
+body.proto #acts button,body.proto #aqActs button {background:#394b3f;border:1px solid #5c715d;box-shadow:none;border-radius:7px!important}
+body.proto #acts button[data-a=feed],body.proto #aqActs button[data-q=feed] {background:#c4db9f;color:#253827;border-color:#c4db9f}
+body.proto #acts button.hi,body.proto #aqActs button.hi {background:#ffcd88;color:#452b14}
+body.proto #vAqua .tank {background:#284b50;border-color:#57817b;border-bottom:5px solid #795a3b;box-shadow:none}
+body.proto #aqMeters .mt {background:#294248;border-color:#456263}
+body.proto #vShop #shopG {gap:12px 8px}
+body.proto #vShop .card {--ink:#3a3023;--muted:#625e49;color:var(--ink);background:#f0e2bd;border:1px solid #ac9671;border-bottom:4px solid #9a7650;box-shadow:none;border-radius:6px 6px 2px 2px!important}
+body.proto #vShop .card canvas {background:#c5d1ac;border:0}
+body.proto #vShop .card button {background:#3f6048;color:#fff5da;border:1px solid #304936;box-shadow:none}
+body.proto #vShop .card .p {padding-top:4px;border-top:1px dashed #ab976f}
+body.proto .phero {border:2px solid #806140;border-radius:10px!important}
+body.proto .pname {background:#f2e2bd;color:#453421;border-bottom:2px solid #9c7b51}
+body.proto #vDex .dexgrid {gap:10px 6px}
+body.proto #vDex .dx {background:transparent;box-shadow:none;border:0;border-bottom:1px solid #66705b;padding:4px 3px}
+body.proto #vDex .dx canvas {border-radius:45% 45% 7px 7px!important;background:#363f35}
+body.proto #vDex .dx.got canvas {background:#c5d0aa}
+body.proto #vDex .dx.got {color:#fff0cd}
+body.proto #vJob>.panel,body.proto #vSet>.panel {background:transparent;border:0;border-top:1px solid #65705d;border-radius:0!important;box-shadow:none;padding-block:14px}
+body.proto .mbox {border:1px solid #758069;border-top:4px solid #d7b780;background:#313b32;box-shadow:0 8px 32px #151b1680;border-radius:10px!important}
+body.proto .mbox button:focus-visible,body.proto .app button:focus-visible,body.proto .nav button:focus-visible {outline:2px solid #ffd389;outline-offset:2px}
 </style>
 
 <div class="app">
