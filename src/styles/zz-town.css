@@ -110,3 +110,18 @@ body.proto .pcost{display:block;font-size:10px;color:var(--muted)}
 .cal-d.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .cal-d.past{opacity:.55}
 #calInfo{margin:8px 0;line-height:1.6;min-height:40px}
+.care-card{display:grid;gap:6px;margin:8px 0}
+.care-card>div{display:grid;gap:2px;padding:8px 10px;background:var(--panel2,#2C2650);border-radius:6px}
+.care-card b{font-weight:400;color:var(--ink)}
+.care-card span{font-size:13px;color:var(--muted);line-height:1.5}
+.care-wrap{margin:6px 0}
+.care-wrap summary{cursor:pointer;color:var(--accent)}
+#tutBar{position:fixed;left:8px;right:8px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:18;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:8px 10px;background:#FFF6E0;color:#2A2030;border:2px solid #1A1410;border-radius:6px;font-size:13px;max-width:560px;margin:0 auto}
+#tutBar[hidden]{display:none}
+#tutBar b{font-weight:400;color:#B85A2A;white-space:nowrap}
+#tutBar button{min-height:32px;padding:4px 10px;font-size:12px}
+#goalBook .goal{display:grid;grid-template-columns:8.5em 1fr;grid-template-rows:auto auto;gap:2px 8px;width:100%;text-align:left;padding:8px 10px;margin-top:6px}
+#goalBook .gt{grid-row:1/3;align-self:center}
+#goalBook .gb{display:block;height:8px;background:#2A2546;border-radius:4px;overflow:hidden;align-self:end}
+#goalBook .gb i{display:block;height:100%;background:var(--good,#6AD08A)}
+#goalBook small{color:var(--muted);font-size:12px}
