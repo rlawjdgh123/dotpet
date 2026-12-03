@@ -1,0 +1,14 @@
+{
+  "name": "dotpet",
+  "private": true,
+  "type": "module",
+  "description": "도트 사육일기 - 픽셀 이색 반려동물 육성 게임",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node build.mjs --debug && node tests/smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

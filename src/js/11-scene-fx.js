@@ -1,0 +1,44 @@
+/* ================= 장면 연출 ================= */
+let frame = 0, mistT = 0, sparkT = 0, heartT = 0, angryT = 0, reactT = 0, rollT = 0, runT = 0, curlT = 0, hissT = 0, wheelT = 0, cheekT = 0, uvOn = false;
+let foodItems = [];
+const actor = {x:64, tx:64, dir:1, wait:0, pid:null};
+let swarm = [];
+function resetActor(){
+  const p = curPet(); if (!p) return; const sp = SPI[p.sp];
+  actor.pid = p.id; actor.x = sp.arb ? 70 : 64; actor.tx = actor.x; actor.wait = 10;
+  swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * 90, y:70 + rnd() * 20, tx:20 + rnd() * 90, ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
+  foodItems = []; uvOn = false;
+}
+function spawnFood(fid, sp){
+  const fd = FOODS[fid], gy = GROUND[sp.hab];
+  if (fd.ins){ for (let i = 0; i < 3; i++) foodItems.push({k:'bug', x:20 + rnd() * 90, y:gy - 1, col:fd.col, t:40 + i * 8, vx:(rnd() < .5 ? -1 : 1) * .6}); }
+  else if (fid === 'worm') foodItems.push({k:'worm', x:actor.x + 12, y:30, col:fd.col, t:40});
+  else foodItems.push({k:'dish', x:sp.arb ? 74 : 60, y:gy, col:fd.col, t:60});
+}
+const lcd = $('lcd'), L = lcd.getContext('2d');
+L.imageSmoothingEnabled = false;
+function heart(x, y, c){ const pts = [[1, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]]; L.fillStyle = c; pts.forEach(([a, b]) => L.fillRect(x + a, y + b, 1, 1)); }
+function target0(){ return foodItems && foodItems[0]; }
+function pickSpot(p, sp, dec, aw){
+  const perch=o=>{const extra=enclosureExtra(encOf(p)),y=perchY(o,sp,extra);return y==null?null:Math.max(14-extra,y);};
+  if (sp.aq || sp.colony) return null;
+  const z = zoneOf(p), want = z === 'hot' ? (x => x > 70) : z === 'cool' ? (x => x < 58) : (() => true);
+  const hides = dec.filter(o => DFX[o.k] && DFX[o.k].hide && hideFits(o, p) !== 'small');
+  if (!aw){ const h = hides.filter(o => want(o.x))[0] || hides[0]; return h ? {pid:p.id, aw, x:h.x, y:null, hide:h} : null; }
+  const bowls0 = dec.filter(o => DFX[o.k] && DFX[o.k].water);
+  if ((p.water || 0) < 45 && bowls0.length){ const o = bowls0[0], soak = sp.g === 'snake' || sp.spr.k === 'frog'; return {pid:p.id, aw, x:soak ? o.x : Math.max(12, o.x - 12), y:null, bowl:o}; }   // 목마르면 물그릇부터
+  const wet = dec.filter(o => DFX[o.k] && DFX[o.k].wet && hideFits(o, p) !== 'small');
+  if (p.shed > 0 && wet.length && rnd() < .7) return {pid:p.id, aw, x:wet[0].x, y:null, hide:wet[0]};                                                             // 탈피 중엔 습식 은신처
+  if (frame - (actor.ate || -1e9) < 240 && sp.act === 'd' && REP(sp.g)){ const rk = dec.filter(o => DFX[o.k] && DFX[o.k].bask && perch(o) != null); if (rk.length) return {pid:p.id, aw, x:rk[0].x, y:perch(rk[0]), bask:1}; } // 먹고 나면 일광욕으로 소화
+  const climbs = dec.filter(o => DFX[o.k] && (DFX[o.k].climb || DFX[o.k].perch) && perch(o) != null);
+  if (sp.arb && climbs.length && rnd() < .8){ const o = pick(climbs); return {pid:p.id, aw, x:o.x + Math.round((rnd() - .5) * 10), y:perch(o)}; }
+  const rocks = dec.filter(o => DFX[o.k] && DFX[o.k].bask && o.x > 70);
+  if (sp.act === 'd' && REP(sp.g) && rocks.length && rnd() < .6){ const o = pick(rocks); return {pid:p.id, aw, x:o.x, y:perch(o), bask:1}; }
+  if ((p.pers || {}).trait === '겁쟁이' && hides.length && rnd() < .4){ const h = pick(hides); return {pid:p.id, aw, x:h.x, y:null, hide:h}; }
+  const bowls = dec.filter(o => DFX[o.k] && DFX[o.k].water && !sp.aq);
+  if (bowls.length && rnd() < .12){ const o = pick(bowls), soak = sp.g === 'snake' || sp.spr.k === 'frog'; return {pid:p.id, aw, x:soak ? o.x : Math.max(12, o.x - 12), y:null, bowl:o}; }
+  const digs = dec.filter(o => DFX[o.k] && DFX[o.k].dig);
+  if (digs.length && rnd() < .2 && (sp.g === 'rod' || BURROW.has(sp.id) || sp.g === 'amph')){ const o = pick(digs); return {pid:p.id, aw, x:o.x, y:null, dig:o}; }
+  if (!sp.arb && rnd() < .3){ const o = dec.filter(o => PERCH[o.k] != null && !DECOR[o.k].wall && !DECOR[o.k].top)[0]; if (o) return {pid:p.id, aw, x:o.x, y:perch(o)}; }
+  return null;
+}
