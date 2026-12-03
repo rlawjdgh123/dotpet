@@ -80,7 +80,7 @@ function roomWalkDraw(g, list){ const ws = roomWalkers(); ws.forEach((p, i) => {
     if (Math.hypot(w.tx - w.x, w.ty - w.y) < 1.5){ if (rnd() < .02){ const cat = roomHas('cat') && rnd() < .4 && (S.room.items || []).find(o => o.k === 'cat'); w.tx = cat ? cat.x : 20 + rnd() * (RW - 40); w.ty = cat ? cat.y : RFL + 14 + rnd() * (RH - RFL - 20); } }
     else { const sp = ROD[p.sp] ? .45 : .2; const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy); w.x += dx / d * sp; w.y += dy / d * sp; w.dir = dx > 0 ? 1 : -1; }
     list.push({y:w.y, walk:{p, w}}); }); }
-function roomWalkPaint(g, it){ const {p, w} = it.walk; let c = RWALK_CV.get(p.id + '|' + (frame % 8 < 4)); if (!c){ c = document.createElement('canvas'); c.width = 84; c.height = 52; petSprite(p, frame % 8 < 4 ? 0 : 1, 'idle', {}).draw(c.getContext('2d'), 0, 0); RWALK_CV.set(p.id + '|' + (frame % 8 < 4), c); if (RWALK_CV.size > 40) RWALK_CV.clear(); }
+function roomWalkPaint(g, it){ const {p, w} = it.walk; let c = RWALK_CV.get(p.id + '|' + (frame % 8 < 4)); if (!c){ c = document.createElement('canvas'); c.width = 84; c.height = 52; petSprite(p, frame % 8 < 4 ? 0 : 1, 'idle', {artAction:'walk',noTail:p.tail === false}).draw(c.getContext('2d'), 0, 0); RWALK_CV.set(p.id + '|' + (frame % 8 < 4), c); if (RWALK_CV.size > 40) RWALK_CV.clear(); }
   const s = .42; g.fillStyle = 'rgba(30,20,10,.2)'; g.fillRect(Math.round(w.x - 8), Math.round(w.y - 1), 16, 2);
   g.save(); if (w.dir < 0){ g.translate(Math.round(w.x) * 2, 0); g.scale(-1, 1); } g.drawImage(c, Math.round(w.x - 42 * s), Math.round(w.y - 46 * s), Math.round(84 * s), Math.round(52 * s)); g.restore(); }
 const RWALK_CV = new Map();

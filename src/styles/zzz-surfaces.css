@@ -104,3 +104,4 @@ body.proto .guide-pixel{width:24px;height:24px;vertical-align:middle}body.proto 
 
 body.proto #bSetG{min-width:44px;align-content:center;gap:1px;font-size:12px;line-height:1}
 body.proto #bSetG .ic-controls{width:27px;height:27px}
+body.proto #socialActs button :is(.ic-a-handle,.ic-a-observe){width:32px;height:32px}

@@ -650,7 +650,13 @@ function petSprite(p, f, pose, extra = {}){
   let dd = d, cc = c; if (st < 2) [dd, cc] = juvenile(sp, d, c, st);
   const flv = fireLv(p); if (flv) cc = fireCol(cc, flv);
   const key = [flv, p.sp, p.morph, p.stage, f % 48, pose, p.sex === 'F' ? 1 : 0, extra.noTail ? 1 : 0, extra.glow ? 1 : 0, extra.cheek ? 1 : 0, extra.hiss ? 1 : 0, extra.rolled ? 1 : 0, extra.beard ? 1 : 0].join('|');
-  let b = SCACHE.get(key); if (b) return b;
+  const artKey = key + '|' + (extra.artAction || 'idle');
+  let b = SCACHE.get(artKey); if (b) return b;
+  b = referenceSprite(sp, mo, st, f, pose, {...extra, female:p.sex === 'F'}, flv);
+  if (b) {
+    if (SCACHE.size > 600) SCACHE.clear();
+    SCACHE.set(artKey,b); return b;
+  }
   switch (d.k){
     case 'liz': b = makeLiz(dd, Object.assign({}, cc, {pat:cc.pat}), s, f, pose, extra); break;
     case 'frog': b = makeFrog(dd, cc, s, f, pose, extra); break;
@@ -671,9 +677,10 @@ function petSprite(p, f, pose, extra = {}){
     case 'snake': b = makeSnake(dd, cc, s, f, pose); break;
     case 'turt': b = makeTurtle(dd, cc, s, f, pose); break;
   }
-  if (!extra.glow) b.shade3d();
+  if (!extra.glow) { b.shade3d(); finishPetPixels(b); }
+  b = framePetPortrait(b, d.k);
   if (SCACHE.size > 600) SCACHE.clear();
-  SCACHE.set(key, b); return b;
+  SCACHE.set(artKey, b); return b;
 }
 // 성장 단계별 외형: 새끼는 머리·눈이 크고 꼬리가 짧으며, 종에 따라 어릴 때 색이 따로 있긔
 function juvenile(sp, d, c, st){

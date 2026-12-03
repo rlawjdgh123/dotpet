@@ -225,7 +225,7 @@ function makeFish(f, c, s, fr){
   return b;
 }
 const FCACHE = new Map();
-function fishSprite(spId, mi, s, fr){ const k = [spId, mi, s, fr % 4].join('|'); let b = FCACHE.get(k); if (!b){ const f = FSI[spId]; b = makeFish(f, (f.morphs[mi] || f.morphs[0]).c, s, fr % 4); FCACHE.set(k, b); if (FCACHE.size > 400) FCACHE.clear(); } return b; }
+function fishSprite(spId, mi, s, fr){ const k = [spId, mi, s, fr % 4].join('|'); let b = FCACHE.get(k); if (!b){ const f = FSI[spId]; b = makeFish(f, (f.morphs[mi] || f.morphs[0]).c, s, fr % 4); finishPetPixels(b); FCACHE.set(k, b); if (FCACHE.size > 400) FCACHE.clear(); } return b; }
 function fishScale(f, tk, width){ if (!tk) return f.inv ? .9 : Math.max(.55, Math.min(2.4, .45 + f.sz * .11)); const T = TANKS[tk.size] || {w:60}, px = f.sz * ((width || 160) / T.w) * 1.45; return Math.max(f.inv ? .36 : .4, Math.min(3, px / 21)); }
 /* ---------- 수조 그리기 ---------- */
 const SWIM = new Map(); // 물고기 위치 (화면용)
