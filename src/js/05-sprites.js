@@ -659,7 +659,7 @@ function petSprite(p, f, pose, extra = {}){
     SCACHE.set(artKey,b); return b;
   }
   switch (d.k){
-    case 'liz': b = makeLiz(dd, Object.assign({}, cc, {pat:cc.pat}), s, f, pose, extra); break;
+    case 'liz': b = makeLiz(dd, cc, s, f, pose, extra); break;
     case 'frog': b = makeFrog(dd, cc, s, f, pose, extra); break;
     case 'rod': b = makeRod(dd, cc, s, f, pose, extra); break;
     case 'hedge': b = makeHedge(cc, s, f, pose); break;
@@ -678,7 +678,7 @@ function petSprite(p, f, pose, extra = {}){
     case 'snake': b = makeSnake(dd, cc, s, f, pose); break;
     case 'turt': b = makeTurtle(dd, cc, s, f, pose); break;
   }
-  if (!extra.glow) { b.shade3d(); finishPetPixels(b); }
+  if (!extra.glow) { b.shade3d(); if (sp.g !== 'liz') finishPetPixels(b); }
   if (SCACHE.size > 600) SCACHE.clear();
   SCACHE.set(artKey, b); return b;
 }
