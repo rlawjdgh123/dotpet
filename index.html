@@ -581,6 +581,8 @@ body.proto .pcost{display:block;font-size:10px;color:var(--muted)}
 #goalBook .gb{display:block;height:8px;background:#2A2546;border-radius:4px;overflow:hidden;align-self:end}
 #goalBook .gb i{display:block;height:100%;background:var(--good,#6AD08A)}
 #goalBook small{color:var(--muted);font-size:12px}
+.room-up{margin-bottom:10px;border:2px solid var(--accent)}
+.room-up .d{font-size:13px;line-height:1.6}
 </style>
 
 <div class="app">
@@ -3341,6 +3343,13 @@ function renderBuild(){
   });
 }
 /* ================= 내 방 꾸미기 ================= */
+/* 방 단계(방 넓히기): 칸 수와 쾌적도 한도는 여기서 정하고, 기능은 32번 파일 */
+const ROOM_LV = [
+  {n:'원룸', price:0, enc:12, tank:6, cf:60, fx:'', d:'처음 시작하는 방'},
+  {n:'투룸', price:2000, enc:15, tank:7, cf:75, fx:'사육 선반', d:'사육장을 선반에 정리해서 사육장이 15% 천천히 더러워지긔'},
+  {n:'거실 있는 집', price:5000, enc:18, tank:8, cf:90, fx:'어항 작업실', d:'작업대에서 다듬어서 어항 감정가(판매·박람회)가 10% 올라가긔'},
+  {n:'사육실 딸린 집', price:12000, enc:24, tank:10, cf:110, fx:'항온 사육실', d:'모든 사육장 온도가 적정 범위로 천천히 저절로 맞춰지긔'},
+];
 const WALLS = {dusk:{n:'황혼 갤러리',price:165,c:['#655477','#76628A']}, ink:{n:'청록 전시실',price:165,c:['#355C61','#47747A']}, cream:{n:'크림 벽지', price:0, c:['#E8DCC0', '#D8C8A8']}, mint:{n:'민트 벽지', price:80, c:['#BFE0CC', '#A8CCB8']}, night:{n:'밤하늘 벽지', price:120, c:['#2E2A50', '#3A3462']}, jungle:{n:'정글 벽지', price:150, c:['#3E6A40', '#4E7E4E']}, brick:{n:'벽돌 벽', price:140, c:['#A8584A', '#8A4438']}};
 const FLOORS = {walnut:{n:'월넛 마루',price:140,c:['#694C3C','#53372E']}, slate:{n:'차콜 석재',price:140,c:['#51515B','#3E3D48']}, wood:{n:'원목 마루', price:0, c:['#A8784A', '#8A5E36']}, tile:{n:'타일', price:90, c:['#D8D8D2', '#B8B8B2']}, carpet:{n:'카펫', price:110, c:['#7A5AA8', '#6A4A98']}, grass:{n:'인조잔디', price:100, c:['#5EA84A', '#4E9A3A']}};
 const FURN = {
@@ -3361,7 +3370,7 @@ const FURN = {
   aqua:{n:'작은 어항', price:110, cf:5, fl:1, w:9, h:16, d(g, x, y, f){ R(g, x - 10, y - 4, 20, 4, '#6A4428'); R(g, x - 9, y - 16, 18, 12, '#9AD8F0'); R(g, x - 9, y - 16, 18, 2, '#C8ECF8'); R(g, x - 7, y - 7, 2, 3, '#4E9A3A'); R(g, x + 5, y - 8, 1, 4, '#4E9A3A'); const fx = x - 4 + ((f || 0) >> 3) % 8; R(g, fx, y - 11, 3, 2, '#FF8A3A'); R(g, fx - 1, y - 11, 1, 2, '#E86A2A'); }},
 };
 let rTab = 'furn', rSel = -1, rDrag = null;
-function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o.pend).reduce((t, o) => t + ((FURN[o.k] || {}).cf || 0), 0); if (r.wall !== 'cream') c += 3; if (r.floor !== 'wood') c += 3; return Math.min(60, c + (typeof roomExtraComfort === 'function' ? roomExtraComfort() : 0)); }
+function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o.pend).reduce((t, o) => t + ((FURN[o.k] || {}).cf || 0), 0); if (r.wall !== 'cream') c += 3; if (r.floor !== 'wood') c += 3; return Math.min(comfortCap(), c + (typeof roomExtraComfort === 'function' ? roomExtraComfort() : 0)); }
 function roomMood(){ return Math.round(roomComfort() / 12 * 10) / 10 + (typeof roomSetOn === 'function' && roomSetOn('jungle') ? .3 : 0); }
 const TCACHE = new Map();
 function thumbCache(p){ const k = [p.sp, p.morph, p.stage].join('|'); let c = TCACHE.get(k); if (!c){ c = document.createElement('canvas'); drawThumb(c, p.sp, false, p.morph, p.stage); TCACHE.set(k, c); } return c; }
@@ -3598,7 +3607,7 @@ function renderRoom(){
   const r = S.room; r.inv = r.inv || {};
   if (r.v !== 2){ (r.items || []).forEach(o => { const D = FURN[o.k]; o.x = Math.round(o.x * RW / 192); o.y = D && D.wall ? Math.round(o.y * RFL / 70) : Math.round(RFL + (o.y - 70) / 50 * (RH - RFL)); }); r.v = 2; }
   const cf = roomComfort();
-  $('roomInfo').textContent = `쾌적도 ${cf}/60 · 모든 친구 기분 +${roomMood()}/시간 · ` + Object.entries(RSETS).map(([id, Q]) => `${Q.n.replace(' 세트', '')} ${roomSetCount(id)}/3${roomSetOn(id) ? '✓' : ''}`).join(' ');
+  $('roomInfo').textContent = `쾌적도 ${cf}/${comfortCap()} · 모든 친구 기분 +${roomMood()}/시간 · ` + Object.entries(RSETS).map(([id, Q]) => `${Q.n.replace(' 세트', '')} ${roomSetCount(id)}/3${roomSetOn(id) ? '✓' : ''}`).join(' ');
   drawRoom();
   document.querySelectorAll('#rSeg button').forEach(b => b.classList.toggle('sel', b.dataset.r === rTab));
   const sel = $('rSel');
@@ -3689,7 +3698,7 @@ function storeEnclosure(e){
   return true;
 }
 function restoreEnclosure(e){
-  const a=storedEnclosures(),i=a.indexOf(e);if(i<0||S.encs.length>=12)return false;
+  const a=storedEnclosures(),i=a.indexOf(e);if(i<0||S.encs.length>=encCap())return false;
   a.splice(i,1);S.encs.push(e);return true;
 }
 function renderStoredEnclosures(){
@@ -3698,7 +3707,7 @@ function renderStoredEnclosures(){
   const h=document.createElement('h3');h.textContent='사육장 보관함 · '+a.length;el.append(h);
   for(const e of a){
     const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+ENC[e.type].n+'</b><span>'+ (SUBS[e.sub]?.n||'바닥재 없음')+' · 장비 '+Object.keys(e.eq).length+' · 소품 '+e.decor.length+'</span></div><button>방에 꺼내기</button>';el.append(row);drawEncIcon(row.firstChild,e.type,e);
-    const b=row.lastChild;b.disabled=S.encs.length>=12;if(b.disabled)b.textContent='방 12칸 가득';
+    const b=row.lastChild;b.disabled=S.encs.length>=encCap();if(b.disabled)b.textContent='방 '+encCap()+'칸 가득';
     b.onclick=()=>{if(restoreEnclosure(e)){save();renderAll();toast('빈 사육장을 방에 꺼냈긔.');}};
   }
 }
@@ -3718,7 +3727,7 @@ function openSwap(mode){
     const crowded=trade&&encPets(e).length>1&&encPets(e).length>cohLimit({type},sp);
     const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+q.n+'</b><span>'+q.dim+'</span><small>'+(owned?(storedEnclosures().includes(item)?'보관함':'방 '+(S.encs.indexOf(item)+1)+'번')+' · 소품 '+(item.decor||[]).length+'개':crowded?'합사 공간 부족':cost+'코인')+'</small></div><button>선택</button>';
     list.append(row);drawEncIcon(row.querySelector('canvas'),type,owned?item:e);
-    const pick=row.querySelector('button');pick.disabled=crowded||S.coins<cost||(!trade&&!alone&&S.encs.length>=12&&!S.encs.includes(item));
+    const pick=row.querySelector('button');pick.disabled=crowded||S.coins<cost||(!trade&&!alone&&S.encs.length>=encCap()&&!S.encs.includes(item));
     pick.onclick=()=>{
       const ft=q.fam, invalidEq=Object.keys(e.eq).filter(k=>{const a=EQUIP[k];return a&&((a.only&&!a.only.includes(ft))||(a.no&&a.no.includes(ft)));});
       const invalidSub=e.sub && !SUBS[e.sub]?.only.includes(ft);
@@ -3732,7 +3741,7 @@ function openSwap(mode){
           const pack=$('oldHome')?.value==='store'&&encPets(e).length===1;
           const active=owned&&S.encs.includes(item);
           if(owned&&(!active&&!storedEnclosures().includes(item)||item.pid))return openSwap(mode);
-          if(!active && S.encs.length>=12 && !pack || !owned&&S.coins<cost)return openSwap(mode);
+          if(!active && S.encs.length>=encCap() && !pack || !owned&&S.coins<cost)return openSwap(mode);
           if(e.pid===p.id)encFree(e);delete p.cohab;
           if(pack)storeEnclosure(e);
           if(owned){if(!active)restoreEnclosure(item);item.pid=p.id;}
@@ -4496,7 +4505,7 @@ function renderAqShop(el){
   }
   else if (shopSeg === 'tank'){
     const own = document.createElement('div'); own.className = 'panel'; own.style.gridColumn = '1/-1';
-    own.innerHTML = `<h3><span>내 어항</span><span class="sub">${A.tanks.length}/6</span></h3><div class="encl">${A.tanks.map((t, i) => `<div class="enc"><canvas width="160" height="100" data-tk="${i}"></canvas><div class="en"><b>${t.name.replace(/</g, '&lt;')}</b><span>${TANKS[t.size].n} · ${fishCount(t)}마리</span><span class="sub">${Object.keys(t.eq).map(k => AQEQ[k].n).join(', ') || '장비 없음'}</span></div><span class="bt"><button data-go="${i}">보러 가기</button>${fishCount(t) ? '' : `<button data-sell="${i}">팔기 +${Math.floor(TANKS[t.size].price * .8)}</button>`}</span></div>`).join('') || '<span class="sub">아직 어항이 없긔</span>'}</div>`;
+    own.innerHTML = `<h3><span>내 어항</span><span class="sub">${A.tanks.length}/${tankCap()}</span></h3><div class="encl">${A.tanks.map((t, i) => `<div class="enc"><canvas width="160" height="100" data-tk="${i}"></canvas><div class="en"><b>${t.name.replace(/</g, '&lt;')}</b><span>${TANKS[t.size].n} · ${fishCount(t)}마리</span><span class="sub">${Object.keys(t.eq).map(k => AQEQ[k].n).join(', ') || '장비 없음'}</span></div><span class="bt"><button data-go="${i}">보러 가기</button>${fishCount(t) ? '' : `<button data-sell="${i}">팔기 +${Math.floor(TANKS[t.size].price * .8)}</button>`}</span></div>`).join('') || '<span class="sub">아직 어항이 없긔</span>'}</div>`;
     el.appendChild(own);
     own.querySelectorAll('canvas[data-tk]').forEach(cv => aqDraw(cv, A.tanks[+cv.dataset.tk], false));
     own.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { A.cur = +b.dataset.go; S.zone = 'aq'; show('vAqua'); });
@@ -4505,7 +4514,7 @@ function renderAqShop(el){
     buy.innerHTML = `<h3><span>어항 사기</span><span class="sub">클수록 수질이 안정되고 큰 물고기를 키울 수 있긔</span></h3><div class="encbuy">${Object.entries(TANKS).map(([k, T]) => `<div class="eb"><canvas width="48" height="36" data-tt="${k}"></canvas><div class="en"><b>${T.n}</b><span class="sub">${T.L}L · 가로 ${T.w}cm</span><span class="d">${T.w <= 30 ? '새우·베타·소형어 한 무리' : T.w <= 60 ? '구피·테트라 무리 + 수초 어항' : T.w <= 90 ? '엔젤·디스커스·금붕어' : '아로와나 같은 대형어까지'}</span></div><button class="${S.coins >= T.price ? 'hi' : ''}" data-bt="${k}" ${S.coins < T.price || A.tanks.length >= 6 ? 'disabled' : ''}><i class="coin"></i> ${T.price}</button></div>`).join('')}</div>`;
     el.appendChild(buy);
     buy.querySelectorAll('canvas[data-tt]').forEach(cv => { const g = cv.getContext('2d'), T = TANKS[cv.dataset.tt], w = Math.round(14 + T.w / 120 * 32), h = Math.round(12 + T.L / 240 * 14); g.fillStyle = '#1A1A22'; g.fillRect(24 - w / 2 - 1, 32 - h - 1, w + 2, h + 2); g.fillStyle = '#7AC0E8'; g.fillRect(24 - w / 2, 32 - h, w, h); g.fillStyle = '#D8C8A6'; g.fillRect(24 - w / 2, 29, w, 3); g.fillStyle = '#6A4428'; g.fillRect(24 - w / 2 - 2, 32, w + 4, 3); });
-    buy.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { const k = b.dataset.bt; if (S.coins < TANKS[k].price || A.tanks.length >= 6) return; spendCoins(TANKS[k].price, 'aquarium'); A.tanks.push(newTank(k)); A.cur = A.tanks.length - 1; aqShopTk = A.cur; aqLog(`${TANKS[k].n}을(를) 들였긔. 여과기를 달고 레이아웃에서 바닥재를 깔면 물잡이가 시작되긔`); save(); renderShop(); renderTop(); renderZone(); });
+    buy.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { const k = b.dataset.bt; if (S.coins < TANKS[k].price || A.tanks.length >= tankCap()) return; spendCoins(TANKS[k].price, 'aquarium'); A.tanks.push(newTank(k)); A.cur = A.tanks.length - 1; aqShopTk = A.cur; aqLog(`${TANKS[k].n}을(를) 들였긔. 여과기를 달고 레이아웃에서 바닥재를 깔면 물잡이가 시작되긔`); save(); renderShop(); renderTop(); renderZone(); });
     if (A.tanks.length){
       const tk = A.tanks[aqShopTk], eq = document.createElement('div'); eq.className = 'panel'; eq.style.gridColumn = '1/-1';
       eq.innerHTML = `<h3><span>어항 장비</span></h3>${pickTk()}<div class="encbuy">${Object.entries(AQEQ).map(([k, Q]) => { const has = !!tk.eq[k], other = Q.slot && Object.keys(AQEQ).find(x => x !== k && AQEQ[x].slot === Q.slot && tk.eq[x]); return `<div class="eb"><div class="en" style="grid-column:1/3"><b>${Q.n}</b><span class="d">${Q.d}</span></div>${has ? '<span class="tagok">설치됨</span>' : `<button class="${S.coins >= Q.price ? 'hi' : ''}" data-eq="${k}" ${S.coins < Q.price ? 'disabled' : ''}>${other ? '교체 ' : ''}<i class="coin"></i> ${Q.price}</button>`}</div>`; }).join('')}</div>`;
@@ -5202,7 +5211,7 @@ function renderShop(){
   const el = $('shopG'); el.innerHTML = '';
   if (shopSeg === 'gear'){
     const head = document.createElement('div'); head.className = 'panel'; head.style.gridColumn = '1/-1';
-    head.innerHTML = `<h3><span>내 사육장</span><span class="sub">${S.encs.length}/12 · 빈 곳 ${S.encs.filter(e => !e.pid).length}</span></h3><div class="encl">${S.encs.map(e => { const p = S.pets.find(q => q.id === e.pid); return `<div class="enc${p ? '' : ' empty'}"><canvas width="48" height="36" data-ei="${e.id}"></canvas><div class="en"><b>${ENC[e.type].n}</b><span>${p ? p.name.replace(/</g, '&lt;') + ' · ' + SPI[p.sp].n : '비어 있음'}</span><span class="sub">${e.sub ? SUBS[e.sub].n : '바닥재 없음'} · 장비 ${Object.keys(EQUIP).filter(k => e.eq[k]).length}개</span></div>${p ? `<button data-go="${p.id}">보기</button>` : `<span class="bt"><button data-setup="${e.id}">세팅</button><button data-store-empty="${e.id}">보관</button><button data-sell="${e.id}">팔기 +${Math.floor(ENC[e.type].price * .8)}</button></span>`}</div>`; }).join('') || '<div class="sub">아직 사육장이 없긔</div>'}</div>`;
+    head.innerHTML = `<h3><span>내 사육장</span><span class="sub">${S.encs.length}/${encCap()} · 빈 곳 ${S.encs.filter(e => !e.pid).length}</span></h3><div class="encl">${S.encs.map(e => { const p = S.pets.find(q => q.id === e.pid); return `<div class="enc${p ? '' : ' empty'}"><canvas width="48" height="36" data-ei="${e.id}"></canvas><div class="en"><b>${ENC[e.type].n}</b><span>${p ? p.name.replace(/</g, '&lt;') + ' · ' + SPI[p.sp].n : '비어 있음'}</span><span class="sub">${e.sub ? SUBS[e.sub].n : '바닥재 없음'} · 장비 ${Object.keys(EQUIP).filter(k => e.eq[k]).length}개</span></div>${p ? `<button data-go="${p.id}">보기</button>` : `<span class="bt"><button data-setup="${e.id}">세팅</button><button data-store-empty="${e.id}">보관</button><button data-sell="${e.id}">팔기 +${Math.floor(ENC[e.type].price * .8)}</button></span>`}</div>`; }).join('') || '<div class="sub">아직 사육장이 없긔</div>'}</div>`;
     el.appendChild(head);
     head.querySelectorAll('canvas[data-ei]').forEach(cv => { const e = S.encs.find(x => x.id === cv.dataset.ei); drawEncIcon(cv, e.type, e); });
     head.querySelectorAll('[data-store-empty]').forEach(b=>b.onclick=()=>{if(storeEnclosure(S.encs.find(e=>e.id===b.dataset.storeEmpty))){save();renderShop();toast('사육장 보관함에 넣었긔.');}});
@@ -5213,7 +5222,7 @@ function renderShop(){
     buy.innerHTML = `<h3><span>사육장 사기</span><span class="sub">빈 통으로 구매 · 바닥재와 백스크린 별도</span></h3><div class="encbuy">${Object.entries(ENC).map(([k, E2]) => { const n = SP.filter(sp => encOK(sp, k)).length, own = S.encs.filter(e => e.type === k).length; return `<div class="eb"><canvas width="48" height="36" data-et="${k}"></canvas><div class="en"><b>${E2.n}</b><span class="sub">${E2.dim} · ${n}종 사용 가능${own ? ` · 보유 ${own}` : ''}</span><span class="d">${E2.d}</span></div><button class="${S.coins >= E2.price && S.encs.length < 12 ? 'hi' : ''}" data-buy="${k}" ${S.coins < E2.price || S.encs.length >= 12 ? 'disabled' : ''}><i class="coin"></i> ${E2.price}</button></div>`; }).join('')}</div>`;
     el.appendChild(buy);
     buy.querySelectorAll('canvas[data-et]').forEach(cv => drawEncIcon(cv, cv.dataset.et));
-    buy.querySelectorAll('button[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy, E2 = ENC[k]; if (S.coins < E2.price || S.encs.length >= 12) return; spendCoins(E2.price, 'enclosure'); S.encs.push({id:'e' + Date.now().toString(36), type:k, eq:{}, sub:null, decor:[], pid:null}); save(); renderShop(); renderTop(); addLog(`${E2.n}을(를) 샀긔`); });
+    buy.querySelectorAll('button[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy, E2 = ENC[k]; if (S.coins < E2.price || S.encs.length >= encCap()) return; spendCoins(E2.price, 'enclosure'); S.encs.push({id:'e' + Date.now().toString(36), type:k, eq:{}, sub:null, decor:[], pid:null}); save(); renderShop(); renderTop(); addLog(`${E2.n}을(를) 샀긔`); });
     if (!S.inc.owned) el.appendChild(shopCard('인큐베이터', '도마뱀 알 부화율 40% → 92%. 레오·팻테일은 온도로 성별을 고를 수 있긔', '사기', INC_PRICE, () => { if (S.coins < INC_PRICE) return; spendCoins(INC_PRICE, 'incubator'); S.inc.owned = true; S.nursery.forEach(n => { if (n.need && !n.ready) n.inInc = true; }); save(); renderShop(); renderTop(); renderNursery(); addLog('인큐베이터를 샀긔'); }));
     return;
   }
@@ -8081,7 +8090,7 @@ finishBattle = function(win){
 const MATE_CLIENTS = ['장수풍뎅이 브리더 오씨', '사슴벌레 농장 「참나무」', '곤충 카페 「숲」 노을', '중학생 브리더 준호', '원정 채집 동호회 미하'];
 function mateReqs(){ const slot = stockSlot(), ids = Object.keys(FIGHT).filter(id => SPI[id]);
   return [0, 1, 2].map(j => { const sp = ids[Math.floor(hash(slot, j, 91) * ids.length)], need = 18 + Math.floor(hash(slot, j, 92) * 10);
-    return {id:slot + '-' + j, sp, sex:hash(slot, j, 93) < .6 ? 'M' : 'F', need, days:2 + Math.floor(hash(slot, j, 94) * 3), reward:60 + need * 6, client:MATE_CLIENTS[Math.floor(hash(slot, j, 95) * MATE_CLIENTS.length)]}; }); }
+    return {id:slot + '-' + j, sp, sex:hash(slot, j, 93) < .6 ? 'M' : 'F', need, days:2 + Math.floor(hash(slot, j, 94) * 3), reward:30 + need * 3, client:MATE_CLIENTS[Math.floor(hash(slot, j, 95) * MATE_CLIENTS.length)]}; }); }
 function geneSum(p){ const g = battleGenes(p); return BATTLE_GENES.reduce((t, k) => t + g[k], 0); }
 function openMate(p0){
   const done = S.mateDone || [];
@@ -8163,7 +8172,7 @@ function aqjDeliver(){
   addCoins(pay, 'aq_sale'); P.rep = Math.max(0, P.rep + rep); P.done++; P.job = null; bump('aqjob');
   A.tanks.splice(A.tanks.indexOf(tk), 1); A.cur = Math.max(0, Math.min(A.cur, A.tanks.length - 1));
   let extra = '';
-  if (pass && sc >= 70 && !over && P.care.length < 4){ const c = {n:C.n, pay:Math.round(C.budget * .08), every:3, next:dayOf() + 3}; P.care.push(c); extra += `<p>「${C.n}」에서 정기 관리를 맡겨 왔긔! ${c.every}일마다 ${c.pay}코인</p>`; }
+  if (pass && sc >= 70 && !over && P.care.length < 4){ const c = {n:C.n, pay:Math.round(C.budget * .05), every:3, next:dayOf() + 3}; P.care.push(c); extra += `<p>「${C.n}」에서 정기 관리를 맡겨 왔긔! ${c.every}일마다 ${c.pay}코인</p>`; }
   if (eco.length){ P.comp.push({n:C.n, day:dayOf() + 2, refund:Math.round(C.budget * .2), why:eco[0]}); extra += `<p class="sub">⚠ ${eco.join(', ')} — 이대로면 며칠 뒤 연락이 올 수도 있긔</p>`; }
   addLog(`「${C.n}」 납품! ${pay}코인 · 수족관 평판 ${rep >= 0 ? '+' : ''}${rep}`);
   modal(`<h2>납품 완료 · ${C.n}</h2>${reqs.map(([l, o]) => `<div class="d">${o ? '✓' : '✗'} ${l}</div>`).join('')}<p>원가 ${cost} / 예산 ${C.budget}${over ? ' · <b style="color:var(--bad)">예산 초과!</b>' : ` · 남긴 돈 ${C.budget - cost}`} · 레이아웃 ${sc}점</p><p><b>${pay}코인</b> · 수족관 평판 ${rep >= 0 ? '+' : ''}${rep}${pass ? '' : ' (조건을 못 맞춰서 절반만 받았긔)'}</p>${extra}<button id="mClose" class="hi">확인</button>`);
@@ -8200,15 +8209,15 @@ dayTick = function(){ const r = _dayAq.apply(this, arguments); const P = aqPro()
   P.care = P.care.filter(c => { if (d > c.next + 3){ addLog(`「${c.n}」 정기 관리를 너무 오래 안 가서 계약이 끊겼긔`); return false; } return true; });
   return r; };
 
-/* ===== 수족관 박람회: 계절마다 9일·23일. 이날 어항을 박람회 부스에서 팔면 감정가의 1.6배 + 레이아웃 90점 이상이면 상금 ===== */
+/* ===== 수족관 박람회: 계절마다 9일·23일. 이날 어항을 박람회 부스에서 팔면 감정가의 1.3배 + 레이아웃 90점 이상이면 상금 ===== */
 const AQ_EXPO_DAYS = [9, 23];
 function isAqExpo(day){ return AQ_EXPO_DAYS.includes(gameCal(day).d); }
 const _appraise = tankAppraise;
-tankAppraise = function(tk){ const v = _appraise(tk); return isAqExpo() ? Math.round(v * 1.6) : v; };
+tankAppraise = function(tk){ const v = _appraise(tk); return isAqExpo() ? Math.round(v * 1.3) : v; };
 const _sell = tankSell;
 tankSell = function(tk){ _sell(tk); if (!isAqExpo()) return; const h = document.querySelector('#mbox h2'); if (h) h.textContent = `아쿠아 박람회 · ${tk.name} 출품`;
   const ok = $('tsOk'); if (!ok) return; const sc = aqScore(tk).score, prize = sc >= 90 ? 100 : 0;
-  ok.insertAdjacentHTML('beforebegin', `<p class="sub">박람회 날이라 감정가 1.6배긔!${prize ? ' 레이아웃 90점 이상이라 「베스트 레이아웃 상」 100코인도 받긔' : ''}</p>`);
+  ok.insertAdjacentHTML('beforebegin', `<p class="sub">박람회 날이라 감정가 1.3배긔!${prize ? ' 레이아웃 90점 이상이라 「베스트 레이아웃 상」 100코인도 받긔' : ''}</p>`);
   const run = ok.onclick; ok.onclick = () => { run(); if (prize) addCoins(prize, 'aq_sale'); toast(pick(['구경꾼들이 사진을 찍어 갔긔!', '수집가가 바로 사 갔긔!', '부스 앞에 줄이 섰긔!'])); }; };
 const _raExpo = renderAqua;
 renderAqua = function(){ const r = _raExpo.apply(this, arguments); const b = $('aqSellTk'); if (b && isAqExpo()){ b.textContent = `박람회에서 팔기 · ${tankAppraise(aqInit().tanks[aqInit().cur])}코인`; b.classList.add('hi'); } return r; };
@@ -8293,7 +8302,7 @@ const HINTS = [
   {id:'tank', ok:() => S.aq && S.aq.tanks.length > 0, t:'어항으로 돈도 벌 수 있긔!', d:'강변 수족관 「세팅 의뢰」에서 손님 조건과 예산에 맞춰 어항을 꾸며 납품하면 돈을 받긔. 계절마다 9일·23일 아쿠아 박람회 날엔 꾸민 어항을 비싸게 팔 수 있긔.'},
   {id:'lic', ok:() => Object.keys(LICENSES).some(id => !hasLic(id) && licReady(id)), t:'자격증을 딸 수 있긔!', d:'생물 가게 목록 맨 아래 「사육 자격증」에서 발급받으면 희귀종이 가게에 들어오기 시작하긔.'},
   {id:'breed', ok:() => S.pets.some(p => p.stage === 2 && !SPI[p.sp].colony), t:'다 컸긔! 이제 번식도 할 수 있긔', d:'같은 종 암수가 다 크면 짝을 지어줄 수 있긔. 알·새끼는 사육장의 「보관함」에서 돌보고, 모프(무늬)를 모아 도감을 채워보시긔.'},
-  {id:'expo', ok:() => typeof isAqExpo === 'function' && isAqExpo() && S.aq && S.aq.tanks.length > 0, t:'오늘은 아쿠아 박람회 날이긔!', d:'어항 화면의 「박람회에서 팔기」로 꾸민 어항을 평소보다 1.6배 값에 팔 수 있긔.'},
+  {id:'expo', ok:() => typeof isAqExpo === 'function' && isAqExpo() && S.aq && S.aq.tanks.length > 0, t:'오늘은 아쿠아 박람회 날이긔!', d:'어항 화면의 「박람회에서 팔기」로 꾸민 어항을 평소보다 1.3배 값에 팔 수 있긔.'},
 ];
 function hintCheck(){ if (!S.started || S.noGuide || !$('modal').hidden) return; S.hint ||= {}; const h = HINTS.find(x => !S.hint[x.id] && x.ok()); if (!h) return; S.hint[h.id] = 1; save();
   modal(`<h2>${h.t}</h2><p style="line-height:1.7">${h.d}</p><button id="mClose" class="hi">알겠긔</button>`); }
@@ -8338,6 +8347,43 @@ function renderGoals(){ const v = $('vDex'); if (!v) return; let el = $('goalBoo
   el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => R[+b.dataset.g][4]()); }
 const _dexG = renderDex;
 renderDex = function(){ const r = _dexG.apply(this, arguments); renderGoals(); return r; };
+
+/* ===== 방 넓히기: 단계마다 사육장·어항 칸, 쾌적도 한도가 늘고 방 기능이 하나씩 생기긔 + 트로피 진열장 =====
+   0 원룸 · 1 투룸 · 2 거실 있는 집 · 3 사육실 딸린 집 */
+function roomLv(){ return (S.room && S.room.lv) || 0; }
+function encCap(){ return ROOM_LV[roomLv()].enc; }
+function tankCap(){ return ROOM_LV[roomLv()].tank; }
+function comfortCap(){ return ROOM_LV[roomLv()].cf; }
+/* 트로피 진열장: 완장·대회 우승·자격증 하나당 쾌적도 +1 (최대 +12) */
+function trophyCount(){ return ((S.club && S.club.bands) || 0) + Object.keys(S.cups || {}).length + Object.keys(S.lic || {}).length; }
+const _extraCf = roomExtraComfort;
+roomExtraComfort = function(){ return _extraCf() + Math.min(12, trophyCount()); };
+/* 방 기능 */
+const _hourRoom = hourTick;
+hourTick = function(p){ const lv = roomLv(), c0 = p.clean, r = _hourRoom.apply(this, arguments);
+  if (lv >= 1 && p.clean < c0) p.clean = Math.min(100, p.clean + (c0 - p.clean) * .15);
+  if (lv >= 3 && SPI[p.sp] && !boarded(p)){ const sp = SPI[p.sp], mid = (sp.temp[0] + sp.temp[1]) / 2; if (p.temp < sp.temp[0] || p.temp > sp.temp[1]) p.temp += Math.sign(mid - p.temp) * Math.min(1, Math.abs(mid - p.temp)); }
+  return r; };
+const _apprRoom = tankAppraise;
+tankAppraise = function(tk){ const v = _apprRoom(tk); return roomLv() >= 2 ? Math.round(v * 1.1) : v; };
+/* 꾸미기 패널 맨 위: 방 넓히기 + 진열장 */
+function roomUpPanel(){
+  const lv = roomLv(), nx = ROOM_LV[lv + 1], L = ROOM_LV[lv], t = trophyCount();
+  return `<div class="ib room-up"><div class="t"><b>🏠 ${L.n}</b><span class="sub">사육장 ${S.encs.length}/${L.enc} · 어항 ${S.aq ? S.aq.tanks.length : 0}/${L.tank} · 쾌적도 한도 ${L.cf}</span></div>
+    <div class="d">방 기능: ${ROOM_LV.slice(1, lv + 1).map(x => x.fx).join(' · ') || '아직 없음'}</div>
+    <div class="d">🏆 트로피 진열장: 완장·우승·자격증 ${t}개 → 쾌적도 +${Math.min(12, t)}${t < 12 ? ' (최대 +12)' : ''}</div>
+    ${nx ? `<div class="d" style="margin-top:6px"><b>다음: ${nx.n}</b> · 사육장 ${nx.enc}칸 · 어항 ${nx.tank}칸 · 쾌적도 한도 ${nx.cf}<br>새 기능 「${nx.fx}」: ${nx.d}</div><div class="bt"><button id="roomUp" class="hi" ${S.coins < nx.price ? 'disabled' : ''}>${nx.n}(으)로 넓히기 · ${nx.price.toLocaleString()}코인</button></div>` : '<div class="d">가장 넓은 집이긔!</div>'}</div>`;
+}
+const _renderRoomUp = renderRoom;
+renderRoom = function(){ const r = _renderRoomUp.apply(this, arguments); const host = document.querySelector('#vRoom .pdecoP') || document.querySelectorAll('#vRoom .panel')[1]; if (!host) return r;
+  let el = $('roomUpBox'); if (!el){ el = document.createElement('div'); el.id = 'roomUpBox'; host.prepend(el); }
+  el.innerHTML = roomUpPanel();
+  if ($('roomUp')) $('roomUp').onclick = () => { const nx = ROOM_LV[roomLv() + 1]; if (!nx || S.coins < nx.price) return; spendCoins(nx.price, 'room'); S.room.lv = roomLv() + 1; bump('roomup');
+    addLog(`방을 「${nx.n}」(으)로 넓혔긔! 사육장 ${nx.enc}칸 · 어항 ${nx.tank}칸 · 새 기능 「${nx.fx}」`); modal(`<h2>${nx.n}(으)로 이사했긔!</h2><p>사육장 ${nx.enc}칸 · 어항 ${nx.tank}칸 · 쾌적도 한도 ${nx.cf}</p><p><b>${nx.fx}</b> — ${nx.d}</p><button id="mClose" class="hi">좋긔</button>`); save(); renderTop(); renderRoom(); };
+  return r; };
+/* 목표 수첩에 방 단계 */
+const _goalRoom = goalRows;
+goalRows = function(){ const R = _goalRoom(); R.splice(6, 0, ['🏠 방 넓히기', roomLv(), 3, `${ROOM_LV[roomLv()].n} · ${roomLv()}/3`, () => { show('vRoom'); document.body.classList.add('pdeco-open'); renderRoom(); }]); return R; };
 
 })();
 </script>

@@ -1,4 +1,11 @@
 /* ================= 내 방 꾸미기 ================= */
+/* 방 단계(방 넓히기): 칸 수와 쾌적도 한도는 여기서 정하고, 기능은 32번 파일 */
+const ROOM_LV = [
+  {n:'원룸', price:0, enc:12, tank:6, cf:60, fx:'', d:'처음 시작하는 방'},
+  {n:'투룸', price:2000, enc:15, tank:7, cf:75, fx:'사육 선반', d:'사육장을 선반에 정리해서 사육장이 15% 천천히 더러워지긔'},
+  {n:'거실 있는 집', price:5000, enc:18, tank:8, cf:90, fx:'어항 작업실', d:'작업대에서 다듬어서 어항 감정가(판매·박람회)가 10% 올라가긔'},
+  {n:'사육실 딸린 집', price:12000, enc:24, tank:10, cf:110, fx:'항온 사육실', d:'모든 사육장 온도가 적정 범위로 천천히 저절로 맞춰지긔'},
+];
 const WALLS = {dusk:{n:'황혼 갤러리',price:165,c:['#655477','#76628A']}, ink:{n:'청록 전시실',price:165,c:['#355C61','#47747A']}, cream:{n:'크림 벽지', price:0, c:['#E8DCC0', '#D8C8A8']}, mint:{n:'민트 벽지', price:80, c:['#BFE0CC', '#A8CCB8']}, night:{n:'밤하늘 벽지', price:120, c:['#2E2A50', '#3A3462']}, jungle:{n:'정글 벽지', price:150, c:['#3E6A40', '#4E7E4E']}, brick:{n:'벽돌 벽', price:140, c:['#A8584A', '#8A4438']}};
 const FLOORS = {walnut:{n:'월넛 마루',price:140,c:['#694C3C','#53372E']}, slate:{n:'차콜 석재',price:140,c:['#51515B','#3E3D48']}, wood:{n:'원목 마루', price:0, c:['#A8784A', '#8A5E36']}, tile:{n:'타일', price:90, c:['#D8D8D2', '#B8B8B2']}, carpet:{n:'카펫', price:110, c:['#7A5AA8', '#6A4A98']}, grass:{n:'인조잔디', price:100, c:['#5EA84A', '#4E9A3A']}};
 const FURN = {
@@ -19,7 +26,7 @@ const FURN = {
   aqua:{n:'작은 어항', price:110, cf:5, fl:1, w:9, h:16, d(g, x, y, f){ R(g, x - 10, y - 4, 20, 4, '#6A4428'); R(g, x - 9, y - 16, 18, 12, '#9AD8F0'); R(g, x - 9, y - 16, 18, 2, '#C8ECF8'); R(g, x - 7, y - 7, 2, 3, '#4E9A3A'); R(g, x + 5, y - 8, 1, 4, '#4E9A3A'); const fx = x - 4 + ((f || 0) >> 3) % 8; R(g, fx, y - 11, 3, 2, '#FF8A3A'); R(g, fx - 1, y - 11, 1, 2, '#E86A2A'); }},
 };
 let rTab = 'furn', rSel = -1, rDrag = null;
-function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o.pend).reduce((t, o) => t + ((FURN[o.k] || {}).cf || 0), 0); if (r.wall !== 'cream') c += 3; if (r.floor !== 'wood') c += 3; return Math.min(60, c + (typeof roomExtraComfort === 'function' ? roomExtraComfort() : 0)); }
+function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o.pend).reduce((t, o) => t + ((FURN[o.k] || {}).cf || 0), 0); if (r.wall !== 'cream') c += 3; if (r.floor !== 'wood') c += 3; return Math.min(comfortCap(), c + (typeof roomExtraComfort === 'function' ? roomExtraComfort() : 0)); }
 function roomMood(){ return Math.round(roomComfort() / 12 * 10) / 10 + (typeof roomSetOn === 'function' && roomSetOn('jungle') ? .3 : 0); }
 const TCACHE = new Map();
 function thumbCache(p){ const k = [p.sp, p.morph, p.stage].join('|'); let c = TCACHE.get(k); if (!c){ c = document.createElement('canvas'); drawThumb(c, p.sp, false, p.morph, p.stage); TCACHE.set(k, c); } return c; }
@@ -256,7 +263,7 @@ function renderRoom(){
   const r = S.room; r.inv = r.inv || {};
   if (r.v !== 2){ (r.items || []).forEach(o => { const D = FURN[o.k]; o.x = Math.round(o.x * RW / 192); o.y = D && D.wall ? Math.round(o.y * RFL / 70) : Math.round(RFL + (o.y - 70) / 50 * (RH - RFL)); }); r.v = 2; }
   const cf = roomComfort();
-  $('roomInfo').textContent = `쾌적도 ${cf}/60 · 모든 친구 기분 +${roomMood()}/시간 · ` + Object.entries(RSETS).map(([id, Q]) => `${Q.n.replace(' 세트', '')} ${roomSetCount(id)}/3${roomSetOn(id) ? '✓' : ''}`).join(' ');
+  $('roomInfo').textContent = `쾌적도 ${cf}/${comfortCap()} · 모든 친구 기분 +${roomMood()}/시간 · ` + Object.entries(RSETS).map(([id, Q]) => `${Q.n.replace(' 세트', '')} ${roomSetCount(id)}/3${roomSetOn(id) ? '✓' : ''}`).join(' ');
   drawRoom();
   document.querySelectorAll('#rSeg button').forEach(b => b.classList.toggle('sel', b.dataset.r === rTab));
   const sel = $('rSel');
@@ -347,7 +354,7 @@ function storeEnclosure(e){
   return true;
 }
 function restoreEnclosure(e){
-  const a=storedEnclosures(),i=a.indexOf(e);if(i<0||S.encs.length>=12)return false;
+  const a=storedEnclosures(),i=a.indexOf(e);if(i<0||S.encs.length>=encCap())return false;
   a.splice(i,1);S.encs.push(e);return true;
 }
 function renderStoredEnclosures(){
@@ -356,7 +363,7 @@ function renderStoredEnclosures(){
   const h=document.createElement('h3');h.textContent='사육장 보관함 · '+a.length;el.append(h);
   for(const e of a){
     const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+ENC[e.type].n+'</b><span>'+ (SUBS[e.sub]?.n||'바닥재 없음')+' · 장비 '+Object.keys(e.eq).length+' · 소품 '+e.decor.length+'</span></div><button>방에 꺼내기</button>';el.append(row);drawEncIcon(row.firstChild,e.type,e);
-    const b=row.lastChild;b.disabled=S.encs.length>=12;if(b.disabled)b.textContent='방 12칸 가득';
+    const b=row.lastChild;b.disabled=S.encs.length>=encCap();if(b.disabled)b.textContent='방 '+encCap()+'칸 가득';
     b.onclick=()=>{if(restoreEnclosure(e)){save();renderAll();toast('빈 사육장을 방에 꺼냈긔.');}};
   }
 }
@@ -376,7 +383,7 @@ function openSwap(mode){
     const crowded=trade&&encPets(e).length>1&&encPets(e).length>cohLimit({type},sp);
     const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+q.n+'</b><span>'+q.dim+'</span><small>'+(owned?(storedEnclosures().includes(item)?'보관함':'방 '+(S.encs.indexOf(item)+1)+'번')+' · 소품 '+(item.decor||[]).length+'개':crowded?'합사 공간 부족':cost+'코인')+'</small></div><button>선택</button>';
     list.append(row);drawEncIcon(row.querySelector('canvas'),type,owned?item:e);
-    const pick=row.querySelector('button');pick.disabled=crowded||S.coins<cost||(!trade&&!alone&&S.encs.length>=12&&!S.encs.includes(item));
+    const pick=row.querySelector('button');pick.disabled=crowded||S.coins<cost||(!trade&&!alone&&S.encs.length>=encCap()&&!S.encs.includes(item));
     pick.onclick=()=>{
       const ft=q.fam, invalidEq=Object.keys(e.eq).filter(k=>{const a=EQUIP[k];return a&&((a.only&&!a.only.includes(ft))||(a.no&&a.no.includes(ft)));});
       const invalidSub=e.sub && !SUBS[e.sub]?.only.includes(ft);
@@ -390,7 +397,7 @@ function openSwap(mode){
           const pack=$('oldHome')?.value==='store'&&encPets(e).length===1;
           const active=owned&&S.encs.includes(item);
           if(owned&&(!active&&!storedEnclosures().includes(item)||item.pid))return openSwap(mode);
-          if(!active && S.encs.length>=12 && !pack || !owned&&S.coins<cost)return openSwap(mode);
+          if(!active && S.encs.length>=encCap() && !pack || !owned&&S.coins<cost)return openSwap(mode);
           if(e.pid===p.id)encFree(e);delete p.cohab;
           if(pack)storeEnclosure(e);
           if(owned){if(!active)restoreEnclosure(item);item.pid=p.id;}
