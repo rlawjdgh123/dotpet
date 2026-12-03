@@ -59,7 +59,7 @@ const HINTS = [
   {id:'tank', ok:() => S.aq && S.aq.tanks.length > 0, t:'어항으로 돈도 벌 수 있긔!', d:'강변 수족관 「세팅 의뢰」에서 손님 조건과 예산에 맞춰 어항을 꾸며 납품하면 돈을 받긔. 계절마다 9일·23일 아쿠아 박람회 날엔 꾸민 어항을 비싸게 팔 수 있긔.'},
   {id:'lic', ok:() => Object.keys(LICENSES).some(id => !hasLic(id) && licReady(id)), t:'자격증을 딸 수 있긔!', d:'생물 가게 목록 맨 아래 「사육 자격증」에서 발급받으면 희귀종이 가게에 들어오기 시작하긔.'},
   {id:'breed', ok:() => S.pets.some(p => p.stage === 2 && !SPI[p.sp].colony), t:'다 컸긔! 이제 번식도 할 수 있긔', d:'같은 종 암수가 다 크면 짝을 지어줄 수 있긔. 알·새끼는 사육장의 「보관함」에서 돌보고, 모프(무늬)를 모아 도감을 채워보시긔.'},
-  {id:'expo', ok:() => typeof isAqExpo === 'function' && isAqExpo() && S.aq && S.aq.tanks.length > 0, t:'오늘은 아쿠아 박람회 날이긔!', d:'어항 화면의 「박람회에서 팔기」로 꾸민 어항을 평소보다 1.6배 값에 팔 수 있긔.'},
+  {id:'expo', ok:() => typeof isAqExpo === 'function' && isAqExpo() && S.aq && S.aq.tanks.length > 0, t:'오늘은 아쿠아 박람회 날이긔!', d:'어항 화면의 「박람회에서 팔기」로 꾸민 어항을 평소보다 1.3배 값에 팔 수 있긔.'},
 ];
 function hintCheck(){ if (!S.started || S.noGuide || !$('modal').hidden) return; S.hint ||= {}; const h = HINTS.find(x => !S.hint[x.id] && x.ok()); if (!h) return; S.hint[h.id] = 1; save();
   modal(`<h2>${h.t}</h2><p style="line-height:1.7">${h.d}</p><button id="mClose" class="hi">알겠긔</button>`); }

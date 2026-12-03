@@ -74,6 +74,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E('closeModal()'); await pg.click('#cClock'); await pg.waitForTimeout(150); ok((await pg.$$('.cal-d')).length === 28, '달력 28일');
     ok(await E(`(() => { const t = newTank('t30'); t.cycled = 1; const base = tankAppraise(t); const g0 = S.gh; while (!isAqExpo()) S.gh += 24; const v = tankAppraise(t); S.gh = g0; return v > base; })()`), '박람회 날엔 어항이 더 비싸게 팔림');
     await E(`closeModal(); show('vAqua'); renderAll()`); await E(`show('vRoom'); renderAll()`); await pg.waitForTimeout(400); ok(await pg.$('#roomCv'), '내 방');
+    ok(await E(`(() => { S.coins = 99999; const c0 = encCap(); show('vRoom'); document.body.classList.add('pdeco-open'); renderRoom(); document.getElementById('roomUp').click(); closeModal(); document.body.classList.remove('pdeco-open'); return roomLv() === 1 && encCap() > c0 && tankCap() === 7; })()`), '방 넓히기');
     console.log('6. 열흘 진행');
     await E(`for (let d = 0; d < 10; d++){ for (let h = 0; h < 24; h += 6){ advance(6); S.pets.forEach(p => { careOne(p, 80); if (SPI[p.sp].calc && p.calc < 50 && S.inv.calc > 0){ S.inv.calc--; p.calc = clamp(p.calc + 18); } if (p.sick){ S.cur = S.pets.indexOf(p); act('vet'); } }); } }`);
     ok(await E('S.pets.length') >= 2, '돌봐주면 열흘 뒤에도 살아 있음');

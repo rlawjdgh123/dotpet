@@ -122,7 +122,7 @@ finishBattle = function(win){
 const MATE_CLIENTS = ['장수풍뎅이 브리더 오씨', '사슴벌레 농장 「참나무」', '곤충 카페 「숲」 노을', '중학생 브리더 준호', '원정 채집 동호회 미하'];
 function mateReqs(){ const slot = stockSlot(), ids = Object.keys(FIGHT).filter(id => SPI[id]);
   return [0, 1, 2].map(j => { const sp = ids[Math.floor(hash(slot, j, 91) * ids.length)], need = 18 + Math.floor(hash(slot, j, 92) * 10);
-    return {id:slot + '-' + j, sp, sex:hash(slot, j, 93) < .6 ? 'M' : 'F', need, days:2 + Math.floor(hash(slot, j, 94) * 3), reward:60 + need * 6, client:MATE_CLIENTS[Math.floor(hash(slot, j, 95) * MATE_CLIENTS.length)]}; }); }
+    return {id:slot + '-' + j, sp, sex:hash(slot, j, 93) < .6 ? 'M' : 'F', need, days:2 + Math.floor(hash(slot, j, 94) * 3), reward:30 + need * 3, client:MATE_CLIENTS[Math.floor(hash(slot, j, 95) * MATE_CLIENTS.length)]}; }); }
 function geneSum(p){ const g = battleGenes(p); return BATTLE_GENES.reduce((t, k) => t + g[k], 0); }
 function openMate(p0){
   const done = S.mateDone || [];

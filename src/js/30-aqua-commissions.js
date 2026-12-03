@@ -62,7 +62,7 @@ function aqjDeliver(){
   addCoins(pay, 'aq_sale'); P.rep = Math.max(0, P.rep + rep); P.done++; P.job = null; bump('aqjob');
   A.tanks.splice(A.tanks.indexOf(tk), 1); A.cur = Math.max(0, Math.min(A.cur, A.tanks.length - 1));
   let extra = '';
-  if (pass && sc >= 70 && !over && P.care.length < 4){ const c = {n:C.n, pay:Math.round(C.budget * .08), every:3, next:dayOf() + 3}; P.care.push(c); extra += `<p>「${C.n}」에서 정기 관리를 맡겨 왔긔! ${c.every}일마다 ${c.pay}코인</p>`; }
+  if (pass && sc >= 70 && !over && P.care.length < 4){ const c = {n:C.n, pay:Math.round(C.budget * .05), every:3, next:dayOf() + 3}; P.care.push(c); extra += `<p>「${C.n}」에서 정기 관리를 맡겨 왔긔! ${c.every}일마다 ${c.pay}코인</p>`; }
   if (eco.length){ P.comp.push({n:C.n, day:dayOf() + 2, refund:Math.round(C.budget * .2), why:eco[0]}); extra += `<p class="sub">⚠ ${eco.join(', ')} — 이대로면 며칠 뒤 연락이 올 수도 있긔</p>`; }
   addLog(`「${C.n}」 납품! ${pay}코인 · 수족관 평판 ${rep >= 0 ? '+' : ''}${rep}`);
   modal(`<h2>납품 완료 · ${C.n}</h2>${reqs.map(([l, o]) => `<div class="d">${o ? '✓' : '✗'} ${l}</div>`).join('')}<p>원가 ${cost} / 예산 ${C.budget}${over ? ' · <b style="color:var(--bad)">예산 초과!</b>' : ` · 남긴 돈 ${C.budget - cost}`} · 레이아웃 ${sc}점</p><p><b>${pay}코인</b> · 수족관 평판 ${rep >= 0 ? '+' : ''}${rep}${pass ? '' : ' (조건을 못 맞춰서 절반만 받았긔)'}</p>${extra}<button id="mClose" class="hi">확인</button>`);
@@ -99,15 +99,15 @@ dayTick = function(){ const r = _dayAq.apply(this, arguments); const P = aqPro()
   P.care = P.care.filter(c => { if (d > c.next + 3){ addLog(`「${c.n}」 정기 관리를 너무 오래 안 가서 계약이 끊겼긔`); return false; } return true; });
   return r; };
 
-/* ===== 수족관 박람회: 계절마다 9일·23일. 이날 어항을 박람회 부스에서 팔면 감정가의 1.6배 + 레이아웃 90점 이상이면 상금 ===== */
+/* ===== 수족관 박람회: 계절마다 9일·23일. 이날 어항을 박람회 부스에서 팔면 감정가의 1.3배 + 레이아웃 90점 이상이면 상금 ===== */
 const AQ_EXPO_DAYS = [9, 23];
 function isAqExpo(day){ return AQ_EXPO_DAYS.includes(gameCal(day).d); }
 const _appraise = tankAppraise;
-tankAppraise = function(tk){ const v = _appraise(tk); return isAqExpo() ? Math.round(v * 1.6) : v; };
+tankAppraise = function(tk){ const v = _appraise(tk); return isAqExpo() ? Math.round(v * 1.3) : v; };
 const _sell = tankSell;
 tankSell = function(tk){ _sell(tk); if (!isAqExpo()) return; const h = document.querySelector('#mbox h2'); if (h) h.textContent = `아쿠아 박람회 · ${tk.name} 출품`;
   const ok = $('tsOk'); if (!ok) return; const sc = aqScore(tk).score, prize = sc >= 90 ? 100 : 0;
-  ok.insertAdjacentHTML('beforebegin', `<p class="sub">박람회 날이라 감정가 1.6배긔!${prize ? ' 레이아웃 90점 이상이라 「베스트 레이아웃 상」 100코인도 받긔' : ''}</p>`);
+  ok.insertAdjacentHTML('beforebegin', `<p class="sub">박람회 날이라 감정가 1.3배긔!${prize ? ' 레이아웃 90점 이상이라 「베스트 레이아웃 상」 100코인도 받긔' : ''}</p>`);
   const run = ok.onclick; ok.onclick = () => { run(); if (prize) addCoins(prize, 'aq_sale'); toast(pick(['구경꾼들이 사진을 찍어 갔긔!', '수집가가 바로 사 갔긔!', '부스 앞에 줄이 섰긔!'])); }; };
 const _raExpo = renderAqua;
 renderAqua = function(){ const r = _raExpo.apply(this, arguments); const b = $('aqSellTk'); if (b && isAqExpo()){ b.textContent = `박람회에서 팔기 · ${tankAppraise(aqInit().tanks[aqInit().cur])}코인`; b.classList.add('hi'); } return r; };

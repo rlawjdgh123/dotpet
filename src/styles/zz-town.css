@@ -125,3 +125,5 @@ body.proto .pcost{display:block;font-size:10px;color:var(--muted)}
 #goalBook .gb{display:block;height:8px;background:#2A2546;border-radius:4px;overflow:hidden;align-self:end}
 #goalBook .gb i{display:block;height:100%;background:var(--good,#6AD08A)}
 #goalBook small{color:var(--muted);font-size:12px}
+.room-up{margin-bottom:10px;border:2px solid var(--accent)}
+.room-up .d{font-size:13px;line-height:1.6}
