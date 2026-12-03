@@ -2189,10 +2189,12 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 42;
+const SAVE_VER = 43;
 const MIGRATIONS = {
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
+  // 43: 배속을 1·2·3·5로. 12배속이던 기록은 5배속, 4배속이던 기록은 3배속으로
+  43: st => { if (st.speed >= 5) st.speed = 5; else if (st.speed === 4) st.speed = 3; },
   42: st => { if (st.arena && !st.club) st.club = {bands:Math.min(8, [0, 2, 4, 8, 8][st.arena.tier || 0] || 0), win:{}}; },
 };
 function runMigrations(st){ let v = st.ver || 0; Object.keys(MIGRATIONS).map(Number).sort((a, b) => a - b).forEach(k => { if (v < k){ MIGRATIONS[k](st); v = k; } }); st.ver = SAVE_VER; return st; }
@@ -5500,7 +5502,7 @@ function show(v){
 }
 document.querySelectorAll('.nav button').forEach(b => b.onclick = () => b.dataset.v==='vShop' ? shopDirectory() : show(b.dataset.v));
 function renderSet(){ const bd = S.bak ? Math.floor((Date.now() - S.bak) / 864e5) : null; $('bakInfo').innerHTML = bd == null ? '<span style="color:var(--warn)">아직 백업한 적이 없긔</span>' : `마지막 백업: ${bd ? bd + '일 전' : '오늘'}`;
-  $('speed').innerHTML = [[1, '보통 (1분=1시간)'], [4, '빠르게 ×4'], [12, '폭주 ×12']].map(([v, n]) => `<button data-s="${v}" class="${S.speed === v ? 'sel' : ''}">${n}</button>`).join('');
+  $('speed').innerHTML = [[1, '보통 (1분=1시간)'], [2, '×2'], [3, '×3'], [5, '×5']].map(([v, n]) => `<button data-s="${v}" class="${S.speed === v ? 'sel' : ''}">${n}</button>`).join('');
   $('speed').querySelectorAll('button').forEach(b => b.onclick = () => { S.speed = +b.dataset.s; save(); renderSet(); });
 }
 function enc64(o){ return 'DOT1:' + btoa(unescape(encodeURIComponent(serializeSave(o)))); }
@@ -8581,9 +8583,7 @@ renderAch = function(){
 /* 저장할 때 이름표, 불러올 때 번호 보정 (이 파일에서 더한 한정 모프 포함) */
 S.pets.forEach(p => { if (p.limM){ const i = limMorphIdx(p.limM); if (i >= 0) p.morph = i; } });
 
-/* ===== 업적 난이도 다시 매기기: 금방 깨는 건 보상 없이 기록만, 며칠 걸리는 건 코인, 몇 주 걸리는 것만 한정판 ===== */
-['vivA', 'feed1', 'clean1', 'hand1', 'vet1', 'pets2', 'pets3', 'tanks1', 'furn1', 'jobs1', 'bw1', 'photos1', 'calopen', 'slot1', 'band1', 'aqjobs1', 'sold1', 'allcare', ...Object.keys(G).map(g => 'first_' + g), ...VN_KEYS.map(k => 'vn20_' + k)]
-  .forEach(k => { const a = ACH.find(x => x[0] === k); if (a) a[3] = 0; });
+/* ===== 업적 난이도 다시 매기기: 쉬운 건 코인, 몇 주 걸리는 것만 한정판 ===== */
 /* 생각보다 쉬운 건 한정판에서 코인으로 */
 ['scale', 'old30', 'room40', 'vivS', 'order10', 'aqGuppy', 'aqDiscus'].forEach(k => delete ACH_LIM[k]);
 /* 오래 걸리는 것에 한정판 */

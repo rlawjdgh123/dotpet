@@ -126,9 +126,7 @@ renderAch = function(){
 /* 저장할 때 이름표, 불러올 때 번호 보정 (이 파일에서 더한 한정 모프 포함) */
 S.pets.forEach(p => { if (p.limM){ const i = limMorphIdx(p.limM); if (i >= 0) p.morph = i; } });
 
-/* ===== 업적 난이도 다시 매기기: 금방 깨는 건 보상 없이 기록만, 며칠 걸리는 건 코인, 몇 주 걸리는 것만 한정판 ===== */
-['vivA', 'feed1', 'clean1', 'hand1', 'vet1', 'pets2', 'pets3', 'tanks1', 'furn1', 'jobs1', 'bw1', 'photos1', 'calopen', 'slot1', 'band1', 'aqjobs1', 'sold1', 'allcare', ...Object.keys(G).map(g => 'first_' + g), ...VN_KEYS.map(k => 'vn20_' + k)]
-  .forEach(k => { const a = ACH.find(x => x[0] === k); if (a) a[3] = 0; });
+/* ===== 업적 난이도 다시 매기기: 쉬운 건 코인, 몇 주 걸리는 것만 한정판 ===== */
 /* 생각보다 쉬운 건 한정판에서 코인으로 */
 ['scale', 'old30', 'room40', 'vivS', 'order10', 'aqGuppy', 'aqDiscus'].forEach(k => delete ACH_LIM[k]);
 /* 오래 걸리는 것에 한정판 */
