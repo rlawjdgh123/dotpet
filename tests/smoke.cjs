@@ -10,7 +10,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
   await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
   if (init) await pg.addInitScript(init);
   await pg.goto(URL); await pg.waitForTimeout(900);
-  const E = s => pg.evaluate(s => window.__ev(s), s); return {pg, E, errs, ctx}; }
+  const E = s => pg.evaluate(s => window.__ev(s), s); await E('S.noGuide = 1'); return {pg, E, errs, ctx}; }
 (async () => {
   const b = await chromium.launch();
   console.log('1. 새로 시작');
@@ -85,6 +85,14 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     const st = JSON.parse(await E(`JSON.stringify([S.pets.length, S.encs.length, S.aq.tanks.length, S.ver === SAVE_VER, S.coins])`));
     ok(st[0] === 2 && st[1] >= 2 && st[2] === 1, `개체·사육장·어항 유지 ${JSON.stringify(st.slice(0, 3))}`); ok(st[3], '저장 버전이 최신으로 올라감');
     await E('advance(48); renderAll()'); ok(!errs.length, '불러온 뒤 오류 없음' + (errs.length ? ': ' + errs[0] : '')); }
+  console.log('9. 처음 안내');
+  { const {pg, E, errs} = await page(b); await E('S.noGuide = 0');
+    await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(600);
+    ok(await pg.$('.care-card'), '첫 친구 돌보는 법 카드'); await E('closeModal()'); await pg.waitForTimeout(300);
+    ok(await E('!document.getElementById("tutBar").hidden && S.tut.step >= 0'), '단계별 안내 표시');
+    await E(`S.q.feed = 1; S.q.temp = 1; S.q.clean = 1; show('vHome'); openInfo(S.pets[0].sp, S.pets[0]); closeModal(); show('vTown'); S.stat.job2 = 1; enterStore('pet0'); renderShop(); document.querySelector('.phero').click(); closeModal(); openCalendar(0); closeModal(); show('vDex')`); await pg.waitForTimeout(300);
+    ok(await E('S.tut.done'), '안내 끝까지 진행'); ok(await pg.$('#goalBook .goal'), '목표 수첩');
+    ok(!errs.length, '안내 중 오류 없음' + (errs.length ? ': ' + errs[0] : '')); }
   await b.close();
   console.log(fails ? `\n실패 ${fails}개` : '\n전부 통과'); process.exit(fails ? 1 : 0);
 })();
