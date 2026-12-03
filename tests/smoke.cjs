@@ -22,6 +22,11 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     // 동네 지도에서 건물을 누르고 '알바'를 고르긔 (공방=청소, 물방울=뜰채, 파충류점=상담)
     for (const pl of ['work', 'aq0', 'pet1']){ await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(200); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(200); await pg.click('[data-po="1"]'); await pg.waitForTimeout(500); await E(`(() => { if (CJ) CJ.t = .05; if (AJ) AJ.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }
     ok(await E('(S.job2 && S.job2.n) >= 1 && (S.job3 && S.job3.n) >= 1'), '청소·수족관 알바 완료');
+    // 가게별 새 알바 4종: 지도에서 건물 → 알바, 몇 번 눌러보고 시간을 줄여 끝내기
+    for (const [pl, k] of [['pet0', 'mist'], ['pet2', 'larva'], ['aq1', 'water'], ['rival', 'judge']]){ await E(`S.stam = {v:300, t:Date.now()}; if (JOB) endJob(); closeModal()`); await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(150); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(150); await pg.click('[data-po="1"]'); await pg.waitForTimeout(300);
+      const bs = await pg.$$('#mgBody button'); for (let i = 0; i < 4 && bs.length; i++){ await bs[i % bs.length].click(); await pg.waitForTimeout(80); } await E('MG && (MG.t = .05)'); await pg.waitForTimeout(400); }
+    ok(await E(`['mist', 'larva', 'water', 'judge'].every(k => (S.stat['job_' + k] || 0) >= 1) && !MG`), '새 알바 4종 완료');
+    await E('closeModal()');
     console.log('3. 곤충 배틀');
     await E(`(() => { const p = newPet('kabuto'); p.stage = 2; p.health = 100; p.sick = false; p.molt = null; p.fast = 0; S.pets.push(p); S.encs.push({id:'eb', type:'bin', eq:{}, sub:null, decor:[], pid:p.id}); window.__bp = p; openArena(p); })()`); await pg.waitForTimeout(400);
     // 업적 알림 같은 다른 창이 아레나를 덮을 수 있어서, 없으면 다시 열고 누르긔

@@ -68,7 +68,9 @@
       R(x, y, 4, 4, '#2F5A2A'); R(x + 1, y + 4, 2, 2, '#5A3A22'); }
   })();
   /* 건물을 누르면 화면이 살짝 어두워지고, 건물 위에 선택지가 뜨긔: 알바 / 사장님 / 가게 */
-  const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['bJob2', 'broom', '청소 알바']};
+  /* 가게마다 알바 하나: [버튼 id 또는 새 알바 키, 아이콘, 이름] */
+  const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['bJob2', 'broom', '청소 알바'],
+    pet0:['mist', 'a-mist', '분무 알바'], pet2:['larva', 'a-weigh', '분류 알바'], aq1:['water', 'a-observe', '수질 검사'], rival:['judge', 'a-fight', '심판 보조']};
   const ownerOf = k => k === 'rival' ? '한카이' : k === 'work' ? '태오' : k.startsWith('aq') ? AQUA_SHOPS[+k.slice(2)].owner : PET_SHOPS[+k.slice(3)].owner;
   function setStoreCtx(k){ storeKey = k; if (k.startsWith('aq')) fishStore = +k.slice(2); else if (k.startsWith('pet')) petStore = +k.slice(3); }
   function placeOpts(k){
@@ -76,7 +78,9 @@
     if (k === 'board') return [[activityIcon('note'), '의뢰 보기', () => { show('vJob'); selectJobPane('orders'); }]];
     if (k === 'vet') return [[ic('a-vet'), '공사 중', () => toast('동물병원은 아직 공사 중이긔')]];
     const o = [k === 'rival' ? [ic('a-fight'), '대회장', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]];
-    if (JOBAT[k]){ const [id, ico, n] = JOBAT[k]; o.push([activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
+    if (JOBAT[k]){ const [id, ico, n] = JOBAT[k];
+      o.push(SHOPJOB[id] ? [ic(ico), `${n}<small class="pcost">체력 ${jobCost(id)}</small>`, () => miniStart(id)]
+        : [activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
     return o;
   }
   function openOwner(k, fromMap){ setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq'));
