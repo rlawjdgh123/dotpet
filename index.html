@@ -212,6 +212,7 @@ body.xl .app,body.xl .nav{display:none!important}
 .fr{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;background:var(--panel2);border:2px solid var(--bd);padding:5px 6px;margin-bottom:5px}
 .fr canvas{width:64px;height:40px;image-rendering:pixelated;background:#4A90B4}
 .fr .bt{display:flex;flex-direction:column;gap:3px}.fr .bt button{font-size:12px;padding:5px 6px;white-space:nowrap}
+.fr .en .bt{flex-direction:row;flex-wrap:wrap;margin-top:3px}.fr .en .bt button{flex:none;min-height:0;padding:3px 7px;font-size:12px;width:auto}
 .fr .amb{margin:2px 0;max-width:140px}
 .aqhd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px}.aqhd b{font-weight:400;font-size:18px}
 #aqStrip .sc canvas{background:#4A90B4}
@@ -443,10 +444,15 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .mbox .bwrap #decorCanvas{width:min(100%,calc(38dvh * var(--scene-ratio)));height:auto;aspect-ratio:auto;margin:auto}.build-head,.placed-items,.move-tabs,.move-preview{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.build-head{justify-content:space-between}.placed-items button,.move-tabs button{min-height:32px}.placed-items button.sel,.move-tabs button.sel{outline:2px solid var(--good)}.mbox:has(.bwrap) .decoGrid{max-height:34dvh;overflow:auto}.mbox:has(.bwrap){gap:7px}.mbox .move-preview canvas{width:96px;height:72px;aspect-ratio:auto}.mbox #moveList .eb canvas{width:56px;height:42px}.care-tools button{min-width:0}
 .album-shot{padding:0;width:100%}.album-shot img,#photoFull img{display:block;width:100%;height:auto;image-rendering:pixelated}.album{max-height:320px;overflow:auto}.memory-list{font-size:13px;line-height:1.6}.vn-box details{margin-top:8px}
 /* 상단 칩 한 줄 고정 */
-.top .chips{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;min-width:0}
+.top .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;min-width:0;max-width:100%}
+html,body{overflow-x:clip;max-width:100%}
+@media(max-width:360px){.top h1 small{display:none}.top .chips .chip,.top .chips .mini{padding:5px 6px;font-size:11px}}
 .top .chips .chip,.top .chips .mini{white-space:nowrap;flex:none}
 @media(max-width:430px){.top .chips{gap:4px}.top .chips .chip,.top .chips .mini{padding:6px 7px;font-size:12px}}
 .rival-box{display:flex;gap:8px;align-items:center;background:#262139;border:2px solid #a98b77;padding:6px 8px;color:#fff0ce;margin:6px 0}.rival-box img{width:96px;aspect-ratio:3/2;object-fit:cover;flex:none}.rival-box p{margin:0;font-size:14px;line-height:1.45}.rival-box b{color:#F2C14E;margin-right:4px}
+#vnBar{display:flex;flex-direction:column;gap:4px;margin:6px 0}#vnBar[hidden]{display:none}#vnBar button{text-align:left;font-size:13px;padding:7px 10px;background:#3A2A4A;color:#FFE8C8;border:2px solid #A98B77}#vnBar button:disabled{opacity:.75}
+.vn-st{margin:2px 0 4px;color:#C6C2DB}.rival-art{position:relative;background:linear-gradient(135deg,#3A2A1A,#7A4A2A 60%,#C8783A);display:grid;place-items:center;overflow:hidden}.rival-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rival-art span{font-size:20px;color:#FFE8C8;font-weight:700}
+.vn-duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vn-duo .store-art{width:100%}
 </style>
 
 <div class="app">
@@ -535,7 +541,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
         <div class="aqhd"><div><b id="aqName"></b> <button class="infoDot" id="aqInfo" aria-label="어항 정보">ⓘ</button></div><button id="aqWatch">관상 모드</button></div><div id="aqCycle"></div>
         <div class="tank" style="margin-top:6px"><canvas id="aqCv" width="160" height="100" aria-label="어항 화면"></canvas><div class="bubble off" id="aqBubble"></div><div class="stand"></div></div>
         <details class="aqWater"><summary>수질 상태</summary><div id="aqMeters"></div></details>
-        <div class="sub" id="aqLoad" style="margin:6px 2px"></div>
+        <div class="sub" id="aqLoad" style="margin:6px 2px"></div><div id="aqContest"></div>
         <div class="dock"><div id="aqActs"></div></div>
       </div>
       <div class="aqR">
@@ -738,11 +744,12 @@ const FOODS = {
   ff:{n:'초파리', ins:true, v:24, col:'#3A3020'},
   bramble:{n:'블랙베리 잎', v:32, col:'#4A8A3A'},
   mat2:{n:'고급 발효매트', v:34, col:'#5A3A22'},
+  hay:{n:'티모시 건초', v:26, col:'#C8B860'},
   kinshi:{n:'균사병', v:34, col:'#E8DCC0'}
 };
 const LARVA_DIET = {mat2:1.05, kinshi:1.05, leaf:1};
 
-const PACK = {cricket:[20, 35], dubia:[15, 42], meal:[25, 28], cgd:[20, 48], fruit:[15, 25], veg:[15, 17], leaf:[20, 17], jelly:[15, 25], seed:[30, 21], worm:[20, 31], ff:[30, 17], bramble:[20, 17], mouse:[8, 52], pellet:[30, 24], mat2:[10, 32], kinshi:[5, 38]};
+const PACK = {cricket:[20, 35], dubia:[15, 42], meal:[25, 28], cgd:[20, 48], fruit:[15, 25], veg:[15, 17], leaf:[20, 17], jelly:[15, 25], seed:[30, 21], worm:[20, 31], ff:[30, 17], bramble:[20, 17], mouse:[8, 52], pellet:[30, 24], mat2:[10, 32], kinshi:[5, 38], hay:[20, 20]};
 // 먹이 농장: 산 먹이를 직접 번식시켜 수확하긔 (r: 시간당 번식률, cap: 최대 개체수, per: 1회분당 마리 수)
 const FARM = {
   cricket:{n:'귀뚜라미 농장', price:120, start:30, cap:300, r:.035, per:5, d:'번식이 제일 빠르긔. 대신 더러워지는 속도도 빠르긔'},
@@ -2297,6 +2304,7 @@ function hourTick(p){
   // 경고 (가끔)
   if (tOff > 3 && rnd() < .25) say(p.bt > sp.temp[1] ? `쿨존까지 가도 덥긔 (${zoneT(p).cool.toFixed(0)}°C). 적정 ${sp.temp[0]}~${sp.temp[1]}°C이긔` : `핫존에 붙어 있어도 춥긔 (${p.temp.toFixed(0)}°C). 히터를 올려주시긔`, p);
   if (sp.calc && p.calc < 20 && rnd() < .15) say('칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 더스팅 먹이 주시긔', p);
+  if (sp.g === 'rod' && ROD[sp.id]) rodHour(p);
   // 성장
   const avg = (p.food + (sp.aq ? 100 : p.water) + p.clean + p.mood + p.health) / 5;
   if (avg > 58 && !p.sick) p.xp += 1 + p.mood / 120;
@@ -2344,7 +2352,7 @@ function lay(p){
   const morphs = []; let dead = 0;
   for (let i = 0; i < n; i++){ const m = childMorph(sp, p.morph, g.dad); if (m < 0) dead++; else morphs.push(m); }
   const need = kind === 'egg' && REP(sp.g);
-  S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, t, need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
+  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, t, need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
   if (p.pairs && p.pairs[0] && p.pairs[0].ok && p.pairs[0].n == null) p.pairs[0].n = morphs.length;
   let msg = `${label} ${n}${kind === 'sac' ? '개 분량' : '개'}를 낳았긔!`;
   if (kind === 'live') msg = `${label} ${n}마리가 태어났긔!`;
@@ -2380,7 +2388,7 @@ function nurseryTick(){
   let changed = false;
   S.nursery.forEach(n => {
     if (n.ready) return;
-    n.t--;
+    n.t -= roomHas('incub') && rnd() < .1 ? 2 : 1;
     if (n.t <= 0){
       const sp = SPI[n.sp];
       const ok = n.need ? (n.inInc ? .92 : .4) : .9;
@@ -2449,7 +2457,7 @@ function rainbow(p){
   resetActor(); renderAll();
 }
 function givePrice(p){ const sp = SPI[p.sp]; const bzv = BSIZE[p.sp] && p.stage === 2 ? .8 + .6 * beetleR(p) : 1; const group = sp.colony ? Math.min(1.65, Math.floor(p.colony || 0) * .019) : 1; return Math.round(sp.price * .55 * [.3, .6, 1][p.stage] * morphValue(sp, p.morph) * (p.health / 100) * group * bzv * (p.gen && p.origins?.length ? 1.3 : 1)); }
-function vetCost(sp){ return 30 + sp.rar * 15; }
+function vetCost(sp){ return Math.round((30 + sp.rar * 15) * (S.room && typeof roomSetOn === 'function' && roomSetOn('lab') ? .7 : 1)); }
 function growMsg(p){
   const sp = SPI[p.sp];
   diaryAdd(p, `${stageName(sp, p.stage)}(으)로 자랐긔! (체중 약 ${fmtW(wtOf(p))})`);
@@ -2483,7 +2491,7 @@ function actCore(kind, arg){
     if (pr.trait === '까다로움' && arg !== pr.fav) e2 *= .6;
     const need = BIG.includes(sp.id) && p.stage === 2 ? 2 : 1;
     if ((S.inv[arg] || 0) < need){ say(`이 덩치는 ${fd.n} ${need}회분이 필요한데 재고가 모자라긔`, p); return; }
-    S.inv[arg] -= need; quest('feed'); if (sp.beetle && p.stage === 0) larvaEat(p, sp, arg);
+    S.inv[arg] -= need; quest('feed'); if (sp.beetle && p.stage === 0) larvaEat(p, sp, arg); if (ROD[sp.id]) rodAte(p, arg);
     p.food = clamp(p.food + fd.v * e2);
     if (!p.fed1){ p.fed1 = 1; diaryAdd(p, `첫 식사! ${fd.n}을(를) 먹었긔`); }
     bondAdd(p, e2 > 0 ? .6 : 0);
@@ -2567,6 +2575,7 @@ function actCore(kind, arg){
       case 'run': runT = 20; say('후다닥 흩어져 도망가긔', p); break;
     }
   }
+  else if (['chew', 'sand', 'vitc', 'tame'].includes(kind)){ rodAct(kind, p); return; }
   else if (kind === 'play'){
     if (encOf(p) && encOf(p).type === 'cage' && !EQ(p).wheel){ say('쳇바퀴가 없긔. 사육장 관리 → 장비에서 사주시긔', p); return; }
     if (!aw){ p.mood = clamp(p.mood - 6); say('자는 시간이라 귀찮아하긔', p); return; }
@@ -2575,7 +2584,7 @@ function actCore(kind, arg){
   }
   else if (kind === 'uv'){ uvOn = !uvOn; if (uvOn) say(sp.id === 'scorp' ? '블랙라이트를 켜니 형광 청록색으로 빛나긔!' : (sp.morphs[p.morph].c.gfp ? 'GFP라서 초록 형광으로 빛나긔!' : '블랙라이트를 켰긔… 별 변화는 없긔'), p); }
   else if (kind === 'help'){ p.stuck = false; p.stuckH = 0; p.health = clamp(p.health + 5); say('미지근한 물에 불려서 남은 허물을 살살 떼어줬긔', p); }
-  else if (kind === 'vet'){ const vc = vetCost(sp); if (S.coins < vc){ say(`병원비 ${vc}코인이 부족하긔`, p); return; } spendCoins(vc, 'vet'); p.sick = false; p.crit = 0; p.health = 72; p.mood = clamp(p.mood + 10); say('병원 다녀왔긔. 이제 괜찮긔! 환경을 다시 점검해주시긔', p); }
+  else if (kind === 'vet'){ const vc = vetCost(sp); if (S.coins < vc){ say(`병원비 ${vc}코인이 부족하긔`, p); return; } spendCoins(vc, 'vet'); p.sick = false; p.crit = 0; p.health = 72; if (ROD[sp.id]){ p.teeth = Math.min(p.teeth || 30, 35); p.vitc = Math.max(p.vitc || 0, 60); } p.mood = clamp(p.mood + 10); say('병원 다녀왔긔. 이제 괜찮긔! 환경을 다시 점검해주시긔', p); }
   else if (kind === 'mate'){ openMate(p); return; }
   else if (kind === 'parth'){
     if (p.stage < 2 || p.gravid || p.breedCD > 0){ say('아직 알을 낳을 준비가 안 됐긔', p); return; }
@@ -3213,8 +3222,8 @@ const FURN = {
   aqua:{n:'작은 어항', price:110, cf:5, fl:1, w:9, h:16, d(g, x, y, f){ R(g, x - 10, y - 4, 20, 4, '#6A4428'); R(g, x - 9, y - 16, 18, 12, '#9AD8F0'); R(g, x - 9, y - 16, 18, 2, '#C8ECF8'); R(g, x - 7, y - 7, 2, 3, '#4E9A3A'); R(g, x + 5, y - 8, 1, 4, '#4E9A3A'); const fx = x - 4 + ((f || 0) >> 3) % 8; R(g, fx, y - 11, 3, 2, '#FF8A3A'); R(g, fx - 1, y - 11, 1, 2, '#E86A2A'); }},
 };
 let rTab = 'furn', rSel = -1, rDrag = null;
-function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o.pend).reduce((t, o) => t + ((FURN[o.k] || {}).cf || 0), 0); if (r.wall !== 'cream') c += 3; if (r.floor !== 'wood') c += 3; return Math.min(60, c); }
-function roomMood(){ return Math.round(roomComfort() / 12 * 10) / 10; }
+function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o.pend).reduce((t, o) => t + ((FURN[o.k] || {}).cf || 0), 0); if (r.wall !== 'cream') c += 3; if (r.floor !== 'wood') c += 3; return Math.min(60, c + (typeof roomExtraComfort === 'function' ? roomExtraComfort() : 0)); }
+function roomMood(){ return Math.round(roomComfort() / 12 * 10) / 10 + (typeof roomSetOn === 'function' && roomSetOn('jungle') ? .3 : 0); }
 const TCACHE = new Map();
 function thumbCache(p){ const k = [p.sp, p.morph, p.stage].join('|'); let c = TCACHE.get(k); if (!c){ c = document.createElement('canvas'); drawThumb(c, p.sp, false, p.morph, p.stage); TCACHE.set(k, c); } return c; }
 /* ================= 내 방 2.0 =================
@@ -3234,6 +3243,62 @@ Object.assign(FURN, {
   feedrack:{n:'먹이 선반', price:100, cf:3, fl:1, w:11, h:24, d(g, x, y){ R(g, x - 11, y - 24, 22, 24, '#5A5A64'); for (let k = 0; k < 3; k++){ R(g, x - 10, y - 22 + k * 8, 20, 1, '#8A8A94'); for (let i = 0; i < 3; i++){ R(g, x - 9 + i * 6, y - 21 + k * 8, 5, 6, '#E8E4DC'); R(g, x - 9 + i * 6, y - 21 + k * 8, 5, 1, ['#E8B848', '#5EA84A', '#C84A4A'][(i + k) % 3]); R(g, x - 8 + i * 6, y - 18 + k * 8, 1, 1, '#6A4A2A'); } } }},
   rug2:{n:'체크 러그', price:70, cf:4, fl:1, w:24, h:8, d(g, x, y){ for (let j = 0; j < 7; j++) for (let i = 0; i < 24; i++){ g.fillStyle = (Math.floor(i / 3) + Math.floor(j / 2)) % 2 ? '#5A8A6A' : '#E8E0C8'; g.fillRect(x - 24 + i * 2, y - 7 + j, 2, 1); } }},
 });
+/* ================= 내 방 2.0: 새 가구 · 세트 효과 · 가구 기능 · 방 산책 · 손님 ================= */
+Object.assign(FURN, {
+  vinewall:{n:'덩굴 벽장식', price:75, cf:4, wall:1, w:16, h:18, d(g, x, y){ for (let i = -15; i <= 15; i += 3){ const h = 6 + ((i * 7 + 21) % 11); for (let j = 0; j < h; j++){ R(g, x + i + Math.round(Math.sin(j / 3 + i) * 1), y - 18 + j, 1, 1, '#3E7A3A'); if (j % 3 === 0) E(g, x + i + 1, y - 18 + j, 1.6, 1, j % 2 ? '#5EA04A' : '#7AC05A'); } } R(g, x - 16, y - 19, 32, 2, '#6A4428'); }},
+  monpot:{n:'몬스테라 화분', price:95, cf:5, fl:1, w:11, h:28, d(g, x, y){ R(g, x - 6, y - 9, 12, 9, '#E8E0D0'); R(g, x - 6, y - 9, 12, 2, '#F8F2E8'); R(g, x - 6, y - 2, 12, 2, '#C8C0B0'); [[-9, -24, 6], [3, -27, 7], [8, -16, 5], [-6, -15, 5]].forEach(([a, b, r], i) => { R(g, x, y - 9, 1, 1, '#3A6A2A'); for (let t = 0; t < 1; t += .1) R(g, x + a * t * .6, y - 9 + (b + 9) * t * .6, 1, 1, '#3A6A2A'); E(g, x + a, y + b, r, r * .75, i % 2 ? '#3E8A3A' : '#4EA04A'); R(g, x + a - 1, y + b - r * .4, 1, r * .7, '#2A5A22'); R(g, x + a + 2, y + b, 2, 1, '#2A5A22'); }); }},
+  terralamp:{n:'테라리움 무드등', price:110, cf:6, fl:1, glow:'#9AF0A8', w:7, h:16, d(g, x, y){ R(g, x - 6, y - 3, 12, 3, '#5A4030'); E(g, x, y - 9, 6, 7, '#B8E8D8'); E(g, x, y - 8, 5, 5.5, '#D8F4EA'); R(g, x - 4, y - 5, 8, 2, '#6A4A2A'); E(g, x - 1, y - 8, 2, 3, '#4EA04A'); E(g, x + 2, y - 7, 1.5, 2, '#7AC05A'); R(g, x - 2, y - 16, 4, 1, '#3A3A3A'); }},
+  coffee:{n:'커피머신', price:120, cf:5, fl:1, w:8, h:20, d(g, x, y){ R(g, x - 10, y - 8, 20, 8, '#8A5A34'); R(g, x - 10, y - 8, 20, 1, '#A87A4A'); R(g, x - 6, y - 20, 12, 12, '#2A2A30'); R(g, x - 5, y - 19, 10, 3, '#4A4A54'); R(g, x - 2, y - 13, 4, 1, '#C8C8D0'); R(g, x - 2, y - 11, 4, 3, '#F2EEE6'); R(g, x - 1, y - 10, 2, 1, '#6A3A1A'); R(g, x + 3, y - 18, 1, 1, '#E8402A'); }},
+  chair:{n:'카페 의자', price:55, cf:3, fl:1, w:6, h:16, d(g, x, y){ R(g, x - 5, y - 16, 2, 16, '#3A3A40'); R(g, x - 5, y - 16, 9, 2, '#3A3A40'); R(g, x - 5, y - 8, 11, 2, '#B07A48'); R(g, x + 4, y - 7, 2, 7, '#3A3A40'); }},
+  menu:{n:'칠판 메뉴판', price:45, cf:3, wall:1, w:10, h:13, d(g, x, y){ R(g, x - 10, y - 13, 20, 13, '#8A5A34'); R(g, x - 9, y - 12, 18, 11, '#2A3A2E'); for (let i = 0; i < 4; i++) R(g, x - 7, y - 10 + i * 2.5, 6 + (i * 5) % 8, 1, '#E8E8DC'); R(g, x + 4, y - 9, 3, 3, '#F2C84A'); }},
+  micro:{n:'현미경 책상', price:140, cf:5, fl:1, w:14, h:22, d(g, x, y){ R(g, x - 14, y - 12, 28, 3, '#D8D8DC'); R(g, x - 13, y - 9, 2, 9, '#8A8A94'); R(g, x + 11, y - 9, 2, 9, '#8A8A94'); R(g, x - 4, y - 14, 8, 2, '#2A2A32'); R(g, x - 1, y - 22, 3, 8, '#3A3A44'); R(g, x - 3, y - 23, 6, 2, '#2A2A32'); R(g, x + 1, y - 17, 3, 1, '#5A5A64'); R(g, x + 6, y - 15, 5, 3, '#E8F0F8'); R(g, x + 7, y - 14, 3, 1, '#8AD8F0'); }},
+  incub:{n:'인큐베이터', price:160, cf:4, fl:1, glow:'#FFB070', w:9, h:18, d(g, x, y){ R(g, x - 9, y - 18, 18, 18, '#E8ECF0'); R(g, x - 9, y - 18, 18, 1, '#FFFFFF'); R(g, x - 7, y - 15, 14, 10, '#3A2A22'); R(g, x - 6, y - 14, 12, 8, '#6A4030'); for (let i = 0; i < 3; i++) E(g, x - 4 + i * 4, y - 9, 1.5, 2, '#F2EEDC'); R(g, x - 6, y - 4, 4, 2, '#2A2A30'); R(g, x - 5, y - 4, 2, 1, '#E8302A'); }},
+  wboard:{n:'사육 화이트보드', price:60, cf:3, wall:1, w:14, h:12, d(g, x, y){ R(g, x - 14, y - 12, 28, 12, '#B8B8C0'); R(g, x - 13, y - 11, 26, 10, '#F8F8F4'); for (let i = 0; i < 3; i++) R(g, x - 11, y - 9 + i * 3, 10 + i * 3, 1, ['#2A4AC8', '#E8302A', '#2A8A3A'][i]); R(g, x + 5, y - 9, 5, 5, '#F2E06A'); }},
+  bubble:{n:'버블 램프', price:90, cf:5, fl:1, glow:'#8AD8FF', w:5, h:26, d(g, x, y, f){ R(g, x - 4, y - 4, 8, 4, '#3A3A44'); R(g, x - 3, y - 24, 6, 20, '#8AD8F0'); R(g, x - 3, y - 24, 1, 20, '#C8F0FA'); R(g, x - 4, y - 26, 8, 2, '#3A3A44'); for (let i = 0; i < 4; i++){ const by = y - 6 - ((i * 6 + (f || 0) / 3) % 18); E(g, x + (i % 2 ? 1 : -1), by, 1, 1, '#F2FAFF'); } }},
+  fposter:{n:'열대어 포스터', price:40, cf:3, wall:1, w:9, h:13, d(g, x, y){ R(g, x - 9, y - 13, 18, 13, '#F2EEDC'); R(g, x - 8, y - 12, 16, 11, '#4A8AC8'); E(g, x - 1, y - 7, 4, 2.5, '#F2803A'); R(g, x + 3, y - 9, 3, 5, '#F2803A'); R(g, x - 3, y - 8, 1, 1, '#1A1A22'); for (let i = 0; i < 3; i++) R(g, x - 6 + i * 5, y - 3, 1, 2, '#3E8A3A'); }},
+  aqshelf:{n:'어항 선반장', price:130, cf:5, fl:1, w:13, h:26, d(g, x, y, f){ R(g, x - 13, y - 26, 26, 26, '#4A3A2E'); R(g, x - 12, y - 25, 24, 11, '#8AD0E8'); R(g, x - 12, y - 25, 24, 2, '#C8ECF8'); R(g, x - 12, y - 16, 24, 2, '#D8C49A'); const fx = ((f || 0) % 40) / 2; R(g, x - 10 + fx, y - 21, 3, 2, '#F2803A'); R(g, x + 6 - fx / 2, y - 19, 2, 1, '#E8302A'); R(g, x - 12, y - 12, 24, 1, '#2A2018'); for (let k = 0; k < 2; k++) R(g, x - 10 + k * 11, y - 9, 8, 7, '#5A4A3A'); }},
+});
+const RSETS = {
+  jungle:{n:'정글 세트', items:['plant', 'reeds', 'hang', 'vinewall', 'monpot', 'terralamp'], fx:'모든 친구 기분 +0.3/시간 추가'},
+  cafe:{n:'카페 세트', items:['table', 'beanbag', 'sofa', 'lights', 'coffee', 'chair', 'menu'], fx:'최대 체력 +10'},
+  lab:{n:'연구실 세트', items:['desk', 'shelf', 'fridge', 'feedrack', 'micro', 'incub', 'wboard'], fx:'동물병원비 −30%'},
+  aqua:{n:'아쿠아 세트', items:['aqua', 'gallery', 'bubble', 'fposter', 'aqshelf'], fx:'어항 물고기 기분이 매시간 조금씩 오르긔'},
+};
+const RFX = {clock:'약속 1시간 전에 알려 주긔', fridge:'매일 아침 먹이 1회분이 냉장고에서 나오긔', shelf:'상담 알바 급여 +5%', desk:'원정 의뢰 보상 +10%', sofa:'최대 체력 +5', beanbag:'최대 체력 +5', window:'낮에 쾌적도 +2', cwin:'낮에 쾌적도 +2', lamp:'밤에 쾌적도 +2', lights:'밤에 쾌적도 +2', neon:'밤에 쾌적도 +2', incub:'알·새끼 보관함 부화 시간 −10%', cat:'방 산책 친구가 쿠션에서 낮잠을 자긔'};
+function roomHas(k){ return !!(S.room && (S.room.items || []).some(o => o.k === k && !o.pend)); }
+function roomSetCount(id){ return RSETS[id].items.filter(roomHas).length; }
+function roomSetOn(id){ return roomSetCount(id) >= 3; }
+function roomExtraComfort(){ let c = 0; if (!S.room) return 0; if (!isNight() && (roomHas('window') || roomHas('cwin'))) c += 2; if (isNight() && (roomHas('lamp') || roomHas('lights') || roomHas('neon'))) c += 2; return c; }
+/* 방 산책 · 손님 */
+const RWALK = new Map();
+function roomWalkers(){ return S.pets.filter(p => { const sp = SPI[p.sp]; if (!sp || sp.aq || sp.colony || boarded(p) || p.sick) return false; if (ROD[p.sp]) return (p.tame || 0) >= 4; return ['liz', 'turt'].includes(sp.g) && bondLv(p) >= 4; }).slice(0, 3); }
+function roomWalkDraw(g, list){ const ws = roomWalkers(); ws.forEach((p, i) => { let w = RWALK.get(p.id); if (!w){ w = {x:40 + i * 50, y:RFL + 30 + i * 12, tx:120, ty:RFL + 40, dir:1, nap:0}; RWALK.set(p.id, w); }
+    if (Math.hypot(w.tx - w.x, w.ty - w.y) < 1.5){ if (rnd() < .02){ const cat = roomHas('cat') && rnd() < .4 && (S.room.items || []).find(o => o.k === 'cat'); w.tx = cat ? cat.x : 20 + rnd() * (RW - 40); w.ty = cat ? cat.y : RFL + 14 + rnd() * (RH - RFL - 20); } }
+    else { const sp = ROD[p.sp] ? .45 : .2; const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy); w.x += dx / d * sp; w.y += dy / d * sp; w.dir = dx > 0 ? 1 : -1; }
+    list.push({y:w.y, walk:{p, w}}); }); }
+function roomWalkPaint(g, it){ const {p, w} = it.walk; let c = RWALK_CV.get(p.id + '|' + (frame % 8 < 4)); if (!c){ c = document.createElement('canvas'); c.width = 84; c.height = 52; petSprite(p, frame % 8 < 4 ? 0 : 1, 'idle', {}).draw(c.getContext('2d'), 0, 0); RWALK_CV.set(p.id + '|' + (frame % 8 < 4), c); if (RWALK_CV.size > 40) RWALK_CV.clear(); }
+  const s = .42; g.fillStyle = 'rgba(30,20,10,.2)'; g.fillRect(Math.round(w.x - 8), Math.round(w.y - 1), 16, 2);
+  g.save(); if (w.dir < 0){ g.translate(Math.round(w.x) * 2, 0); g.scale(-1, 1); } g.drawImage(c, Math.round(w.x - 42 * s), Math.round(w.y - 46 * s), Math.round(84 * s), Math.round(52 * s)); g.restore(); }
+const RWALK_CV = new Map();
+function roomVisitorPaint(g){ const V = S.vn && S.vn.pend && S.vn.pend.find(p => p.type === 'visit'); if (!V) return; const x = 18, y = RFL + 26, col = {pet0:'#6A4A2A', pet1:'#C8C8D0', pet2:'#C8783A', aq0:'#3A4A8A', aq1:'#2A2A30', work:'#8A6A4A', rival:'#1A1A22'}[V.key] || '#3A3A3A';
+  R(g, x - 4, y - 22, 8, 8, '#F2D2B0'); R(g, x - 5, y - 24, 10, 4, col); R(g, x - 5, y - 14, 10, 10, ['#5E8A5A', '#3A3A4A', '#E8A040', '#4A7AB8', '#3A5A6A', '#8A5A34', '#B8302A'][VN_KEYS.indexOf(V.key)] || '#5A5A6A'); R(g, x - 4, y - 4, 3, 4, '#2A2A30'); R(g, x + 1, y - 4, 3, 4, '#2A2A30'); R(g, x - 2, y - 19, 1, 1, '#1A1A22'); R(g, x + 2, y - 19, 1, 1, '#1A1A22');
+  if (frame % 20 < 14){ R(g, x + 6, y - 32, 18, 9, '#FFFDF3'); R(g, x + 8, y - 29, 2, 2, '#E8402A'); R(g, x + 12, y - 29, 2, 2, '#E8402A'); R(g, x + 16, y - 29, 2, 2, '#E8402A'); } }
+function vnVisit(p){ const N = NPC[p.key], V = vnState(), rel = vnRel(p.key), cf = roomComfort(), sets = Object.keys(RSETS).filter(roomSetOn), walk = roomWalkers();
+  const lines = [cf >= 40 ? '와… 방이 진짜 아늑하네요. 여기서 살고 싶어요.' : cf >= 20 ? '깔끔하고 좋은데요? 애들이 편해 보여요.' : '아직 가구가 좀 적네요. 그래도 애들 사육장은 잘 해 놨어요.'];
+  if (sets.length) lines.push(`${sets.map(s => RSETS[s].n).join(', ')}… 취향 확실하네요.`);
+  if (walk.length) lines.push(`${walk[0].name}이(가) 방을 돌아다니네요! 엄청 잘 따르는데요?`);
+  const gpool = Object.keys(FURN).filter(k => !roomHas(k)), gift = gpool.length ? pick(gpool) : 'plant';
+  modal(`<h2>🚪 ${N.name}의 방문</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${lines.join(' ')}</p><div class="all"><button data-vv="0">차 대접하기</button><button data-vv="1">사육장 구경시켜 주기</button><button data-vv="2">방 꾸미기 조언 구하기</button></div>`);
+  const reps = ['차 맛있어요. 다음엔 제가 대접할게요.', '애들 상태 진짜 좋네요. 많이 배워 가요.', `여기에 ${FURN[gift].n} 있으면 딱이겠다. …마침 하나 가져왔어요.`];
+  document.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.vv; V.pend = V.pend.filter(x => x !== p); rel.xp = Math.min(VN_MAX, rel.xp + 10); rel.lastLine = reps[k]; rel.visitDay = dayOf(); vnMem(rel, '방문', b.textContent, reps[k]);
+    if (k === 2){ S.room.inv = S.room.inv || {}; S.room.inv[gift] = (S.room.inv[gift] || 0) + 1; } else addCoins(40, 'gift_in');
+    save(); closeModal(); modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${reps[k]}</p><p class="sub">친밀도 +10 · ${k === 2 ? `선물: ${FURN[gift].n} (방 보관함)` : '선물 40코인'}</p><button id="mClose">닫기</button>`); renderAll(); }); }
+function roomDaily(H){ const h = H % 24;
+  if (h === 7 && roomHas('fridge')){ const p = S.pets.find(q => !SPI[q.sp].aq); if (p){ const k = (typeof bestFood === 'function' && Object.keys(SPI[p.sp].diet).find(x => SPI[p.sp].diet[x] >= 1 && FOODS[x])) || 'cricket'; S.inv[k] = (S.inv[k] || 0) + 1; } }
+  if (h === 15 && S.started && roomComfort() >= 15 && rnd() < .18){ const V = vnState(); if (!V.pend.some(p => p.type === 'visit')){ const ks = VN_KEYS.filter(k => vnRel(k).xp >= 50 && dayOf() - (vnRel(k).visitDay || -99) >= 5); if (ks.length) V.pend.push({type:'visit', key:pick(ks), exp:H + 6}); } }
+  if (roomHas('clock') && S.vn) S.vn.dates.forEach(d => { if ((d.day - 1) * 24 + d.h - 1 === H) setTimeout(() => toast(`⏰ 1시간 뒤 ${NPC[d.key].name}와 약속이긔`), 200); });
+}
+
 FURN.lamp.glow = '#FFE0A0'; FURN.neon.glow = '#FF6ACB'; FURN.aqua && (FURN.aqua.glow = '#8AD8FF');
 FURN.rug.d = function(g, x, y){ E(g, x, y - 4, 24, 6, '#B85A4A'); E(g, x, y - 4, 19, 4.4, '#E89A6A'); E(g, x, y - 4, 12, 2.6, '#F2D08A'); for (let i = -22; i <= 22; i += 4) R(g, x + i, y + 1, 1, 2, '#B85A4A'); };
 FURN.rug.w = 24;
@@ -3248,6 +3313,7 @@ function furnImg(k, f){
   if (!D.fl || k === 'sofa' || k === 'beanbag' || k === 'table' || k === 'drawer' || k === 'shelf' || k === 'fridge' || k === 'plant' || k === 'feedrack' || k === 'cat' || k === 'desk' || k === 'lamp' || k === 'aqua' || k === 'wall'){
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const i = y * W + x; if (A(i)) continue; if ((x > 0 && A(i - 1)) || (x < W - 1 && A(i + 1)) || (y > 0 && A(i - W)) || (y < H - 1 && A(i + W))){ out[i * 4] = 42; out[i * 4 + 1] = 30; out[i * 4 + 2] = 24; out[i * 4 + 3] = 255; } }
   }
+  for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++){ const i = y * W + x; if (!A(i) || (out[i * 4] === 42 && out[i * 4 + 1] === 30)) continue; const up = !A(i - W), dn = !A(i + W), k = up ? 1.18 : dn ? .78 : 1; if (k !== 1) for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.min(255, out[i * 4 + c] * k); }
   g.putImageData(new ImageData(out, W, H), 0, 0);
   if (FCACHE2.size > 300) FCACHE2.clear(); FCACHE2.set(key, c); return c;
 }
@@ -3357,8 +3423,9 @@ function drawRoom(cv = $('roomCv'), preview = false){
   // 바닥 물건: 러그 먼저, 나머지는 바닥 y 순서(뒤→앞)
   const objs = roomObjs();
   (r.items || []).filter(o => FURN[o.k] && (o.k === 'rug' || o.k === 'rug2')).forEach(o => { if (o.pend) g.globalAlpha = .55; drawFurn(g, o, frame); g.globalAlpha = 1; });
-  const list = [...(r.items || []).filter(o => FURN[o.k] && !FURN[o.k].wall && o.k !== 'rug' && o.k !== 'rug2').map(o => ({y:o.y, f:o})), ...objs.map((o, i) => ({y:o.root.y + o.lv * .01, c:o, i}))].sort((a, b) => a.y - b.y);
-  list.forEach(it => { if (it.f){ if (it.f.pend) g.globalAlpha = .55; drawFurn(g, it.f, frame); g.globalAlpha = 1; } else drawCage(g, it.c, it.i); });
+  const list = [...(r.items || []).filter(o => FURN[o.k] && !FURN[o.k].wall && o.k !== 'rug' && o.k !== 'rug2').map(o => ({y:o.y, f:o})), ...objs.map((o, i) => ({y:o.root.y + o.lv * .01, c:o, i}))]; roomWalkDraw(g, list); list.sort((a, b) => a.y - b.y);
+  list.forEach(it => { if (it.walk) roomWalkPaint(g, it); else if (it.f){ if (it.f.pend) g.globalAlpha = .55; drawFurn(g, it.f, frame); g.globalAlpha = 1; } else drawCage(g, it.c, it.i); });
+  roomVisitorPaint(g);
   // 밤: 방을 어둡게 하고 조명은 은은하게
   if (isNight()){
     g.fillStyle = 'rgba(14,16,48,.45)'; g.fillRect(0, 0, RW, RH);
@@ -3392,7 +3459,7 @@ function renderRoom(){
   const r = S.room; r.inv = r.inv || {};
   if (r.v !== 2){ (r.items || []).forEach(o => { const D = FURN[o.k]; o.x = Math.round(o.x * RW / 192); o.y = D && D.wall ? Math.round(o.y * RFL / 70) : Math.round(RFL + (o.y - 70) / 50 * (RH - RFL)); }); r.v = 2; }
   const cf = roomComfort();
-  $('roomInfo').textContent = `쾌적도 ${cf}/60 · 모든 친구 기분 +${roomMood()}/시간`;
+  $('roomInfo').textContent = `쾌적도 ${cf}/60 · 모든 친구 기분 +${roomMood()}/시간 · ` + Object.entries(RSETS).map(([id, Q]) => `${Q.n.replace(' 세트', '')} ${roomSetCount(id)}/3${roomSetOn(id) ? '✓' : ''}`).join(' ');
   drawRoom();
   document.querySelectorAll('#rSeg button').forEach(b => b.classList.toggle('sel', b.dataset.r === rTab));
   const sel = $('rSel');
@@ -3416,7 +3483,7 @@ function renderRoom(){
       const b = document.createElement('button'); b.className = 'dc';
       const cv = document.createElement('canvas'); cv.width = 56; cv.height = 40; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = D.wall ? '#E8DCC0' : '#C8A070'; g.fillRect(0, 0, 56, 40); const img = furnImg(k, 0), s = Math.min(1, 52 / img.width, 38 / img.height); g.drawImage(img, Math.round(28 - img.width * s / 2), Math.round(39 - img.height * s), Math.round(img.width * s), Math.round(img.height * s)); b.appendChild(cv);
       const own = r.inv[k] || 0;
-      b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">쾌적도 +${D.cf}${D.wall ? ' · 벽' : ''}</small><span>${own ? `보관 ${own} · 무료로 놓기` : `<i class="coin"></i>${D.price}`}</span>${own ? `<button class="mini" data-rs="${k}">팔기 +${Math.round(D.price * .8)}</button>` : ''}`);
+      b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">쾌적도 +${D.cf}${D.wall ? ' · 벽' : ''}${Object.values(RSETS).filter(Q => Q.items.includes(k)).map(Q => ' · ' + Q.n.replace(' 세트', '')).join('')}${RFX[k] ? ' · ' + RFX[k] : ''}</small><span>${own ? `보관 ${own} · 무료로 놓기` : `<i class="coin"></i>${D.price}`}</span>${own ? `<button class="mini" data-rs="${k}">팔기 +${Math.round(D.price * .8)}</button>` : ''}`);
       b.disabled = r.items.filter(o => !o.pend).length >= 20;
       b.onclick = ev => { if (ev.target.dataset.rs) return; r.items = r.items.filter(o => !o.pend); rCSel = null; const it = {k, x:30 + Math.round(rnd() * (RW - 60)), y:D.wall ? 50 : RFL + 40}; if (own){ r.inv[k]--; r.items.push(it); save(); } else r.items.push(Object.assign(it, {pend:1})); rSel = r.items.length - 1; renderRoom(); };
       const rs = b.querySelector('[data-rs]'); if (rs) rs.onclick = ev => { ev.stopPropagation(); r.inv[k]--; addCoins(D.price * .8, 'refund'); save(); renderRoom(); renderTop(); };
@@ -4140,6 +4207,7 @@ function renderPet(){
   if (p.crit) env += `<div class="ev"><div class="l">위독</div><div class="v bd">${36 - p.crit}시간 남음</div><div class="r">지금 바로 병원에 데려가시긔</div></div>`;
   if (p.toeLoss) env += `<div class="ev"><div class="l">발가락</div><div class="v wn">탈피부전 후유증</div><div class="r">다음 탈피 땐 습도를 꼭 챙기시긔</div></div>`;
   if (!p.tail) env += `<div class="ev"><div class="l">꼬리</div><div class="v wn">없음</div><div class="r">${['crested', 'leachie'].includes(sp.id) ? '다시 안 자라긔' : '천천히 다시 자라긔'}</div></div>`;
+  env += rodEnv(p);
   $('env').innerHTML = env;
   $('lmD').onclick = () => act('lamp', -1); $('lmU').onclick = () => act('lamp', 1);
   // 행동 버튼
@@ -4152,6 +4220,7 @@ function renderPet(){
   if (p.sick) A.push(['vet', `병원(${vetCost(sp)})`]);
   if (canFight(p)) social.push(['fight', '배틀']);
   if (sp.play) social.push(['play', '놀아주기']);
+  if (ROD[sp.id]){ const RR = ROD[sp.id]; social.push(['tame', (p.tame || 0) >= 4 ? '교감 완료' : '교감']); if (RR.chew) A.push(['chew', '갉기 나무']); if (RR.sand) A.push(['sand', '모래목욕']); if (RR.vitc) A.push(['vitc', '비타민C']); }
   if (sp.uv || mo.c.gfp) A.push(['uv', uvOn ? '블랙라이트 끄기' : '블랙라이트']);
   if (sp.colony) A.push(['sell', '분양 보내기']);
   if (!sp.colony && bondLv(p) >= 2) social.push(['call', '이름 부르기']);
@@ -4185,7 +4254,7 @@ function renderFoods(){
 }
 function renderLog(){ $('log').innerHTML = S.log.slice(0, 30).map(l => `<div><time>${l.t}</time><span>${l.m.replace(/</g, '&lt;')}</span></div>`).join('') || '<div class="sub">아직 기록이 없긔</div>'; }
 function renderTop(){ $('bRep').textContent = '평판 ' + (S.rep?.xp || 0); $('cCoin').textContent = Math.floor(S.coins).toLocaleString(); const h = hourOf(); $('cClock').textContent = `DAY ${dayOf()} ${String(h).padStart(2, '0')}:${String(Math.floor((S.gh % 1) * 60)).padStart(2, '0')} ${isNight() ? '☾' : '☀'}`; }
-function renderAll(){ if (typeof renderZone === 'function') renderZone(); if (S.started && checkAch()) save(); renderTop(); renderTabs(); renderPet(); renderHud(); renderEvCard(); renderLog(); renderNursery(); renderQuests(); renderHomeTab(); if (!$('vShop').hidden) renderShop(); if (!$('vRoom').hidden) renderRoom(); }
+function renderAll(){ vnBarRender(); if (typeof renderZone === 'function') renderZone(); if (S.started && checkAch()) save(); renderTop(); renderTabs(); renderPet(); renderHud(); renderEvCard(); renderLog(); renderNursery(); renderQuests(); renderHomeTab(); if (!$('vShop').hidden) renderShop(); if (!$('vRoom').hidden) renderRoom(); }
 
 /* 상점 */
 let shopG = 'all', dexG = 'all';
@@ -4200,13 +4269,14 @@ function shopDirectory(goods = ''){
 function enterStore(key){
   storeKey = key;
   const aqua = key.startsWith('aq');
-  if (aqua) fishStore = Number(key.slice(2)); else if (key !== 'work') petStore = Number(key.slice(3));
+  if (aqua) fishStore = Number(key.slice(2)); else if (key !== 'work' && key !== 'rival') petStore = Number(key.slice(3));
   const tabs = storeTabs();
   shopSeg = tabs.some(([k]) => k === preferredGoods) ? preferredGoods : tabs[0][0];
   preferredGoods = ''; show('vShop');
 }
 function storeTabs(){
   if (storeKey === 'work') return [['work','알바 장비']];
+  if (storeKey === 'rival') return [['rival','곤충 배틀']];
   return (storeKey.startsWith('aq') ? [['fish','물고기'],['tank','어항·장비'],['aqfood','먹이']] :
     [['pet','생물'],['gear','사육장·장비'],['food','먹이'],...(petStore===2 ? [['farm','먹이 농장']] : [])]).concat([['hotel','호텔링']]);
 }
@@ -4217,14 +4287,15 @@ function storeFront(){
   dir.hidden = !!storeKey; top.hidden = seg.hidden = !storeKey; top.replaceChildren();
   if (!storeKey){
     let i = 0;
-    dir.innerHTML = '<h2>상점가</h2>' + sections.map(([label,stores,prefix]) => '<h3>'+label+'</h3><div class="store-list">'+stores.map((shop,n)=>{
+    dir.innerHTML = '<div class="store-heading" style="justify-content:space-between"><h2>상점가</h2><button id="vnBook">📖 인연 수첩</button></div>' + sections.map(([label,stores,prefix]) => '<h3>'+label+'</h3><div class="store-list">'+stores.map((shop,n)=>{
       const key = prefix==='work' ? prefix : prefix+n;
-      return '<button class="store-card" data-store="'+key+'">'+storePicture(key)+'<b>'+shop.n+' ›</b><span>'+(descriptions[i++] || '청소 · 뜰채 · 상담 알바 장비')+'</span><small>'+(prefix==='work'?'작업용품 판매':shop.owner+' 점장 · 친밀도 '+shopRelation(key).xp+'/100')+'</small></button>';
+      return '<button class="store-card" data-store="'+key+'">'+storePicture(key)+'<b>'+shop.n+' ›</b><span>'+(descriptions[i++] || '청소 · 뜰채 · 상담 알바 장비')+'</span><small>'+(prefix==='work'?'태오 · 친밀도 '+shopRelation(key).xp+'/'+VN_MAX:shop.owner+' 점장 · 친밀도 '+shopRelation(key).xp+'/'+VN_MAX)+'</small></button>';
     }).join('')+'</div>').join('');
-    dir.querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>enterStore(b.dataset.store));
+    dir.insertAdjacentHTML('beforeend','<h3>곤충 대회장</h3><div class="store-list"><button class="store-card" data-store="rival">'+vnPic('rival')+'<b>곤충 대회장 ›</b><span>라이벌 한카이</span><small>친밀도 '+shopRelation('rival').xp+'/'+VN_MAX+' · '+npcStatus('rival').txt.split(' · ')[0]+'</small></button></div>');
+    dir.querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>enterStore(b.dataset.store)); $('vnBook').onclick=vnNotebook;
     $('shopHead').hidden = true; $('shopG').replaceChildren(); return false;
   }
-  const aq = storeKey.startsWith('aq'), name = storeKey==='work'?'일꾼 공방':(aq?AQUA_SHOPS[fishStore]:PET_SHOPS[petStore]).n;
+  const aq = storeKey.startsWith('aq'), name = storeKey==='rival'?'곤충 대회장':storeKey==='work'?'일꾼 공방':(aq?AQUA_SHOPS[fishStore]:PET_SHOPS[petStore]).n;
   top.innerHTML = '<div class="store-heading"><button id="storeBack">‹ 상점가</button><h2>'+name+'</h2></div><div id="storeRelation"></div>';
   $('storeBack').onclick=()=>shopDirectory();
   shopTrustPanel($('storeRelation'),aq);
@@ -4360,7 +4431,7 @@ function petStock(index){
 function fishStock(index){
   return rotatingStock(FISH, index, f => index ? f.sz >= 12 : f.sz < 12, 14, ['guppy','neon']);
 }
-function shopTrade(key){ const r = shopRelation(key); r.xp = Math.min(100, r.xp + 4); }
+function shopTrade(key){ const r = shopRelation(key); r.xp = Math.min(VN_MAX, r.xp + 4); }
 const SHOP_SCENES=['pet0','pet1','pet2','aq0','aq1','work'];
 // Each project has two ways to exhibit a player's own husbandry work.
 const SHOP_PROJECTS={
@@ -4447,6 +4518,435 @@ const SHOP_TALKS={
 function talkLine(key, rel, shop){ const pool = (SHOP_TALKS[key] || []).filter(t => rel.xp >= t[0]); if (!pool.length) return shop.line; rel.heard ||= [];
   const fresh = pool.filter(t => !rel.heard.includes(t[1])), use = fresh.length ? fresh : pool, top = Math.max(...use.map(t => t[0])), L = use.filter(t => t[0] === top), ln = L[Math.floor(rnd() * L.length)][1];
   rel.heard = [ln, ...rel.heard.filter(x => x !== ln)].slice(0, 12); return ln; }
+/* ================= 인연 2.0 — 데이터 =================
+   사장님 6명 + 라이벌 한카이: 시간표 · 시간대 대사 · 반응 대사 · 선물 · 약속 · 이야기 5~12장 · 우연한 만남 · 축제 · 생일 · 단체 · 위기 · 엔딩 */
+const VN_MAX = 200;
+const VN_KEYS = ['pet0', 'pet1', 'pet2', 'aq0', 'aq1', 'work', 'rival'];
+const WEEK = ['월', '화', '수', '목', '금', '토', '일'];
+const SEASONS = ['봄', '여름', '가을', '겨울'];
+const GIFTS = {
+  flower:{n:'꽃다발', price:30}, cake:{n:'딸기 케이크', price:28}, coffee:{n:'아이스 아메리카노', price:8}, tea:{n:'허브티 세트', price:12},
+  jelly:{n:'프리미엄 곤충젤리', price:20}, book:{n:'사육 도감 신간', price:40}, postcard:{n:'빈티지 엽서 세트', price:15}, tool:{n:'수제 핀셋', price:35},
+  plant:{n:'미니 화분', price:22}, snack:{n:'편의점 간식 봉지', price:6}, stone:{n:'매끈한 강돌', price:5}, lamp:{n:'무드등', price:45},
+};
+const NPC = {
+  pet0:{name:'유리', place:'초록 온실', open:9, close:19, off:1, after:[19, 23], bday:[0, 9], love:['plant', 'flower'], like:['tea', 'postcard'], hate:['coffee'],
+    talk:{m:['아침 물안개 낄 때 온실이 제일 예뻐요. 일찍 왔네요.', '오늘 첫 분무는 제가 했어요. 애들이 아직 졸려 보여요.', '아침엔 목소리가 잘 안 나와서… 천천히 말할게요.', '해 뜨는 쪽 유리창에 크레스티드가 붙어 있었어요.', '모닝 커피 대신 허브티 마셔요. 커피는 손이 떨려서요.', '오전 손님은 조용해서 좋아요. 저랑 비슷한 사람들이 와요.'],
+      a:['점심 먹고 나면 온실이 너무 따뜻해서 저까지 졸려요.', '오후엔 아이들 손님이 많아요. 오늘은 세 번만 더듬었어요.', '햇빛 들어오는 시간엔 바스킹하는 애들 구경하느라 일을 못 해요.', '방금 들어온 개구리, 이름을 아직 못 지었어요. 같이 지어 줄래요?', '물그릇 닦다가 손님 오시면 깜짝 놀라요. 방금처럼요.', '오후에 오면 온실 그림자가 길어서 예뻐요. 잘 왔어요.'],
+      e:['마감 준비 중이에요. 그래도 잠깐은 괜찮아요.', '저녁엔 야행성 애들이 깨어나요. 저는 반대로 피곤해지고요.', '불을 하나씩 끄면서 애들한테 인사해요. 바보 같죠?', '해 지는 시간에 오면 온실 유리가 주황색이 돼요.', '오늘 하루 어땠어요? 저는… 지금부터 좋아질 것 같아요.', '저녁 분무는 꼭 제가 해요. 그게 하루 마무리라서요.'],
+      n:['이 시간엔 원래 아무도 안 와요. …그래서 더 반가워요.', '밤 온실은 숨소리만 들려요. 쉿, 같이 들어 봐요.', '잠이 안 와서 나왔어요. 애들 자는 거 보면 마음이 놓여요.', '밤에 보는 크레스티드 눈은 보석 같아요.', '늦게까지 깨어 있네요. 내일 피곤하면 제 탓 해도 돼요.', '불 꺼진 온실에 둘이 있으니까 비밀 기지 같아요.']},
+    news:{cup:'곤충 대회 우승했다면서요! 하루 씨가 엄청 자랑하고 다녀요.', abr:'해외 원정 다녀왔죠? 피곤해 보여요. 차 한 잔 줄게요.', order:'단골 주문 해결했다는 소문 들었어요. 역시 믿음직해요.', job:'요즘 알바 열심히 하던데… 쓰러지면 안 돼요.', rainbow:'…소식 들었어요. 오늘은 그냥 옆에 있을게요.', photo:'사진 찍은 거 봤어요. 아이 표정이 너무 좋아요.', birth:'새끼가 태어났다면서요! 이름 정하면 제일 먼저 알려 줘요.'},
+    gift:{love:['이, 이거 저 주는 거예요? …물 잘 줄게요. 평생요.', '어떻게 알았어요? 제가 제일 좋아하는 거예요.'], like:['고마워요. 계산대 옆에 두고 볼게요.', '와… 고마워요. 오늘 하루 종일 기분 좋을 것 같아요.'], meh:['고마워요. 마음만으로도 충분해요.', '아, 감사합니다… 잘 쓸게요.'], hate:['아… 저 커피 마시면 손이 떨려서요. 마음은 고마워요.', '이건 제가 잘 못 먹는 거라… 그래도 기억해 줘서 고마워요.']},
+    dates:[['노을 식물원', '문 닫기 직전 식물원이에요. 유리 지붕에 노을 비친 거 봐요.', ['노을 사진 찍어 주기', '좋아하는 식물 물어보기', '조용히 같이 걷기'], ['사진 속 저, 눈을 감고 있잖아요! …그래도 지우지 마요.', '고사리요. 처음엔 다 똑같아 보이는데, 오래 보면 다 달라요. 사람처럼요.', '말 안 해도 편하다는 거, 이런 거구나 싶어요.']],
+      ['비 오는 화원', '우산이 하나밖에 없네요… 같이 써요.', ['우산을 유리 쪽으로 기울이기', '빗소리 녹음하기', '처마 밑에서 기다리기'], ['어깨 다 젖었잖아요. …바보.', '이 소리, 온실에서 틀어 놓을래요. 애들도 좋아할 거예요.', '비가 안 그쳤으면 좋겠다고 생각한 건 처음이에요.']],
+      ['동네 꽃시장', '화분 하나 같이 골라 줄래요? 온실에 둘 거예요.', ['작은 다육이', '키 큰 몬스테라', '이름 모를 꽃'], ['작고 단단한 애가 좋아요. 당신 같아요.', '키가 크면 온실 천장까지 자라겠네요. 같이 키워요.', '이름 모르는 꽃이라 우리가 이름 붙여도 되겠네요.']]],
+    miss:'어제… 기다렸어요. 무슨 일 있었던 거 아니죠?',
+    enc:{trip:['채집지에서 유리를 만났긔. "저, 저도 이끼 보러 왔어요! 우연이에요, 진짜로요."', ['같이 이끼 관찰하기', '도시락 나눠 먹기'], ['이끼 위에 작은 달팽이 봤어요? 오늘의 보물이에요.', '김밥 한 줄을 둘이서… 이상하게 더 맛있네요.']],
+      job:['알바 끝나고 나오는데 유리가 우산을 들고 서 있긔. "지나가다가… 비 올 것 같아서요."', ['우산 같이 쓰기', '음료수 사 주기'], ['그럼… 온실까지만 같이 가요.', '고마워요. 이건 나중에 갚을게요. 꼭이요.']],
+      expo:['주말 박람회에서 유리가 부스 앞에서 우물쭈물하고 있긔.', ['대신 말 걸어 주기', '옆에서 기다려 주기'], ['덕분에 희귀 이끼 분양 받았어요! 진짜 고마워요.', '혼자 말 걸었어요! 당신이 옆에 있어서 됐어요.']]},
+    bdayLine:'오늘 제 생일인 거… 어떻게 알았어요? 이런 거 처음 받아 봐서 뭐라고 해야 할지 모르겠어요. 고마워요, 진짜로.',
+    crisis:['온실 천장 유리가 깨졌긔! 비가 새서 애들이 위험하긔.', [['수리비 보태기 (200코인)', 200, '덕분에 오늘 안에 고쳤어요. 이 은혜 잊지 않을게요.'], ['밤새 같이 양동이 나르기 (체력 40)', -40, '새벽까지 같이 있어 줘서… 무섭지 않았어요.']], '온실 VIP 패스: 유리 가게 생물 입양 시 단골 인사 대사가 달라지고, 매주 화분 선물을 받긔.'],
+    ch:[[110, '첫 강연', '파충류 동호회에서 강연 부탁이 왔어요. 사람 많은 데서 말하는 거… 할 수 있을까요?', ['같이 연습하기', '맨 앞자리에 앉아 주기', '대본을 같이 쓰기'], ['열 번 연습하니까 열한 번째는 안 떨려요. 신기해요.', '앞자리에서 고개 끄덕여 주는 거 보면서 끝까지 했어요.', '대본 마지막 줄, 당신이 쓴 거 그대로 읽었어요. 박수가 터졌어요.']],
+      [125, '온실의 비밀 방', '온실 뒤에 작은 방이 있어요. 아무한테도 안 보여 줬어요.', ['문 열어 보기', '유리가 열 때까지 기다리기', '"안 보여 줘도 괜찮아요"'], ['어릴 때 처음 키운 도마뱀 사진들이에요. 다 이 방에서 시작됐어요.', '…기다려 줘서 열 수 있었어요. 들어와요.', '그 말 들으니까 오히려 보여 주고 싶어졌어요.']],
+      [140, '어머니의 편지', '어머니가 온실 그만두고 고향에 오래요. 답장을 못 쓰겠어요.', ['같이 답장 쓰기', '"유리 씨 마음대로 해요"', '온실 사진 같이 보내기'], ['"저는 여기서 행복해요." 처음으로 그렇게 썼어요.', '제 마음대로 하라니까… 여기 남고 싶은 이유가 하나 더 생겼어요.', '사진 속 온실에 당신도 찍혔어요. 엄마가 누구냐고 물어보시겠네요.']],
+      [155, '벚꽃 아래 크레스티드', '벚꽃 필 때 애들 데리고 산책하는 게 꿈이었어요. 같이 가 줄래요?', ['이동장 들어 주기', '돗자리 펴기', '사진사 해 주기'], ['무거운 건 다 들어 주네요. 저는 꽃만 보면 되고요.', '꽃잎이 크레스티드 머리 위에 떨어졌어요. 봤어요?!', '이 사진, 온실 입구에 걸 거예요. 둘이 같이 찍은 걸로요.']],
+      [170, '더듬지 않는 이름', '있잖아요. 당신 이름은 한 번도 더듬은 적이 없어요.', ['이유 물어보기', '"내 이름 불러 줘요"', '웃어 주기'], ['자주 불러서 그런가 봐요. 마음속으로도요.', '…(이름을 부른다) 거봐요, 안 더듬었죠.', '그렇게 웃으면 제가 말을 더듬잖아요.']],
+      [185, '온실 2호점', '2호점 제안이 왔어요. 근데 혼자서는 자신이 없어요.', ['같이 하자고 하기', '응원만 하기', '지금 온실이 좋다고 하기'], ['같이라면… 할 수 있을 것 같아요.', '응원받으니까 혼자서도 해 볼 용기가 나요.', '맞아요. 여기가 우리 자리예요.']],
+      [195, '열쇠의 의미', '예전에 준 여분 열쇠, 아직 가지고 있죠? 그거… 그냥 열쇠가 아니었어요.', ['열쇠를 꺼내 보이기', '무슨 뜻인지 물어보기', '내 집 열쇠도 건네기'], ['항상 가지고 다녔군요. …다행이다.', '제 하루에 들어와도 된다는 뜻이었어요.', '이, 이건 반칙이에요. 심장 터질 것 같아요.']],
+      [200, '온실의 봄', '처음 온실 문 열던 날도 오늘처럼 맑았어요. 그때는 혼자였는데.', ['"이제 둘이에요"', '"앞으로도 매일 올게요"', '말없이 손 잡기'], ['네. 이제 둘이에요. 아니, 애들까지 다 하면 엄청 많네요.', '매일이요? 약속이에요. 더듬지 않고 말할게요. 좋아해요.', '…말 안 해도 다 들려요. 고마워요, 여기 와 줘서.']]],
+    end:'유리가 온실 맨 안쪽, 가장 햇빛 잘 드는 자리에 당신 이름표를 꽂았긔. "이제 여기 당신 자리예요." 그날 이후 온실에는 이름표가 두 개씩 붙기 시작했긔.'},
+
+  pet1:{name:'서윤', place:'밤의 파충류점', open:15, close:24, off:3, after:[0, 3], bday:[3, 3], love:['lamp', 'tea'], like:['book', 'cake'], hate:['flower'],
+    talk:{m:['…아침이네요. 원래 이 시간엔 자는데, 당신 오는 것 같아서요.', '아침 햇빛은 눈부셔요. 커튼 좀 쳐도 되죠?', '뱀들은 아침에 소화시키느라 조용해요. 저도요.', '일찍 일어난 거 칭찬해 줘요. 아, 안 잤구나.'],
+      a:['오후 세 시, 가게 문 여는 시간이에요. 첫 손님이네요.', '낮잠 자는 볼파이톤 보고 있었어요. 숨 쉴 때마다 오르락내리락해요.', '해가 아직 높네요. 조금만 더 지나면 제 시간이에요.', '거북이 일광욕 시간이라 창가 쪽이 붐벼요.', '낮엔 손님이 적어요. 대화하기 좋은 시간이죠.', '오후의 서윤은 반만 깨어 있어요. 나머지 반은 당신이 깨워 줘요.'],
+      e:['해가 지면 가게가 살아나요. 어서 와요.', '조명 하나 켤 때마다 누군가 눈을 떠요. 오늘은 당신 차례.', '저녁 먹었어요? 저는 먹이 급여부터 하고요.', '이 시간 손님들은 다 비슷해요. 조용하고, 다정하고.', '노을 색이 콘스네이크 색이랑 똑같아요. 봐요.', '저녁엔 목소리가 조금 낮아져요. 들려요?'],
+      n:['자정 넘었어요. 이 시간에 와 주는 사람, 당신뿐이에요.', '밤의 파충류점은 지금부터가 진짜예요.', '창밖 가로등 아래 나방이 많아요. 우리 애들한테는 별미죠.', '잠 안 와요? 저도요. 같이 깨어 있으면 덜 길어요.', '달이 밝은 밤엔 야행성 애들이 오히려 숨어요. 신기하죠.', '이 시간의 대화는 아침엔 잊어 줘요. …아니, 기억해 줘요.', '밤이 무섭지 않은 이유, 요즘 하나 늘었어요.']},
+    news:{cup:'대회 우승했다면서요. 밤새 축하 조명 켜 둘게요.', abr:'멀리 다녀왔네요. 시차 때문에 밤에 깨 있겠다… 잘됐다.', order:'어려운 주문 해냈다면서요. 조용히 박수.', job:'알바 끝나고 바로 온 거예요? 앉아요. 차 줄게요.', rainbow:'…조명 하나, 그 아이 몫으로 켜 둘게요.', photo:'사진 봤어요. 밤에 찍은 것 같은데, 잘 찍었어요.', birth:'새 생명이네요. 밤에 태어났어요? 그럼 제 편이에요.'},
+    gift:{love:['…이거 켜 두면 당신 생각나겠네요. 고마워요.', '어떻게 알았어요. 이런 거 받으면… 할 말이 없어져요.'], like:['고마워요. 밤에 조용히 즐길게요.', '좋아요. 오늘 밤은 이걸로 버틸게요.'], meh:['고마워요. 마음 받을게요.', '음… 고마워요.'], hate:['…꽃가루가 좀 있으면 재채기가 나서요. 미안해요.', '이건 밝은 데 어울리는 거라, 저한텐 좀 부끄럽네요.']},
+    dates:[['한밤의 천문대', '별 보러 가요. 밤에만 갈 수 있는 곳이에요.', ['별자리 이름 맞히기', '담요 덮어 주기', '유성에 소원 빌기'], ['뱀자리 알아요? 제 별자리예요. 방금 정했어요.', '따뜻하다… 별보다 이게 더 기억에 남겠어요.', '무슨 소원 빌었어요? 안 알려 줘도 돼요. 이뤄지면 알 테니까.']],
+      ['24시 국밥집', '밤에 문 연 데가 여기밖에 없어요. 괜찮죠?', ['같은 메뉴 시키기', '서윤 거 반 나눠 먹기', '계산 먼저 하기'], ['같은 걸 시키니까 같은 사람 같네요.', '뜨거워요. 후후 불어 줄게요… 아, 너무 다정했나.', '다음엔 제가 살게요. 그 다음은 당신이, 또 그 다음은…']],
+      ['비 오는 새벽 거리', '비 오는 새벽이 제일 좋아요. 세상이 우리 것 같아서요.', ['우산 없이 걷기', '편의점 처마 밑 대화', '물웅덩이 피해 걷기'], ['다 젖었어요. …근데 웃음이 나요.', '라면 하나 나눠 먹으면서 하는 얘기가 제일 솔직해요.', '손 잡고 건너뛰니까 하나도 안 무섭네요.']]],
+    miss:'어젯밤… 불 꺼질 때까지 기다렸어요. 괜찮아요. 그냥, 말해 주지 그랬어요.',
+    enc:{trip:['야간 채집지에서 랜턴 불빛이 다가오긔. 서윤이었긔. "밤 산책 코스였어요. 우연이에요."', ['같이 랜턴 비추기', '별 보면서 쉬기'], ['당신 쪽 덤불에서 개구리 눈이 빛났어요. 행운이네요.', '채집보다 이게 더 좋네요. 그쵸?']],
+      job:['늦게 알바가 끝났는데 가게 앞에 서윤이 서 있긔. "밤길 위험하니까요."', ['같이 걷기', '따뜻한 캔커피 건네기'], ['당신 집 앞까지 가면 저는 혼자 돌아가야 하네요. …괜찮아요.', '손이 따뜻해졌어요. 마음도요.']],
+      expo:['박람회 폐장 직전, 어두운 부스 구석에서 서윤을 만났긔. "사람 빠질 때 오는 게 제 방식이에요."', ['같이 남은 부스 돌기', '폐장 음악 같이 듣기'], ['남은 부스에 숨은 보물이 많아요. 봐요, 알비노예요.', '마지막 곡이 끝날 때까지 아무 말도 안 했네요. 좋았어요.']]},
+    bdayLine:'제 생일은 원래 겨울밤이라 아무도 몰라요. …알아 준 사람이 생겼네요. 불 끄지 말고, 조금만 더 있다 가요.',
+    crisis:['밤의 파충류점 정전이 사흘째이긔. 열대 종들 히터가 꺼져서 위험하긔!', [['발전기 대여비 내기 (250코인)', 250, '불이 돌아왔어요. 당신이 제 가게의 불이에요.'], ['핫팩 들고 밤새 순찰 돌기 (체력 40)', -40, '밤새 둘이서 애들 하나하나 체온 재던 거, 평생 기억할 거예요.']], '심야 단골: 서윤 가게 밤 시간대에 희귀 개체가 하나 더 입고되긔.'],
+    ch:[[110, '진열장의 먼지', '오늘 처음으로 낮에 가게를 열어 봤어요. 진열장에 먼지가 이렇게 많은 줄 몰랐어요.', ['같이 청소하기', '밤에 보던 게 더 예쁘다고 말하기', '낮 가게 이름 지어 주기'], ['먼지 털고 나니까 애들이 더 잘 보이네요. 저도 좀 밝아진 것 같고.', '…그렇게 말해 주니까 밤이 더 좋아졌어요.', '"해 질 녘 파충류점"? 좋네요. 낮과 밤 사이.']],
+      [125, '달이의 탈피', '달이가 탈피를 시작했어요. 한 번 실패한 적이 있어서 무서워요.', ['습도 같이 체크하기', '서윤 손 잡아 주기', '밤새 같이 지켜보기'], ['습도 78%… 완벽해요. 당신 계산이 맞았어요.', '손이 차갑죠. 계속 잡고 있어도 돼요?', '새벽 네 시, 완벽한 허물이에요. 우리가 해냈어요.']],
+      [140, '가게를 연 이유', '사실 어릴 때 밤이 너무 무서웠어요. 그래서 밤을 좋아하는 애들을 키웠어요.', ['어린 서윤 이야기 더 듣기', '"이젠 안 무서워요?"', '내 어릴 적 얘기 해 주기'], ['그 애들이 저를 키운 거예요. 밤마다요.', '…지금은 하나도 안 무서워요. 이유는 알잖아요.', '둘 다 밤에 울던 아이였네요. 이제 같이 있으면 되겠다.']],
+      [155, '첫 손님 명찰', '가게 연 날 첫 손님이 놓고 간 명찰을 아직 갖고 있어요. 주인을 찾아 줄까요?', ['같이 찾아보기', '그냥 간직하자고 하기', '새 명찰 만들어 주기'], ['찾았어요. 이제 할머니가 되셨대요. 엄청 반가워하셨어요.', '맞아요. 추억은 주인한테 돌려주는 게 아니라 간직하는 거죠.', '"두 번째 첫 손님" …당신 이름이 쓰여 있네요.']],
+      [170, '조명을 끄는 시간', '오늘은 가게 불을 일찍 끌래요. 당신이랑 어두운 데서 얘기하고 싶어서요.', ['창가에 앉기', '별 얘기 하기', '서윤 얘기 듣기'], ['가로등 하나만 켜져 있네요. 딱 좋아요.', '저 별 이름은 몰라도, 오늘 본 건 계속 기억할게요.', '오늘은 제가 말을 많이 했네요. 들어 줘서 고마워요.']],
+      [185, '아침형 인간', '당신 따라 아침에 일어나 봤어요. …세상이 이렇게 밝았어요?', ['아침 산책 데려가기', '아침밥 차려 주기', '다시 자게 두기'], ['아침 공기가 차가워서 좋아요. 손은 따뜻하고요.', '아침밥을 먹은 게 몇 년 만인지 몰라요. 맛있어요.', '…깼을 때 당신이 있으면 아침도 괜찮겠어요.']],
+      [195, '불 꺼지지 않는 창', '이제 가게 창가 불은 끄지 않아요. 누군가 기다리는 게 아니라, 누군가 올 걸 아니까요.', ['"매일 갈게요"', '창가에 같이 앉기', '불 하나 더 켜기'], ['매일이요. 약속하면 저 기다리는 거 잘해요.', '이 자리, 원래 두 사람용이었나 봐요.', '불이 두 개가 되니까 가게가 집 같아요.']],
+      [200, '새벽의 고백', '밤을 좋아한다고 했죠. 근데 요즘은 아침이 기다려져요. 당신 때문에요.', ['"나도 밤이 좋아졌어요"', '"아침도 밤도 같이 있어요"', '말없이 안아 주기'], ['그럼 우리, 해 질 녘에 만나요. 매일.', '…네. 아침도 밤도. 좋아해요.', '따뜻하다. 이게 해 뜨는 기분이구나.']]],
+    end:'서윤의 가게 이름이 "밤의 파충류점"에서 "새벽까지 파충류점"으로 바뀌었긔. 창가에는 이제 의자가 두 개, 불은 꺼지지 않긔.'},
+
+  pet2:{name:'하루', place:'숲속 생물상회', open:8, close:18, off:0, after:[18, 22], bday:[1, 15], love:['jelly', 'snack'], like:['cake', 'coffee'], hate:['tea'],
+    talk:{m:['좋은 아침! 장수풍뎅이들 벌써 젤리 다 먹었어요!', '아침 체조 했어요? 저는 사슴벌레랑 같이 했어요!', '오늘 새로 온 애들 보러 온 거죠? 딱 맞춰 왔네요!', '아침엔 곤충들 힘이 제일 좋아요. 대회도 아침이 유리해요!', '해가 뜨면 저도 뜬다! 오늘도 달려요!', '햄스터들 아직 자요. 쉿, 소곤소곤!'],
+      a:['점심 뭐 먹었어요? 저는 컵라면! 바빠서요!', '오후엔 훈련장 손님이 많아요. 오늘 기록 깨진 거 봤어요?', '등각류 분무 시간! 잠깐만요, 칙칙!', '데구가 쳇바퀴에서 신기록 세웠어요! 박수!', '오후 간식 시간이에요. 젤리 맛 볼래요? 농담이에요!', '오늘 택배로 기라파 들어와요. 같이 언박싱해요!'],
+      e:['벌써 저녁이에요? 오늘 하루 왜 이렇게 빨라요!', '마감 전에 곤충 젤리 정리하는 중이에요. 도와줄래요?', '저녁엔 사슴벌레들이 활발해져요. 저는 슬슬 방전!', '노을 보면서 하는 매트 교체가 최고예요.', '오늘 매출 최고 기록! 축하해 줘요!', '저녁에 오면 비밀 간식 줘요. 원래 비밀이에요.'],
+      n:['이 시간에 깨어 있는 거 처음이에요. 신기해요!', '밤엔 가로등 채집하러 가고 싶어 근질근질해요.', '하암… 졸린데 당신이랑 얘기하는 건 좋아요.', '밤의 숲 냄새 맡아 봤어요? 사슴벌레 냄새예요!', '자야 하는데 내일 대진표 생각하느라 잠이 안 와요.']},
+    news:{cup:'우승!!! 진짜 우승했어요?! 오늘 제가 쏠게요!', abr:'해외 원정! 거기 곤충 사진 찍어 왔어요? 보여 줘요 보여 줘요!', order:'단골 주문 처리 빠르던데요? 거의 프로예요!', job:'알바 열심히 하네요! 근육 생긴 거 아니에요?', rainbow:'…괜찮아요? 오늘은 조용히 같이 있을게요. 진짜로.', photo:'사진 봤어요! 표정 완전 선수예요!', birth:'새끼 태어났어요?! 이름 후보 열 개 준비해 왔어요!'},
+    gift:{love:['우와아아! 이거 진짜 제 거예요?! 최고!', '헐, 대박. 이거 제가 제일 좋아하는 거예요! 어떻게 알았어요?'], like:['오, 고마워요! 지금 바로 먹을래요!', '좋아요! 힘 난다!'], meh:['오, 고마워요! 어디 쓸지 생각해 볼게요!', '감사합니다! 헤헤.'], hate:['으… 저 쓴 거 못 먹어요. 미안해요!', '이건 좀… 어른 맛이에요. 마음만 받을게요!']},
+    dates:[['한여름 곤충 축제', '축제 가요! 장수풍뎅이 씨름 대회 있대요!', ['씨름 대회 같이 응원', '솜사탕 나눠 먹기', '곤충 탈 쓰고 사진'], ['우리가 응원한 애가 이겼어요! 우리 운 좋다!', '솜사탕이 코에 묻었어요. …아니 거기 말고, 여기!', '이 사진 가게에 걸 거예요. 둘 다 사슴벌레 탈!']],
+      ['계곡 물놀이', '계곡 가서 가재 잡을래요? 잡고 놓아주기!', ['물수제비 시합', '가재 같이 찾기', '바위에 앉아 쉬기'], ['다섯 번 튀었어요! 아, 졌다. 한 판만 더!', '찾았다! 엄청 커요. 다시 보내 줄게, 안녕!', '발 담그고 있으니까 시간이 멈춘 것 같아요.']],
+      ['오락실', '곤충 말고 다른 대결도 해요! 오락실 고!', ['레이싱 게임', '인형 뽑기', '펀치 기계'], ['제가 이겼다! 근데 일부러 져 준 거 아니죠?', '장수풍뎅이 인형 뽑았어요! 이거 당신 거.', '와, 펀치 세다… 다음 대회 선수로 나가도 되겠어요.']]],
+    miss:'어제 약속… 까먹은 거죠? 괜찮아요! 근데 조금은 서운했어요. 아주 조금!',
+    enc:{trip:['뒷산 참나무 숲에서 누가 소리를 지르긔. "찾았다!!" 하루였긔.', ['같이 수액 나무 찾기', '하루 채집통 들어 주기'], ['이 나무 대박이에요! 사슴벌레가 다섯 마리!', '고마워요! 무거웠는데 덕분에 더 잡았어요!']],
+      job:['알바 끝나고 나왔는데 하루가 자전거를 끌고 지나가긔. "어! 같이 떡볶이 먹으러 가요!"', ['따라가기', '다음에 가자고 하기'], ['여기 떡볶이 제가 아는 데서 최고예요! 많이 먹어요!', '다음이요? 약속한 거예요! 새끼손가락!']],
+      expo:['주말 박람회 곤충 코너에서 하루가 열변을 토하고 있긔.', ['옆에서 맞장구치기', '하루 대신 손님 응대'], ['봤죠? 손님들이 다 설득됐어요! 우리 콤비 최고!', '덕분에 목 좀 쉬었어요. 다음엔 제가 도울게요!']]},
+    bdayLine:'제 생일 알았어요?! 와 대박, 진짜 감동… 아 울 것 같아. 아니, 안 울어요! 오늘 제가 쏠게요! 생일인데 왜 제가 쏘냐고요? 기분이 좋으니까요!',
+    crisis:['숲속 생물상회에 진드기가 퍼졌긔! 곤충들이 위험하고 가게를 며칠 닫아야 할지도 모르긔.', [['방역 비용 보태기 (220코인)', 220, '덕분에 하루 만에 다 잡았어요! 당신 진짜 영웅이에요!'], ['같이 매트 전부 갈아엎기 (체력 40)', -40, '온몸이 흙투성이네요. 그래도 둘이 하니까 하나도 안 힘들었어요!']], '숲속 단골: 매주 곤충젤리 상자 선물을 받긔.'],
+    ch:[[110, '하루의 첫 선수', '예선 탈락했던 첫 선수, 이름이 "번개"였어요. 지금 보면 진짜 느렸는데.', ['번개 이야기 더 듣기', '"그래도 이름은 멋져요"', '번개 사진 보기'], ['느려도 끝까지 안 놨어요. 저도 그거 배웠어요.', '그쵸?! 이름은 1등이었어요!', '이게 번개예요. 이 뿔 봐요. 작죠? 근데 제일 좋아해요.']],
+      [125, '훈련장 리모델링', '훈련장 낡은 거 다 바꾸고 싶은데 돈이 모자라요. 아이디어 없어요?', ['손님 기부 이벤트', '중고 자재 같이 구하기', '직접 만들자고 하기'], ['기부 상자 놓자마자 꽉 찼어요! 다들 고마워요!', '폐목재 시장에서 보물 건졌어요! 이거 완전 새 거예요.', '톱질 처음 해 봐요! 손가락은 다 있어요! 걱정 마요!']],
+      [140, '한카이와 하루', '한카이 알죠? 사실 걔 어릴 때 우리 가게 단골이었어요.', ['그때 이야기 듣기', '한카이 흉보기', '셋이 같이 밥 먹자고 하기'], ['맨날 울면서 졌어요. 지금은 저보다 세요. 분하지만 자랑스러워요.', '하하! 근데 걔 몰래 착해요. 비밀이에요.', '셋이요? 걔 오면 맨날 싸우는데… 좋아요!']],
+      [155, '여름 축제 부스', '여름 곤충 축제에 부스를 내요! 같이 운영해 줄래요?', ['아이들 체험 담당', '계산대 담당', '홍보 담당'], ['아이들이 당신을 곤충 선생님이래요! 딱이에요!', '계산 한 번도 안 틀렸어요! 저보다 낫네요!', '목 쉬었죠? 덕분에 손님 두 배예요!']],
+      [170, '비 오는 날의 하루', '비 오면 곤충들도 저도 처져요. 오늘은 기운이 없어요.', ['좋아하는 간식 사 오기', '같이 빗소리 듣기', '웃긴 얘기 해 주기'], ['젤리 맛 사탕! 기운 났다! 거짓말 아니에요!', '…가끔은 조용한 것도 좋네요. 당신이랑이면.', '하하하! 배 아파요! 이제 비 와도 괜찮아요!']],
+      [185, '세계 대회 초청장', '저한테 세계 대회 심판 초청이 왔어요! 근데 일주일 해외예요.', ['꼭 가라고 하기', '같이 가자고 하기', '가게는 내가 본다고 하기'], ['다녀올게요! 매일 사진 보낼게요!', '같이요?! 비행기 옆자리 예약할게요!', '가게를 맡긴다… 당신이라서 맡길 수 있어요.']],
+      [195, '선수 은퇴 그 후', '은퇴한 선수들 위한 정원을 만들었어요. 다들 여기서 편히 쉬어요.', ['정원에 이름표 달기', '꽃 심기', '같이 벤치에 앉기'], ['이름표마다 당신 글씨네요. 애들도 좋아할 거예요.', '이 꽃 피면 번개 생각날 것 같아요.', '이 벤치, 우리 지정석이에요.']],
+      [200, '하루의 결승전', '오늘 제 인생 결승전이에요. 상대는… 제 마음이에요. 좋아해요! 아, 말해 버렸다!', ['"나도요!"', '"이번 대회는 무승부예요"', '하루를 꼭 안기'], ['진짜요?! 우승이다! 아니, 둘 다 우승이에요!', '무승부… 좋아요. 그럼 평생 재경기해요!', '…심장 소리 들려요? 이게 결승전 끝나는 소리예요.']]],
+    end:'숲속 생물상회 벽에 새 액자가 걸렸긔. "명예의 전당 — 하루 & 당신, 영원한 콤비." 그 아래에는 번개의 사진이 나란히 놓였긔.'},
+
+  aq0:{name:'다온', place:'푸른 물방울', open:10, close:20, off:2, after:[20, 23], bday:[0, 22], love:['postcard', 'flower'], like:['cake', 'plant'], hate:['snack'],
+    talk:{m:['아침 햇살이 수초에 닿으면 기포가 올라와요. 광합성 하는 거예요.', '아침 먹이는 조금만 줘요. 물고기도 아침엔 입이 짧아요.', '일찍 왔네요! 구피들 아직 잠옷 입고 있어요.', '오늘 엽서는 아침 물빛으로 그릴 거예요.'],
+      a:['오후에 오면 조명 아래 네온테트라가 제일 반짝여요.', '방금 체리새우가 탈피했어요! 허물 봐요, 투명해요.', '점심 먹고 엽서 그리는 시간이에요. 같이 그릴래요?', '물 갈이 하는 날이라 손이 다 쭈글쭈글해요.', '어린이 손님이 니모 찾아 달래서… 여긴 민물이라고 설명했어요.', '오후 세 시, 수조 유리 닦는 시간! 깨끗하죠?'],
+      e:['조명 끄기 전 마지막으로 다 같이 헤엄치는 시간이에요.', '저녁 노을이 수조에 비치면 바다 같아요.', '오늘 엽서 다 그렸어요. 보여 줄까요?', '마감할 때 물소리가 제일 크게 들려요.', '저녁엔 물고기들도 집으로 들어가요. 수초 사이로.', '오늘 하루도 무사히! 물고기들도, 저도.'],
+      n:['밤 수조는 달빛 조명만 켜 둬요. 신비롭죠?', '이 시간엔 메기류가 나와요. 조용히 봐요.', '밤에 그리는 엽서는 파란색을 더 많이 써요.', '잠이 안 오면 수조 앞에 앉아 있어요. 오늘은 둘이네요.']},
+    news:{cup:'대회 우승 축하해요! 우승 엽서 그려 줄게요!', abr:'해외 다녀왔죠? 거기 물 색깔 어땠어요? 엽서로 그리고 싶어요.', order:'주문 해결 소식 들었어요. 역시 믿음직해요.', job:'수족관 알바 했다면서요! 뜰채 솜씨 보고 싶다.', rainbow:'…소식 들었어요. 그 아이 엽서, 제가 그려 줘도 될까요?', photo:'사진 너무 예뻐요. 그거 보고 엽서 그려도 돼요?', birth:'치어가 태어났어요?! 첫 치어는 꼭 사진 찍어 둬요. 저는 못 찍었거든요.', fish:'새 물고기 들였다면서요! 이름 지었어요?'},
+    gift:{love:['이 엽서들… 하나하나 다 예뻐요. 아까워서 못 쓰겠어요.', '저 주는 거예요? 수조 옆에 꽂아 둘게요. 매일 볼 거예요.'], like:['고마워요! 오늘 오후 간식으로 할게요.', '와, 좋아요. 마음이 말랑해져요.'], meh:['고마워요! 마음만으로 충분해요.', '아, 감사합니다! 잘 쓸게요.'], hate:['아… 제가 이런 과자는 잘 안 먹어서요. 마음은 고마워요.', '음, 이건 물고기들 근처에 두면 안 될 것 같아서… 미안해요.']},
+    dates:[['바닷가 아쿠아리움', '큰 아쿠아리움 가 봐요! 해파리 존이 있대요.', ['해파리 존 오래 보기', '터널 수조 걷기', '기념품 엽서 고르기'], ['해파리는 심장이 없대요. 그래도 저렇게 예쁘게 살아요.', '머리 위로 가오리가 지나가요! 하늘을 나는 것 같아요.', '이 엽서 우리 둘이 반씩 나눠 가져요.']],
+      ['수초 농장 견학', '수초 농장에 견학 가요. 초록색 천국이래요.', ['희귀 수초 구경', '수초 심기 체험', '농장 카페에서 쉬기'], ['이거 처음 봐요. 이름이 "부케파란드라"래요. 발음이 귀여워요.', '손이 흙투성이네요. 둘 다요. 하하.', '창밖이 온통 초록이에요. 우리 수조 같아요.']],
+      ['미술관', '물을 그린 그림들 전시래요. 같이 가 줄래요?', ['제일 좋은 그림 고르기', '다온 그림이 더 좋다고 하기', '스케치북에 같이 그리기'], ['저도 그 그림이요! 우리 취향이 같네요.', '…그런 말 하면 저 진짜 화가 되고 싶어지잖아요.', '당신 그림, 물고기가 웃고 있네요. 귀여워요.']]],
+    miss:'어제 약속… 엽서에 "기다리는 중"이라고 써 놨는데, 못 줬네요.',
+    enc:{trip:['계곡에서 누가 스케치북을 들고 있긔. 다온이었긔. "물빛 그리러 왔어요!"', ['그림 구경하기', '물고기 찾아 주기'], ['이 계곡 물빛, 당신 눈 색이랑 비슷해요. 농담이에요. 반은요.', '버들치 찾았어요! 이 엽서 주인공은 얘로 할게요.']],
+      job:['수족관 알바를 마치고 나오는데 다온이 창 너머로 손을 흔들긔.', ['손 흔들어 주기', '음료 들고 들어가기'], ['창 너머로 인사하니까 수조 속에 있는 기분이에요.', '딸기 라떼! 제가 좋아하는 거 기억했네요.']],
+      expo:['수초 박람회에서 다온이 레이아웃 콘테스트 작품 앞에 서 있긔.', ['같이 심사평 하기', '다온 작품도 내 보라고 하기'], ['우리 둘이 점수 매긴 게 심사위원이랑 똑같아요!', '저도 내 볼까요? 당신이 응원해 주면요.']]},
+    bdayLine:'제 생일이요? 와… 엽서만 그려 주다가 받는 건 처음이에요. 이 마음, 엽서로는 다 못 그리겠어요.',
+    crisis:['푸른 물방울 대형 수조 여과기가 고장 났긔! 물이 탁해지고 물고기들이 숨을 헐떡이긔.', [['새 여과기 비용 보태기 (230코인)', 230, '물이 다시 맑아졌어요. 당신은 우리 수조의 여과기예요. 이상한 칭찬이죠?'], ['밤새 물 갈아 주기 (체력 40)', -40, '양동이 백 번은 날랐죠? 손이 다 쭈글쭈글. 그래도 다 살았어요.']], '물방울 단골: 매주 엽서와 물고기 먹이 선물을 받긔.'],
+    ch:[[110, '엽서 전시회', '그동안 그린 엽서로 작은 전시회를 열래요. 제목을 못 정했어요.', ['"물속의 하루"', '"작은 지느러미들"', '"다온의 수조"'], ['물속의 하루… 딱이에요. 하루 씨가 좋아하겠다.', '작은 지느러미들. 귀엽다. 이걸로 해요!', '제 이름이 들어가니까 부끄럽지만… 좋아요.']],
+      [125, '물고기를 떠나보내는 법', '오늘 제일 오래된 구피가 떠났어요. 7년이요.', ['같이 묻어 주기', '구피 엽서 그려 주자고 하기', '다온을 안아 주기'], ['수초 화분에 묻었어요. 여기서 계속 초록색으로 있을 거예요.', '엽서 속에서는 계속 헤엄칠 거예요.', '…고마워요. 울어도 되는 곳이 생겼네요.']],
+      [140, '바다를 그리고 싶어', '사실 진짜 바다는 한 번도 그려 본 적이 없어요. 무서워서요.', ['바다 보러 같이 가기', '어항 속 바다부터 그리기', '이유 물어보기'], ['파도 소리가 생각보다 다정하네요. 그릴 수 있을 것 같아요.', '작은 바다부터… 좋아요. 천천히 가요.', '어릴 때 바다에서 길을 잃었어요. 이제 안 잃어버리겠죠? 당신이 있으니까.']],
+      [155, '치어 엽서 완성', '첫 치어 엽서를 드디어 완성했어요. 기억이 안 나서 못 그렸는데… 당신 덕에 생각났어요.', ['액자에 넣어 주기', '복사해서 나눠 갖기', '다음 엽서 주제 정해 주기'], ['액자에 넣으니까 진짜 작품 같아요.', '반쪽씩 나눠 가지면 둘이 만나야 완성이네요.', '다음 주제는 "우리"요? …그걸 어떻게 그려요. 그릴게요.']],
+      [170, '수조 속 고백 연습', '물고기들한테 하는 말 연습하는 거 들켰다… 무슨 말 했는지는 비밀이에요.', ['궁금하다고 조르기', '모른 척하기', '나도 물고기한테 말한다고 하기'], ['…"좋아해"요. 아니 물고기한테요! 물고기한테!', '모른 척해 줘서 고마워요. 근데 조금 아쉽기도 하고.', '진짜요? 뭐라고 했어요? 아, 비밀이요? 치사해요.']],
+      [185, '다온의 개인전 제안', '갤러리에서 개인전 제안이 왔어요! 근데 마지막 작품이 비어 있어요.', ['다온 자화상 추천', '둘이 같이 그리기', '빈 액자로 두기'], ['자화상은 처음이에요. 당신 눈으로 본 저를 그려 볼게요.', '둘이 그린 그림이 마지막 작품이라니… 완벽해요.', '빈 액자… "다음 이야기"라는 제목이네요. 멋있다.']],
+      [195, '마지막 엽서의 주인공', '예전에 그린 우리 그림, 개인전 포스터로 쓰고 싶어요. 괜찮아요?', ['당연하다고 하기', '부끄럽다고 하기', '사인해 주기'], ['그럼 온 동네가 우리 얼굴 보겠네요. …좋아요.', '저도 부끄러워요! 그래도 하고 싶어요.', '공동 작가 사인이네요. 이제 진짜 우리 작품이에요.']],
+      [200, '물방울의 고백', '물방울 하나는 작은데, 모이면 바다가 돼요. 저한테 당신은… 바다예요.', ['"다온은 내 엽서예요"', '"같이 바다 되자"', '조용히 손 잡기'], ['매일 꺼내 보는 엽서요? …평생 그려 줄게요.', '네. 같이 바다 돼요. 좋아해요.', '손이 따뜻해요. 물속보다 여기가 좋아요.']]],
+    end:'다온의 개인전 마지막 벽에는 두 사람이 수조 앞에 나란히 선 그림이 걸렸긔. 제목은 "바다". 포스터 구석에 작은 글씨로 공동 작가 이름이 하나 더 적혀 있었긔.'},
+
+  aq1:{name:'민재', place:'강변 수족관', open:12, close:22, off:4, after:[22, 24], bday:[2, 5], love:['stone', 'coffee'], like:['book', 'tea'], hate:['cake'],
+    talk:{m:['아침엔 강 산책하고 와요. 오늘 물살 잔잔했어요.', '오전엔 가게 안 열어요. 근데 당신은 들어와도 돼요.', '아침 수조는 물이 제일 맑아요. 밤새 가라앉아서요.', '커피 한 잔 할래요? 제가 내리는 거 맛있어요.'],
+      a:['아로와나 먹이 시간이에요. 점프 조심해요.', '오후엔 단체 관람이 많아요. 아이들이 폐어 보고 놀라요.', '점심은 대충 먹어요. 수조 보는 게 더 배불러서.', '오늘 2톤 수조 수질 완벽해요. 칭찬해 줘요.', '큰 물고기는 천천히 친해져야 해요. 사람도 그렇죠.', '두 번째 의자 아직 비어 있어요. 앉아요.'],
+      e:['저녁 강바람 좋네요. 가게 문 열어 둘게요.', '노을이 수조 유리에 비치면 강물처럼 보여요.', '저녁엔 대형어들이 활발해요. 지금 보면 멋있어요.', '마감 전 마지막 손님이 당신이면 좋겠다 싶었어요.', '오늘 하루 어땠어요? 천천히 얘기해요.', '저녁 먹었어요? 국수 한 그릇 같이 할래요?'],
+      n:['문 닫았는데… 들어와요. 커피 남았어요.', '밤 강은 소리로만 봐요. 들려요? 물 흐르는 소리.', '불 꺼진 수조 앞에서 생각 정리하는 게 제 습관이에요.', '이 시간에 혼자가 아니라서 좋네요.', '밤엔 물고기들도 조용히 숨만 쉬어요. 우리도 그래요.']},
+    news:{cup:'대회 우승했다면서요. 조용히 축하할게요. …아주 많이요.', abr:'원정 다녀왔네요. 거기 강은 어땠어요? 다음엔 같이 가요.', order:'단골 주문 해결했다면서요. 일 잘하는 사람 좋아요.', job:'요즘 바쁘네요. 쉬는 날은 강가로 와요.', rainbow:'…괜찮아요. 강가에 앉아서 그 아이 얘기 해요. 들을게요.', photo:'사진 잘 찍었네요. 수조 사진도 하나 부탁해도 돼요?', birth:'새 생명 축하해요. 작은 것들이 크는 걸 보는 게 이 일의 이유죠.', fish:'새 물고기 들였어요? 수조 사이즈 맞는지 같이 봐 줄게요.'},
+    gift:{love:['이 돌… 강에서 주운 거예요? 수조에 넣을게요. 평생.', '제가 좋아하는 원두네요. 어떻게 알았어요?'], like:['고마워요. 밤에 읽을게요.', '좋네요. 같이 마실래요?'], meh:['고마워요. 마음 받을게요.', '음, 고마워요.'], hate:['저 단 건 잘 안 먹어서요. …반만 먹을게요. 당신이 준 거니까.', '케이크는 다온 씨 주면 좋아하겠네요. 마음은 고마워요.']},
+    dates:[['강변 자전거 길', '자전거 타요. 강 따라 끝까지 가 봐요.', ['나란히 달리기', '뒤에서 따라가기', '중간에 쉬면서 물수제비'], ['속도 맞춰 주는 거 알아요. 고마워요.', '뒤에서 보니까 등이 넓네요. 아, 이상한 말 했다.', '이번엔 제가 일곱 번이요. 이겼다.']],
+      ['밤 낚시터', '낚시 해 볼래요? 잡으면 놓아주는 거로.', ['찌 같이 지켜보기', '보온병 커피 나눠 마시기', '별 보면서 기다리기'], ['입질 왔어요! …놓쳤네요. 괜찮아요, 같이 웃었으니까.', '커피가 이렇게 맛있었나. 같이 마셔서 그런가.', '물고기 안 잡혀도 좋은 밤이네요.']],
+      ['대형 아쿠아리움 백스테이지', '아는 사람이 백스테이지 구경시켜 준대요. 같이 가요.', ['거대 여과 장치 구경', '사육사 체험', '수조 위에서 내려다보기'], ['이게 하루 50톤 물을 돌린대요. 우리 가게 꿈의 장비예요.', '물고기 밥 주는 손이 떨리네요. 귀엽다, 당신.', '위에서 보니까 물고기들이 다 우리를 보네요.']]],
+    miss:'어제… 강가에서 기다렸어요. 물살만 계속 봤네요. 다음엔 꼭 와요.',
+    enc:{trip:['강원 계곡에서 낚시 의자를 편 민재를 만났긔. "물 보러 왔어요. 당신은?"', ['옆에 의자 펴기', '물속 생물 같이 찾기'], ['말 안 해도 편한 사람, 오랜만이네요.', '버들치 떼예요. 강 하구까지 내려가겠죠.']],
+      job:['알바 끝나고 강변을 걷는데 민재가 벤치에 앉아 있긔. "기다린 거 아니에요. …조금 기다렸어요."', ['옆에 앉기', '같이 걷자고 하기'], ['강물 소리랑 당신 목소리가 잘 어울려요.', '걸으면서 얘기하는 거 좋아요. 끝이 없어서.']],
+      expo:['박람회 대형어 코너에서 민재가 해설을 하고 있긔. 사람들이 모여 있긔.', ['맨 앞에서 듣기', '질문하기'], ['당신이 앞에 있으니까 덜 떨렸어요.', '좋은 질문이었어요. 일부러 한 거죠? 고마워요.']]},
+    bdayLine:'제 생일요? …이런 거 챙겨 준 사람 처음이에요. 오늘은 수조 말고 당신을 보고 싶네요.',
+    crisis:['강변 수족관 근처 강이 범람했긔! 가게에 물이 차오르고 대형 수조가 위험하긔.', [['모래주머니·배수 비용 (260코인)', 260, '가게가 무사해요. 당신이 둑이었어요.'], ['밤새 물 퍼내기 (체력 40)', -40, '흠뻑 젖은 채로 해 뜨는 거 봤죠. 평생 잊지 못할 아침이에요.']], '강변 단골: 매주 강돌과 대형어 먹이 선물을 받긔.'],
+    ch:[[110, '아버지의 낚싯대', '아버지가 쓰던 낚싯대예요. 이 강에서 같이 낚시하던 게 마지막 기억이에요.', ['낚싯대 손질해 주기', '아버지 이야기 듣기', '같이 강에 가자고 하기'], ['손질하니까 새것 같아요. 아버지도 좋아하시겠다.', '말수 적은 분이셨어요. 저처럼요. 근데 다정했어요.', '그 강에… 당신이랑 가면 다른 기억이 생기겠네요.']],
+      [125, '폐어의 이름', '가게 폐어가 벌써 서른 살이에요. 이름이 없어요. 지어 줄래요?', ['"할아버지"', '"강물"', '"민재 2호"'], ['할아버지… 맞네. 저보다 어른이에요.', '강물. 좋아요. 계속 흐르는 이름.', '…뭐예요, 그게. 하하. 그걸로 해요.']],
+      [140, '두 번째 의자의 주인', '그 의자, 원래 누구 자리였냐고 물었죠. 사실… 아무도 없었어요. 기다린 거예요.', ['앉기', '"누구를 기다렸어요?"', '의자를 민재 옆으로 옮기기'], ['…딱 맞네요.', '이제 알 것 같아요. 그게 누구였는지.', '이제 기다릴 필요가 없네요.']],
+      [155, '강의 상류', '강 상류에 가 본 적 없어요. 처음은 같이 가고 싶었어요.', ['같이 등산하기', '지도 만들기', '상류 물 떠 오기'], ['물이 시작되는 곳이 이렇게 작다니. 우리도 이렇게 시작했나 봐요.', '이 지도, 가게에 걸어요. 우리가 걸은 길.', '이 물로 새 수조를 시작할래요. 이름은 "처음".']],
+      [170, '말하지 못한 것', '저 말수 적은 거 알죠. 근데 오늘은 말하고 싶은 게 많아요.', ['끝까지 들어 주기', '먼저 말해 주기', '천천히 하라고 하기'], ['…당신이 와서 가게가 시끄러워졌어요. 좋은 쪽으로요.', '먼저 말해 줘서 고마워요. 저도 같은 마음이에요.', '천천히요. 네. 강물처럼.']],
+      [185, '2호 수조 오픈', '드디어 꿈의 대형 수조를 들였어요. 첫 물고기를 당신이 넣어 줄래요?', ['아로와나 넣기', '작은 테트라 떼 넣기', '민재 손 잡고 같이 넣기'], ['큰 애부터. 당신답네요.', '작은 애들이 모이니까 큰 강 같아요.', '둘이 같이 넣었으니까 이 수조는 우리 거예요.']],
+      [195, '강의 하구', '이제 강 끝, 바다에 가 볼까요. 지도는 제가 들고 왔어요.', ['출발하자고 하기', '하루 더 준비하자고 하기', '지도에 날짜 적기'], ['가요. 바다까지.', '서두를 필요 없죠. 같이 가는 게 중요하니까.', '날짜를 적으니까 약속이 되네요.']],
+      [200, '바다 앞에서', '강은 결국 바다로 가요. 저는… 당신한테 가고 싶었어요.', ['"나도 그래요"', '"같이 흘러가요"', '말없이 어깨에 기대기'], ['그럼 우린 같은 바다네요. 좋아해요.', '네. 천천히, 끝까지.', '…말 안 해도 알아요. 고마워요.']]],
+    end:'강변 수족관에 새 간판이 걸렸긔. "강과 바다 사이". 두 번째 의자에는 이제 먼지가 쌓일 틈이 없긔.'},
+
+  work:{name:'태오', place:'일꾼 공방', open:7, close:17, off:6, after:[17, 21], bday:[2, 18], love:['tool', 'coffee'], like:['snack', 'stone'], hate:['flower'],
+    talk:{m:['일찍 왔네요. 아침 대패질 소리 좋죠?', '아침엔 손이 굳어서 따뜻한 커피부터 마셔요.', '오늘 첫 작품은 뜰채 손잡이예요. 나무 결 봐요.', '아침 햇빛에 보면 나무 결이 다 보여요.'],
+      a:['점심은 작업대 위에서 먹어요. 톱밥 반찬이에요. 농담.', '오후엔 주문 제작 손님이 와요. 오늘은 핀셋 열 개.', '손 다쳤던 데 이제 다 나았어요. 걱정했죠?', '오후 햇빛이 공방에 들어오면 먼지가 금가루 같아요.', '새 조각칼 샀어요. 시험해 볼래요?', '사육장 받침대 주문 많아요. 다들 애들 집 꾸미느라.'],
+      e:['마감 전에 도구 정리하는 시간이에요. 제자리에, 제자리에.', '저녁엔 실패작 서랍 열어 보는 날이에요. 반성 시간.', '하루 끝에 손 닦는 순간이 제일 좋아요.', '저녁 먹으러 갈래요? 공방 앞 백반집 맛있어요.', '오늘 만든 거 보여 줄까요? 아직 비밀인데.'],
+      n:['밤엔 망치 소리 못 내요. 조용히 사포질만.', '밤 공방은 나무 냄새가 진해요. 맡아 봐요.', '이 시간까지 깨어 있으면 내일 손이 무거워요. 그래도 있을래요.', '조명 하나 켜 놓고 작업하는 거, 제 작은 사치예요.']},
+    news:{cup:'대회 우승했다면서요. 트로피 받침대 만들어 줄게요.', abr:'해외 다녀왔죠? 장비 상태 봐 줄게요. 다 내놔요.', order:'주문 해결했다면서요. 일 잘하는 사람은 손을 보면 알아요.', job:'알바 많이 하네요. 장비 닳은 거 있으면 가져와요.', rainbow:'…그 아이 이름 새긴 작은 팻말 하나 만들어 줄게요.', photo:'사진 봤어요. 액자 필요하면 말해요.', birth:'새끼 태어났어요? 작은 은신처 하나 깎아 줄게요.'},
+    gift:{love:['이 핀셋… 손에 딱 맞네요. 남이 만든 도구 받는 거 처음이에요.', '좋은 원두다. 오늘 작업 잘 되겠네요.'], like:['고마워요. 작업하면서 먹을게요.', '오, 좋네요. 서랍에 넣어 둘게요.'], meh:['고마워요. 잘 쓸게요.', '음, 마음 받을게요.'], hate:['꽃은… 시들면 슬퍼서요. 마음만 받을게요.', '이건 제 공방엔 좀 안 어울려서. 미안해요.']},
+    dates:[['목공 체험 공방', '다른 공방 구경 가요. 남의 작업 보는 것도 공부예요.', ['같이 도마 만들기', '구경만 하기', '태오 작업복 빌려 입기'], ['삐뚤어도 이게 제일 좋은 도마예요. 우리가 만들었으니까.', '구경하는 당신 표정 보는 게 더 재밌었어요.', '작업복 크네요. …잘 어울려요.']],
+      ['철물점 투어', '철물점 투어요. 데이트 맞아요. 저한테는요.', ['신기한 공구 고르기', '태오 설명 듣기', '같은 망치 사기'], ['이거 쓸데없는데 귀엽네요. 사요.', '설명 길었죠? …들어 줘서 고마워요.', '같은 망치. 커플 망치네요.']],
+      ['숲속 나무 줍기', '좋은 나무 주우러 숲에 가요. 쓰러진 나무만요.', ['예쁜 가지 찾기', '도시락 먹기', '나무 그늘에서 낮잠'], ['이 가지로 뭐 만들까요. 당신 거로.', '도시락 맛있네요. 다음엔 제가 쌀게요.', '깼어요? 나뭇잎 붙어 있어요. 떼 줄게요.']]],
+    miss:'어제 약속… 공방 문 열어 놓고 기다렸어요. 다음엔 연락이라도 줘요.',
+    enc:{trip:['숲에서 누가 쓰러진 나무를 살피고 있긔. 태오였긔. "좋은 나무 찾으러 왔어요."', ['나무 같이 옮기기', '채집통 손잡이 고쳐 달라고 하기'], ['둘이 드니까 가볍네요. 이걸로 당신 의자 만들게요.', '여기서 바로 고쳤어요. 공구는 항상 들고 다니거든요.']],
+      job:['알바 끝나고 나오니 공방 불이 켜져 있긔. 태오가 손짓하긔.', ['들어가 보기', '창 너머로 인사하기'], ['마침 차 끓였어요. 앉아요.', '창 너머로 보는 것도 나쁘지 않네요. 들어오면 더 좋고.']],
+      expo:['박람회 장비 코너에서 태오가 자기 작품 앞에서 쑥스러워하고 있긔.', ['작품 칭찬하기', '사겠다고 하기'], ['…그런 말 들으려고 만든 건 아닌데, 좋네요.', '당신한텐 안 팔아요. 그냥 줄 거예요.']]},
+    bdayLine:'제 생일이요? 생일엔 원래 혼자 공방 청소해요. …올해는 같이 해요. 청소 말고, 생일이요.',
+    crisis:['일꾼 공방에 불이 났긔! 다행히 크게 번지진 않았는데 공구 절반이 망가졌긔.', [['공구 다시 사는 비용 보태기 (240코인)', 240, '새 공구로 첫 작품은 당신 거예요.'], ['같이 그을린 공구 손질하기 (체력 40)', -40, '그을린 망치가 오히려 더 손에 맞아요. 우리가 같이 살렸으니까.']], '공방 단골: 매주 수제 소품 선물을 받긔.'],
+    ch:[[110, '실패작 서랍', '실패작 서랍이 꽉 찼어요. 버릴까요?', ['하나씩 사연 듣기', '전시하자고 하기', '같이 고쳐 보기'], ['…이건 처음으로 손님이 돌려보낸 거예요. 이 서랍이 제 이력서예요.', '실패작 전시회요? 사람들이 웃겠네요. 그래도 해 볼래요.', '고쳐 보니까 쓸 만하네요. 실패가 아니었나 봐요.']],
+      [125, '스승의 대패', '스승님이 남긴 대패예요. 날이 무뎌서 못 쓰는데 버릴 수가 없어요.', ['날 같이 갈기', '스승 이야기 듣기', '전시대 만들어 주기'], ['다시 나무가 깎이네요. 스승님 손 같아요.', '무서운 분이었어요. 근데 제 첫 작품을 아직 갖고 계셨대요.', '전시대에 올리니까 작품이 됐네요.']],
+      [140, '손님이 없는 날', '오늘 손님이 한 명도 없었어요. 이런 날은 손이 무거워요.', ['내가 손님 하겠다고 하기', '같이 홍보 전단 만들기', '오늘은 쉬자고 하기'], ['손님 한 명이면 충분해요. 특히 당신이면.', '전단 그림 당신이 그렸네요. 손님들이 웃으면서 들어오겠어요.', '쉬는 것도 일이라고 스승님이 그랬어요. 오늘은 그 말 들을게요.']],
+      [155, '함께 만드는 사육장', '언젠가 사육장 하나를 처음부터 끝까지 만들어 보고 싶었어요. 같이 할래요?', ['설계 담당', '조립 담당', '마무리 칠 담당'], ['설계도 깔끔하네요. 당신 머릿속 구경한 기분이에요.', '조립 손이 빨라요. 제자 해도 되겠어요.', '칠이 고르게 잘 됐어요. 이 사육장, 대회 나가도 되겠어요.']],
+      [170, '손의 흉터', '이 흉터들, 다 사연이 있어요. 근데 오늘은 당신 손을 보고 싶어요.', ['손 내밀기', '태오 흉터 하나씩 묻기', '연고 발라 주기'], ['굳은살이 생겼네요. 우리 공방 사람 손이에요.', '이건 첫 작품, 이건 스승님 꾸중, 이건… 당신 핀셋 만들다가요.', '연고 바르는 손이 조심스럽네요. 아프지 않아요.']],
+      [185, '공방 확장', '옆 가게가 비었어요. 넓히면… 작업대가 두 개 들어가요.', ['두 번째 작업대 주인 되기', '확장 응원하기', '설계 도와주기'], ['그 말 기다렸어요.', '응원 받으니까 계약서에 도장 찍을 용기가 나네요.', '같이 설계한 공방이라 어디에 뭐가 있는지 다 알겠네요.']],
+      [195, '이름을 새기는 일', '작품 밑엔 항상 제 이름만 새겨요. 이번엔 하나 더 새겨도 될까요?', ['고개 끄덕이기', '내 이름은 작게 해 달라고 하기', '태오 이름 옆에 직접 새기기'], ['그럼 이제부터 모든 작품에.', '작게 해도 제일 잘 보이는 자리에 둘 거예요.', '글씨 삐뚤어요. …그래서 더 좋아요.']],
+      [200, '첫 번째 의자', '처음으로 제 의자가 아닌 걸 만들었어요. 당신 의자예요. 이 공방에… 계속 앉아 줄래요?', ['"평생 앉을게요"', '"태오 옆자리로요"', '의자에 앉아 웃기'], ['평생이요? …의자 튼튼하게 만들어서 다행이다. 좋아해요.', '옆자리로 붙여 놨어요. 처음부터요.', '딱 맞네요. 당신 생각하면서 만들었으니까.']]],
+    end:'일꾼 공방에 작업대가 두 개가 됐긔. 새로 단 간판에는 이름이 두 개 새겨져 있었긔. 하나는 크게, 하나는 작게. 작은 쪽이 제일 잘 보이는 자리였긔.'},
+
+  rival:{name:'한카이', place:'곤충 대회장', open:10, close:20, off:5, after:[20, 23], bday:[1, 26], love:['jelly', 'cake'], like:['coffee', 'snack'], hate:['postcard'],
+    talk:{m:['아침부터 훈련장? 나랑 생각이 같네.', '아틀라스는 아침에 컨디션이 제일 좋아. 오늘 붙을래?', '일찍 일어나는 놈이 우승한다. 내 좌우명.', '아침 젤리 줬어? 선수 관리는 기본이야.'],
+      a:['오후 연습 경기 있어. 구경 와. 아니, 와도 되고.', '점심 먹었어? 안 먹었으면… 같이 먹든가.', '어제 대진표 봤어? 너랑 결승에서 만나게 돼 있던데.', '훈련장 기록판에 네 이름 많더라. 신경 쓰이네.', '하루 누나가 너 칭찬 엄청 하더라. 쳇.', '오늘 내 선수 체장 쟀어. 158mm. 부럽지?'],
+      e:['저녁 훈련 끝. 땀 냄새 나도 참아.', '노을 보면 일본 교류전 생각나. 거기서 처음 이겼거든.', '해 지면 곤충들 성격이 바뀌어. 사슴벌레 조심해.', '저녁 먹을래? …물어본 거야. 대답해.', '오늘 경기 봤어? 내가 이긴 건 당연하고.'],
+      n:['이 시간에 대회장? 너도 잠 안 오는구나.', '밤엔 혼자 훈련해. 아무도 안 보니까 실수해도 돼.', '야간 채집 가 봤어? 가로등 밑 사슴벌레가 진짜야.', '…가끔은 이기는 것보다 같이 있는 게 좋을 때도 있어. 방금 말 잊어.']},
+    news:{cup:'우승했더라. 축하는 안 해. …축하해.', abr:'해외 원정 갔다 왔다며. 다음엔 나도 데려가. 아니 같이 가자는 게 아니라.', order:'의뢰 처리 빠르던데. 경쟁자로서 인정.', job:'알바 많이 하네. 선수 관리는 하고 있지?', rainbow:'…힘내라. 내가 할 수 있는 말이 이것뿐이네.', photo:'네 곤충 사진 봤어. 폼 좋던데.', birth:'애벌레 생겼다며? 매트는 고급 발효로 줘. 이건 공짜 팁이야.'},
+    gift:{love:['프, 프리미엄 젤리?! …아틀라스가 좋아하겠네. 나도 좋고.', '케이크라니. 나 단 거 좋아하는 건 비밀인데 어떻게 알았어.'], like:['오, 고맙다. 받아 둘게.', '나쁘지 않네. 고마워.'], meh:['…어, 고마워.', '이걸 왜? 아니, 고맙다고.'], hate:['엽서? 이런 건 쑥스럽잖아. …버리진 않을게.', '나 이런 거 못 써. 마음은 받는다.']},
+    dates:[['야간 채집 원정', '오늘 밤 가로등 채집 가자. 둘이서. 시합이야.', ['채집 시합하기', '랜턴 같이 들기', '한카이 따라다니기'], ['네가 한 마리 더 잡았네. …다음엔 안 져.', '랜턴 하나로 둘이 보니까 더 잘 보이네.', '졸졸 따라오는 거 귀엽… 아니, 길 잃지 마.']],
+      ['라멘 가게', '경기 끝나면 라멘이지. 내가 산다. 이번만.', ['곱빼기 시합', '한카이 단골 메뉴 따라 시키기', '먼저 계산하기'], ['너 이걸 다 먹어? …인정.', '같은 거 시켰네. 입맛까지 따라 하냐.', '야, 내가 산다니까! …다음엔 진짜 내가 산다.']],
+      ['교류전 견학', '일본 교류전 영상 같이 볼래? 내가 처음 우승한 경기.', ['경기 분석해 주기', '어린 한카이 칭찬하기', '같이 다음 대회 전략 짜기'], ['분석 날카롭네. 그래서 네가 강한 거구나.', '…울면서 이긴 거 봤지. 잊어.', '전략 같이 짜면 우리 둘 다 강해지겠는데.']]],
+    miss:'어제 약속 펑크냈지. …기다린 거 아니야. 그냥 대회장에 있었을 뿐이야.',
+    enc:{trip:['밤 가로등 아래 랜턴이 하나 더 있긔. 한카이였긔. "여긴 내 구역인데."', ['같이 채집하기', '구역 나누기'], ['같이 하니까 두 배로 잡히네. …인정.', '반반 나누자고? 너 이쪽이 더 많은 거 알고 그러지.']],
+      job:['알바 끝나고 나오는데 한카이가 기다리고 있긔. "훈련 상대 필요해서. 너밖에 없어."', ['같이 훈련장 가기', '내일 하자고 하기'], ['봐, 너랑 하면 선수들이 더 집중해.', '내일? …알았어. 내일 꼭이야.']],
+      expo:['박람회 곤충 코너에서 한카이가 꼬마 팬들한테 둘러싸여 있긔.', ['팬들 사이에 끼기', '구출해 주기'], ['야, 너까지 사인 받으러 오면 어떡해.', '살았다. 애들 귀엽긴 한데 질문이 백 개야.']]},
+    bdayLine:'내 생일 어떻게 알았어. …하루 누나지? 됐어. 고마워. 진짜로.',
+    crisis:['한카이의 아틀라스가 대회 직전에 다리를 다쳤긔! 대회를 기권해야 할지도 모르긔.', [['곤충 전문 병원비 보태기 (250코인)', 250, '아틀라스가 다시 걸어. …빚졌다. 평생 갚을게.'], ['밤새 같이 간호하기 (체력 40)', -40, '밤새 옆에 있어 줬지. 이번 대회는 기권했지만… 더 큰 걸 얻은 것 같아.']], '라이벌의 의리: 한카이가 매주 훈련 무료권을 보내 주긔.'],
+    ch:[[20, '대회장 밖의 한카이', '경기 끝났는데 왜 안 가. …할 말 있으면 해.', ['다음 경기 약속하기', '아틀라스 칭찬하기', '같이 밥 먹자고 하기'], ['다음 경기? 당연하지. 도망가지 마.', '아틀라스가 칭찬받는 건 처음이 아니지만… 네가 하니까 좀 다르네.', '밥? …라멘이면 갈게.']],
+      [45, '어린 시절 단골 가게', '하루 누나 가게, 어릴 때 맨날 갔어. 거기서 처음 장수풍뎅이 샀어.', ['그때 이야기 듣기', '같이 가게 가 보기', '첫 장수풍뎅이 이름 묻기'], ['울면서 졌던 거 다 들었지? 누나 입 진짜 가볍다.', '오랜만에 오니까 이상하네. 너랑 와서 그런가.', '"용사". 유치하지? 웃지 마.']],
+      [70, '일본 교류전의 비밀', '사실 교류전에서 처음 우승했을 때, 아무도 축하해 주지 않았어. 부모님도 반대했거든.', ['지금 축하해 주기', '부모님 이야기 듣기', '"그래서 강해진 거네"'], ['…늦었잖아. 그래도 받는다.', '지금은 인정해 주셔. 아틀라스 보고 말이 없으시더라.', '그런가. 혼자 강해지는 건 이제 질렸어.']],
+      [95, '라이벌이란', '라이벌은 적이 아니야. 같이 위로 가는 사람이지. …너처럼.', ['고개 끄덕이기', '"친구는요?"', '악수 청하기'], ['그래. 그러니까 지지 마. 나도 안 질 테니까.', '친구… 그것도 나쁘지 않네.', '손 크네. 아니, 악수 좋다고.']],
+      [110, '아틀라스 2세', '아틀라스 애벌레가 태어났어. 이름은 2세로 할 건데… 대부 해 줄래?', ['대부 맡기', '매트 같이 만들기', '이름 다시 지어 주기'], ['대부면 매주 보러 와야 해. 의무야.', '고급 발효매트 비율, 이건 우리 둘만의 비밀이다.', '"아틀라스 2세"보다 좋은 거? …"동행"? 너 이런 거 잘하네.']],
+      [125, '부상', '나 손목 다쳤어. 곤충 들 때 떨려. 한동안 대회 못 나갈지도.', ['대신 선수 관리해 주기', '병원 같이 가기', '"쉬는 것도 훈련이야"'], ['네 손이면 믿을 수 있어. 애들 부탁한다.', '병원 무서운 거 아니야. 그냥… 같이 있어 줘서 다행이다.', '그 말 하루 누나도 했어. 너희 둘 닮았네.']],
+      [140, '세계 랭킹 1위', '세계 랭킹 1위 됐어. 근데 하나도 안 기뻐. 네가 2위라서.', ['"다음 주에 뺏으러 갈게"', '축하해 주기', '"같이 1위 하자"'], ['그래야 내 라이벌이지. 기다릴게.', '…고맙다. 네 축하는 기쁘네.', '공동 1위? 그런 건 없어. …없으면 만들까.']],
+      [155, '눈 오는 대회장', '대회장에 눈이 왔어. 곤충들은 다 겨울잠이고. 오늘은 그냥 걸을래?', ['눈싸움하기', '발자국 나란히 찍기', '눈사람 만들기'], ['던지는 폼이 배틀이랑 똑같네. 근데 내가 더 잘 던져.', '발자국 두 줄. 나란히 가네.', '이 눈사람, 뿔 달아 줘야지. 장수풍뎅이 눈사람.']],
+      [170, '꺼낸 적 없는 말', '나 원래 말 잘 못 해. 이기는 것만 할 줄 알아. 근데 너한텐 지고 싶을 때가 있어.', ['"져도 돼"', '"나도 그래"', '조용히 웃기'], ['…그런 말 하지 마. 진짜 질 것 같잖아.', '둘 다 그러면 승부가 안 나잖아. 큰일이네.', '웃지 마. …아니, 계속 웃어.']],
+      [185, '같은 팀', '다음 시즌 복식전이 생긴대. 같은 팀으로 나가자.', ['당장 신청하기', '팀 이름 정하기', '"라이벌은 어쩌고?"'], ['벌써 신청했어. 네 이름도 써 놨고.', '"새벽의 뿔"? 오글거려. …좋아.', '라이벌이면서 팀이면 무적이지.']],
+      [195, '첫 우승의 의미', '복식전 우승했다. 근데 트로피보다 옆에 너 있는 게 더 좋아.', ['트로피 같이 들기', '"앞으로도 옆에 있을게"', '하이파이브'], ['무겁네. 둘이 드니까 딱 좋아.', '…그 말, 녹음해 둘걸.', '손바닥 아프다. 근데 좋다.']],
+      [200, '결승전 다음 날', '라이벌은 끝까지 라이벌이야. 근데… 그 위에 하나 더 붙여도 돼? 좋아해.', ['"나도. 라이벌이자 그 이상"', '"이번엔 내가 이겼네"', '말없이 주먹 맞대기'], ['…그래. 평생 승부하자.', '하, 그래 네가 이겼다. 처음으로 지는 게 기쁘네.', '주먹이 따뜻하네. 이게 대답이지?']]],
+    end:'곤충 대회장 명예의 전당에 새 사진이 걸렸긔. 트로피 하나를 둘이 같이 든 사진이긔. 밑에는 한카이의 삐뚤빼뚤한 글씨가 적혀 있었긔. "영원한 라이벌, 그리고 동행."'},
+};
+/* 축제·명절 (게임 달력: 1년 = 4계절 × 28일) */
+const FESTS = [
+  {s:0, d:14, n:'벚꽃 축제', line:'온 동네에 벚꽃이 흩날리긔. 누구랑 같이 걸을까긔?', say:{pet0:'벚꽃잎이 크레스티드 머리에 앉았어요. 소원 빌어요!', pet1:'밤 벚꽃이 제일 예뻐요. 조명 아래요.', pet2:'벚꽃 시즌엔 곤충들도 깨어나요! 같이 찾아봐요!', aq0:'꽃잎이 연못에 떨어지는 거 엽서로 그릴래요.', aq1:'강변 벚꽃길, 같이 끝까지 걸어요.', work:'벚나무 가지는 꺾지 마요. 떨어진 것만 줍기.', rival:'꽃구경? …뭐, 가 줄 수는 있어.'}},
+  {s:1, d:7, n:'여름 곤충 축제', line:'곤충 씨름 대회와 체험 부스가 열렸긔!', say:{pet0:'곤충은 좀 무섭지만… 당신이 옆에 있으니까 괜찮아요.', pet1:'밤 부스만 골라 다녀요. 사람 적은 데로.', pet2:'제 부스 와요! 제일 큰 장수풍뎅이 있어요!', aq0:'곤충 엽서도 그려 볼까 봐요. 사슴벌레 귀엽다.', aq1:'곤충은 잘 모르지만, 당신 설명 들으니까 재밌네요.', work:'곤충 씨름판 제가 만들었어요. 튼튼하죠?', rival:'씨름 대회 나가자. 우리 둘 다 결승 가는 거야.'}},
+  {s:1, d:21, n:'강변 불꽃놀이', line:'강 위로 불꽃이 터지긔. 자리를 잡아야 하긔.', say:{pet0:'불꽃 소리에 깜짝깜짝 놀라요. 손… 잡아도 돼요?', pet1:'어두운 밤하늘에 불꽃이라니. 제일 좋아하는 조합이에요.', pet2:'와아아! 하트 모양 봤어요?!', aq0:'불꽃이 강물에 비치는 거, 이게 제 오늘 엽서예요.', aq1:'명당 자리 맡아 뒀어요. 강 바로 앞.', work:'불꽃 쏘는 틀 제가 수리했어요. 잘 터지네요.', rival:'불꽃 보면서 말하는 건 반칙인데. …예쁘다.'}},
+  {s:2, d:10, n:'달맞이 명절', line:'둥근 보름달이 떴긔. 송편을 나눠 먹는 날이긔.', say:{pet0:'송편 직접 빚었어요. 모양은… 도마뱀이에요.', pet1:'보름달 뜨는 밤은 저한테 명절 중의 명절이에요.', pet2:'달에 토끼 말고 장수풍뎅이도 있대요! 진짜로!', aq0:'달빛 수조 그려 볼래요. 은색 물고기들.', aq1:'강에 비친 달이 두 개예요. 하나는 당신 거.', work:'송편 틀 깎아 봤어요. 하나 줄게요.', rival:'소원? 세계 1위. 그리고… 비밀.'}},
+  {s:2, d:24, n:'할로윈', line:'다들 분장을 하고 거리를 돌아다니긔.', say:{pet0:'크레스티드 분장했어요… 속눈썹 붙였어요. 이상해요?', pet1:'할로윈은 제 날이에요. 박쥐 분장 어때요?', pet2:'사슴벌레 분장! 뿔 봐요! 무기 아니에요!', aq0:'인어 분장 했는데 걷기 힘들어요. 잡아 줘요.', aq1:'분장은 좀… 대신 사탕 많이 준비했어요.', work:'호박 등불 깎았어요. 하나 가져가요.', rival:'분장 안 해. …아틀라스 뿔 머리띠는 했지만.'}},
+  {s:3, d:25, n:'크리스마스', line:'눈 내리는 거리에 캐럴이 흐르긔.', say:{pet0:'온실에 작은 트리 만들었어요. 같이 꾸며요.', pet1:'크리스마스 밤엔 가게 불을 전부 켜요. 일 년에 한 번.', pet2:'산타 할아버지한테 헤라클레스 달라고 빌었어요!', aq0:'수조에 작은 트리 넣었어요. 물고기들이 신기해해요.', aq1:'눈 오는 강은 처음 보죠? 조용하고 예뻐요.', work:'선물 상자 직접 짰어요. 안에 뭐 들었는지는 비밀.', rival:'선물? …있긴 한데. 너 거 맞아. 받아.'}},
+];
+/* 단체 이벤트 — 두 사람 다 친밀도 60 이상일 때 */
+const GROUP_EV = [
+  {id:'g1', who:['pet2', 'rival'], t:'대회장 말다툼', line:'하루와 한카이가 대회장에서 언성을 높이고 있긔. "그 매트 비율은 틀렸다니까!" "누나가 옛날 사람이라 그래!"', o:[['하루 편 들기', '하루: "봐, 내 말이 맞지!" 한카이가 입을 삐죽였지만 끝까지 듣긔.'], ['한카이 편 들기', '한카이: "거봐." 하루가 "배신자!" 하고 웃으며 어깨를 치긔.'], ['둘 다 실험해 보자고 하기', '두 매트로 애벌레를 키워 보기로 했긔. 결과가 나오면 다 같이 고기 먹기로 했긔.']]},
+  {id:'g2', who:['aq0', 'aq1'], t:'수족관 연합 전시', line:'다온과 민재가 연합 전시를 준비하는데, 큰 수조냐 작은 수조냐로 의견이 갈렸긔.', o:[['작은 수조 여러 개', '다온: "작은 세상이 모여 큰 세상!" 민재가 고개를 끄덕였긔.'], ['큰 수조 하나', '민재: "강처럼 넓게." 다온이 "그럼 엽서는 크게 그릴게요" 하고 웃었긔.'], ['큰 수조 + 엽서 벽', '두 사람이 동시에 "그거다!" 하고 외쳤긔. 전시 이름은 "강물과 물방울".']]},
+  {id:'g3', who:['pet0', 'pet1'], t:'온실 야간 개장', line:'유리가 온실을 밤에 열어 보고 싶다고, 서윤에게 조언을 구하고 있긔.', o:[['조명은 서윤에게 맡기기', '서윤이 달빛 조명을 달아 주자 온실이 숲속 같아졌긔. 유리가 감탄했긔.'], ['안내는 유리에게 맡기기', '유리가 한 번도 안 더듬고 야간 관람 안내를 해냈긔. 서윤이 조용히 박수를 쳤긔.'], ['셋이 같이 준비하기', '야간 개장 첫날, 셋이 문 앞에서 첫 손님을 맞았긔. 손님이 "세 분 다 사장님이세요?" 하고 물었긔.']]},
+  {id:'g4', who:['work', 'pet2'], t:'씨름판 재건', line:'하루의 곤충 씨름판이 부서졌긔. 태오가 고쳐 주겠다는데 하루가 "더 크게!"를 외치긔.', o:[['크게 만들자고 하기', '세 배 큰 씨름판이 생겼긔. 하루가 그 위에서 만세를 불렀긔.'], ['튼튼하게만 하자고 하기', '태오: "역시 아는 사람." 망치질 소리가 경쾌하게 울렸긔.'], ['관중석도 만들자고 하기', '관중석까지 생겨서 동네 대회가 진짜 대회처럼 됐긔.']]},
+  {id:'g5', who:['pet0', 'aq0'], t:'초록 엽서', line:'다온이 온실 식물을 엽서로 그리고 싶어 하는데, 유리가 부끄러워서 허락을 못 하고 있긔.', o:[['유리를 설득하기', '유리: "…예쁘게 그려 주세요." 다온이 몬스테라를 그리다가 유리도 슬쩍 그려 넣었긔.'], ['다온에게 식물만 그리자고 하기', '엽서 속 온실은 사람 없이도 따뜻해 보였긔. 유리가 열 장 샀긔.'], ['셋이 같이 그리기', '세 명이 그린 엽서는 삐뚤빼뚤했지만, 셋 다 그 엽서를 제일 아끼긔.']]},
+  {id:'g6', who:['aq1', 'work'], t:'대형 수조 받침대', line:'민재의 2톤 수조 받침대를 태오가 만들게 됐긔. 둘 다 말수가 적어서 공방이 조용하긔.', o:[['대화 다리 놓아 주기', '알고 보니 둘 다 아버지에게 일을 배웠긔. 그날 공방은 밤늦게까지 시끄러웠긔.'], ['조용히 같이 작업하기', '말없이 세 사람이 만든 받침대는 2톤을 버티고도 흔들리지 않았긔.'], ['도시락 사 오기', '셋이 작업대에 둘러앉아 도시락을 먹었긔. 민재가 "다음 주에도"라고 말했긔.']]},
+];
+
+/* ================= 인연 2.0 — 엔진 ================= */
+function gameCal(day){ const d0 = (day == null ? dayOf() : day) - 1; return {y:Math.floor(d0 / 112), s:Math.floor((d0 % 112) / 28), d:d0 % 28 + 1, w:d0 % 7}; }
+function calTxt(day){ const c = gameCal(day); return `${SEASONS[c.s]} ${c.d}일 (${WEEK[c.w]})`; }
+function vnState(){ S.vn ||= {}; const V = S.vn; V.dates ||= []; V.news ||= []; V.pend ||= []; V.giftDay ||= {}; V.known ||= {}; V.fest ||= {}; V.grp ||= {}; V.crisis ||= {}; V.bday ||= {}; return V; }
+function vnTier(x){ return x >= 200 ? '평생의 인연' : x >= 150 ? '특별한 사이' : x >= 100 ? '절친' : x >= 50 ? '친구' : x >= 20 ? '아는 사이' : '처음 본 사이'; }
+function npcStatus(key, h, day){ const N = NPC[key]; h = h == null ? hourOf() : h; const w = gameCal(day).w;
+  const [a0, a1] = N.after, after = a0 <= a1 ? h >= a0 && h < a1 : h >= a0 || h < a1;
+  if (w === N.off && !after) return {in:false, after:false, txt:`오늘은 ${N.name} 쉬는 날이긔 (${WEEK[N.off]}요일 휴무)`};
+  const inShop = h >= N.open && h < N.close;
+  if (inShop) return {in:true, after:false, txt:`${N.place}에 있긔 · ${N.open}~${N.close}시`};
+  if (after) return {in:false, after:true, txt:`마감 후 · ${a0}~${a1 % 24}시는 둘이 이야기할 수 있는 시간이긔`};
+  return {in:false, after:false, txt:h < N.open ? `아직 출근 전이긔 · ${N.open}시에 나오긔` : `퇴근했긔 · 마감 후 이야기는 ${a0}~${a1 % 24}시`};
+}
+function vnCh(key){ const N = NPC[key]; if (key === 'rival') return N.ch.map(c => ({th:c[0], t:c[1], line:c[2], opts:c[3], reps:c[4]}));
+  const old = [[20, AFTER_HOURS[key]], ...(AFTER_MORE[key] || [])].map(([th, s]) => ({th, t:s[0], line:s[1], opts:[s[2], s[3]], reps:[s[4], s[5]]}));
+  return old.concat(N.ch.map(c => ({th:c[0], t:c[1], line:c[2], opts:c[3], reps:c[4]}))); }
+function vnRel(key){ const r = shopRelation(key); r.after ||= {}; if (r.afterHours && !r.after[0]) r.after[0] = r.afterHours; r.mem ||= []; return r; }
+function vnMem(rel, t, c, r){ rel.mem.unshift({d:dayOf(), t, c, r}); if (rel.mem.length > 60) rel.mem.length = 60; }
+function vnPic(key){ return key === 'rival' ? `<div class="store-art rival-art" aria-hidden="true"><img src="rival_1.jpg" alt="" onerror="this.remove()"><span>한카이</span></div>` : storePicture(key); }
+/* 오늘의 안부 대사 */
+function vnTalkLine(key, rel){ const N = NPC[key], V = vnState(), today = dayOf(), h = hourOf(); rel.heard ||= [];
+  if (rel.missLine){ const l = rel.missLine; delete rel.missLine; return l; }
+  const c = gameCal(), fest = FESTS.find(f => f.s === c.s && f.d === c.d); if (fest && rnd() < .6) return fest.say[key];
+  if (c.s === N.bday[0] && c.d === N.bday[1] && rnd() < .5) return pick(['오늘… 사실 좀 특별한 날이에요. 아니에요, 그냥요.', '오늘따라 다들 저한테 잘해 주네요. 무슨 날인가?']);
+  const news = V.news.filter(n => today - n.day <= 2 && N.news[n.k] && !rel.heard.includes('news' + n.k + n.day));
+  if (news.length && rnd() < .7){ const n = news[0]; rel.heard.unshift('news' + n.k + n.day); return N.news[n.k] + (n.who ? '' : ''); }
+  const b = h >= 6 && h < 11 ? 'm' : h >= 11 && h < 17 ? 'a' : h >= 17 && h < 21 ? 'e' : 'n';
+  const pool = [...N.talk[b], ...((SHOP_TALKS[key] || []).filter(t => rel.xp >= t[0]).map(t => t[1]))];
+  const fresh = pool.filter(l => !rel.heard.includes(l)), ln = pick(fresh.length ? fresh : pool);
+  rel.heard = [ln, ...rel.heard.filter(x => x !== ln)].slice(0, 40); return ln; }
+/* 인연 카드 (상점 안·대회장 공통) */
+function vnCard(el, key, intro){
+  const N = NPC[key], rel = vnRel(key), V = vnState(), today = dayOf(), st = npcStatus(key);
+  const card = document.createElement('div'); card.className = 'vn';
+  card.innerHTML = vnPic(key) + '<div class="vn-box"><div class="vn-name"><b></b><span></span></div><div class="vn-st sub"></div><p class="vn-line"></p><div class="vn-choices"></div></div>';
+  el.append(card); card.querySelector('b').textContent = N.name; card.querySelector('.vn-name span').textContent = '♥ ' + rel.xp + '/' + VN_MAX + ' · ' + vnTier(rel.xp); card.querySelector('.vn-st').textContent = st.txt;
+  const line = card.querySelector('.vn-line'), choices = card.querySelector('.vn-choices');
+  const button = (label, fn, dis) => { const b = document.createElement('button'); b.textContent = label; if (dis) b.disabled = true; else b.onclick = fn; choices.append(b); return b; };
+  const finish = (words, gain = 10) => { rel.lastLine = words; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + gain)); save(); renderAll(); if (storeKey) renderShop(); };
+  line.textContent = st.in || st.after ? (rel.lastLine || intro || N.talk.a[0]) : `(${N.name}은(는) 지금 자리에 없긔) ${rel.lastLine ? '· 마지막으로 들은 말: "' + rel.lastLine + '"' : ''}`;
+  const here = st.in || st.after;
+  // 이야기(챕터)
+  const chs = vnCh(key), nextI = chs.findIndex((c, i) => !rel.after[i]);
+  if (nextI >= 0){ const c = chs[nextI];
+    if (rel.xp < c.th) button(`다음 이야기 · ♥${c.th}`, null, true);
+    else if (rel.afterDay === today) button('다음 이야기는 내일 이어지긔', null, true);
+    else if (S.speed !== 1) button('다음 이야기 · 1배속에서만 볼 수 있긔', null, true);
+    else if (!st.after) button(`다음 이야기 · 마감 후 ${N.after[0]}~${N.after[1] % 24}시`, null, true);
+    else button(`💌 ${nextI + 1}장 · ${c.t}`, () => vnScene(key, nextI)); }
+  if (here){
+    if (rel.talkDay !== today) button('오늘의 안부', () => { if (rel.talkDay === today) return; rel.talkDay = today; finish(vnTalkLine(key, rel), 6); });
+    if (V.giftDay[key] !== today) button('🎁 선물하기', () => vnGift(key));
+    const active = V.dates.find(d => d.key === key);
+    if (active) button(`📅 약속 · ${calTxt(active.day)} ${active.h}시`, null, true);
+    else if (rel.xp >= 40) button('📅 약속 잡기', () => vnDatePick(key));
+  }
+  if (rel.mem.length || Object.keys(rel.after).length) button(`둘의 추억 ${Object.keys(rel.after).length}/${chs.length}`, () => vnMemories(key));
+  return {rel, line, choices, button, finish, today, st, card};
+}
+function vnScene(key, i){ const N = NPC[key], c = vnCh(key)[i], rel = vnRel(key), today = dayOf(); if (rel.after[i] || rel.afterDay === today) return;
+  modal(`<h2>${i + 1}장 · ${c.t}</h2>${vnPic(key)}<p>${c.line}</p><div class="all">${c.opts.map((o, k) => `<button data-vo="${k}">${o}</button>`).join('')}</div><button id="mClose">다음에</button>`);
+  document.querySelectorAll('[data-vo]').forEach(b => b.onclick = () => { if (rel.after[i]) return; const k = +b.dataset.vo; rel.after[i] = {day:today, choice:k}; rel.afterDay = today; if (!i && key !== 'rival') rel.afterHours = rel.after[0];
+    rel.rt = rel.rt || [0, 0, 0]; rel.rt[k]++; const gift = [0, 60, 120, 300][i] || (i >= 4 ? 80 : 0); if (gift){ addCoins(gift, 'exhibit'); S.rep ||= {xp:0}; S.rep.xp += 5; }
+    rel.lastLine = c.reps[k]; rel.xp = Math.min(VN_MAX, rel.xp + 12); vnMem(rel, `${i + 1}장 ${c.t}`, c.opts[k], c.reps[k]);
+    const last = i === vnCh(key).length - 1;
+    if (last){ rel.ending = today; addCoins(500, 'exhibit'); S.rep.xp += 50; }
+    save(); closeModal();
+    modal(`<h2>${c.t}</h2>${vnPic(key)}<p><b>${N.name}</b> ${c.reps[k]}</p>${gift ? `<p class="sub">선물 ${gift}코인 · 평판 +5</p>` : ''}${last ? `<div class="ib"><b>엔딩 · ${N.name}</b><p style="margin:4px 0">${N.end}</p><p class="sub">엔딩 보상 500코인 · 평판 +50 · 앞으로 매주 ${N.name}의 선물이 도착하긔</p></div>` : ''}<button id="mClose">닫기</button>`);
+    renderAll(); if (storeKey) renderShop(); }); }
+function vnMemories(key){ const N = NPC[key], rel = vnRel(key);
+  modal(`<h2>${N.name}와의 추억</h2><p class="sub" style="margin:0">♥ ${rel.xp}/${VN_MAX} · ${vnTier(rel.xp)}${rel.ending ? ' · 엔딩 완료' : ''}</p>${rel.mem.map(m => `<div class="ib"><b>${m.t}</b><p class="sub" style="margin:2px 0">${calTxt(m.d)} · ${m.c}</p><p style="margin:2px 0">${m.r}</p></div>`).join('') || '<p class="sub">아직 추억이 없긔</p>'}<button id="mClose">닫기</button>`); }
+/* 선물 */
+function vnGift(key){ const N = NPC[key], V = vnState(), rel = vnRel(key), today = dayOf(), c = gameCal(), bday = c.s === N.bday[0] && c.d === N.bday[1], bk = key + c.y;
+  modal(`<h2>${N.name}에게 선물</h2>${bday && !V.bday[bk] ? '<p class="sub" style="color:var(--coin)">🎂 오늘은 생일이긔! 선물 효과 2배</p>' : ''}<p class="sub" style="margin:0">하루에 한 번만 줄 수 있긔. 좋아하는 걸 주면 더 기뻐하긔.</p><div class="all">${Object.entries(GIFTS).map(([k, G]) => { const kn = (V.known[key] || {})[k]; return `<button data-gf="${k}" ${S.coins < G.price ? 'disabled' : ''}>${G.n} · ${G.price}코인${kn ? ` · ${{love:'💖', like:'🙂', meh:'😐', hate:'😣'}[kn]}` : ''}</button>`; }).join('')}</div><button id="mClose">닫기</button>`);
+  document.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { const k = b.dataset.gf, G = GIFTS[k]; if (V.giftDay[key] === today || S.coins < G.price) return; spendCoins(G.price, 'gift'); V.giftDay[key] = today;
+    const r = N.love.includes(k) ? 'love' : N.like.includes(k) ? 'like' : N.hate.includes(k) ? 'hate' : 'meh'; (V.known[key] ||= {})[k] = r;
+    let gain = {love:15, like:8, meh:3, hate:-5}[r], words = pick(N.gift[r]);
+    if (bday && !V.bday[bk]){ V.bday[bk] = 1; gain = Math.max(gain, 0) * 2 + 10; words = N.bdayLine; vnMem(rel, '생일', G.n, N.bdayLine); }
+    rel.lastLine = words; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + gain)); save(); closeModal();
+    modal(`<h2>${G.n}</h2>${vnPic(key)}<p><b>${N.name}</b> ${words}</p><p class="sub">친밀도 ${gain >= 0 ? '+' : ''}${gain}</p><button id="mClose">닫기</button>`); renderTop(); if (storeKey) renderShop(); }); }
+/* 약속 */
+function vnSlots(key){ const N = NPC[key], out = [], d0 = dayOf();
+  for (let d = d0 + 1; d <= d0 + 6 && out.length < 3; d++){ const w = gameCal(d).w; const h = w === N.off ? 14 : (N.after[0] % 24); out.push({day:d, h, place:out.length}); }
+  return out; }
+function vnDatePick(key){ const N = NPC[key], V = vnState(), sl = vnSlots(key);
+  modal(`<h2>${N.name}와 약속 잡기</h2><p class="sub" style="margin:0">약속 시간이 되면 알림이 오고, 1배속으로 바뀌긔. 2시간 안에 가야 하고, 놓치면 서운해하긔.</p><div class="all">${sl.map((s, i) => `<button data-ds="${i}">${calTxt(s.day)} ${s.h}시 · ${N.dates[s.place][0]}</button>`).join('')}</div><button id="mClose">다음에</button>`);
+  document.querySelectorAll('[data-ds]').forEach(b => b.onclick = () => { if (V.dates.some(d => d.key === key)) return; const s = sl[+b.dataset.ds]; V.dates.push({key, day:s.day, h:s.h, place:s.place}); const rel = vnRel(key);
+    rel.lastLine = `그럼 ${calTxt(s.day)} ${s.h}시에 ${N.dates[s.place][0]}에서 봐요. 늦으면 안 돼요.`; save(); closeModal(); toast('약속을 잡았긔!'); renderAll(); if (storeKey) renderShop(); }); }
+function vnDateScene(d){ const N = NPC[d.key], D = N.dates[d.place], rel = vnRel(d.key), V = vnState();
+  modal(`<h2>📅 ${N.name} · ${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[1]}</p><div class="all">${D[2].map((o, k) => `<button data-dc="${k}">${o}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { if (!V.dates.includes(d)) return; const k = +b.dataset.dc; V.dates = V.dates.filter(x => x !== d); rel.xp = Math.min(VN_MAX, rel.xp + 14); rel.lastLine = D[3][k]; rel.dates = (rel.dates || 0) + 1; vnMem(rel, '약속 · ' + D[0], D[2][k], D[3][k]);
+    save(); closeModal(); modal(`<h2>${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[3][k]}</p><p class="sub">친밀도 +14</p><button id="mClose">닫기</button>`); renderAll(); }); }
+/* 매 게임 시간 */
+function vnHour(H){ if (!S.started) return; const V = vnState(), h = H % 24, day = Math.floor(H / 24) + 1; roomDaily(H);
+  V.dates.slice().forEach(d => { const abs = (d.day - 1) * 24 + d.h;
+    if (H >= abs && H < abs + 2 && !d.ready){ d.ready = 1; if (S.speed !== 1){ S.speed = 1; setTimeout(() => toast('약속 시간이라 1배속으로 바꿨긔'), 300); } setTimeout(() => toast(`💌 ${NPC[d.key].name}와 약속 시간이긔! 위 알림을 눌러 가시긔`), 500); }
+    if (H >= abs + 2){ V.dates = V.dates.filter(x => x !== d); const rel = vnRel(d.key); rel.xp = Math.max(0, rel.xp - 8); rel.missLine = NPC[d.key].miss; addLog(`${NPC[d.key].name}와의 약속을 놓쳤긔… 친밀도 −8`); } });
+  V.pend = V.pend.filter(p => !p.exp || H < p.exp);
+  if (h === 9){
+    GROUP_EV.forEach(g => { if (!V.grp[g.id] && g.who.every(k => vnRel(k).xp >= 60) && !V.pend.some(p => p.id === g.id)) V.pend.push({type:'grp', id:g.id}); });
+    VN_KEYS.forEach(k => { const rel = vnRel(k); if (rel.xp >= 40 && !V.crisis[k] && !V.pend.some(p => p.type === 'crisis') && rnd() < .05) V.pend.push({type:'crisis', key:k, exp:H + 48}); });
+    if (typeof roomDaily === 'function') 0;
+    if (gameCal(day).w === 0) VN_KEYS.forEach(k => { const rel = vnRel(k); if ((rel.perk || rel.ending) && rel.weekGift !== day){ rel.weekGift = day; vnWeekly(k); } });
+  } }
+function vnWeekly(k){ const N = NPC[k]; let t = '';
+  if (k === 'pet2'){ S.inv.jelly = (S.inv.jelly || 0) + 10; t = '곤충젤리 10개'; }
+  else if (k === 'rival'){ S.drillVouchers ||= {}; ['atk', 'def', 'spd'].forEach(x => S.drillVouchers[x] = (S.drillVouchers[x] || 0) + 1); t = '훈련 무료권 3장'; }
+  else if (k === 'aq0' || k === 'aq1'){ const A = aqInit(); A.food.flake = (A.food.flake || 0) + 10; addCoins(60, 'gift_in'); t = '물고기 먹이 10회분 · 60코인'; }
+  else { addCoins(k === 'work' ? 100 : 80, 'gift_in'); t = `${k === 'work' ? 100 : 80}코인`; }
+  addLog(`📦 ${N.name}의 주간 선물이 도착했긔 · ${t}`); }
+function vnEnc(kind){ if (!S.started || rnd() > .25) return; const V = vnState(), keys = VN_KEYS.filter(k => vnRel(k).xp >= 15 && NPC[k].enc[kind]); if (!keys.length) return; const k = pick(keys);
+  V.pend.push({type:'enc', key:k, kind, exp:Math.floor(S.gh) + 10}); save(); }
+function vnNews(k){ if (!S.started) return; const V = vnState(); V.news.unshift({k, day:dayOf()}); if (V.news.length > 12) V.news.length = 12; }
+/* 상단 알림 막대 */
+function vnItems(){ const V = vnState(), out = [], c = gameCal(), h = hourOf(), H = Math.floor(S.gh);
+  V.dates.filter(d => d.ready).forEach(d => out.push({t:`💌 ${NPC[d.key].name}와 약속 · ${NPC[d.key].dates[d.place][0]} (지금!)`, f:() => vnDateScene(d)}));
+  const fi = FESTS.findIndex(f => f.s === c.s && f.d === c.d), fk = c.y + '-' + fi;
+  if (fi >= 0 && !V.fest[fk]){ const F = FESTS[fi]; out.push(h >= 17 && h < 23 ? (S.speed === 1 ? {t:`🎆 ${F.n} — 같이 갈 사람 고르기`, f:() => vnFest(fi, fk)} : {t:`🎆 ${F.n}은 1배속에서 함께할 수 있긔`, f:null}) : {t:`🎆 오늘은 ${F.n}! 저녁 5시부터 열리긔`, f:null}); }
+  VN_KEYS.forEach(k => { const N = NPC[k]; if (c.s === N.bday[0] && c.d === N.bday[1] && vnRel(k).xp >= 20 && !V.bday[k + c.y]) out.push({t:`🎂 오늘은 ${N.name} 생일이긔 · 선물을 주면 2배로 기뻐하긔`, f:() => k === 'rival' ? enterStore('rival') : enterStore(k)}); });
+  V.pend.forEach(p => {
+    if (p.type === 'enc') out.push({t:`✨ ${NPC[p.key].name}을(를) 우연히 만났긔`, f:() => vnEncScene(p)});
+    if (p.type === 'grp'){ const g = GROUP_EV.find(x => x.id === p.id); out.push(S.speed === 1 && h >= 10 && h < 22 ? {t:`👥 ${g.t}`, f:() => vnGroup(p, g)} : {t:`👥 ${g.t} · 1배속 낮 시간에 열리긔`, f:null}); }
+    if (p.type === 'visit') out.push({t:`🚪 ${NPC[p.key].name}이(가) 방에 놀러 왔긔`, f:() => vnVisit(p)});
+    if (p.type === 'crisis') out.push({t:`🚨 ${NPC[p.key].name}에게 문제가 생겼긔! (${Math.max(1, Math.ceil((p.exp - H) / 24))}일 안에)`, f:() => vnCrisis(p)}); });
+  return out; }
+function vnBarRender(){ let bar = $('vnBar'); if (!bar){ const top = document.querySelector('.top'); if (!top) return; bar = document.createElement('div'); bar.id = 'vnBar'; top.after(bar); }
+  const it = S.started ? vnItems() : []; bar.hidden = !it.length; bar.replaceChildren();
+  it.forEach(o => { const b = document.createElement('button'); b.textContent = o.t; if (o.f) b.onclick = o.f; else b.disabled = true; bar.append(b); }); }
+function vnFest(fi, fk){ const F = FESTS[fi], V = vnState(), ks = VN_KEYS.filter(k => vnRel(k).xp >= 30);
+  modal(`<h2>🎆 ${F.n}</h2><p>${F.line}</p>${ks.length ? `<div class="all">${ks.map(k => `<button data-fs="${k}">${NPC[k].name}와 가기 (♥${vnRel(k).xp})</button>`).join('')}</div>` : '<p class="sub">같이 갈 만큼 친한 사람이 아직 없긔 (친밀도 30 이상)</p>'}<button data-fs="">혼자 구경하기</button><button id="mClose">닫기</button>`);
+  document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { if (V.fest[fk]) return; V.fest[fk] = 1; const k = b.dataset.fs; closeModal();
+    if (!k){ addLog(`${F.n}을(를) 혼자 구경했긔`); S.rep ||= {xp:0}; S.rep.xp += 3; save(); renderAll(); return; }
+    const rel = vnRel(k), w = F.say[k]; rel.xp = Math.min(VN_MAX, rel.xp + 15); rel.lastLine = w; vnMem(rel, F.n, '같이 가기', w); save();
+    modal(`<h2>${F.n} · ${NPC[k].name}</h2>${vnPic(k)}<p><b>${NPC[k].name}</b> ${w}</p><p class="sub">친밀도 +15</p><button id="mClose">닫기</button>`); renderAll(); }); }
+function vnEncScene(p){ const N = NPC[p.key], E = N.enc[p.kind], rel = vnRel(p.key), V = vnState();
+  modal(`<h2>✨ 우연한 만남</h2>${vnPic(p.key)}<p>${E[0]}</p><div class="all">${E[1].map((o, k) => `<button data-ec="${k}">${o}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.ec; V.pend = V.pend.filter(x => x !== p); rel.xp = Math.min(VN_MAX, rel.xp + 7); rel.lastLine = E[2][k]; vnMem(rel, '우연한 만남', E[1][k], E[2][k]); save(); closeModal();
+    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${E[2][k]}</p><p class="sub">친밀도 +7</p><button id="mClose">닫기</button>`); renderAll(); }); }
+function vnGroup(p, g){ const V = vnState();
+  modal(`<h2>👥 ${g.t}</h2><div class="vn-duo">${g.who.map(k => vnPic(k)).join('')}</div><p>${g.line}</p><div class="all">${g.o.map((o, k) => `<button data-gc="${k}">${o[0]}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (V.grp[g.id]) return; const k = +b.dataset.gc; V.grp[g.id] = 1; V.pend = V.pend.filter(x => x !== p); g.who.forEach(w => { const r = vnRel(w); r.xp = Math.min(VN_MAX, r.xp + 10); vnMem(r, g.t, g.o[k][0], g.o[k][1]); });
+    save(); closeModal(); modal(`<h2>${g.t}</h2><p>${g.o[k][1]}</p><p class="sub">${g.who.map(w => NPC[w].name).join(', ')} 친밀도 +10</p><button id="mClose">닫기</button>`); renderAll(); }); }
+function vnCrisis(p){ const N = NPC[p.key], C = N.crisis, V = vnState(), rel = vnRel(p.key);
+  modal(`<h2>🚨 ${N.name}의 위기</h2>${vnPic(p.key)}<p>${C[0]}</p><div class="all">${C[1].map((o, k) => `<button data-cc="${k}" ${o[1] > 0 ? (S.coins < o[1] ? 'disabled' : '') : (stam().v < -o[1] ? 'disabled' : '')}>${o[0]}</button>`).join('')}</div><p class="sub">도와주면 보상: ${C[2]}</p><button id="mClose">나중에</button>`);
+  document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const o = C[1][+b.dataset.cc];
+    if (o[1] > 0){ if (S.coins < o[1]) return; spendCoins(o[1], 'gift'); } else { const s = stam(); if (s.v < -o[1]) return; s.v += o[1]; }
+    V.pend = V.pend.filter(x => x !== p); V.crisis[p.key] = 1; rel.perk = 1; rel.xp = Math.min(VN_MAX, rel.xp + 20); rel.lastLine = o[2]; vnMem(rel, '위기', o[0], o[2]); save(); closeModal();
+    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${o[2]}</p><p class="sub">친밀도 +20 · ${C[2]}</p><button id="mClose">닫기</button>`); renderAll(); }); }
+/* 인연 수첩 */
+function vnNotebook(){ const V = vnState(), c = gameCal(), today = dayOf();
+  const up = []; for (let d = today; d < today + 28; d++){ const g = gameCal(d); FESTS.forEach(f => { if (f.s === g.s && f.d === g.d) up.push(`${calTxt(d)} · 🎆 ${f.n}`); }); VN_KEYS.forEach(k => { const N = NPC[k]; if (vnRel(k).xp >= 20 && N.bday[0] === g.s && N.bday[1] === g.d) up.push(`${calTxt(d)} · 🎂 ${N.name} 생일`); }); }
+  V.dates.forEach(d => up.push(`${calTxt(d.day)} ${d.h}시 · 📅 ${NPC[d.key].name}와 ${NPC[d.key].dates[d.place][0]}`));
+  modal(`<h2>인연 수첩</h2><p class="sub" style="margin:0">오늘은 ${calTxt()} ${hourOf()}시 · 이야기·약속·축제는 1배속에서 진행되긔</p>
+    <h3>다가오는 일정</h3>${up.length ? up.map(x => `<div class="sub">· ${x}</div>`).join('') : '<div class="sub">4주 안에 일정이 없긔</div>'}
+    <h3>사람들</h3>${VN_KEYS.map(k => { const N = NPC[k], r = vnRel(k), st = npcStatus(k), ch = vnCh(k), ni = ch.findIndex((x, i) => !r.after[i]), kn = V.known[k] || {};
+      return `<div class="ib"><div class="t"><b>${N.name} · ${N.place}</b><span class="sub">♥${r.xp} ${vnTier(r.xp)}</span></div><div class="d">${st.txt}<br>휴무 ${WEEK[N.off]}요일 · 마감 후 ${N.after[0]}~${N.after[1] % 24}시${r.xp >= 20 ? ` · 생일 ${SEASONS[N.bday[0]]} ${N.bday[1]}일` : ''}<br>이야기 ${Object.keys(r.after).length}/${ch.length}${ni >= 0 ? ` · 다음 ${ni + 1}장은 ♥${ch[ni].th}` : ' · 엔딩 완료'}${Object.keys(kn).length ? '<br>선물 반응: ' + Object.entries(kn).map(([g, v]) => GIFTS[g].n + ({love:'💖', like:'🙂', meh:'😐', hate:'😣'}[v])).join(' ') : ''}</div></div>`; }).join('')}<button id="mClose">닫기</button>`); }
+
+/* ================= 소동물 고유 시스템 =================
+   건초·비타민C·이갈이·모래목욕·사회성·교감 단계·나이 듦 */
+const ROD = {
+  chin:{hay:1, sand:1, chew:1, social:'pair', life:15, tip:'건초가 주식이고, 털이 촘촘해서 물 대신 모래로 목욕하긔'},
+  guinea:{hay:1, vitc:1, chew:1, social:'group', life:6, tip:'몸에서 비타민C를 못 만들어서 따로 챙겨야 하긔. 무리 생활을 좋아하긔'},
+  glider:{social:'pair', life:12, tip:'밤에 활동하는 무리 동물이라 혼자 두면 많이 외로워하긔'},
+  syrian:{chew:1, social:'solo', life:2.5, tip:'영역 동물이라 꼭 혼자 키워야 하긔. 합사하면 크게 싸우긔'},
+  dwarf:{chew:1, social:'pair', life:2, tip:'앞니가 평생 자라서 갉을 거리가 필요하긔'},
+  robo:{chew:1, social:'group', life:3, tip:'제일 작고 빠른 햄스터라 손 타는 데 오래 걸리긔'},
+  gerbil:{chew:1, sand:1, social:'pair', life:3, tip:'사막 동물이라 모래목욕을 좋아하고 짝이 있으면 안정되긔'},
+  mouse:{chew:1, social:'group', life:2, tip:'수컷끼리는 싸우지만 암컷 무리는 사이좋게 지내긔'},
+  degu:{hay:1, sand:1, chew:1, social:'group', life:7, tip:'당분을 먹으면 당뇨가 오기 쉽고, 무리 생활을 하긔'},
+  hedge:{social:'solo', life:5, tip:'혼자 사는 동물이라 합사하면 스트레스를 받긔'},
+};
+const RSUP = {chew:{n:'갉기 나무', pack:[10, 20], d:'앞니가 너무 길어지지 않게 갉아서 닳게 하긔'}, sand:{n:'목욕 모래', pack:[10, 18], d:'친칠라·데구·저빌의 털을 보송하게 지켜 주긔'}, vitc:{n:'비타민C 츄', pack:[20, 22], d:'기니피그는 비타민C를 꼭 따로 먹어야 하긔'}};
+const TAME = ['냄새 맡게 하기', '손 위 간식 주기', '손에 태우기', '방 산책 시키기'];
+function rodAgeY(p){ return Math.max(0, (dayOf() - (p.bornDay || dayOf())) / 112 + (p.stage === 2 ? .3 : p.stage === 1 ? .1 : 0)); }
+function rodInit(p){ if (p.teeth == null) p.teeth = 30; if (p.fur == null) p.fur = 80; if (p.vitc == null) p.vitc = 70; if (p.tame == null) p.tame = 0; }
+function rodMates(p){ const e = encOf(p); return e ? S.pets.filter(m => m !== p && encOf(m) === e).length : 0; }
+function rodHour(p){ const R = ROD[p.sp]; if (!R) return; rodInit(p);
+  if (R.chew) p.teeth = Math.min(100, p.teeth + (R.hay && S.gh - (p.hayT || -99) > 24 ? .14 : .07));
+  if (R.sand) p.fur = Math.max(0, p.fur - .09);
+  if (R.vitc) p.vitc = Math.max(0, p.vitc - .12);
+  if (p.teeth > 85){ p.health = clamp(p.health - .6); if (rnd() < .02) say('앞니가 너무 길어서 먹기 힘들어하긔. 갉기 나무를 넣거나 병원에서 다듬어야 하긔', p); }
+  if (R.sand && p.fur < 25){ p.mood = clamp(p.mood - .5); if (rnd() < .02) say('털이 눅눅하고 뭉쳤긔. 모래목욕이 필요하긔', p); }
+  if (R.vitc && p.vitc < 20){ p.health = clamp(p.health - .5); if (rnd() < .02) say('비타민C가 부족하긔. 이대로면 괴혈병이 오긔', p); }
+  const m = rodMates(p);
+  if (R.social === 'solo' && m){ p.mood = clamp(p.mood - .8); p.health = clamp(p.health - .2); if (rnd() < .02) say('합사한 친구랑 싸웠긔! 혼자 살아야 하는 동물이긔', p); }
+  if (R.social !== 'solo' && !m){ p.mood = clamp(p.mood - .25); if (rnd() < .01) say('혼자라 외로워하긔. 같은 종 친구를 합사해 주면 좋아하긔', p); }
+  const age = rodAgeY(p);
+  if (age > R.life * .75){ if (!p.senior){ p.senior = 1; diaryAdd(p, '노년기에 들어섰긔. 따뜻하게, 부드러운 먹이로 천천히 돌봐 주시긔'); say('요즘 잠이 많아졌긔. 노년기에 들어섰긔', p); } p.health = clamp(p.health - (p.temp < prefT(p) - 2 ? .3 : .05)); }
+  if (age > R.life && Math.floor(S.gh) % 24 === 6 && rnd() < .12 && !p.sick){ diaryAdd(p, '천수를 누리고 편안하게 잠들었긔'); S.memorial = S.memorial || []; addLog(`${p.name}이(가) ${age.toFixed(1)}살, 천수를 누리고 편안하게 잠들었긔. 고마웠긔`); rainbow(p); }
+}
+function rodAte(p, k){ if (k === 'hay'){ p.hayT = S.gh; rodInit(p); p.teeth = Math.max(0, p.teeth - 6); } }
+function rodAct(kind, p){ const sp = SPI[p.sp], R = ROD[p.sp]; rodInit(p);
+  if (kind === 'chew'){ if ((S.inv.chew || 0) < 1){ say('갉기 나무가 없긔. 샵 → 먹이에서 사오시긔', p); return; } S.inv.chew--; p.teeth = Math.max(0, p.teeth - 30); p.mood = clamp(p.mood + 6); say(pick(['사각사각 열심히 갉긔', '앞니로 나무를 쓱싹쓱싹 다듬긔', '갉기 나무가 마음에 드나 보긔']), p); }
+  else if (kind === 'sand'){ if ((S.inv.sand || 0) < 1){ say('목욕 모래가 없긔. 샵 → 먹이에서 사오시긔', p); return; } S.inv.sand--; p.fur = 100; p.mood = clamp(p.mood + 10); say(pick(['모래 위에서 데굴데굴 구르긔! 털이 보송보송해졌긔', '뒹굴뒹굴 모래목욕 중이긔', '모래 먼지가 폴폴! 신났긔']), p); }
+  else if (kind === 'vitc'){ if ((S.inv.vitc || 0) < 1){ say('비타민C 츄가 없긔. 샵 → 먹이에서 사오시긔', p); return; } if (p.vitc > 90){ say('오늘은 충분히 먹었긔', p); return; } S.inv.vitc--; p.vitc = Math.min(100, p.vitc + 45); say('비타민C 츄를 오물오물 먹긔. 뀨잇!', p); }
+  else if (kind === 'tame'){ if (p.tameDay === dayOf()){ say('오늘 교감은 충분하긔. 하루에 한 단계씩 천천히 가야 하긔', p); return; }
+    const need = [3, 4, 5, 6][Math.min(3, p.tame)], st = TAME[Math.min(3, p.tame)]; p.tameDay = dayOf(); p.tameN = (p.tameN || 0) + 1; bondAdd(p, 2);
+    if (p.tameN >= need && p.tame < 4){ p.tame++; p.tameN = 0; diaryAdd(p, `교감 ${p.tame}단계 · ${st} 성공!`); say(p.tame >= 4 ? '이제 방에 내려놔도 졸졸 따라다니긔! 내 방에서 가끔 산책하는 모습을 볼 수 있긔' : `「${st}」에 익숙해졌긔! 다음은 「${TAME[p.tame]}」이긔`, p); }
+    else say(`「${st}」 연습 중 (${p.tameN}/${need}) · ${['코를 킁킁, 손 냄새를 맡았긔', '손바닥 간식을 잽싸게 물고 갔긔', '손 위에 올라왔다가 바로 내려갔긔', '방바닥을 조심조심 탐험하긔'][Math.min(3, p.tame)]}`, p); }
+  save(); renderAll(); }
+function rodEnv(p){ const R = ROD[p.sp]; if (!R) return ''; rodInit(p); const age = rodAgeY(p), m = rodMates(p);
+  const row = (l, v, cls, r) => `<div class="ev"><div class="l">${l}</div><div class="v ${cls}">${v}</div><div class="r">${r}</div></div>`;
+  let h = '';
+  h += row('나이', `${age.toFixed(1)}살 / 수명 약 ${R.life}살`, p.senior ? 'wn' : '', p.senior ? '노년기 · 따뜻하게, 부드러운 먹이로' : R.tip);
+  if (R.chew) h += row('앞니', p.teeth > 85 ? '너무 길긔!' : p.teeth > 60 ? '조금 길긔' : '적당하긔', p.teeth > 85 ? 'bd' : p.teeth > 60 ? 'wn' : '', R.hay ? '건초를 매일 먹이고 갉기 나무를 넣어 주시긔' : '갉기 나무를 넣어 주시긔');
+  if (R.sand) h += row('털', p.fur < 25 ? '눅눅하긔' : p.fur < 60 ? '조금 뭉쳤긔' : '보송보송', p.fur < 25 ? 'bd' : p.fur < 60 ? 'wn' : '', '이틀에 한 번쯤 모래목욕');
+  if (R.vitc) h += row('비타민C', p.vitc < 20 ? '부족!' : p.vitc < 50 ? '조금 부족' : '충분', p.vitc < 20 ? 'bd' : p.vitc < 50 ? 'wn' : '', '하루 한 번 비타민C 츄');
+  h += row('사회성', R.social === 'solo' ? (m ? '합사 중 · 싸우긔!' : '혼자가 편하긔') : (m ? `친구 ${m}마리와 지내긔` : '혼자라 외롭긔'), (R.social === 'solo') === !!m ? 'bd' : '', R.social === 'solo' ? '혼자 키우는 종' : '같은 종 합사 추천');
+  h += row('교감', `${Math.min(4, p.tame)}/4 단계`, '', p.tame >= 4 ? '방 산책 가능!' : `다음: ${TAME[Math.min(3, p.tame)]}`);
+  return h; }
+
+['chin', 'guinea', 'degu'].forEach(id => { const d = SPI[id].diet; d.hay = 1; if (d.seed) d.seed = Math.min(d.seed, .6); });
 function projectGoal(key,route){
   if(key.startsWith('aq'))return route?'수조 관찰 도감 한 장 기록':'수조 관상 사진 한 장 촬영';
   if(key==='pet2')return route?'곤충 전문 훈련 한 번 완료':'곤충 배틀 한 판 마치기';
@@ -4468,16 +4968,13 @@ function storePicture(key){
   return '<div class="store-art" aria-hidden="true" style="--sx:'+(i%2*100)+'%;--sy:'+(Math.floor(i/2)*50)+'%"></div>';
 }
 function shopTrustPanel(el,aq){
-  const key=storeKey, script=SHOP_PROJECTS[key];
+  const key=storeKey; if(key==='rival'){ vnCard(el,'rival'); return; }
+  const script=SHOP_PROJECTS[key];
   const shop=key==='work'?{owner:'태오',line:'작업대 한쪽, 비워 뒀어요.'}:aq?AQUA_SHOPS[fishStore]:PET_SHOPS[petStore];
-  const rel=shopRelation(key), p=rel.project ||= {phase:0}, today=dayOf();
-  const card=document.createElement('div');card.className='vn';
-  card.innerHTML=storePicture(key)+'<div class="vn-box"><div class="vn-name"><b></b><span></span></div><p class="vn-line"></p><div class="vn-choices"></div></div>';
-  el.append(card);card.querySelector('b').textContent=shop.owner;card.querySelector('span').textContent='♥ '+rel.xp+'/100';
-  const line=card.querySelector('p'),choices=card.querySelector('.vn-choices');
-  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;choices.append(b);};
-  function finish(words){rel.lastLine=words;rel.talkDay=today;rel.xp=Math.min(100,rel.xp+10);save();renderShop();}
-  line.textContent=rel.lastLine||shop.line;
+  const V=vnCard(el,key,shop.line), rel=V.rel, p=rel.project ||= {phase:0}, today=V.today, line=V.line, choices=V.choices;
+  if(!V.st.in && !V.st.after) return;
+  const button=(label,fn)=>V.button(label,fn);
+  function finish(words){V.finish(words,10);}
   if(!p.phase){
     button(script[0]+' ›',()=>{choices.replaceChildren();line.textContent=script[1];[0,1].forEach(n=>button(script[2+n]+' · '+projectGoal(key,n),()=>{
       if(p.phase)return;p.phase=1;p.route=n;finish('그럼 '+script[2+n]+' 준비를 부탁할게요. 저는 자리를 마련할게요.');
@@ -4502,17 +4999,6 @@ function shopTrustPanel(el,aq){
     if(today>=due)[0,1].forEach(n=>button(script[2+n]+' 다시 기획',()=>{if(p.phase!==3)return;p.phase=1;p.route=n;delete p.stations;delete p.evidence;finish('이번 주 작품을 기다릴게요.');}));
   }
   if(p.history?.length)button('지난 전시 수첩',()=>modal('<h2>지난 전시</h2>'+p.history.map(o=>'<div class="ib"><b>Day '+o.day+' · '+script[2+o.route]+'</b><p>'+o.stations.map(i=>EXHIBITS[key][i]).join(' → ')+' · 손님 반응 '+o.score+'/3</p></div>').join('')+'<button id="mClose">닫기</button>'));
-  const scenes=[[20,AFTER_HOURS[key]],...(AFTER_MORE[key]||[])];rel.after||={};if(rel.afterHours&&!rel.after[0])rel.after[0]=rel.afterHours;
-  const nextI=scenes.findIndex((sc,i)=>!rel.after[i]);
-  if(nextI>=0&&rel.xp>=scenes[nextI][0]&&rel.afterDay!==today){const scene=scenes[nextI][1];button('마감 후 · '+scene[0],()=>{
-    modal('<h2>'+scene[0]+'</h2>'+storePicture(key)+'<p>'+scene[1]+'</p><button id="privateA">'+scene[2]+'</button><button id="privateB">'+scene[3]+'</button><button id="mClose">다음에</button>');
-    [0,1].forEach(n=>$(n?'privateB':'privateA').onclick=()=>{if(rel.after[nextI])return;rel.after[nextI]={day:today,choice:n};rel.afterDay=today;if(!nextI)rel.afterHours=rel.after[0];
-      const gift=[0,60,120,300][nextI]||0;if(gift){addCoins(gift,'exhibit');S.rep||={xp:0};S.rep.xp+=5*nextI;}closeModal();finish(scene[4+n]+(gift?' (선물 '+gift+'코인 · 평판 +'+5*nextI+')':''));renderTop();});
-  });}
-  else if(nextI>=0){const b=document.createElement('button');b.disabled=true;b.textContent=rel.afterDay===today&&rel.xp>=scenes[nextI][0]?'다음 이야기는 내일':'다음 이야기 · ♥'+scenes[nextI][0];choices.append(b);}
-  const seen=scenes.map((sc,i)=>[sc[1],i]).filter(([,i])=>rel.after[i]);
-  if(seen.length)button('둘의 추억 '+seen.length+'/'+scenes.length,()=>modal('<h2>'+shop.owner+'와의 추억</h2>'+seen.map(([sc,i])=>{const m=rel.after[i];return '<div class="ib"><b>'+sc[0]+'</b><p class="sub" style="margin:2px 0">Day '+m.day+' · '+sc[2+m.choice]+'</p><p style="margin:2px 0">'+sc[4+m.choice]+'</p></div>';}).join('')+'<button id="mClose">닫기</button>'));
-  if(rel.talkDay!==today)button('오늘의 안부',()=>{if(rel.talkDay===today)return;finish(talkLine(key,rel,shop));});
 }
 function specialStock(stock, list, index, key){
   const r = shopRelation(key);
@@ -4525,6 +5011,7 @@ function renderShop(){
   renderZone();
   if (!storeFront()) return;
   if (shopSeg === 'hotel'){ $('shopHead').hidden=true; renderHotel(); return; }
+  if (shopSeg === 'rival'){ $('shopHead').hidden = true; const fs = S.pets.filter(canFight); $('shopG').innerHTML = '<div class="panel" style="grid-column:1/-1"><h3>곤충 배틀</h3>' + (fs.length ? fs.map(p => '<button class="hi" data-ar="' + p.id + '" style="margin:3px">' + p.name + ' · ' + SPI[p.sp].n + ' 출전</button>').join('') : '<p class="sub">출전할 수 있는 성충 곤충이 없긔</p>') + '</div>'; $('shopG').querySelectorAll('[data-ar]').forEach(b => b.onclick = () => openArena(S.pets.find(p => p.id === b.dataset.ar))); return; }
   if (shopSeg === 'work'){
 
     $('shopHead').hidden = true;
@@ -4580,6 +5067,7 @@ function renderShop(){
       const who = SP.filter(sp => (sp.diet[k] || 0) >= 1).map(sp => sp.n.split(' ')[0]).slice(0, 4).join(', ');
       el.appendChild(shopCard(`${FOODS[k].n} ${n}회분`, `재고 ${S.inv[k] || 0} · 최애: ${who || '-'}`, '사기', price, () => { if (S.coins < price) return; spendCoins(price, 'shop'); S.inv[k] = (S.inv[k] || 0) + n; save(); renderShop(); renderTop(); }));
     });
+    Object.entries(RSUP).forEach(([k, Q]) => el.appendChild(shopCard(`${Q.n} ${Q.pack[0]}개`, `재고 ${S.inv[k] || 0} · ${Q.d}`, '사기', Q.pack[1], () => { if (S.coins < Q.pack[1]) return; spendCoins(Q.pack[1], 'shop'); S.inv[k] = (S.inv[k] || 0) + Q.pack[0]; save(); renderShop(); renderTop(); })));
     el.appendChild(shopCard(`칼슘 파우더 ${CALC_PACK[0]}회분`, `재고 ${S.inv.calc || 0} · 곤충에 묻혀서 먹이면 파충류·양서류 칼슘이 채워지긔`, '사기', CALC_PACK[1], () => { if (S.coins < CALC_PACK[1]) return; spendCoins(CALC_PACK[1], 'food'); S.inv.calc = (S.inv.calc || 0) + CALC_PACK[0]; save(); renderShop(); renderTop(); }));
     return;
   }
@@ -4836,7 +5324,7 @@ function stam(){ const mx = stamMax(), now = Date.now(); let st = S.stam; if (!s
   if (st.v >= mx){ st.t = now; } else { const k = Math.floor((now - st.t) / STAM_RE.ms); if (k > 0){ st.v = Math.min(mx, st.v + k * STAM_RE.n); st.t = st.v >= mx ? now : st.t + k * STAM_RE.ms; } }
   return st; }
 function stamNext(){ const st = stam(); if (st.v >= stamMax()) return 0; return Math.max(1, Math.ceil((st.t + STAM_RE.ms - Date.now()) / 60e3)); }
-function stamMax(){ return Math.min(120, 80 + Math.round((S.room ? roomComfort() : 0) * 2 / 3)); }
+function stamMax(){ return Math.min(150, 80 + Math.round((S.room ? roomComfort() : 0) * 2 / 3) + (S.room ? (roomSetOn('cafe') ? 10 : 0) + (roomHas('sofa') ? 5 : 0) + (roomHas('beanbag') ? 5 : 0) : 0)); }
 function stamMult(v){ return v >= 70 ? 1 : v >= 40 ? .85 : .7; }
 function useStam(n){ const st = stam(); if (st.v < n) return 0; const m = stamMult(st.v); if (st.v >= stamMax()) st.t = Date.now(); st.v -= n; return m; }
 function fatigue(){ return stamMult(stam().v); }
@@ -5073,7 +5561,7 @@ function jobEvent(){
 function startJob(){
   if (jobLeft() <= 0 || JOB) return;
   save();
-  const fm = useStam(jobCost('job')); if (!fm) return; const cm = hasJG('cert') ? 1.3 : 1;
+  const fm = useStam(jobCost('job')); if (!fm) return; const cm = (hasJG('cert') ? 1.3 : 1) * (roomHas('shelf') ? 1.05 : 1);
   const expo = isExpo();
   JOB = {i:0, total:expo ? 8 : 6, expo, earn:0, combo:0, ok:0, mult:RANKS[jobRank()][1] * fm * 2.5 * (expo ? 1.4 : 1) * cm, base:Math.round(25 * RANKS[jobRank()][1] * fm * (expo ? 1.4 : 1) * cm), rank0:jobRank()};
   S.job.n++;
@@ -5545,7 +6033,7 @@ function expSend(c, m){
 }
 function renderExpeditionOrder(){
   const el = $('expeditionOrder'); if (!el) return;
-  const C = expContracts(); if (!S.expDone || S.expDone.cycle !== C.cycle) S.expDone = {cycle:C.cycle, k:[]};
+  const C = expContracts(); if (roomHas('desk')) C.list.forEach(c => c.reward = Math.round(c.reward * 1.1)); if (!S.expDone || S.expDone.cycle !== C.cycle) S.expDone = {cycle:C.cycle, k:[]};
   const left = 8 - (dayOf() - 1) % 8;
   el.innerHTML = `<div class="ib"><div class="t"><b>해외 원정 의뢰</b><span class="sub">새 의뢰까지 게임 ${left}일</span></div>${C.list.map((c, i) => { const done = S.expDone.k.includes(c.k), ms = done ? [] : expCands(c);
     return `<div class="d" style="margin-top:6px"><b>${{wc:'채집', morph:'한정 모프', f1:'번식'}[c.k]}</b> · ${c.client}<br>${c.txt} → <b style="color:var(--coin)">${c.reward}코인</b> · 평판 +${c.rep}</div><div class="bt">${done ? '<span class="tagok">납품 완료</span>' : ms.length ? `<button class="hi" data-xo="${i}">보내기 (${ms.length})</button>` : `<button data-xg="${c.origin}">${c.k === 'f1' ? '산지 개체 구하러 원정 가기' : '원정 가기'}</button>`}</div>`; }).join('')}</div>`;
@@ -5826,7 +6314,7 @@ function openBusinessTrip(key){
     else if(!t.ids.length)addCoins(240,'exhibit');
     if(key==='japan'){S.drillVouchers||={};const skill=v.route?'atk':'spd';S.drillVouchers[skill]=(S.drillVouchers[skill]||0)+3;}
     S.tripReports||={};S.tripReports[key]={route:v.route,contract:!!choice,result:options[choice]+(key==='japan'?' · '+w.lesson[v.route]+' 무료권 3장':''),booked:[]};
-    delete S.businessVisit;S.rep||={xp:0};S.rep.xp+=t.reward;const rel=shopRelation(t.shop);rel.xp=Math.min(100,rel.xp+15);
+    delete S.businessVisit;S.rep||={xp:0};S.rep.xp+=t.reward;const rel=shopRelation(t.shop);rel.xp=Math.min(VN_MAX,rel.xp+15);
     advance(t.hrs/2);addLog(t.n+' 완료 · '+options[choice]);save();renderAll();renderJob();tripReport(key);
   });
 }
@@ -5990,7 +6478,7 @@ function careOne(p, th = 60){
     else {
       const diet = sp.beetle ? (p.stage === 0 ? LARVA_DIET : {jelly:1, fruit:.7}) : sp.diet, eff = diet[k], need = BIG.includes(sp.id) && p.stage === 2 ? 2 : 1, fd = FOODS[k], pr = p.pers || {};
       if ((S.inv[k] || 0) >= need){
-        S.inv[k] -= need; if (sp.beetle && p.stage === 0) larvaEat(p, sp, k); p.food = clamp(p.food + fd.v * eff); p.mood = clamp(p.mood + 4 * eff + (k === pr.fav ? 6 : 0) - (k === pr.hate ? 6 : 0)); p.poopT = 6 + Math.floor(rnd() * 6);
+        S.inv[k] -= need; if (sp.beetle && p.stage === 0) larvaEat(p, sp, k); if (ROD[sp.id]) rodAte(p, k); p.food = clamp(p.food + fd.v * eff); p.mood = clamp(p.mood + 4 * eff + (k === pr.fav ? 6 : 0) - (k === pr.hate ? 6 : 0)); p.poopT = 6 + Math.floor(rnd() * 6);
         if (sp.calc){ if (fd.ins && (S.inv.calc || 0) > 0 && p.calc < 80){ S.inv.calc--; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
         done.push('밥');
       } else warn.push(`${p.name} ${fd.n} 부족`);
@@ -6183,6 +6671,46 @@ const FISH = [
    spr:{k:'snail'}, morphs:[FM('제브라', 3, {base:'#C8A03A', lines:'#2A2018'}), FM('타이거', 2, {base:'#D8802A', lines:'#3A2010'})], fact:'유리에 붙은 이끼를 박박 닦아 먹는 달팽이이긔. 민물에선 알을 낳아도 부화하지 않아서 개체수가 안 늘어나 편하긔.'},
 ];
 const FSI = Object.fromEntries(FISH.map(f => [f.id, f]));
+/* ================= 어항 2.0: 물고기 18종 추가 ================= */
+[
+  {id:'emberT', n:'엠버 테트라', sci:'Hyphessobrycon amandae', from:'브라질 아라과이아강', t:[24, 28], ph:[5.5, 7], sz:2, sch:8, tm:'peace', lv:'mid', br:'egg', price:3, rar:1, diet:{flake:1, brine:.9},
+   spr:{k:'torp'}, morphs:[FM('엠버', 1, {base:'#F2803A', fin:'#F29A5A'})], fact:'2cm밖에 안 되는 불씨 같은 테트라이긔. 수초 사이를 무리 지어 다니면 어항에 불이 켜진 것 같긔.'},
+  {id:'rummy', n:'러미노즈 테트라', sci:'Hemigrammus rhodostomus', from:'아마존', t:[24, 27], ph:[5.5, 7], sz:4, sch:8, tm:'peace', lv:'mid', br:'egg', price:5, rar:2, sens:1, diet:{flake:1, brine:.9},
+   spr:{k:'torp'}, morphs:[FM('러미노즈', 1, {base:'#D8D8DC', lines:'#1A1A22', fin:'#F2F2F2', belly2:'#E8302A'})], fact:'코끝이 빨갛긔. 물이 나빠지면 빨간색이 옅어져서 "수질 경보기"라고 불리긔.'},
+  {id:'glowlight', n:'글로라이트 테트라', sci:'Hemigrammus erythrozonus', from:'가이아나', t:[24, 28], ph:[5.8, 7.5], sz:4, sch:6, tm:'peace', lv:'mid', br:'egg', price:3, rar:1, diet:{flake:1, brine:.8},
+   spr:{k:'torp'}, morphs:[FM('글로라이트', 1, {base:'#E8E0D0', stripe:'#F28A3A', fin:'#F2E8D8'})], fact:'몸 옆에 주황빛 네온 줄이 있긔. 튼튼하고 순해서 입문용 군영어로 좋긔.'},
+  {id:'chili', n:'칠리 라스보라', sci:'Boraras brigittae', from:'보르네오', t:[22, 28], ph:[5, 7], sz:2, sch:10, tm:'peace', lv:'mid', br:'egg', price:4, rar:2, diet:{flake:1, brine:1},
+   spr:{k:'torp', deep:1}, morphs:[FM('칠리', 1, {base:'#E8402A', wedge:'#1A1A22', fin:'#F2603A'})], fact:'고추처럼 새빨간 초소형 물고기이긔. 작은 수초 어항의 주인공이긔.'},
+  {id:'galaxy', n:'갤럭시 라스보라', sci:'Danio margaritatus', from:'미얀마', t:[20, 26], ph:[6.5, 7.5], sz:2.5, sch:8, tm:'peace', lv:'mid', br:'egg', price:6, rar:2, diet:{flake:1, brine:1},
+   spr:{k:'torp'}, morphs:[FM('갤럭시', 1, {base:'#2A3A5A', spots:'#F2E8C8', fin:'#E8502A'})], fact:'2006년에 발견된 물고기이긔. 몸에 은하수 같은 점이 박혀 있어서 이 이름이 붙었긔.'},
+  {id:'endler', n:'엔들러 구피', sci:'Poecilia wingei', from:'베네수엘라', t:[22, 28], ph:[7, 8.2], sz:3, sch:1, tm:'peace', lv:'top', br:'live', price:4, rar:1, diet:{flake:1, brine:.9},
+   spr:{k:'live', tail:'fan'}, morphs:[FM('블랙 바', 2, {base:'#3AC84A', fin:'#E8402A', fin2:'#1A1A22'}), FM('타이거', 1, {base:'#F2A83A', fin:'#E8302A', fin2:'#2A2A30'})], fact:'구피의 작은 사촌이긔. 몸은 작은데 색이 형광처럼 진하긔.'},
+  {id:'killi', n:'가드너 킬리', sci:'Fundulopanchax gardneri', from:'나이지리아', t:[22, 26], ph:[6, 7.5], sz:5, sch:1, tm:'semi', lv:'top', br:'egg', price:12, rar:2, diet:{brine:1, worm:1, flake:.6},
+   spr:{k:'torp'}, morphs:[FM('블루', 1, {base:'#3A7AD8', spots:'#E8302A', fin:'#F2C83A'})], fact:'아프리카 웅덩이에 사는 물고기이긔. 알이 말라도 버티는 종류가 있어서 "건조한 알"로 거래되기도 하긔.'},
+  {id:'kuhli', n:'쿨리 로치', sci:'Pangio kuhlii', from:'말레이시아·인도네시아', t:[24, 30], ph:[5.5, 7], sz:8, sch:3, tm:'peace', lv:'bot', br:'egg', price:5, rar:1, diet:{sink:1, worm:.9},
+   spr:{k:'torp', long:1}, morphs:[FM('쿨리', 1, {base:'#F2B84A', lines:'#2A2018', fin:'#E8A83A'})], fact:'뱀처럼 길쭉한 미꾸라지 친척이긔. 바닥재 속에 숨는 걸 좋아해서 모래를 깔아 주면 좋긔.'},
+  {id:'honey', n:'허니 구라미', sci:'Trichogaster chuna', from:'인도·방글라데시', t:[22, 28], ph:[6, 7.5], sz:4, sch:1, tm:'peace', lv:'top', br:'egg', price:8, rar:1, diet:{flake:1, brine:.9},
+   spr:{k:'gourami'}, morphs:[FM('허니', 1, {base:'#F2B83A', lines:'#E8A02A', fin:'#F2C84A'})], fact:'수컷이 수면에 거품으로 둥지를 만들고 알을 지키긔. 꿀처럼 노란색이긔.'},
+  {id:'pearl', n:'펄 구라미', sci:'Trichopodus leerii', from:'태국·말레이시아', t:[24, 28], ph:[6, 7.5], sz:11, sch:1, tm:'peace', lv:'mid', br:'egg', price:14, rar:2, diet:{flake:1, worm:.8},
+   spr:{k:'gourami'}, morphs:[FM('펄', 1, {base:'#C8B8A0', lines:'#F2F2EA', fin:'#E8A86A'})], fact:'몸 전체에 진주 같은 점이 박혀 있긔. 수컷은 번식기에 가슴이 주황색으로 물들긔.'},
+  {id:'altum', n:'알텀 엔젤', sci:'Pterophyllum altum', from:'오리노코강', t:[28, 31], ph:[4.8, 6.5], sz:18, minW:90, sch:1, tm:'semi', lv:'mid', br:'egg', price:180, rar:3, sens:1, eatsSmall:3, diet:{worm:1, flake:.6},
+   spr:{k:'tall'}, morphs:[FM('알텀', 1, {base:'#D8D0B8', bar:'#4A3A2A', fin:'#C8B898'})], fact:'엔젤피시 중 제일 키가 큰 야생종이긔. 아주 무른 산성 물이 필요해서 고수들의 물고기라고 하긔.'},
+  {id:'oscar', n:'오스카', sci:'Astronotus ocellatus', from:'아마존', t:[24, 28], ph:[6, 7.5], sz:30, minW:120, sch:1, tm:'aggr', lv:'mid', br:'egg', price:90, rar:3, eatsSmall:8, dirty:2, diet:{worm:1, sink:1},
+   spr:{k:'disc'}, morphs:[FM('타이거', 2, {base:'#3A3028', wave:'#E8602A', fin:'#2A2420'}), FM('알비노', 1, {base:'#F2EEE6', wave:'#E8602A', fin:'#F2E8D8'})], fact:'주인 얼굴을 알아보고 꼬리를 흔든다는 "물속의 강아지"이긔. 대신 어항 속 장식을 다 옮겨 놓긔.'},
+  {id:'clown', n:'크라운 로치', sci:'Chromobotia macracanthus', from:'인도네시아', t:[25, 30], ph:[6, 7.5], sz:15, minW:90, sch:3, tm:'peace', lv:'bot', br:'none', price:20, rar:2, diet:{sink:1, worm:1},
+   spr:{k:'tall'}, morphs:[FM('크라운', 1, {base:'#F2A02A', bar:'#1A1A22', fin:'#E8402A'})], fact:'자다가 옆으로 누워서 죽은 척하는 버릇이 있어서 처음 키우는 사람을 깜짝 놀라게 하긔. 달팽이를 좋아하긔.'},
+  {id:'zpleco', n:'제브라 플레코', sci:'Hypancistrus zebra', from:'브라질 싱구강', t:[26, 30], ph:[6, 7.5], sz:8, sch:1, tm:'peace', lv:'bot', br:'egg', price:260, rar:4, diet:{sink:1, worm:1},
+   spr:{k:'pleco'}, morphs:[FM('L046', 1, {base:'#F2F2EE', dots:'#1A1A22', fin:'#E8E8E4'})], fact:'흑백 줄무늬가 선명한 전설의 플레코이긔. 원산지 강이 댐으로 막혀서 야생에서 보기 힘들어졌긔.'},
+  {id:'crystal', n:'크리스탈 레드 새우', sci:'Caridina cantonensis', from:'일본 개량종', t:[20, 25], ph:[6, 7], sz:2, sch:1, tm:'peace', lv:'bot', br:'live', price:12, rar:2, sens:1, algae:.6, inv:1, diet:{wafer:1, flake:.6},
+   spr:{k:'shrimp'}, morphs:[FM('크리스탈 레드', 1, {base:'#F2EEE6', dots:'#D8302A'})], fact:'흰색과 빨간 띠가 있는 개량 새우이긔. 물에 예민해서 새우 키우기의 꽃이라고 하긔.'},
+  {id:'mystery', n:'사과 우렁이', sci:'Pomacea bridgesii', from:'남미', t:[20, 28], ph:[7, 8.2], sz:5, sch:1, tm:'peace', lv:'glass', br:'none', price:4, rar:1, algae:1, inv:1, diet:{wafer:1, veg:1},
+   spr:{k:'snail'}, morphs:[FM('골드', 2, {base:'#F2C83A', lines:'#C8902A'}), FM('블루', 1, {base:'#5A7AA8', lines:'#3A4A6A'})], fact:'수면 위 유리에 분홍색 알 덩어리를 낳긔. 호흡관을 수면 위로 쭉 뻗어 숨을 쉬긔.'},
+  {id:'poly', n:'비키르 폴립테루스', sci:'Polypterus bichir', from:'나일강', t:[24, 29], ph:[6.5, 8], sz:40, minW:120, sch:1, tm:'semi', lv:'bot', br:'none', price:70, rar:3, eatsSmall:5, dirty:2, diet:{worm:1, sink:1},
+   spr:{k:'lung'}, morphs:[FM('비키르', 1, {base:'#8A8060', scale:'#5A5040', fin:'#6A6048', tail:'#5A5040'})], fact:'공룡 시대부터 모습이 거의 안 변한 "살아 있는 화석"이긔. 폐가 있어서 수면에서 공기를 마시긔.'},
+  {id:'apple', n:'블루 벨벳 새우', sci:'Neocaridina davidi', from:'대만 개량종', t:[20, 27], ph:[6.5, 8], sz:2, sch:1, tm:'peace', lv:'bot', br:'live', price:6, rar:1, algae:.6, inv:1, diet:{wafer:1, flake:.7},
+   spr:{k:'shrimp'}, morphs:[FM('블루 벨벳', 1, {base:'#1E4AC8'})], fact:'진한 파란색 체리새우 개량종이긔. 체리새우랑 섞이면 색이 흐려져서 따로 키우는 게 좋긔.'},
+].forEach(f => { if (!FSI[f.id]){ FISH.push(f); FSI[f.id] = f; } });
+
 const AQFOOD = {flake:{n:'플레이크', pack:[60, 12], col:'#E8A04A'}, sink:{n:'침강 펠렛', pack:[50, 15], col:'#8A6A3A'}, worm:{n:'냉동 블러드웜', pack:[30, 18], col:'#B8283A'}, brine:{n:'브라인 쉬림프', pack:[30, 16], col:'#E8705A'}, wafer:{n:'조류 웨이퍼', pack:[40, 14], col:'#4A7A3A'}, veg:{n:'데친 시금치', pack:[20, 6], col:'#3E8A3A'}};
 const TANKS = {t30:{n:'30큐브', L:27, price:60, w:30}, t45:{n:'45 큐브', L:60, price:90, w:45}, t60:{n:'60 수조', L:64, price:140, w:60}, t90:{n:'90 수조', L:160, price:260, w:90}, t120:{n:'120 대형 수조', L:240, price:420, w:120}, t300:{n:'300 와이드 쇼수조', L:1900, price:1900, w:300}, t450:{n:'450 초대형 전시 수조', L:4800, price:3600, w:450}};
 const AQEQ = {
@@ -6294,7 +6822,7 @@ function aqTick(){ if (S.aq && S.aq.tanks && S.aq.tanks.some(t => t.fish.some(g 
 }
 function aqFoodFor(tk){ const A = S.aq; let best = null, bs = 0; Object.keys(AQFOOD).forEach(f => { if ((A.food[f] || 0) < 1) return; const v = tk.fish.reduce((t, g) => t + (FSI[g.sp].diet[f] || 0) * g.n, 0); if (v > bs){ bs = v; best = f; } }); return best; }
 function aqFeedAuto(tk, k){ const f = aqFoodFor(tk); if (!f) return 0; S.aq.food[f]--; tk.fish.forEach(g => { const e = FSI[g.sp].diet[f]; if (e) g.hun = clamp((g.hun || 0) + k * e); }); tk.food0 += .2; tk.noFoodW = 0; return 1; }
-function aqAuto(tk){ if (!tk.fish.length) return; const h = CUR_H, w = tk.w, hun = g => g.hun == null ? 60 : g.hun;
+function aqAuto(tk){ if (!tk.fish.length) return; aqEvent(tk); if (typeof roomSetOn === 'function' && roomSetOn('aqua')) tk.fish.forEach(g => g.mood = clamp((g.mood == null ? 60 : g.mood) + .3)); const h = CUR_H, w = tk.w, hun = g => g.hun == null ? 60 : g.hun;
   if (tk.eq.feeder && h % 12 === 0 && tk.fish.some(g => hun(g) < 55)){ if (aqFeedAuto(tk, 35)) tk.autoN = (tk.autoN || 0) + 1; else if (!tk.noFoodW){ tk.noFoodW = 1; aqLog(`${tk.name} 자동 급여기에 넣을 먹이가 다 떨어졌긔`); } }
   if (tk.eq.autowc && h % 24 === 8 && (w.no3 > 20 || w.nh3 > .1 || w.no2 > .1)){ w.nh3 *= .85; w.no2 *= .85; w.no3 *= .85; w.t = w.t * .9 + 21 * .1; tk.autoN = (tk.autoN || 0) + 1; }
   if (helperOn(h) && !boarded(tk,h) && h % 3 === 0){ if (tk.fish.some(g => hun(g) < 30) && aqFeedAuto(tk, 45)) S.helper.n = (S.helper.n || 0) + 1;
@@ -6371,7 +6899,7 @@ function makeFish(f, c, s, fr){
 }
 const FCACHE = new Map();
 function fishSprite(spId, mi, s, fr){ const k = [spId, mi, s, fr % 4].join('|'); let b = FCACHE.get(k); if (!b){ const f = FSI[spId]; b = makeFish(f, (f.morphs[mi] || f.morphs[0]).c, s, fr % 4); FCACHE.set(k, b); if (FCACHE.size > 400) FCACHE.clear(); } return b; }
-function fishScale(f){ return f.inv ? .9 : Math.max(.55, Math.min(2.4, .45 + f.sz * .11)); }
+function fishScale(f, tk, width){ if (!tk) return f.inv ? .9 : Math.max(.55, Math.min(2.4, .45 + f.sz * .11)); const T = TANKS[tk.size] || {w:60}, px = f.sz * ((width || 160) / T.w) * 1.45; return Math.max(f.inv ? .36 : .4, Math.min(3, px / 21)); }
 /* ---------- 수조 그리기 ---------- */
 const SWIM = new Map(); // 물고기 위치 (화면용)
 function aqDraw(cv, tk, live){
@@ -6403,7 +6931,7 @@ function aqDraw(cv, tk, live){
   if (live !== 'build'){
     const now = frame;
     tk.fish.forEach((grp, gi) => {
-      const f = FSI[grp.sp], sc = fishScale(f), show = Math.min(grp.n, f.inv ? 14 : 10);
+      const f = FSI[grp.sp], sc = fishScale(f, tk, width), show = Math.min(grp.n, f.inv ? 14 : 10);
       const key = tk.id + ':' + width + ':' + gi + grp.sp + grp.morph;
       let st = SWIM.get(key); if (!st || st.length !== show){ st = Array.from({length:show}, (_, i) => ({x:15 + rnd() * (width-30), y:30 + rnd() * 40, tx:15 + rnd() * (width-30), ty:40, ph:rnd() * 10})); SWIM.set(key, st); }
       const lv = f.lv, yr = lv === 'top' ? [14, 34] : lv === 'bot' ? [AQY - 8, AQY - 1] : lv === 'glass' ? [20, AQY - 4] : [30, 66];
@@ -6478,7 +7006,8 @@ function renderAqua(){
     aqMigrate(); const crowd = aqCrowd(tk), fryN = tk.fish.filter(g => g.fryOf && fishTag(g) === 'none').reduce((t, g) => t + g.n, 0);
     const head = `<div class="bt" style="flex-wrap:wrap;gap:4px;margin-bottom:4px"><span class="sub">수조 전체:</span>${Object.entries(FTAG).map(([k, [e, nm]]) => `<button class="mini" data-fall="${k}">${e} ${nm}</button>`).join('')}</div>` + (crowd > .8 ? `<div class="ib" style="border-color:var(--warn)"><div class="t"><b>⚠ 수조가 붐비긔 (${Math.round(crowd * 100)}%)</b></div><div class="d">${fryN ? `미분류 치어 ${fryN}마리가 있긔. ` : ''}물이 빨리 더러워져서 위험하긔</div>${fryN ? '<div class="bt"><button class="hi" id="aqFrySale">치어 전부 판매 대기로</button></div>' : ''}</div>` : '');
     pane.innerHTML = head + (tk.fish.length ? tk.fish.map((grp, gi) => { const f = FSI[grp.sp], ok = fishOK(f, tk), warn = []; if (!ok.t) warn.push(`수온 ${f.t[0]}~${f.t[1]}°C`); if (!ok.ph) warn.push(`pH ${f.ph[0]}~${f.ph[1]}`); if (f.sch > 1 && grp.n < f.sch && !f.inv) warn.push(`무리 ${f.sch}마리 이상`); if (f.solo && grp.n > 1) warn.push('수컷끼리 싸움'); if (f.minW && TANKS[tk.size].w < f.minW) warn.push(`폭 ${f.minW}cm급 수조 필요`); if (grp.sick) warn.push('흰점병'); if (grp.hun < 25) warn.push('배고픔');
-      return `<div class="fr"><canvas width="48" height="30" data-g="${gi}"></canvas><div class="en"><b>${f.n} <span class="sub">${f.morphs[grp.morph].n}</span> ×${grp.n}</b><span class="amb"><i style="--v:${grp.hp}%" class="${grp.hp < 40 ? 'b' : ''}"></i><i style="--v:${grp.hun}%" class="${grp.hun < 25 ? 'w' : ''}"></i><i style="--v:${grp.mood}%" class="${grp.mood < 40 ? 'w' : ''}"></i></span><span class="d">${grp.fryOf ? '🐣 치어 칸 · ' : ''}${warn.length ? '⚠ ' + warn.join(' · ') : '건강·포만·기분 좋음'}</span><span class="bt" style="gap:3px">${Object.entries(FTAG).map(([k, [e, nm]]) => `<button class="mini${fishTag(grp) === k ? ' on' : ''}" data-ft="${gi}:${k}" title="${nm}">${e}${fishTag(grp) === k ? ' ' + nm : ''}</button>`).join('')}${FSI[grp.sp].br === 'colony' ? `<span class="sub">유지 ${grp.res || 10}</span>` : ''}</span></div>${sellable(grp) ? `<button data-sell="${gi}">분양</button>` : ''}</div>`; }).join('') + '<div class="sub" style="margin-top:4px">막대: 건강 · 포만 · 기분</div>' : '<div class="sub">아직 물고기가 없긔. 물잡이(박테리아 키우기)를 먼저 하고 넣으면 안전하긔</div>');
+      return `<div class="fr"><canvas width="48" height="30" data-g="${gi}"></canvas><div class="en"><b>${f.n} <span class="sub">${f.morphs[grp.morph].n}</span> ×${grp.n}</b><span class="amb"><i style="--v:${grp.hp}%" class="${grp.hp < 40 ? 'b' : ''}"></i><i style="--v:${grp.hun}%" class="${grp.hun < 25 ? 'w' : ''}"></i><i style="--v:${grp.mood}%" class="${grp.mood < 40 ? 'w' : ''}"></i></span><span class="d">${grp.fryOf ? '🐣 치어 칸 · ' : ''}${warn.length ? '⚠ ' + warn.join(' · ') : '건강·포만·기분 좋음'}</span><span class="bt" style="gap:3px">${Object.entries(FTAG).map(([k, [e, nm]]) => `<button class="mini${fishTag(grp) === k ? ' on' : ''}" data-ft="${gi}:${k}" title="${nm}">${e}${fishTag(grp) === k ? ' ' + nm : ''}</button>`).join('')}${FSI[grp.sp].br === 'colony' ? `<span class="sub">유지 ${grp.res || 10}</span>` : ''}<button class="mini" data-fnm="${gi}">${grp.pet ? '★ ' + grp.pet.name : '이름 짓기'}</button></span></div>${sellable(grp) ? `<button data-sell="${gi}">분양</button>` : ''}</div>`; }).join('') + '<div class="sub" style="margin-top:4px">막대: 건강 · 포만 · 기분</div>' : '<div class="sub">아직 물고기가 없긔. 물잡이(박테리아 키우기)를 먼저 하고 넣으면 안전하긔</div>');
+    pane.querySelectorAll('[data-fnm]').forEach(b => b.onclick = () => aqNameFish(tk, +b.dataset.fnm));
     pane.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { const [gi, k] = b.dataset.ft.split(':'), g = tk.fish[+gi]; if (!g) return; if (g.fryOf && fishTag(g) === 'none' && k !== 'none'){ g.fryOf = null; } g.tag = k; const tw = tk.fish.find(x => x !== g && !x.fryOf && x.sp === g.sp && x.morph === g.morph && fishTag(x) === k); if (tw && !g.fryOf){ tw.n += g.n; tk.fish = tk.fish.filter(x => x !== g); } save(); renderAqua(); });
     pane.querySelectorAll('[data-fall]').forEach(b => b.onclick = () => { const k = b.dataset.fall; tk.fish.forEach(g => { g.tag = k; if (k !== 'none') g.fryOf = null; }); save(); renderAqua(); toast(`이 수조의 모든 무리를 ${FTAG[k][1]}(으)로 바꿨긔`); });
     if ($('aqFrySale')) $('aqFrySale').onclick = () => { tk.fish.forEach(g => { if (g.fryOf && fishTag(g) === 'none'){ g.tag = 'sale'; g.fryOf = null; } }); save(); renderAqua(); };
@@ -6606,6 +7135,63 @@ function openFishSell(gi){
 /* ---------- 레이아웃 꾸미기 (드래그, 미리보기 구매, 보관함) ---------- */
 let qSel = -1, qDrag = null, qTab = 'hard';
 const QCAT = {screen:['백스크린', []], sub:['바닥재', []], hard:['돌·유목', ['seiryu', 'dragon', 'wood', 'cave', 'arch']], fg:['전경 수초', ['moss', 'cuba']], mid:['중경 수초', ['anubias', 'crypt']], bg:['후경 수초', ['rotala', 'vallis', 'float']], inv:['보관함', []]};
+/* ================= 어항 2.0: 레이아웃 소품 · 이벤트 · 애어 · 콘테스트 ================= */
+Object.assign(AQD, {
+  lava:{n:'라바스톤', price:22, hard:1, w:8, h:9, d(g, x, y){ E(g, x, y - 4, 8, 5, '#3A2A28'); for (let i = 0; i < 10; i++) R(g, x - 6 + (i * 7) % 12, y - 8 + (i * 3) % 7, 1, 1, '#1A1210'); R(g, x - 5, y - 8, 4, 1, '#5A4440'); }},
+  ohko:{n:'오호코석', price:35, hard:1, ph:.1, w:11, h:15, d(g, x, y){ E(g, x, y - 6, 11, 7, '#9A6A42'); E(g, x - 3, y - 11, 6, 5, '#B07A4A'); for (let i = 0; i < 6; i++) E(g, x - 7 + i * 3, y - 6 + (i % 2) * 3, 1.2, 1, '#5A3A22'); R(g, x - 6, y - 14, 4, 1, '#C8925A'); }},
+  branch:{n:'가지 유목', price:34, hard:1, ph:-.1, w:18, h:26, d(g, x, y){ const L = [[0, 0, -4, -14], [-4, -14, -10, -24], [-4, -14, 2, -22], [2, -22, 6, -26], [0, 0, 8, -10], [8, -10, 14, -16]]; L.forEach(([a, b, c, d]) => { for (let t = 0; t <= 1; t += .08){ const px = x + a + (c - a) * t, py = y + b + (d - b) * t; R(g, px, py, 2, 2, '#5A3E26'); R(g, px, py, 1, 1, '#7A5A3A'); } }); }},
+  castle:{n:'미니 성 장식', price:40, hard:1, hide:1, w:10, h:20, d(g, x, y){ R(g, x - 8, y - 14, 16, 14, '#B8A890'); R(g, x - 10, y - 20, 6, 20, '#C8B8A0'); R(g, x + 4, y - 20, 6, 20, '#C8B8A0'); for (let i = 0; i < 3; i++){ R(g, x - 10 + i * 2, y - 22, 1, 2, '#C8B8A0'); R(g, x + 4 + i * 2, y - 22, 1, 2, '#C8B8A0'); } R(g, x - 3, y - 8, 6, 8, '#2A2A32'); E(g, x, y - 8, 3, 2, '#2A2A32'); R(g, x - 8, y - 15, 2, 2, '#2A2A32'); R(g, x + 6, y - 15, 2, 2, '#2A2A32'); }},
+  ship:{n:'난파선', price:55, hard:1, hide:1, w:18, h:14, d(g, x, y){ g.fillStyle = '#6A4A2E'; g.beginPath(); g.moveTo(x - 18, y - 9); g.lineTo(x + 16, y - 6); g.lineTo(x + 12, y); g.lineTo(x - 14, y); g.fill(); for (let i = -14; i < 12; i += 4) R(g, x + i, y - 7, 1, 7, '#4A3220'); R(g, x - 2, y - 22, 2, 15, '#4A3220'); R(g, x - 1, y - 20, 8, 6, '#C8BFA8'); R(g, x - 8, y - 4, 4, 3, '#1A1A22'); }},
+  pot:{n:'토분 은신처', price:14, hard:1, hide:1, w:8, h:7, d(g, x, y){ R(g, x - 8, y - 7, 16, 7, '#B8643A'); R(g, x - 8, y - 7, 16, 1, '#D8844A'); E(g, x - 6, y - 3, 2.5, 3, '#2A1A14'); R(g, x + 5, y - 6, 2, 6, '#9A5030'); }},
+  java:{n:'자바 펀', price:16, plant:'mid', easy:1, cover:1, w:8, h:14, d(g, x, y, gr){ const s = .6 + gr * .5; [[-6, -10], [-2, -14], [3, -12], [6, -8], [0, -6]].forEach(([a, b], i) => { for (let t = 0; t < 1; t += .1){ const px = x + a * s * t, py = y + b * s * t; R(g, px, py, 2, 1, i % 2 ? '#2E6A2A' : '#3E8A3A'); } R(g, x + a * s - 1, y + b * s, 3, 2, '#4EA04A'); }); }},
+  bucep:{n:'부세팔란드라', price:28, plant:'mid', cover:1, w:7, h:6, d(g, x, y, gr){ const s = .6 + gr * .4; for (let i = 0; i < 7; i++) E(g, x - 6 * s + i * 2 * s, y - 2 - (i % 3) * 1.5 * s, 1.6, 1.1, i % 2 ? '#3A5A4A' : '#5A3A5A'); R(g, x - 7, y - 1, 14, 1, '#4A3A2A'); }},
+  hair:{n:'헤어그라스', price:20, plant:'fg', co2:.3, cover:1, w:12, h:7, d(g, x, y, gr){ const w = Math.round(6 + gr * 8); for (let i = -w; i <= w; i++){ const h = 2 + ((i * 7 + 3) % 4) + Math.round(gr * 3); R(g, x + i, y - h, 1, h, i % 3 ? '#5AB04A' : '#7ACC5A'); } }},
+  ludwig:{n:'루드위지아 (빨간 유경초)', price:20, plant:'bg', red:1, cover:1, w:8, h:28, d(g, x, y, gr){ const h = 8 + gr * 18; for (let k = -2; k <= 2; k += 2){ for (let j = 0; j < h; j += 2){ R(g, x + k, y - j, 1, 2, '#6A8A3A'); if (j % 4 === 0){ R(g, x + k - 2, y - j, 2, 1, j > h * .5 ? '#C84A3A' : '#8A7A3A'); R(g, x + k + 1, y - j - 1, 2, 1, j > h * .5 ? '#E85A4A' : '#9A8A4A'); } } } }},
+  amazon:{n:'아마존 소드', price:24, plant:'bg', easy:1, cover:1.4, w:12, h:30, d(g, x, y, gr){ const h = 12 + gr * 18; [[-10, -.8], [-5, -1], [0, -1.1], [5, -1], [10, -.8]].forEach(([a, k]) => { for (let t = 0; t < 1; t += .06){ const px = x + a * t, py = y - h * Math.abs(k) * t; R(g, px - (t > .3 && t < .9 ? 1 : 0), py, t > .3 && t < .9 ? 3 : 1, 1, t > .5 ? '#4EA04A' : '#3E8A3A'); } }); }},
+  lotus:{n:'타이거 로투스', price:26, plant:'mid', red:1, cover:1, w:10, h:12, d(g, x, y, gr){ const s = .6 + gr * .5; [[-7, -6], [0, -10], [7, -7], [-3, -4], [4, -3]].forEach(([a, b], i) => { E(g, x + a * s, y + b * s, 3 * s, 2 * s, i % 2 ? '#8A2A3A' : '#B83A4A'); R(g, x + a * s - 1, y + b * s, 1, 1, '#4A1A20'); }); R(g, x, y - 3, 1, 3, '#6A3A2A'); }},
+  frogbit:{n:'프로그빗', price:10, plant:'float', easy:1, cover:.6, w:14, h:3, d(g, x, y, gr){ for (let i = 0; i < 5 + 4 * gr; i++){ const px = x - 12 + (i * 7) % 26, py = 3 + (i % 2); E(g, px, py, 2.4, 1.1, '#5AB04A'); R(g, px - 1, py, 2, 1, '#7ACC5A'); R(g, px, py + 1, 1, 3 + (i % 3), '#C8D8B8'); } }},
+});
+QCAT.hard[1].push('lava', 'ohko', 'branch', 'castle', 'ship', 'pot'); QCAT.fg[1].push('hair'); QCAT.mid[1].push('java', 'bucep', 'lotus'); QCAT.bg[1].push('ludwig', 'amazon'); QCAT.bg[1].push('frogbit');
+/* 어항 이벤트 */
+function aqEvent(tk){ if (!tk.fish.length || rnd() > .008) return; const A = aqInit(), has = id => tk.fish.find(g => g.sp === id), pl = tk.scape.filter(o => AQD[o.k] && AQD[o.k].plant);
+  const evs = [];
+  if (pl.length >= 3 && tk.eq.plight) evs.push(() => { tk.fish.forEach(g => g.mood = clamp((g.mood || 60) + 8)); return '수초에서 기포가 송글송글 올라오긔! 광합성이 최고조이긔 (물고기 기분 +8)'; });
+  const shrimp = tk.fish.find(g => FSI[g.sp].spr && FSI[g.sp].spr.k === 'shrimp'); if (shrimp) evs.push(() => `${FSI[shrimp.sp].n}가 탈피했긔! 투명한 허물이 떠다니긔`);
+  const school = tk.fish.find(g => FSI[g.sp].sch >= 6 && g.n >= 8); if (school) evs.push(() => { school.mood = clamp((school.mood || 60) + 10); return `${FSI[school.sp].n} ${school.n}마리가 한 몸처럼 군영했긔! 장관이긔`; });
+  const bubble = tk.fish.find(g => ['betta', 'honey', 'pearl', 'gourami'].includes(g.sp)); if (bubble) evs.push(() => `${FSI[bubble.sp].n} 수컷이 수면에 거품 둥지를 만들었긔. 컨디션이 좋다는 뜻이긔`);
+  const snail = tk.fish.find(g => ['nerite', 'mystery'].includes(g.sp)); if (snail) evs.push(() => `${FSI[snail.sp].n}가 유리에 알을 붙여 놨긔. ${snail.sp === 'nerite' ? '민물에선 부화하지 않긔' : '분홍색 알 덩어리가 귀엽긔'}`);
+  if (tk.w.no3 > 30 && tk.eq.plight) evs.push(() => { tk.algae = Math.min(100, tk.algae + 15); return '질산염이 높아서 이끼가 확 피었긔! 환수와 이끼 청소가 필요하긔'; });
+  const clown = has('clown'); if (clown) evs.push(() => '크라운 로치가 옆으로 누워서 꼼짝 안 하긔… 알고 보니 그냥 자는 거였긔');
+  const oscar = has('oscar'); if (oscar) evs.push(() => '오스카가 유리 앞으로 와서 꼬리를 흔들긔. 주인 얼굴을 알아보는 것 같긔');
+  const named = tk.fish.find(g => g.pet); if (named) evs.push(() => { named.mood = clamp((named.mood || 60) + 6); return `★${named.pet.name}이(가) 먹이 주는 손을 졸졸 따라다니긔`; });
+  if (!evs.length) return; const m = pick(evs)(); aqLog(`${tk.name} · ${m}`); if (curView && curView() === 'vAqua' && A.tanks[A.cur] === tk) toast(m);
+}
+/* 애어: 무리에서 한 마리에게 이름 붙이기 */
+function aqNameFish(tk, gi){ const g = tk.fish[gi], f = FSI[g.sp]; if (!g) return;
+  modal(`<h2>애어 이름 짓기</h2><p class="sub" style="margin:0">${f.n} 무리 중 한 마리에게 이름을 붙여 특별히 지켜보긔. 이름이 붙은 애는 어항 이벤트에 등장하고, 관상 사진에도 남긔.</p><div class="row"><input type="text" id="fnIn" maxlength="10" value="${g.pet ? g.pet.name.replace(/"/g, '') : ''}" placeholder="이름"><button class="hi" id="fnOk">정하기</button></div>${g.pet ? '<button id="fnDel">이름 떼기</button>' : ''}<button id="mClose">닫기</button>`);
+  $('fnOk').onclick = () => { const v = $('fnIn').value.trim().slice(0, 10); if (!v) return; const first = !g.pet; g.pet = {name:v, day:(g.pet && g.pet.day) || dayOf()}; if (first){ aqLog(`${f.n} 한 마리에게 「${v}」라는 이름을 붙였긔`); vnNews('fish'); } save(); closeModal(); renderAll(); };
+  if ($('fnDel')) $('fnDel').onclick = () => { delete g.pet; save(); closeModal(); renderAll(); }; }
+/* 주간 레이아웃 콘테스트 (다온·민재 심사) */
+const AQ_THEMES = [
+  {n:'정글', d:'수초를 빽빽하게! 후경 수초 2개 이상', f:tk => { const p = tk.scape.filter(o => AQD[o.k] && AQD[o.k].plant); return Math.min(40, p.length * 5 + p.filter(o => AQD[o.k].plant === 'bg').length * 6); }},
+  {n:'이와구미 (돌 정원)', d:'돌 3개 이상, 유목은 빼고, 전경 수초로 바닥을 덮기', f:tk => { const s = tk.scape.filter(o => AQD[o.k]); const st = s.filter(o => AQD[o.k].hard && !['wood', 'branch', 'ship', 'castle', 'pot', 'cave'].includes(o.k)).length, wd = s.filter(o => ['wood', 'branch'].includes(o.k)).length; return Math.max(0, Math.min(40, st * 10 + s.filter(o => AQD[o.k].plant === 'fg').length * 6 - wd * 15)); }},
+  {n:'레드 포인트', d:'빨간 수초(로탈라·루드위지아·로투스)로 포인트 주기', f:tk => Math.min(40, tk.scape.filter(o => AQD[o.k] && AQD[o.k].red).length * 14)},
+  {n:'군영의 바다', d:'같은 군영어 많이 · 한 종 10마리 이상이면 고득점', f:tk => Math.min(40, Math.max(0, ...tk.fish.filter(g => FSI[g.sp].sch >= 4).map(g => g.n * 3)))},
+  {n:'미니멀', d:'소품은 5개 이하 · 이끼 0에 가깝게', f:tk => { const n = tk.scape.filter(o => AQD[o.k]).length; return Math.max(0, (n && n <= 5 ? 25 : 0) + (tk.algae < 10 ? 15 : 0)); }},
+  {n:'모험의 바다', d:'난파선·성·토분 같은 장식 소품과 은신처', f:tk => Math.min(40, tk.scape.filter(o => AQD[o.k] && AQD[o.k].hide).length * 12)},
+];
+function aqWeek(){ return Math.floor((dayOf() - 1) / 7); }
+function aqContestRender(){ const el = $('aqContest'); const A = aqInit(), tk = A.tanks[A.cur]; if (!el || !tk) return; const wk = aqWeek(), T = AQ_THEMES[wk % AQ_THEMES.length], C = A.contest || {};
+  const sc = aqScore(tk).score * .6 + T.f(tk), done = C.wk === wk;
+  el.innerHTML = `<details class="aqWater" ${done ? '' : 'open'}><summary>🏆 이번 주 레이아웃 콘테스트 · ${T.n}</summary><div class="sub" style="line-height:1.6">${T.d}<br>심사: 다온·민재 · 예상 점수 ${Math.round(sc)}점 (레이아웃 ${aqScore(tk).score}×0.6 + 테마 ${Math.round(T.f(tk))}/40) · 남은 ${7 - (dayOf() - 1) % 7}일</div>${done ? `<div class="sub">이번 주 출품 완료 · ${C.rank}위 · ${C.tank}</div>` : '<button class="hi" id="aqEnter">이 어항으로 출품하기</button>'}</details>`;
+  if ($('aqEnter')) $('aqEnter').onclick = () => { if ((A.contest || {}).wk === wk) return; const seed = k => { const x = Math.sin(wk * 31.7 + k * 7.3) * 9999; return x - Math.floor(x); };
+    const rivals = [['수초 동호회 회장', 62 + seed(1) * 30], ['강변 단골 할아버지', 50 + seed(2) * 30], ['초보 아쿠아리스트', 35 + seed(3) * 30]], me = Math.round(sc), all = [...rivals.map(r => [r[0], Math.round(r[1])]), ['나', me]].sort((a, b) => b[1] - a[1]), rank = all.findIndex(r => r[0] === '나') + 1;
+    const prize = [400, 200, 100, 30][rank - 1]; A.contest = {wk, rank, tank:tk.name}; addCoins(prize, 'aq_sale'); S.rep ||= {xp:0}; S.rep.xp += [20, 10, 5, 2][rank - 1];
+    const dl = rank === 1 ? '다온: "이 어항 엽서로 그려도 돼요? 진짜 1등이에요!" 민재: "…말이 필요 없네요."' : rank === 2 ? '다온: "조금만 더 다듬으면 1등이었어요!" 민재: "테마를 잘 읽었어요."' : rank === 3 ? '다온: "물고기들 표정이 좋아요." 민재: "다음 주가 기대되네요."' : '다온: "출품한 것만으로도 멋져요!" 민재: "처음은 다 그래요. 같이 다듬어요."';
+    ['aq0', 'aq1'].forEach(k => { const r = vnRel(k); r.xp = Math.min(VN_MAX, r.xp + (rank === 1 ? 8 : 4)); });
+    aqLog(`레이아웃 콘테스트 「${T.n}」 ${rank}위 · ${prize}코인`); save();
+    modal(`<h2>🏆 콘테스트 결과 · ${T.n}</h2>${all.map((r, i) => `<div class="sub">${i + 1}위 · ${r[0]} ${r[1]}점</div>`).join('')}<p>${dl}</p><p class="sub">상금 ${prize}코인 · 다온·민재 친밀도 +${rank === 1 ? 8 : 4}</p><button id="mClose">닫기</button>`); renderAll(); };
+}
 function aqScore(tk){
   const sc = tk.scape.filter(o => !o.pend && AQD[o.k]), L = [];
   const add = (t, ok, tip) => L.push({t, ok, tip});
@@ -6693,7 +7279,7 @@ var CUR_H = 0;
 function advance(hours){
   let lastH = Math.floor(S.gh);
   S.gh += hours;
-  while (lastH < Math.floor(S.gh)){ lastH++; CUR_H = lastH; if (S.isoMarket) for (const k in S.isoMarket) S.isoMarket[k] = Math.min(1, S.isoMarket[k] + .025); S.pets.slice().forEach(hourTick); nurseryTick(); farmTick(); hotelTick(); helperTick(); aqTick(); cohabTick(); if (lastH % 24 === 0) dayTick(); }
+  while (lastH < Math.floor(S.gh)){ lastH++; CUR_H = lastH; vnHour(lastH); if (S.isoMarket) for (const k in S.isoMarket) S.isoMarket[k] = Math.min(1, S.isoMarket[k] + .025); S.pets.slice().forEach(hourTick); nurseryTick(); farmTick(); hotelTick(); helperTick(); aqTick(); cohabTick(); if (lastH % 24 === 0) dayTick(); }
 }
 // 자리 비운 시간 반영
 (function offline(){
@@ -6771,6 +7357,14 @@ let swX = null, swiped = false;
 lcd.addEventListener('pointerdown', e => { swX = e.clientX; swiped = false; });
 lcd.addEventListener('pointerup', e => { if (swX == null) return; const dx = e.clientX - swX; swX = null; if (Math.abs(dx) > 45 && S.pets.length > 1){ swiped = true; stepPet(dx < 0 ? 1 : -1); } });
 lcd.addEventListener('click', e => { if (swiped){ swiped = false; return; } if (!curPet()) return; act('handle'); });
+
+/* 인연 훅: 소식·우연한 만남 */
+{ const _b = bump; bump = function(k, n){ _b(k, n); const m = {cup:'cup', wcabr:'abr', order:'order', job2:'job', job3:'job', combo:'job', photo:'photo'}[k]; if (m) vnNews(m); };
+  const _r = rainbow; rainbow = function(p){ vnNews('rainbow'); return _r(p); };
+  const _c = colEnd; colEnd = function(){ const C = COL && COL.C; const r = _c.apply(this, arguments); vnEnc(C && C.area === 'abr' ? 'expo' : 'trip'); return r; };
+  const wj = f => function(){ const r = f.apply(this, arguments); vnEnc('job'); return r; }; endJob = wj(endJob); endJob2 = wj(endJob2); endAqJob = wj(endAqJob);
+  const _ra = renderAqua; renderAqua = function(){ const r = _ra.apply(this, arguments); aqContestRender(); return r; };
+  const _t = tripReport; tripReport = function(){ const r = _t.apply(this, arguments); vnEnc('expo'); return r; }; }
 
 renderAll();
 if (!S.pets.length && !S.aq?.tanks.length) starter();
