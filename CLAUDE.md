@@ -9,7 +9,7 @@
 - 그림(`*.jpg`)은 루트에 두고 코드에서 파일 이름으로 바로 부른다.
 
 ## 파일 지도 (src/js)
-00 core · 01 color · 02 pixel-buffer · 03 foods(먹이·벌레 애벌레) · 04 species(생물 데이터) · 05 sprites · 06 backgrounds · 07 state-save(저장·불러오기·SAVE_VER) · 08 actions(돌봄 행동) · 09 decor(비바리움 소품) · 10 room(내 방·가구·세트) · 11 scene-fx · 12 motions · 13 render · 14 zones(사육장↔어항) · 15 vn-data(인연 대사·이야기 데이터) · 16 vn-engine(인연 시스템) · 17 smallpets-shops-trips(소동물·상점·상점 이야기) · 18 jobs(알바) · 19 insect-battle(곤충 배틀·리그·라이벌) · 20 excel-mode · 21 bond-diary · 22 collecting(채집·원정) · 23 aquarium · 24 aquarium-fish2 · 25 aquarium-decor-events · 26 cloud-save(Supabase 계정 저장) · 27 ui-town(화면 구성: 집·동네 지도·도감 3탭, 가게 선택지, 알바 친밀도) · 99 end(전체 스크립트를 닫는 줄, 항상 마지막)
+00 core · 01 color · 02 pixel-buffer · 03 foods(먹이·벌레 애벌레) · 04 species(생물 데이터) · 05 sprites · 06 backgrounds · 07 state-save(저장·불러오기·SAVE_VER) · 08 actions(돌봄 행동) · 09 decor(비바리움 소품) · 10 room(내 방·가구·세트) · 11 scene-fx · 12 motions · 13 render · 14 zones(사육장↔어항) · 15 vn-data(인연 대사·이야기 데이터) · 16 vn-engine(인연 시스템) · 17 smallpets-shops-trips(소동물·상점·상점 이야기) · 18 jobs(알바) · 19 insect-battle(곤충 배틀·리그·라이벌) · 20 excel-mode · 21 bond-diary · 22 collecting(채집·원정) · 23 aquarium · 24 aquarium-fish2 · 25 aquarium-decor-events · 26 cloud-save(Supabase 계정 저장) · 27 ui-town(화면 구성: 집·동네 지도·도감 3탭, 가게 선택지, 알바 친밀도) · 28 jobs-more(가게별 새 알바 4종: 분무·애벌레 분류·수질 검사·심판 보조) · 99 end(전체 스크립트를 닫는 줄, 항상 마지막)
 
 ## 정해진 운영 규칙
 - 실시간 운영형으로 간다(현실 1분 = 게임 1시간).
