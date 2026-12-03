@@ -11,7 +11,7 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   if (beetle && stage < 2) action = stage === 0 ? 'larva' : 'pupa';
   else if (pose === 'sleep') action = 'sleep';
   else if (action === 'idle' && frame % 4 === 3 && form.breathe) action = 'breathe';
-  const frames = form[action] || form.idle;
+  const frames = form[action] || (action === 'larva' || action === 'pupa' ? null : form.idle);
   if (!frames) return null;
   const [width,height,encoded] = frames[frame % frames.length];
   const pixels = atob(encoded), colony = sp.g === 'iso';
@@ -19,7 +19,7 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const w = Math.max(1,Math.round(width * scale)), h = Math.max(1,Math.round(height * scale * (pose === 'sleep' && !form.sleep && !beetle ? .88 : 1)));
   const b = new Buf(colony ? 16 : 84,colony ? 12 : 52);
   const left = Math.floor((b.w-w)/2), ground = colony ? 10 : sp.spr.k === 'tara' ? 38 : 46;
-  const colors = fire ? atlas.palette.map(col => col && shade(col,-.06*fire)) : atlas.palette;
+  const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && shade(col,-.06*fire)) : pal0;
   for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
     const i = pixels.charCodeAt(Math.floor(y*height/h)*width+Math.floor(x*width/w));
     if (i) b.set(left+x,ground-h+y,colors[i]);
