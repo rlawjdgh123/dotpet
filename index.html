@@ -693,6 +693,14 @@ body.proto :is(#acts,#socialActs,#aqActs) button.sel span {color:#ffe394;border-
 body.proto :is(.panel,.mbox,.card,.tabseg,.phero,.pstage,.nav,.pside,.pmap,.dexgrid) :is(button,canvas),body.proto :is(.panel,.mbox,.card,.phero,.pstage,.tabseg,.device,.dexgrid .dx canvas) {border-radius:0!important}
 body.proto #vDex .dx canvas {border-radius:0!important;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% 100%,0 100%)}
 @media(prefers-reduced-motion:reduce){body.proto .nav button .pi{transition:none}}
+
+body.proto #bSetG .ic-controls {width:32px;height:32px;image-rendering:pixelated}
+body.proto .goal .gt,body.proto .ach-cat summary b {display:inline-flex;align-items:center;gap:7px}
+body.proto .goal-icon,body.proto .category-icon {width:24px;height:24px;image-rendering:pixelated}
+body.proto .reward-icon {width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+body.proto .ach.lock .reward-icon {filter:grayscale(.85);opacity:.8}
+
+body.proto .guide-pixel{width:24px;height:24px;vertical-align:middle}body.proto .rank-pixel{width:12px;height:12px;vertical-align:middle}
 </style>
 
 <div class="app">
@@ -844,16 +852,16 @@ body.proto #vDex .dx canvas {border-radius:0!important;clip-path:polygon(0 4px,4
 
   <section id="vSet" hidden>
     <div class="panel set">
-      <h3>시간 흐름</h3>
+      <h3><span><i class="ic guide-pixel ic-sun" aria-hidden="true"></i> 시간 흐름</span></h3>
       <div class="speed" id="speed"></div>
       <p class="sub" style="margin:0">기본은 현실 1분 = 사육장 1시간이긔. 하루가 24분이고, 창을 닫아도 최대 12시간까지는 시간이 흘러 있긔. 건강이 0인 채로 36시간을 버티지 못하면 무지개다리를 건너니까 자주 들여다봐 주시긔.</p>
     </div>
     <div class="panel set" style="margin-top:10px">
-      <h3>도움말</h3>
+      <h3><span><i class="ic guide-pixel pi-dex" aria-hidden="true"></i> 도움말</span></h3>
       <p class="sub" style="margin:0;line-height:1.6">종마다 적정 온도·습도·먹이·활동 시간이 다르긔. 환경 칸이 빨간색이면 바로 맞춰주시긔. 야행성은 낮에 자니까 만지면 싫어하긔. 파충류·양서류는 칼슘이 떨어지면 건강이 깎이니 곤충 줄 때 더스팅을 켜두시긔. 상태가 좋으면 경험치가 쌓여 성장하고, 기분이 좋을수록 코인이 잘 모이긔.</p>
     </div>
     <div class="panel set" style="margin-top:10px">
-      <h3>계정 저장</h3>
+      <h3><span><i class="ic guide-pixel pi-home" aria-hidden="true"></i> 계정 저장</span></h3>
       <p class="sub" style="margin:0 0 6px;line-height:1.6">로그인하면 기록이 계정에 자동으로 저장되긔. 폰이든 PC든 같은 계정으로 열면 이어서 하긔. 기록은 본인만 볼 수 있긔.</p>
       <div class="sub" id="cloudInfo" style="margin-bottom:6px">계정 확인 중…</div>
       <div class="row"><button class="hi" id="bLogin" hidden>구글로 로그인</button><button id="bLogout" hidden>로그아웃</button></div>
@@ -861,7 +869,7 @@ body.proto #vDex .dx canvas {border-radius:0!important;clip-path:polygon(0 4px,4
       <div class="row" id="cloudConfirm" hidden><button class="hi" id="bCloudDown2">이 기기 기록 덮어쓰고 불러오기</button><button id="bCloudDown3">취소</button></div>
     </div>
     <div class="panel set" style="margin-top:10px">
-      <h3>세이브 코드 (수동 백업)</h3>
+      <h3><span><i class="ic guide-pixel pi-todo" aria-hidden="true"></i> 세이브 코드 (수동 백업)</span></h3>
       <p class="sub" style="margin:0;line-height:1.6">로그인 없이 쓰거나 혹시 몰라 따로 보관하고 싶을 때 쓰시긔. 코드를 다른 기기에 붙여넣으면 이어서 할 수 있긔.</p>
       <div class="sub" id="bakInfo" style="margin-bottom:6px"></div><div class="row"><button id="bExport">세이브 코드 만들기</button><button id="bCopy">복사</button></div>
       <textarea id="saveCode" rows="4" aria-label="세이브 코드" placeholder="여기에 코드가 나오거나, 다른 기기 코드를 붙여넣으면 되긔"></textarea>
@@ -870,7 +878,7 @@ body.proto #vDex .dx canvas {border-radius:0!important;clip-path:polygon(0 4px,4
       <div class="sub" id="saveMsg"></div>
     </div>
     <div class="panel set" style="margin-top:10px">
-      <h3>기록</h3>
+      <h3><span><i class="ic guide-pixel pi-dex" aria-hidden="true"></i> 기록</span></h3>
       <div class="row"><button id="bReset">처음부터 다시 하기</button></div>
       <div class="row" id="resetConfirm" hidden><button class="hi" id="bReset2">진짜 다 지우긔</button><button id="bReset3">취소</button></div>
     </div>
@@ -4288,6 +4296,13 @@ function segBar(label, v){
 }
 /* 8x8 픽셀 아이콘 → CSS 배경 */
 const ICONS = {
+  moon:["....kk..","..kkyk..",".kyyk...","kyyyk...","kyyyyk..",".kyyyykk","..kyyyk.","...kkk..",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  sun:["...y....",".y....y.","...kk...","..kyyk..","y.kyyk.y","...kk...",".y....y.","....y...",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  thermo:["..kkk...","..kwk...","..krk.k.","..krk...","..krk.k.",".krrrk..",".krrrk..","..kkk...",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  star:["...kk...","...kyk..","kkkyykkk","kyyyyyyk",".kyyyyk.","..kyyk..",".kykkyk.",".kk..kk.",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  'controls':["................","...kkkkkkkkkk...","..knNNNNNNNNnk..",".kNyyyyyyyyyNNk.",".kNynnnnnnnnyNk.",".kNybkbkbrkbyNk.",".kNybkbkRRRbyNk.",".kNyTtkkyRkbyNk.",".kNyttkbkbkbyNk.",".kNybkbGGGkbyNk.",".kNybkbgGgkbyNk.",".kNynnnnnnnnyNk.",".kNyyyyyppppNNk.","..knNNNNNNNNnk..","...kkkkkkkkkk...","................",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  'lockmark':["................",".....kkkkkk.....","....kSSSSSsk....","...kSSkkkkssk...","...kSsk..kssk...","...kSsk..kssk...","...kkkkkkkkkk...","..knNNNNNNNNnk..","..kNyyyyyyppNk..","..kNyppkkpppNk..","..kNpppkkpppNk..","..kNppppkpppNk..","..knNppppppNnk..","...knnnnnnnnk...","....kkkkkkkk....","................",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  'trophy':["................","....kkkkkkkk....",".kkkkwwyyypkkkk.",".kypkywyyypkpyk.",".kpkkwwyyypkkpk.","..kpkywyypykpk..","...kkwyyypkkk...",".....kyypk......","......kpk.......","......kyk.......",".....kpyyk......","....knnnnnk.....","...kNyyppNNk....","...kNnnnnNNk....","....kkkkkkk.....","................",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
   food:['..kk....', '.koook..', 'kooooook', 'koooook.', '.kooook.', '..kkwk..', '....kwk.', '.....kk.', {o:'#D8783A', w:'#F2EEDC'}],
   water:['...k....', '..kok...', '..kok...', '.koook..', 'koowook.', 'kooooook', '.koooook', '..kkkk..', {o:'#5AB0F0', w:'#E8F6FF'}],
   clean:['.w...w..', 'www.www.', '.w...w..', '...w....', '..www...', '...w..w.', '.....www', '......w.', {w:'#BFF0FF'}],
@@ -4300,11 +4315,11 @@ const ICONS = {
   'a-vitc':['...kk...','..kgk...','.kkkkkk.','koowwook','koowoook','koowwook','.kooook.','..kkkk..',{o:'#FF952E',w:'#FFF0A8',g:'#66AC53'}],
   'a-tame':['.kk.kk..','kookook.','kowoook.','.kooook.','..kook..','...kk...','........','........',{o:'#FF627B',w:'#FFD9A1'}],
   'a-call':['....kkk.','...koook','...kkkkk','...k...k','...k...k','.kkk.kkk','kookkook','.kk..kk.',{o:'#FFCE57'}],
-  'a-feed':['..kk....', '.koook..', 'kooooook', 'koooook.', '.kooook.', '..kkwk..', '....kwk.', '.....kk.', {o:'#E8904A', w:'#F2EEDC'}],
-  'a-mist':['kkk.w.w.', 'kook.w..', 'kook.w.w', 'kkk.w...', '.k......', '.kk.....', '.kok....', '.kkk....', {o:'#8AC8FF', w:'#E8F6FF'}],
-  'a-dish':['........', '...w....', '..wow...', '........', 'kkkkkkkk', 'kooooook', '.koooook', '..kkkkk.', {o:'#5AB0F0', w:'#E8F6FF'}],
-  'a-change':['........', '.w..w..w', 'w.ww.ww.', '........', '.w..w..w', 'w.ww.ww.', '........', '........', {w:'#8AD0FF'}],
-  'a-clean':['......k.', '.....k..', '....k...', '...k....', '.kkk....', 'kooook..', 'koooook.', '.k.k.k..', {o:'#E8C84A'}],
+  'a-feed':["....kkkkkkkk....","...kywwwwyyyk...","...kNnnnnnnNk...","....krrrrrrk....","...krRRRRRprk...","..krRpppppRRrk..","..kRpywwwwwyRk..","..kRywggggwyRk..","..kRywGgGgwyRk..","..kRywggGgwyRk..","..kRywggggwyRk..","..kRpywwwwwyRk..","..krRRppppRRrk..","..krrRRRRRrrrk..","...knnnnnnnnk...","....kkkkkkkk....",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  'a-mist':[".....kkkkkk.....","....kTTTTTTkk...","....kttttttbky.k",".....kkbbkk...y.","......kNk...y..y",".....kNNk....y..","....kbbbbk......","....kTTTTk......","...kTwwTTtk.....","..kTwwTTTttk....","..kTwTTTTttk....","..kTtttttbbk....","..ktTTTTTtbk....","..kttttttbbk....","...kbbbbbbk.....","....kkkkkk......",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  'a-dish':["................","................",".........kk.....","........kTtk....","........kbbk....",".........kk.....","....kkkkkkkk....","..kkbTTwwTTbkk..",".kbTwwwTTTTTtbk.",".kbTTTTTtTtttbk.",".krrkkkkkkkkrrk.","..kRppRRRRRRrk..","..krRRRRRRRrrk..","...krrnnnnrrk...","....kkkkkkkk....","................",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  'a-change':["................",".....kkkkkk.....","....kSssssSk....","...ksk....ksk...","...kSk....kSk...","..kkbkkkkkkbkk..","..kbTTwwTTTtbk..","..kbbbttttbbbk..","..ktTwTTTTTtbk..","...kTwTTTTtbk...","...ktTTTtttbk...","...kttttttbbk...","....ktbbbbbk....","....kbbbbbbk....",".....kkkkkk.....","................",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
+  'a-clean':["............kk..","...........kNyk.","..........kNyk..",".........kNyk...","........kNyk....",".......kNyk.....","......krRk......",".....krRRRk.....","....kRRRrrrk....","...kkyyyyNNkk...","..kywyNyyNyNk...",".kywyNyyNyyNk...",".kwyNyyNyyNNk...",".kNNyyNyyNNk....","..kkNNkkNNk.....","....kk..kk......",{"k":"#30222c","r":"#a54137","R":"#ee6844","p":"#fcaa50","y":"#ffd477","w":"#fff0bc","b":"#31648a","t":"#258d94","T":"#74d6c3","g":"#417746","G":"#83b452","n":"#75503e","N":"#b07a4c","s":"#637284","S":"#acb7ac","v":"#77588b","V":"#bd86b1"}],
   'a-handle':['.k.k.k..', 'kokokok.', 'kokokok.', 'kooooook', 'koooooo k'.replace(' ', ''), '.koooook', '..koook.', '...kkk..', {o:'#F2C8A0'}],
   'a-deco':['...k....', '..kok...', '.kokok..', 'kok.kok.', '...k....', '..kkk...', '.kwwwk..', '.kkkkk..', {o:'#6EB850', w:'#C8784A'}],
   'a-more':['........', '........', '........', 'kk.kk.kk', 'ww.ww.ww', '........', '........', '........', {w:'#F4EEDC'}],
@@ -4323,8 +4338,8 @@ const ICONS = {
 };
 (function injectIcons(){
   const css = Object.entries(ICONS).map(([k, rows]) => {
-    const pal = Object.assign({k:'#1A1410'}, rows[8]), cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; const g = cv.getContext('2d');
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){ const ch = (rows[y] || '')[x]; if (!ch || ch === '.') continue; g.fillStyle = pal[ch] || '#F4EEDC'; g.fillRect(x, y, 1, 1); }
+    const pal = Object.assign({k:'#30222c'}, rows[rows.length - 1]), cv = document.createElement('canvas'); cv.width = cv.height = rows.length - 1; const g = cv.getContext('2d');
+    for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++){ const ch = (rows[y] || '')[x]; if (!ch || ch === '.') continue; g.fillStyle = pal[ch] || '#F4EEDC'; g.fillRect(x, y, 1, 1); }
     return `.ic-${k}{background-image:url(${cv.toDataURL()})}`;
   }).join('\n');
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -7818,7 +7833,6 @@ requestAnimationFrame(tick);
 (function uiProto(){
   document.body.classList.add('proto');
   const P = {
-    settings:["......kkkk......",".....kSSSSk.....","..kkkksSSskkkk..","..kSSsSSSSsSSk..","..ksSSSHHSSSsk..","...kSSkkkkSSk...",".kkSSHk..kHSSkk.",".kSSSHk..kHSSSk.",".kSSSsk..ksSSSk.",".kkSSSkkkkSSSkk.","...ksSSSSSSsk...","..ksSSSssSSSsk..","..kSSsSSSSsSSk..","..kkkksSSskkkk..",".....kssssk.....","......kkkk......",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     home:["...........kkk..",".......kk..kBk..","......krRk.kBk..",".....krRRRkkBk..","....krHHRRRRBk..","...krRRRRRrrRrk.","..krHHHRrrrrRrrk",".kRrrrrRRRRrrrrk","..kBBBBBBBBBBBk.","..kwwwwwLLwwwwk.","..kwkkkwwkBBkwk.","..kktTkwLkBBkLk.","..kwTTkwLkBpkLk.","..kwkkkwLkBBkLk.",".kgGwwwwLkBBkGk.",".kkkkkkkkkkkkkk.",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     town:["................","....kkk....kkk..",".kkkwWWkkkkgGwkk",".kwggGWWWWgGGgwk",".kwgGGGwwggGGgwk",".kwggGsttttgggwk",".kwgssstbtggggwk",".kwgtttbbtgggrwk",".kwgtbbbttrrrrwk",".kwgtbbtgggrrgwk",".kwbbbtgggGGggwk",".kwbbtGGggGGggwk",".kwbtggGkkgGGgwk",".kkkggkk..kkwwkk","....kk......kk..","................",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     dex:["................","...kkkkkkkkkkk..","..krRRRRRRRRRkk.",".krRHHHHHHHHrBk.",".kRrRRRRRRRRrBk.",".kRrRRkkkRRRrBk.",".kRrRkgGGkRRrBk.",".kRrRkGGgkRRrBk.",".kRrRRkGkRRRrBk.",".kRrRHRkRRRRrBk.",".kRrRRRRRRRRrBk.",".kRrHHHHHHHHrBk.",".kkkkkkkkkkkkBk.",".kwwwwwwwwwWLkk.",".kLLLLLLrrLWWk..","..kkkkkkkrrkk...",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
@@ -7861,7 +7875,8 @@ requestAnimationFrame(tick);
 
   /* 위쪽 줄: 시간·코인 + 할 일 · 전체 돌봄 · 설정. 평판·엑셀은 설정 안으로 */
   const chips = document.querySelector('.top .chips'), set = $('bSetG'), bTodo = $('bTodo'), bAll = $('bAll');
-  set.innerHTML = pi('settings');
+  set.innerHTML = ic('controls');
+  set.title = '설정';
   $('bPetInfo').innerHTML = ic('a-info');
   bTodo.setAttribute('aria-label','오늘 할 일');
   bAll.innerHTML = pi('all') + '<span>전체 관리</span>';
@@ -8395,25 +8410,25 @@ $('cClock').style.cursor = 'pointer'; $('cClock').title = '달력'; $('cClock').
 
 /* 1) 돌보는 법 카드: 종마다 처음 데려오면 한 번, 그리고 개체 정보(i)에서 언제든 */
 const HANDLE_TIP = {
-  love:['🤲 만져주면 좋아하긔', '하루 한두 번 「만지기」로 교감하면 금방 친해지긔'],
-  ok:['🤲 가볍게 만지는 건 괜찮긔', '자주 만지진 말고, 깨어 있을 때 잠깐씩만'],
-  hate:['🙅 만지는 걸 싫어하긔', '꼭 필요할 때(청소·병원)만 잠깐. 대신 「지켜보기」만 해도 조금씩 친해지긔'],
-  no:['🚫 만지면 안 되긔', '보는 게 이 친구랑 지내는 방법이긔. 손으로 잡으면 다치거나 스트레스를 받긔'],
-  roll:['🟤 건드리면 동그랗게 말리긔', '놀라서 그런 거니 살짝만, 자주는 하지 마시긔'],
-  run:['💨 건드리면 도망가긔', '손을 피하는 게 정상이긔. 쫓아다니지 마시긔'],
-  dead:['💤 건드리면 죽은 척하긔', '진짜 죽은 게 아니니 놀라지 마시긔. 금방 다시 움직이긔'],
+  love:['<i aria-hidden="true" class="ic guide-pixel ic-a-handle"></i> 만져주면 좋아하긔', '하루 한두 번 「만지기」로 교감하면 금방 친해지긔'],
+  ok:['<i aria-hidden="true" class="ic guide-pixel ic-a-handle"></i> 가볍게 만지는 건 괜찮긔', '자주 만지진 말고, 깨어 있을 때 잠깐씩만'],
+  hate:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 만지는 걸 싫어하긔', '꼭 필요할 때(청소·병원)만 잠깐. 대신 「지켜보기」만 해도 조금씩 친해지긔'],
+  no:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 만지면 안 되긔', '보는 게 이 친구랑 지내는 방법이긔. 손으로 잡으면 다치거나 스트레스를 받긔'],
+  roll:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 건드리면 동그랗게 말리긔', '놀라서 그런 거니 살짝만, 자주는 하지 마시긔'],
+  run:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 건드리면 도망가긔', '손을 피하는 게 정상이긔. 쫓아다니지 마시긔'],
+  dead:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 건드리면 죽은 척하긔', '진짜 죽은 게 아니니 놀라지 마시긔. 금방 다시 움직이긔'],
 };
 function careCard(sp){
-  const act = {n:['🌙 야행성', '낮엔 자고 저녁~새벽에 움직이긔. 밥이랑 관찰은 밤에 하시긔'], d:['☀️ 주행성', '낮에 움직이긔. 밤엔 조명을 끄고 쉬게 해주시긔'], c:['🌅 새벽·저녁형', '해 뜰 때랑 질 때 제일 활발하긔']}[sp.act] || ['', ''];
+  const act = {n:['<i aria-hidden="true" class="ic guide-pixel ic-moon"></i> 야행성', '낮엔 자고 저녁~새벽에 움직이긔. 밥이랑 관찰은 밤에 하시긔'], d:['<i aria-hidden="true" class="ic guide-pixel ic-sun"></i> 주행성', '낮에 움직이긔. 밤엔 조명을 끄고 쉬게 해주시긔'], c:['<i aria-hidden="true" class="ic guide-pixel ic-sun"></i> 새벽·저녁형', '해 뜰 때랑 질 때 제일 활발하긔']}[sp.act] || ['', ''];
   const fav = Object.entries(sp.beetle ? {jelly:1} : sp.diet).filter(([, v]) => v >= 1).map(([k]) => FOODS[k].n).join('·');
   const ban = Object.entries(sp.diet || {}).filter(([, v]) => v === -1).map(([k]) => FOODS[k].n);
   const H = HANDLE_TIP[sp.handle] || HANDLE_TIP.ok, needUV = (sp.g === 'liz' || sp.g === 'turt' || sp.g === 'amph') && sp.act === 'd';
   const rows = [H,
     act,
-    ['🍽 먹이', `${fav || '여러 가지'}를 제일 잘 먹긔. 「포만」 막대가 절반 아래로 내려가면 주시긔${ban.length ? ` · ${ban.join('·')}는 절대 안 되긔` : ''}`],
-    ['🌡 온도·습도', `${sp.temp[0]}~${sp.temp[1]}°C${sp.aq ? ' · 물속에 사는 친구' : ` · 습도 ${sp.hum[0]}~${sp.hum[1]}%`}. 「환경」 칸이 빨개지면 바로 맞춰주시긔${sp.temp[0] > 23 ? ' (히팅 램프 필요)' : ''}${needUV ? ' · UVB 조명 필요' : ''}`]];
-  if (sp.calc) rows.push(['🦴 칼슘', '곤충을 줄 때 칼슘 파우더를 묻혀야 뼈가 튼튼하긔 (먹이 칸 아래 「더스팅」 켜두기)']);
-  if (sp.mist) rows.push(['💧 분무', '하루에 한두 번 분무해서 습도를 올려주시긔']);
+    ['<i aria-hidden="true" class="ic guide-pixel ic-a-feed"></i> 먹이', `${fav || '여러 가지'}를 제일 잘 먹긔. 「포만」 막대가 절반 아래로 내려가면 주시긔${ban.length ? ` · ${ban.join('·')}는 절대 안 되긔` : ''}`],
+    ['<i aria-hidden="true" class="ic guide-pixel ic-thermo"></i> 온도·습도', `${sp.temp[0]}~${sp.temp[1]}°C${sp.aq ? ' · 물속에 사는 친구' : ` · 습도 ${sp.hum[0]}~${sp.hum[1]}%`}. 「환경」 칸이 빨개지면 바로 맞춰주시긔${sp.temp[0] > 23 ? ' (히팅 램프 필요)' : ''}${needUV ? ' · UVB 조명 필요' : ''}`]];
+  if (sp.calc) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-calc"></i> 칼슘', '곤충을 줄 때 칼슘 파우더를 묻혀야 뼈가 튼튼하긔 (먹이 칸 아래 「더스팅」 켜두기)']);
+  if (sp.mist) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-a-mist"></i> 분무', '하루에 한두 번 분무해서 습도를 올려주시긔']);
   return `<div class="care-card">${rows.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
 }
 function showCareCard(sp){ modal(`<h2>${sp.n} 돌보는 법</h2>${careCard(sp)}<p class="sub" style="margin:6px 0 0">이 카드는 사육장의 ⓘ 버튼에서 언제든 다시 볼 수 있긔.</p><button id="mClose" class="hi">알겠긔</button>`); }
@@ -8482,19 +8497,19 @@ function goalRows(){
   const rels = VN_KEYS.map(k => vnRel(k)), endN = rels.filter(r => r.ending).length, best = Math.max(0, ...rels.map(r => r.xp)), ach = ACH.filter(a => S.ach && S.ach[a[0]]).length;
   const insectP = S.pets.find(canFight);
   return [
-    ['📖 생물 도감', dexN, SP.length, `${dexN}/${SP.length}종`, () => { document.getElementById('dexG').scrollIntoView({behavior:'smooth'}); }],
-    ['🐟 물고기 도감', fishN, FISH.length, `${fishN}/${FISH.length}종`, () => { document.getElementById('fishDex').scrollIntoView({behavior:'smooth'}); }],
-    ['🪪 사육 자격증', lic, Object.keys(LICENSES).length, `${lic}/${Object.keys(LICENSES).length} · 생물 가게 맨 아래`, () => { show('vTown'); enterStore('pet0'); }],
-    ['🎖 동호회 완장', bands, 8, `${bands}/8${insectP ? '' : ' · 곤충 성충이 있어야 도전'}`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],
-    ['🏆 곤충 대회 우승', cups, 4, `${cups}/4 (동네·구·전국·세계)`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],
-    ['🐠 수족관 평판', Math.min(P.rep, 30), 30, `평판 ${P.rep} · 납품 ${P.done}건${P.rep < 30 ? ' · 30부터 시내 의뢰' : ''}`, () => { show('vTown'); enterStore('aq1'); shopSeg = 'aqjob'; renderShop(); }],
-    ['💗 인연', best, VN_MAX, `가장 친한 사이 ♥${best}/${VN_MAX} · 엔딩 ${endN}/${VN_KEYS.length}`, () => vnNotebook()],
-    ['⭐ 업적', ach, ACH.length, `${ach}/${ACH.length}`, () => { document.getElementById('achList').scrollIntoView({behavior:'smooth'}); }],
+    ['생물 도감', 'pi-dex', dexN, SP.length, `${dexN}/${SP.length}종`, () => { document.getElementById('dexG').scrollIntoView({behavior:'smooth'}); }],
+    ['물고기 도감', 'pi-fish', fishN, FISH.length, `${fishN}/${FISH.length}종`, () => { document.getElementById('fishDex').scrollIntoView({behavior:'smooth'}); }],
+    ['사육 자격증', 'pi-todo', lic, Object.keys(LICENSES).length, `${lic}/${Object.keys(LICENSES).length} · 생물 가게 맨 아래`, () => { show('vTown'); enterStore('pet0'); }],
+    ['동호회 완장', 'ic-trophy', bands, 8, `${bands}/8${insectP ? '' : ' · 곤충 성충이 있어야 도전'}`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],
+    ['곤충 대회 우승', 'ic-trophy', cups, 4, `${cups}/4 (동네·구·전국·세계)`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],
+    ['수족관 평판', 'pi-viv', Math.min(P.rep, 30), 30, `평판 ${P.rep} · 납품 ${P.done}건${P.rep < 30 ? ' · 30부터 시내 의뢰' : ''}`, () => { show('vTown'); enterStore('aq1'); shopSeg = 'aqjob'; renderShop(); }],
+    ['인연', 'ic-mood', best, VN_MAX, `가장 친한 사이 ♥${best}/${VN_MAX} · 엔딩 ${endN}/${VN_KEYS.length}`, () => vnNotebook()],
+    ['업적', 'ic-trophy', ach, ACH.length, `${ach}/${ACH.length}`, () => { document.getElementById('achList').scrollIntoView({behavior:'smooth'}); }],
   ];
 }
 function renderGoals(){ const v = $('vDex'); if (!v) return; let el = $('goalBook'); if (!el){ el = document.createElement('div'); el.id = 'goalBook'; el.className = 'panel'; v.prepend(el); }
-  const R = goalRows(); el.innerHTML = '<h3>목표 수첩</h3>' + R.map(([t, c, m, s], i) => `<button class="goal" data-g="${i}"><span class="gt">${t}</span><span class="gb"><i style="width:${Math.min(100, c / m * 100)}%"></i></span><small>${s}</small></button>`).join('');
-  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => R[+b.dataset.g][4]()); }
+  const R = goalRows(); el.innerHTML = '<h3>목표 수첩</h3>' + R.map(([t, icon, c, m, s], i) => `<button class="goal" data-g="${i}"><span class="gt"><i class="ic goal-icon ${icon}" aria-hidden="true"></i>${t}</span><span class="gb"><i style="width:${Math.min(100, c / m * 100)}%"></i></span><small>${s}</small></button>`).join('');
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => R[+b.dataset.g][5]()); }
 const _dexG = renderDex;
 renderDex = function(){ const r = _dexG.apply(this, arguments); renderGoals(); return r; };
 
@@ -8575,7 +8590,7 @@ var ACH_LIM = {
   vivS:{t:'floor', k:'mossfl'}, aqGuppy:{t:'floor', k:'glasstile'}, room40:{t:'wall', k:'starviv'}, aqS:{t:'wall', k:'ripple'},
 };
 function limName(L){ return L.t === 'morph' ? `${SPI[LIM_MORPH[L.k].sp].n} 「${LIM_MORPH[L.k].n}」` : L.t === 'furn' ? FURN[L.k].n : L.t === 'wall' ? WALLS[L.k].n : FLOORS[L.k].n; }
-function achStars(c){ return c >= 800 ? '★★★★' : c >= 300 ? '★★★' : '★★'; }
+function achStars(c){ const count = c >= 800 ? 4 : c >= 300 ? 3 : 2; return '<span role="img" aria-label="별 ' + count + '개">' + '<i class="ic ic-star rank-pixel" aria-hidden="true"></i>'.repeat(count) + '</span>'; }
 function achRewardTag(k, c, got){ const L = ACH_LIM && ACH_LIM[k]; if (!L) return got ? '완료' : '+' + c; return `<span class="ach-lim">${achStars(c)} 한정</span>${got ? '' : `<small>${limName(L).replace(/ \((전설 )?한정\)/, '')}</small>`}`; }
 function achReward(k, c){
   if (!ACH_LIM){ (S.achPend ||= []).push([k, c]); return '(보상은 곧 들어오긔)'; }
@@ -8712,12 +8727,13 @@ const _sellExpo = tankSell;
 tankSell = function(tk){ _sellExpo(tk); const ok = $('tsOk'); if (!ok || !isAqExpo()) return; const run = ok.onclick; ok.onclick = () => { run(); bump('expo'); }; };
 if ($('bAll')){ const _ba = $('bAll').onclick; if (_ba) $('bAll').onclick = function(){ bump('allcare'); return _ba.apply(this, arguments); }; }
 /* 업적 목록: 분류별로 접어서 보기 */
+const categoryIcon = {'돌봄':'ic-a-feed', '수집':'pi-dex', '성장·번식':'ic-a-parth', '알바':'ic-a-gear', '곤충 배틀':'ic-a-fight', '어항':'pi-fish', '방·생활':'pi-home', '인연':'ic-mood'};
 const ACH_ORDER = ['돌봄', '수집', '성장·번식', '알바', '곤충 배틀', '어항', '방·생활', '인연'];
 renderAch = function(){
   S.ach = S.ach || {}; const n = ACH.filter(a => S.ach[a[0]]).length; $('achInfo').textContent = `${n}/${ACH.length}`;
   const open = S.achOpen || {};
   $('achList').innerHTML = ACH_ORDER.map(cat => { const L = ACH.filter(a => (ACH_CAT[a[0]] || '방·생활') === cat), got = L.filter(a => S.ach[a[0]]).length;
-    return `<details class="ach-cat" data-cat="${cat}"${open[cat] ? ' open' : ''}><summary><b>${cat}</b><span class="sub">${got}/${L.length}</span><span class="gb"><i style="width:${L.length ? got / L.length * 100 : 0}%"></i></span></summary>${L.map(([k, nm, d, c]) => `<div class="ach ${S.ach[k] ? 'got' : 'lock'}"><div><div>${S.ach[k] ? '🏆 ' : ''}${nm}</div><div class="d">${d}${S.ach[k] ? ` · DAY ${Math.floor(S.ach[k] / 24) + 1} 달성` : ''}</div></div><b>${achRewardTag(k, c, !!S.ach[k])}</b></div>`).join('')}</details>`; }).join('');
+    return `<details class="ach-cat" data-cat="${cat}"${open[cat] ? ' open' : ''}><summary><b><i class="ic category-icon ${categoryIcon[cat]}" aria-hidden="true"></i>${cat}</b><span class="sub">${got}/${L.length}</span><span class="gb"><i style="width:${L.length ? got / L.length * 100 : 0}%"></i></span></summary>${L.map(([k, nm, d, c]) => `<div class="ach ${S.ach[k] ? 'got' : 'lock'}"><div><div><i class="ic reward-icon ${S.ach[k] ? 'ic-trophy' : 'ic-lockmark'}" aria-hidden="true"></i>${nm}</div><div class="d">${d}${S.ach[k] ? ` · DAY ${Math.floor(S.ach[k] / 24) + 1} 달성` : ''}</div></div><b>${achRewardTag(k, c, !!S.ach[k])}</b></div>`).join('')}</details>`; }).join('');
   $('achList').querySelectorAll('details').forEach(d => d.ontoggle = () => { S.achOpen ||= {}; S.achOpen[d.dataset.cat] = d.open; });
 };
 /* 저장할 때 이름표, 불러올 때 번호 보정 (이 파일에서 더한 한정 모프 포함) */

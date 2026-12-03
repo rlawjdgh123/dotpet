@@ -2,7 +2,6 @@
 (function uiProto(){
   document.body.classList.add('proto');
   const P = {
-    settings:["......kkkk......",".....kSSSSk.....","..kkkksSSskkkk..","..kSSsSSSSsSSk..","..ksSSSHHSSSsk..","...kSSkkkkSSk...",".kkSSHk..kHSSkk.",".kSSSHk..kHSSSk.",".kSSSsk..ksSSSk.",".kkSSSkkkkSSSkk.","...ksSSSSSSsk...","..ksSSSssSSSsk..","..kSSsSSSSsSSk..","..kkkksSSskkkk..",".....kssssk.....","......kkkk......",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     home:["...........kkk..",".......kk..kBk..","......krRk.kBk..",".....krRRRkkBk..","....krHHRRRRBk..","...krRRRRRrrRrk.","..krHHHRrrrrRrrk",".kRrrrrRRRRrrrrk","..kBBBBBBBBBBBk.","..kwwwwwLLwwwwk.","..kwkkkwwkBBkwk.","..kktTkwLkBBkLk.","..kwTTkwLkBpkLk.","..kwkkkwLkBBkLk.",".kgGwwwwLkBBkGk.",".kkkkkkkkkkkkkk.",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     town:["................","....kkk....kkk..",".kkkwWWkkkkgGwkk",".kwggGWWWWgGGgwk",".kwgGGGwwggGGgwk",".kwggGsttttgggwk",".kwgssstbtggggwk",".kwgtttbbtgggrwk",".kwgtbbbttrrrrwk",".kwgtbbtgggrrgwk",".kwbbbtgggGGggwk",".kwbbtGGggGGggwk",".kwbtggGkkgGGgwk",".kkkggkk..kkwwkk","....kk......kk..","................",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     dex:["................","...kkkkkkkkkkk..","..krRRRRRRRRRkk.",".krRHHHHHHHHrBk.",".kRrRRRRRRRRrBk.",".kRrRRkkkRRRrBk.",".kRrRkgGGkRRrBk.",".kRrRkGGgkRRrBk.",".kRrRRkGkRRRrBk.",".kRrRHRkRRRRrBk.",".kRrRRRRRRRRrBk.",".kRrHHHHHHHHrBk.",".kkkkkkkkkkkkBk.",".kwwwwwwwwwWLkk.",".kLLLLLLrrLWWk..","..kkkkkkkrrkk...",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
@@ -45,7 +44,8 @@
 
   /* 위쪽 줄: 시간·코인 + 할 일 · 전체 돌봄 · 설정. 평판·엑셀은 설정 안으로 */
   const chips = document.querySelector('.top .chips'), set = $('bSetG'), bTodo = $('bTodo'), bAll = $('bAll');
-  set.innerHTML = pi('settings');
+  set.innerHTML = ic('controls');
+  set.title = '설정';
   $('bPetInfo').innerHTML = ic('a-info');
   bTodo.setAttribute('aria-label','오늘 할 일');
   bAll.innerHTML = pi('all') + '<span>전체 관리</span>';

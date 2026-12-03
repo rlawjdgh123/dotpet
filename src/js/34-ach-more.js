@@ -115,12 +115,13 @@ const _sellExpo = tankSell;
 tankSell = function(tk){ _sellExpo(tk); const ok = $('tsOk'); if (!ok || !isAqExpo()) return; const run = ok.onclick; ok.onclick = () => { run(); bump('expo'); }; };
 if ($('bAll')){ const _ba = $('bAll').onclick; if (_ba) $('bAll').onclick = function(){ bump('allcare'); return _ba.apply(this, arguments); }; }
 /* 업적 목록: 분류별로 접어서 보기 */
+const categoryIcon = {'돌봄':'ic-a-feed', '수집':'pi-dex', '성장·번식':'ic-a-parth', '알바':'ic-a-gear', '곤충 배틀':'ic-a-fight', '어항':'pi-fish', '방·생활':'pi-home', '인연':'ic-mood'};
 const ACH_ORDER = ['돌봄', '수집', '성장·번식', '알바', '곤충 배틀', '어항', '방·생활', '인연'];
 renderAch = function(){
   S.ach = S.ach || {}; const n = ACH.filter(a => S.ach[a[0]]).length; $('achInfo').textContent = `${n}/${ACH.length}`;
   const open = S.achOpen || {};
   $('achList').innerHTML = ACH_ORDER.map(cat => { const L = ACH.filter(a => (ACH_CAT[a[0]] || '방·생활') === cat), got = L.filter(a => S.ach[a[0]]).length;
-    return `<details class="ach-cat" data-cat="${cat}"${open[cat] ? ' open' : ''}><summary><b>${cat}</b><span class="sub">${got}/${L.length}</span><span class="gb"><i style="width:${L.length ? got / L.length * 100 : 0}%"></i></span></summary>${L.map(([k, nm, d, c]) => `<div class="ach ${S.ach[k] ? 'got' : 'lock'}"><div><div>${S.ach[k] ? '🏆 ' : ''}${nm}</div><div class="d">${d}${S.ach[k] ? ` · DAY ${Math.floor(S.ach[k] / 24) + 1} 달성` : ''}</div></div><b>${achRewardTag(k, c, !!S.ach[k])}</b></div>`).join('')}</details>`; }).join('');
+    return `<details class="ach-cat" data-cat="${cat}"${open[cat] ? ' open' : ''}><summary><b><i class="ic category-icon ${categoryIcon[cat]}" aria-hidden="true"></i>${cat}</b><span class="sub">${got}/${L.length}</span><span class="gb"><i style="width:${L.length ? got / L.length * 100 : 0}%"></i></span></summary>${L.map(([k, nm, d, c]) => `<div class="ach ${S.ach[k] ? 'got' : 'lock'}"><div><div><i class="ic reward-icon ${S.ach[k] ? 'ic-trophy' : 'ic-lockmark'}" aria-hidden="true"></i>${nm}</div><div class="d">${d}${S.ach[k] ? ` · DAY ${Math.floor(S.ach[k] / 24) + 1} 달성` : ''}</div></div><b>${achRewardTag(k, c, !!S.ach[k])}</b></div>`).join('')}</details>`; }).join('');
   $('achList').querySelectorAll('details').forEach(d => d.ontoggle = () => { S.achOpen ||= {}; S.achOpen[d.dataset.cat] = d.open; });
 };
 /* 저장할 때 이름표, 불러올 때 번호 보정 (이 파일에서 더한 한정 모프 포함) */

@@ -93,3 +93,11 @@ body.proto :is(#acts,#socialActs,#aqActs) button.sel span {color:#ffe394;border-
 body.proto :is(.panel,.mbox,.card,.tabseg,.phero,.pstage,.nav,.pside,.pmap,.dexgrid) :is(button,canvas),body.proto :is(.panel,.mbox,.card,.phero,.pstage,.tabseg,.device,.dexgrid .dx canvas) {border-radius:0!important}
 body.proto #vDex .dx canvas {border-radius:0!important;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% 100%,0 100%)}
 @media(prefers-reduced-motion:reduce){body.proto .nav button .pi{transition:none}}
+
+body.proto #bSetG .ic-controls {width:32px;height:32px;image-rendering:pixelated}
+body.proto .goal .gt,body.proto .ach-cat summary b {display:inline-flex;align-items:center;gap:7px}
+body.proto .goal-icon,body.proto .category-icon {width:24px;height:24px;image-rendering:pixelated}
+body.proto .reward-icon {width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+body.proto .ach.lock .reward-icon {filter:grayscale(.85);opacity:.8}
+
+body.proto .guide-pixel{width:24px;height:24px;vertical-align:middle}body.proto .rank-pixel{width:12px;height:12px;vertical-align:middle}
