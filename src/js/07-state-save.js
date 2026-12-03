@@ -134,14 +134,14 @@ const ACH = [
 ];
 function checkAch(){
   S.ach = S.ach || {}; let got = false;
-  ACH.forEach(([k, n, d, c, fn]) => { if (S.ach[k]) return; let ok = false; try { ok = fn(); } catch (e){} if (ok){ S.ach[k] = Math.floor(S.gh); addCoins(c, 'ach'); addLog(`🏆 업적 달성: 「${n}」 +${c}코인`); got = true; toast(`업적 달성! 「${n}」 +${c}코인`); } });
+  ACH.forEach(([k, n, d, c, fn]) => { if (S.ach[k]) return; let ok = false; try { ok = fn(); } catch (e){} if (ok){ S.ach[k] = Math.floor(S.gh); const rw = achReward(k, c); addLog(`🏆 업적 달성: 「${n}」 ${rw}`); got = true; toast(`업적 달성! 「${n}」 ${rw}`); } });
   return got;
 }
 function toast(msg){ if (XL) return; let t = $('toast'); if (!t){ t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2A2450;color:#FFD447;border:2px solid #FFD447;border-radius:12px;padding:10px 14px;z-index:99;font-size:14px;max-width:90vw;text-align:center;transition:opacity .4s'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 2600); }
 function renderAch(){
   S.ach = S.ach || {};
   const n = ACH.filter(a => S.ach[a[0]]).length; $('achInfo').textContent = `${n}/${ACH.length}`;
-  $('achList').innerHTML = ACH.map(([k, nm, d, c]) => `<div class="ach ${S.ach[k] ? 'got' : 'lock'}"><div><div>${S.ach[k] ? '🏆 ' : ''}${nm}</div><div class="d">${d}${S.ach[k] ? ` · DAY ${Math.floor(S.ach[k] / 24) + 1} 달성` : ''}</div></div><b>${S.ach[k] ? '완료' : '+' + c}</b></div>`).join('');
+  $('achList').innerHTML = ACH.map(([k, nm, d, c]) => `<div class="ach ${S.ach[k] ? 'got' : 'lock'}"><div><div>${S.ach[k] ? '🏆 ' : ''}${nm}</div><div class="d">${d}${S.ach[k] ? ` · DAY ${Math.floor(S.ach[k] / 24) + 1} 달성` : ''}</div></div><b>${achRewardTag(k, c, !!S.ach[k])}</b></div>`).join('');
 }
 function renderQuests(){
   const done = QUESTS.filter(q => S.q[q[0]]).length;
