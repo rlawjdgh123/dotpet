@@ -512,6 +512,19 @@ body.proto #storeRelation{display:none}
 .pmenu-o .action-icon,.pmenu-o .ic{width:28px;height:28px}
 @keyframes ppop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.pmenu-o button{animation:none}}
+body.proto #storeTop .store-heading{display:none}
+body.proto .phero{position:relative;display:block;width:100%;padding:0;border:3px solid #2A2546;border-radius:6px;overflow:hidden;background:#1A1430;min-height:0}
+body.proto .phero .store-art{width:100%;display:block}
+body.proto .phero .rival-art img{width:100%;display:block}
+body.proto .phero .rival-art span{display:none}
+body.proto .phero.out .store-art{filter:brightness(.45) saturate(.6)}
+body.proto .pname{position:absolute;left:8px;top:8px;z-index:2;padding:2px 8px;font-size:13px;background:rgba(20,16,40,.85);border-radius:3px}
+body.proto .pbub{position:absolute;left:8px;right:42%;bottom:10px;z-index:2;padding:8px 10px;font-size:13px;line-height:1.45;text-align:left;color:#2A2030;background:#FFF6E0;border:2px solid #1A1410;border-radius:6px}
+body.proto .pbub b{display:block;font-size:12px;color:#B85A2A;font-weight:400}
+body.proto .pbub::after{content:'';position:absolute;right:-10px;bottom:14px;border:6px solid transparent;border-left-color:#1A1410}
+body.proto .phero.out .pbub{right:8px}
+body.proto .phero.out .pbub::after{display:none}
+body.proto .psign{position:absolute;right:14%;top:38%;z-index:2;padding:4px 10px;font-size:13px;color:#3A2414;background:#E8C890;border:2px solid #3A2414;border-radius:3px;transform:rotate(-6deg)}
 </style>
 
 <div class="app">
@@ -7632,10 +7645,22 @@ requestAnimationFrame(tick);
     if (k === 'vet') return [[ic('a-vet'), '공사 중', () => toast('동물병원은 아직 공사 중이긔')]];
     const o = [];
     if (JOBAT[k]){ const [id, ico, n] = JOBAT[k]; o.push([activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
-    o.push([ic('a-mate'), ownerOf(k), () => { setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq')); $('pRelX').onclick = () => { closeModal(); storeKey = ''; }; }]);
+    o.push([ic('a-mate'), ownerOf(k), () => openOwner(k, true)]);
     o.push(k === 'rival' ? [ic('a-fight'), '배틀', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]);
     return o;
   }
+  function openOwner(k, fromMap){ setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq'));
+    $('pRelX').onclick = () => { closeModal(); if (fromMap) storeKey = ''; else renderShop(); }; }
+  /* 가게 안: 맨 위에 가게 그림 + 주인 + 말풍선. 주인을 누르면 대화창 */
+  const oShop2 = renderShop;
+  renderShop = function(){ oShop2(); const top = $('storeTop'); if (!storeKey || !top || top.hidden) return;
+    const k = storeKey, inS = NPC[k] ? npcStatus(k).in : true, shop = k === 'rival' ? {line:'오늘도 한 판 붙어볼까?'} : k === 'work' ? {line:'작업대 한쪽, 비워 뒀어요.'} : k.startsWith('aq') ? AQUA_SHOPS[fishStore] : PET_SHOPS[petStore];
+    const line = inS ? shop.line : npcStatus(k).txt, hd = top.querySelector('.store-heading h2');
+    const hero = document.createElement('button'); hero.className = 'phero' + (inS ? '' : ' out'); hero.setAttribute('aria-label', ownerOf(k) + '와 대화');
+    hero.innerHTML = vnPic(k) + `<span class="pbub"><b>${ownerOf(k)}</b>${line}</span>${inS ? '' : '<span class="psign">자리 비움</span>'}`;
+    hero.onclick = () => openOwner(k, false);
+    top.prepend(hero); if (hd) hero.insertAdjacentHTML('afterbegin', `<span class="pname">${hd.textContent}</span>`); };
+
   const dim = document.createElement('div'); dim.className = 'pdim'; dim.hidden = true; document.body.appendChild(dim);
   dim.onclick = e => { if (e.target === dim) dim.hidden = true; };
   town.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => {

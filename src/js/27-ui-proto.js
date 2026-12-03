@@ -77,10 +77,22 @@
     if (k === 'vet') return [[ic('a-vet'), '공사 중', () => toast('동물병원은 아직 공사 중이긔')]];
     const o = [];
     if (JOBAT[k]){ const [id, ico, n] = JOBAT[k]; o.push([activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
-    o.push([ic('a-mate'), ownerOf(k), () => { setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq')); $('pRelX').onclick = () => { closeModal(); storeKey = ''; }; }]);
+    o.push([ic('a-mate'), ownerOf(k), () => openOwner(k, true)]);
     o.push(k === 'rival' ? [ic('a-fight'), '배틀', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]);
     return o;
   }
+  function openOwner(k, fromMap){ setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq'));
+    $('pRelX').onclick = () => { closeModal(); if (fromMap) storeKey = ''; else renderShop(); }; }
+  /* 가게 안: 맨 위에 가게 그림 + 주인 + 말풍선. 주인을 누르면 대화창 */
+  const oShop2 = renderShop;
+  renderShop = function(){ oShop2(); const top = $('storeTop'); if (!storeKey || !top || top.hidden) return;
+    const k = storeKey, inS = NPC[k] ? npcStatus(k).in : true, shop = k === 'rival' ? {line:'오늘도 한 판 붙어볼까?'} : k === 'work' ? {line:'작업대 한쪽, 비워 뒀어요.'} : k.startsWith('aq') ? AQUA_SHOPS[fishStore] : PET_SHOPS[petStore];
+    const line = inS ? shop.line : npcStatus(k).txt, hd = top.querySelector('.store-heading h2');
+    const hero = document.createElement('button'); hero.className = 'phero' + (inS ? '' : ' out'); hero.setAttribute('aria-label', ownerOf(k) + '와 대화');
+    hero.innerHTML = vnPic(k) + `<span class="pbub"><b>${ownerOf(k)}</b>${line}</span>${inS ? '' : '<span class="psign">자리 비움</span>'}`;
+    hero.onclick = () => openOwner(k, false);
+    top.prepend(hero); if (hd) hero.insertAdjacentHTML('afterbegin', `<span class="pname">${hd.textContent}</span>`); };
+
   const dim = document.createElement('div'); dim.className = 'pdim'; dim.hidden = true; document.body.appendChild(dim);
   dim.onclick = e => { if (e.target === dim) dim.hidden = true; };
   town.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => {

@@ -56,3 +56,16 @@ body.proto #storeRelation{display:none}
 .pmenu-o .action-icon,.pmenu-o .ic{width:28px;height:28px}
 @keyframes ppop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.pmenu-o button{animation:none}}
+body.proto #storeTop .store-heading{display:none}
+body.proto .phero{position:relative;display:block;width:100%;padding:0;border:3px solid #2A2546;border-radius:6px;overflow:hidden;background:#1A1430;min-height:0}
+body.proto .phero .store-art{width:100%;display:block}
+body.proto .phero .rival-art img{width:100%;display:block}
+body.proto .phero .rival-art span{display:none}
+body.proto .phero.out .store-art{filter:brightness(.45) saturate(.6)}
+body.proto .pname{position:absolute;left:8px;top:8px;z-index:2;padding:2px 8px;font-size:13px;background:rgba(20,16,40,.85);border-radius:3px}
+body.proto .pbub{position:absolute;left:8px;right:42%;bottom:10px;z-index:2;padding:8px 10px;font-size:13px;line-height:1.45;text-align:left;color:#2A2030;background:#FFF6E0;border:2px solid #1A1410;border-radius:6px}
+body.proto .pbub b{display:block;font-size:12px;color:#B85A2A;font-weight:400}
+body.proto .pbub::after{content:'';position:absolute;right:-10px;bottom:14px;border:6px solid transparent;border-left-color:#1A1410}
+body.proto .phero.out .pbub{right:8px}
+body.proto .phero.out .pbub::after{display:none}
+body.proto .psign{position:absolute;right:14%;top:38%;z-index:2;padding:4px 10px;font-size:13px;color:#3A2414;background:#E8C890;border:2px solid #3A2414;border-radius:3px;transform:rotate(-6deg)}
