@@ -88,7 +88,40 @@ const AQUA_SHOPS = [
   {n:'강변 수족관', owner:'민재', line:'큰 수조를 볼 때마다 강가에 앉은 기분이에요.', favorite:1},
 ];
 let petStore = 0, fishStore = 0, lastShopSlot = -1;
-function stockSlot(){ return Math.floor(S.gh / 8); }
+/* 입고는 현실 시간으로 바뀌긔: 한국 시간 0·6·12·18시마다 새로 들어오긔 */
+const STOCK_H = 6;
+function stockSlot(){ return Math.floor((Date.now() + 9 * 3600e3) / (STOCK_H * 3600e3)); }
+function stockNextTxt(){ const ms = (stockSlot() + 1) * STOCK_H * 3600e3 - (Date.now() + 9 * 3600e3), m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; }
+/* 한 번 입고에 종마다 들어오는 마리 수: 흔함 3 · 보통 2 · 희귀 이상 1 */
+function stockQty(sp){ return sp.rar <= 1 ? 3 : sp.rar === 2 ? 2 : 1; }
+function stockLeft(key, sp){ const L = S.sold && S.sold[key]; const sold = L && L.slot === stockSlot() ? (L.ids[sp.id] || 0) : 0; return Math.max(0, stockQty(sp) - sold); }
+function stockTake(key, sp){ S.sold ||= {}; let L = S.sold[key]; if (!L || L.slot !== stockSlot()) L = S.sold[key] = {slot:stockSlot(), ids:{}}; L.ids[sp.id] = (L.ids[sp.id] || 0) + 1; }
+/* 사육 자격증: 키우기 어려운 종(희귀 이상)은 자격증을 따야 가게에 들어오긔 */
+const LICENSES = {
+  liz:{n:'도마뱀 사육사', g:['liz'], fee:150, need:[['adult_liz', 3, '도마뱀 성체로 키우기'], ['lay_liz', 1, '도마뱀 알 낳게 하기']]},
+  scale:{n:'뱀·거북 사육사', g:['snake', 'turt'], fee:200, need:[['adult_snaketurt', 2, '뱀이나 거북 성체로 키우기'], ['adult_liz', 2, '도마뱀 성체로 키우기']]},
+  amph:{n:'양서류 사육사', g:['amph'], fee:150, need:[['adult_amph', 3, '양서류 성체로 키우기'], ['lay_amph', 1, '양서류 알 낳게 하기']]},
+  arth:{n:'곤충 사육사', g:['arth'], fee:120, need:[['adult_arth', 3, '곤충 성충(성체)으로 키우기']]},
+  iso:{n:'등각류 사육사', g:['iso'], fee:100, need:[['iso_big', 2, '등각류 콜로니 50마리 넘기기']]},
+  rod:{n:'소동물 사육사', g:['rod'], fee:120, need:[['tame4', 2, '소동물 교감 4단계까지 키우기']]},
+  master:{n:'마스터 브리더', g:[], fee:500, need:[['hatch', 5, '알·새끼 태어나게 하기'], ['lic', 2, '다른 자격증 따기']]},
+};
+function licCount(k){
+  const st = (S.stat && S.stat[k]) || 0, P = S.pets.filter(p => SPI[p.sp]);
+  const now = k === 'lic' ? Object.keys(S.lic || {}).filter(x => x !== 'master').length
+    : k.startsWith('adult_') ? P.filter(p => p.stage === 2 && (k === 'adult_snaketurt' ? ['snake', 'turt'].includes(SPI[p.sp].g) : SPI[p.sp].g === k.slice(6))).length
+    : k === 'tame4' ? P.filter(p => (p.tame || 0) >= 4).length
+    : k === 'iso_big' ? P.filter(p => SPI[p.sp].g === 'iso' && (p.colony || 0) >= 50).length : 0;
+  return Math.max(st, now);
+}
+function licReady(id){ return LICENSES[id].need.every(([k, n]) => licCount(k) >= n); }
+function hasLic(id){ return !!(S.lic && S.lic[id]); }
+function speciesLocked(sp){
+  if (!sp.rar || sp.rar < 3) return false;
+  if (sp.rar >= 4) return !hasLic('master');
+  const id = Object.keys(LICENSES).find(k => LICENSES[k].g.includes(sp.g));
+  return id ? !hasLic(id) : false;
+}
 function shopRelation(key){
   S.shopRelations ||= {};
   return S.shopRelations[key] ||= {xp:0, talkDay:-1};
@@ -99,13 +132,15 @@ function rotatingStock(list, index, preferences, count, staples){
   const local = ordered.filter(preferences).slice(0,Math.ceil(count*.55));
   return [...new Set([...list.filter(x => staples.includes(x.id)), ...local, ...ordered])].slice(0, count);
 }
+/* 가게마다 한 번에 들어오는 종 수: 생물 6종 · 물고기 7종 */
 function petStock(index){
-  return rotatingStock(SP.filter(sp => !EXPEDITION_ONLY.has(sp.id)), index, sp => PET_SHOPS[index].groups.includes(sp.g), 30, ['crested','leo','syrian','kabuto']);
+  const own = sp => PET_SHOPS[index].groups.includes(sp.g);
+  return rotatingStock(SP.filter(sp => !EXPEDITION_ONLY.has(sp.id) && !speciesLocked(sp)), index, own, 6, ['crested','leo','syrian','kabuto'].filter(id => own(SPI[id])));
 }
 function fishStock(index){
-  return rotatingStock(FISH, index, f => index ? f.sz >= 12 : f.sz < 12, 14, ['guppy','neon']);
+  return rotatingStock(FISH, index, f => index ? f.sz >= 12 : f.sz < 12, 7, index ? [] : ['guppy','neon']);
 }
-function shopTrade(key){ const r = shopRelation(key); r.xp = Math.min(VN_MAX, r.xp + 4); }
+function shopTrade(key){ const r = shopRelation(key); vnGain(r, 4); }
 const SHOP_SCENES=['pet0','pet1','pet2','aq0','aq1','work'];
 // Each project has two ways to exhibit a player's own husbandry work.
 const SHOP_PROJECTS={

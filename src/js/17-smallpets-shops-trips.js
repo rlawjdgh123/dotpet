@@ -38,7 +38,7 @@ function rodAct(kind, p){ const sp = SPI[p.sp], R = ROD[p.sp]; rodInit(p);
   else if (kind === 'vitc'){ if ((S.inv.vitc || 0) < 1){ say('비타민C 츄가 없긔. 샵 → 먹이에서 사오시긔', p); return; } if (p.vitc > 90){ say('오늘은 충분히 먹었긔', p); return; } S.inv.vitc--; p.vitc = Math.min(100, p.vitc + 45); say('비타민C 츄를 오물오물 먹긔. 뀨잇!', p); }
   else if (kind === 'tame'){ if (p.tameDay === dayOf()){ say('오늘 교감은 충분하긔. 하루에 한 단계씩 천천히 가야 하긔', p); return; }
     const need = [3, 4, 5, 6][Math.min(3, p.tame)], st = TAME[Math.min(3, p.tame)]; p.tameDay = dayOf(); p.tameN = (p.tameN || 0) + 1; bondAdd(p, 2);
-    if (p.tameN >= need && p.tame < 4){ p.tame++; p.tameN = 0; diaryAdd(p, `교감 ${p.tame}단계 · ${st} 성공!`); say(p.tame >= 4 ? '이제 방에 내려놔도 졸졸 따라다니긔! 내 방에서 가끔 산책하는 모습을 볼 수 있긔' : `「${st}」에 익숙해졌긔! 다음은 「${TAME[p.tame]}」이긔`, p); }
+    if (p.tameN >= need && p.tame < 4){ p.tame++; p.tameN = 0; if (p.tame >= 4) bump('tame4'); diaryAdd(p, `교감 ${p.tame}단계 · ${st} 성공!`); say(p.tame >= 4 ? '이제 방에 내려놔도 졸졸 따라다니긔! 내 방에서 가끔 산책하는 모습을 볼 수 있긔' : `「${st}」에 익숙해졌긔! 다음은 「${TAME[p.tame]}」이긔`, p); }
     else say(`「${st}」 연습 중 (${p.tameN}/${need}) · ${['코를 킁킁, 손 냄새를 맡았긔', '손바닥 간식을 잽싸게 물고 갔긔', '손 위에 올라왔다가 바로 내려갔긔', '방바닥을 조심조심 탐험하긔'][Math.min(3, p.tame)]}`, p); }
   save(); renderAll(); }
 function rodEnv(p){ const R = ROD[p.sp]; if (!R) return ''; rodInit(p); const age = rodAgeY(p), m = rodMates(p);
@@ -109,7 +109,7 @@ function shopTrustPanel(el,aq){
 function specialStock(stock, list, index, key){
   const r = shopRelation(key);
   if (r.xp < 25) return stock;
-  const rare = list.filter(x => x.rar >= 3 && !stock.includes(x) && !EXPEDITION_ONLY.has(x.id));
+  const rare = list.filter(x => x.rar >= 3 && !stock.includes(x) && !EXPEDITION_ONLY.has(x.id) && !(list === SP && speciesLocked(x)));
   return rare.length ? [...stock, rare[(stockSlot() + index) % rare.length]] : stock;
 }
 function renderShop(){
@@ -180,7 +180,8 @@ function renderShop(){
   filters($('shopF'), shopG, g => { shopG = g; renderShop(); });
   $('slotInfo').textContent = `빈 사육장 ${S.encs.filter(e => !e.pid).length}개`;
 
-  const stock = specialStock(petStock(petStore), SP, petStore, 'pet' + petStore);
+  const stock = specialStock(petStock(petStore), SP, petStore, 'pet' + petStore), skey = 'pet' + petStore;
+  $('slotInfo').textContent += ` · 다음 입고 ${stockNextTxt()} 뒤`;
   if (!stock.some(s => shopG === 'all' || s.g === shopG)) el.insertAdjacentHTML('beforeend','<p class="sub">이 분류는 현재 입고가 없긔. 다른 지점의 입고도 확인할 수 있긔.</p>');
   stock.filter(s => shopG === 'all' || s.g === shopG).forEach(sp => {
     const card = document.createElement('div'); card.className = 'card';
@@ -190,12 +191,28 @@ function renderShop(){
     card.insertAdjacentHTML('beforeend', `<div class="t"><b>${sp.n}</b><span class="rar">${RAR[sp.rar]}</span></div><div class="m">${G[sp.g]} · ${sp.temp[0]}~${sp.temp[1]}°C · 습도 ${sp.aq ? '수중' : sp.hum[0] + '~' + sp.hum[1] + '%'}<br>최애: ${dietTop || '-'}<br>사육장: ${ch.map(t => ENC[t].n.replace('유리 사육장 ', '').replace(' 사육장', '').replace('사육장', '')).join('·')} ${free ? '<span class="tagok">빈 곳 있음</span>' : '<span class="tagno">없음</span>'}</div>`);
     const row = document.createElement('div'); row.className = 'p';
     row.innerHTML = `<span><i class="coin"></i>${sp.price}</span>`;
-    const btn = document.createElement('button'); btn.textContent = free ? '입양' : '사육장 필요'; btn.disabled = S.coins < sp.price || !free; btn.className = btn.disabled ? '' : 'hi';
+    const left = stockLeft(skey, sp);
+    const btn = document.createElement('button'); btn.textContent = !left ? '품절' : free ? '입양' : '사육장 필요'; btn.disabled = !left || S.coins < sp.price || !free; btn.className = btn.disabled ? '' : 'hi';
     btn.onclick = () => adoptPick(sp, petStore);
-    row.appendChild(btn); card.appendChild(row);
+    row.appendChild(btn); card.insertAdjacentHTML('beforeend', `<div class="sub" style="margin:2px 0">${left ? `이번 입고 남은 ${left}마리` : '이번 입고 품절'}</div>`); card.appendChild(row);
     const info = document.createElement('button'); info.textContent = '자세히'; info.onclick = () => openInfo(sp.id); card.appendChild(info);
     el.appendChild(card);
   });
+  licPanel(el, petStore);
+}
+/* 가게 안 자격증 칸: 이 가게가 다루는 분류의 자격증 + 마스터 브리더 */
+function licPanel(el, store){
+  const ids = Object.keys(LICENSES).filter(id => id === 'master' || LICENSES[id].g.some(g => PET_SHOPS[store].groups.includes(g)));
+  const box = document.createElement('div'); box.className = 'panel'; box.style.gridColumn = '1/-1';
+  const nGot = ids.filter(hasLic).length, nReady = ids.filter(id => !hasLic(id) && licReady(id)).length;
+  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>사육 자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} · 희귀종은 자격증이 있어야 들어오긔</span></summary>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
+    return `<div class="ib"><div class="t"><b>${got ? '✓ ' : ''}${L.n}</b><span class="sub">${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}</span></div>`
+      + (got ? '' : L.need.map(([k, n, t]) => { const c = Math.min(n, licCount(k)); return `<div class="d">${t} ${c}/${n}</div><div class="tbar"><i style="width:${c / n * 100}%"></i></div>`; }).join('')
+      + `<div class="bt"><button data-lic="${id}" class="${ok ? 'hi' : ''}" ${S.coins < L.fee ? 'disabled' : ''}>발급받기 · ${L.fee}코인</button></div>`) + '</div>'; }).join('') + '</details>';
+  el.appendChild(box);
+  box.querySelectorAll('[data-lic]').forEach(b => b.onclick = () => { const id = b.dataset.lic, L = LICENSES[id];
+    if (!licReady(id)){ toast('아직 조건이 부족하긔'); return; } if (S.coins < L.fee) return;
+    spendCoins(L.fee, 'shop'); S.lic ||= {}; S.lic[id] = dayOf(); addLog(`「${L.n}」 자격증을 땄긔! 이제 ${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}이 가게에 들어오긔`); toast(`「${L.n}」 자격증 발급!`); save(); renderShop(); renderTop(); });
 }
 // 암수 지정 입양: 랜덤은 정가, 성별 지정은 +40%
 const SEXFEE = 1.4;
@@ -213,10 +230,11 @@ function adoptPick(sp, store){
 }
 function adopt(id, price, sex, store){
   if (store != null && !specialStock(petStock(store), SP, store, 'pet' + store).some(p => p.id === id)){ toast('입고가 바뀌었긔. 다시 확인해주시긔.'); renderShop(); return; }
+  if (store != null && !stockLeft('pet' + store, SPI[id])){ toast('방금 품절됐긔. 다음 입고를 기다려주시긔'); renderShop(); return; }
   if (EXPEDITION_ONLY.has(id)) return;
   const sp = SPI[id], enc = freeEncFor(sp);
   if (!enc || S.coins < price) return;
-  spendCoins(price, 'shop'); if (store != null) shopTrade('pet' + store); const p = newPet(id, sex ? {sex} : {}); S.pets.push(p); diaryAdd(p, `${sp.n} ${p.name}, 우리 집에 왔긔!`); enc.pid = p.id; S.cur = S.pets.length - 1; S.dex[id] = 1;
+  spendCoins(price, 'shop'); if (store != null){ shopTrade('pet' + store); stockTake('pet' + store, sp); } const p = newPet(id, sex ? {sex} : {}); S.pets.push(p); diaryAdd(p, `${sp.n} ${p.name}, 우리 집에 왔긔!`); enc.pid = p.id; S.cur = S.pets.length - 1; S.dex[id] = 1;
   addLog(`${sp.n} (${sp.morphs[p.morph].n}) ${p.sex === 'M' ? '수컷' : p.sex === 'F' ? '암컷' : ''} 입양했긔!`);
   autoLamp(p); if (S.pets.length >= 2) quest('shop');
   save(); show('vHome'); resetActor(); renderAll(); say('새 집이 낯설지만 금방 적응하긔', p);

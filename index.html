@@ -453,6 +453,78 @@ html,body{overflow-x:clip;max-width:100%}
 #vnBar{display:flex;flex-direction:column;gap:4px;margin:6px 0}#vnBar[hidden]{display:none}#vnBar button{text-align:left;font-size:13px;padding:7px 10px;background:#3A2A4A;color:#FFE8C8;border:2px solid #A98B77}#vnBar button:disabled{opacity:.75}
 .vn-st{margin:2px 0 4px;color:#C6C2DB}.rival-art{position:relative;background:linear-gradient(135deg,#3A2A1A,#7A4A2A 60%,#C8783A);display:grid;place-items:center;overflow:hidden}.rival-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rival-art span{font-size:20px;color:#FFE8C8;font-weight:700}
 .vn-duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vn-duo .store-art{width:100%}
+
+/* 화면 구성: 집 · 동네 · 도감 */
+body.proto .top h1,body.proto .top-care,body.proto #zoneBar{display:none!important}
+body.proto .top .chips{width:100%;justify-content:space-between}
+body.proto .pbtn{display:inline-flex;align-items:center;gap:4px;min-height:34px}
+body.proto .pbtn .sub{font-size:12px}
+body.proto .pi{width:20px;height:20px}
+body.proto .nav .in{grid-template-columns:repeat(3,1fr)}
+body.proto .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:12px}
+body.proto .nav .pi{width:26px;height:26px}
+body.proto #toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+body.proto .pback{display:inline-flex;align-items:center;margin:8px 0;min-height:36px;padding:4px 12px;font-size:14px}
+body.proto .pback[hidden]{display:none}
+body.proto #storeBack{display:none}
+body.proto .pmap{position:relative;width:100%;max-width:520px;margin:8px auto 0;aspect-ratio:3/4;border:3px solid #2A2546;border-radius:6px;overflow:hidden}
+body.proto #pMapCv{width:100%;height:100%;image-rendering:pixelated;display:block}
+body.proto .pplace{position:absolute;transform:translate(-50%,-10%);display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 4px;min-height:0;background:rgba(20,16,40,.82);border:2px solid #1A1410;box-shadow:none;font-size:11px;white-space:nowrap;margin-top:10px}
+body.proto .pplace .action-icon,body.proto .pplace .ic{width:18px;height:18px}
+body.proto .pjob{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px}
+body.proto .pjob .action-icon{width:64px;height:64px}
+body.proto .pjob small{color:var(--muted)}
+body.proto .pjob .hi{padding:10px 24px;border-radius:4px}
+body.proto .pcase{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11px;background:#2C2650}
+body.proto .pcase canvas{width:48px;height:36px;image-rendering:pixelated;background:#BFE0C8;border:2px solid #1A1410}
+body.proto .pcase.tank .pi{width:36px;height:36px;padding:4px;background:#4A90C8;border:2px solid #1A1410}
+body.proto .pcase.add{opacity:.75}
+body.proto .pcase.al::after{content:'!';position:absolute;top:-6px;right:-4px;width:18px;height:18px;line-height:18px;border-radius:50%;background:#FF5A6A;color:#fff;font-size:12px;text-align:center}
+body.proto:not(.pdeco-open) #vRoom .pdecoP,body.proto:not(.pdeco-open) #bRoomView,body.proto:not(.pdeco-open) #rSel{display:none!important}
+body.proto #vRoom h3{display:none!important}
+body.proto.pdeco-open .pspots{display:none}
+body.proto #vRoom{position:relative}
+body.proto .proomP{padding:0;background:none;border:0;box-shadow:none;margin:0}
+body.proto .pstage{height:calc(100dvh - 200px);min-height:320px;overflow-x:auto;overflow-y:hidden;border:3px solid #2A2546;border-radius:6px;scrollbar-width:none}
+body.proto .pstage::-webkit-scrollbar{display:none}
+body.proto .pinner{position:relative;height:100%;aspect-ratio:240/150}
+body.proto .pinner #roomCv{width:100%;height:100%;image-rendering:pixelated;display:block}
+body.proto .pspots{position:absolute;inset:0;pointer-events:none}
+body.proto .pspot{position:absolute;transform:translate(0,-100%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;min-height:0;background:none;border:0;box-shadow:none;width:7%}
+body.proto .pspot canvas{width:100%;height:auto;image-rendering:pixelated}
+body.proto .pspot.tank .pi{width:70%;height:auto;aspect-ratio:1;background-color:#4A90C8;border:2px solid #1A1410;padding:3px}
+body.proto .pspot span{font-size:11px;padding:0 4px;background:rgba(20,16,40,.75);border-radius:3px;white-space:nowrap}
+body.proto .pspot.al::after{content:'!';position:absolute;top:-4px;right:0;width:16px;height:16px;line-height:16px;border-radius:50%;background:#FF5A6A;color:#fff;font-size:11px;text-align:center}
+body.proto .pside{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+body.proto .pside button{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:6px 2px;font-size:11px;background:rgba(28,24,56,.88)}
+body.proto .pdrawer{position:absolute;right:72px;top:10px;z-index:5;display:grid;grid-template-columns:repeat(3,72px);gap:6px;padding:8px;background:rgba(20,16,40,.94);border:2px solid #F4EEDC;border-radius:4px;max-height:60vh;overflow:auto}
+body.proto .pdrawer[hidden]{display:none}
+body.proto.pdeco-open #vRoom .pdecoP{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:42vh;overflow:auto;z-index:15}
+body.proto #vHome .pfbar{display:none!important}
+body.proto:not(.pdeco-open) #roomInfo{display:none}
+body.proto #storeRelation{display:none}
+.pdim{position:fixed;inset:0;z-index:40;background:rgba(8,6,20,.55)}
+.pdim[hidden]{display:none}
+.pmenu{position:fixed;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.pmenu>b{font-weight:400;font-size:13px;padding:2px 10px;background:#1A1430;border:2px solid #F08A55;border-radius:3px}
+.pmenu-o{display:flex;gap:8px}
+.pmenu-o button{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:8px 4px;font-size:12px;background:#2C2650;border:2px solid #F4EEDC;border-radius:4px;animation:ppop .14s ease-out}
+.pmenu-o .action-icon,.pmenu-o .ic{width:28px;height:28px}
+@keyframes ppop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pmenu-o button{animation:none}}
+body.proto #storeTop .store-heading{display:none}
+body.proto .phero{position:relative;display:block;width:100%;padding:0;border:3px solid #2A2546;border-radius:6px;overflow:hidden;background:#1A1430;min-height:0}
+body.proto .phero .store-art{width:100%;display:block}
+body.proto .phero .rival-art img{width:100%;display:block}
+body.proto .phero .rival-art span{display:none}
+body.proto .phero.out .store-art{filter:brightness(.45) saturate(.6)}
+body.proto .pname{position:absolute;left:8px;top:8px;z-index:2;padding:2px 8px;font-size:13px;background:rgba(20,16,40,.85);border-radius:3px}
+body.proto .pbub{position:absolute;left:8px;right:42%;bottom:10px;z-index:2;padding:8px 10px;font-size:13px;line-height:1.45;text-align:left;color:#2A2030;background:#FFF6E0;border:2px solid #1A1410;border-radius:6px}
+body.proto .pbub b{display:block;font-size:12px;color:#B85A2A;font-weight:400}
+body.proto .pbub::after{content:'';position:absolute;right:-10px;bottom:14px;border:6px solid transparent;border-left-color:#1A1410}
+body.proto .phero.out .pbub{right:8px}
+body.proto .phero.out .pbub::after{display:none}
+body.proto .psign{position:absolute;right:14%;top:38%;z-index:2;padding:4px 10px;font-size:13px;color:#3A2414;background:#E8C890;border:2px solid #3A2414;border-radius:3px;transform:rotate(-6deg)}
 </style>
 
 <div class="app">
@@ -2348,6 +2420,7 @@ function hourTick(p){
 }
 function lay(p){
   const sp = SPI[p.sp], g = p.gravid; p.gravid = null; p.breedCD = 72;
+  bump('lay_' + sp.g);
   let kind = 'egg', n = 2, t = 60, label = '알';
   if (sp.clutch){ n = sp.clutch[0] + Math.floor(rnd() * (sp.clutch[1] - sp.clutch[0] + 1)); t = sp.g === 'turt' ? 80 : 60; if (sp.live){ kind = 'live'; t = 6; label = '새끼'; } }
   else if (sp.g === 'liz'){ if (sp.id === 'bts'){ kind = 'live'; n = 2 + Math.floor(rnd() * 3); t = 6; label = '새끼'; } else { n = sp.id === 'beardie' ? 4 + Math.floor(rnd() * 3) : 2; t = 60; } }
@@ -2467,6 +2540,7 @@ function givePrice(p){ const sp = SPI[p.sp]; const bzv = BSIZE[p.sp] && p.stage 
 function vetCost(sp){ return Math.round((30 + sp.rar * 15) * (S.room && typeof roomSetOn === 'function' && roomSetOn('lab') ? .7 : 1)); }
 function growMsg(p){
   const sp = SPI[p.sp];
+  if (p.stage === 2) bump(['snake', 'turt'].includes(sp.g) ? 'adult_snaketurt' : 'adult_' + sp.g);
   diaryAdd(p, `${stageName(sp, p.stage)}(으)로 자랐긔! (체중 약 ${fmtW(wtOf(p))})`);
   if (sp.beetle){ if (p.stage === 1){ beetleR(p); say('번데기가 됐긔! 이 기간엔 먹지도 움직이지도 않긔. 애벌레 때 먹은 매트로 크기가 정해졌긔', p); return; }
     const mm = beetleMM(p); if (mm){ S.bigRec ||= {}; const rec = !S.bigRec[sp.id] || mm > S.bigRec[sp.id]; if (rec) S.bigRec[sp.id] = mm; diaryAdd(p, `성충 체장 ${mm}mm${rec ? ' · 우리 집 최대 기록!' : ''}`); say(`성충이 됐긔!! 체장 ${mm}mm${rec ? ' — 우리 집 최대 기록이긔!' : ''} 이제 곤충젤리를 먹긔`, p); return; }
@@ -3297,9 +3371,9 @@ function vnVisit(p){ const N = NPC[p.key], V = vnState(), rel = vnRel(p.key), cf
   const gpool = Object.keys(FURN).filter(k => !roomHas(k)), gift = gpool.length ? pick(gpool) : 'plant';
   modal(`<h2>🚪 ${N.name}의 방문</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${lines.join(' ')}</p><div class="all"><button data-vv="0">차 대접하기</button><button data-vv="1">사육장 구경시켜 주기</button><button data-vv="2">방 꾸미기 조언 구하기</button></div>`);
   const reps = ['차 맛있어요. 다음엔 제가 대접할게요.', '애들 상태 진짜 좋네요. 많이 배워 가요.', `여기에 ${FURN[gift].n} 있으면 딱이겠다. …마침 하나 가져왔어요.`];
-  document.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.vv; V.pend = V.pend.filter(x => x !== p); rel.xp = Math.min(VN_MAX, rel.xp + 10); rel.lastLine = reps[k]; rel.visitDay = dayOf(); vnMem(rel, '방문', b.textContent, reps[k]);
+  document.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.vv; V.pend = V.pend.filter(x => x !== p); vnGain(rel, 10); rel.lastLine = reps[k]; rel.visitDay = dayOf(); vnMem(rel, '방문', b.textContent, reps[k]);
     if (k === 2){ S.room.inv = S.room.inv || {}; S.room.inv[gift] = (S.room.inv[gift] || 0) + 1; } else addCoins(40, 'gift_in');
-    save(); closeModal(); modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${reps[k]}</p><p class="sub">친밀도 +10 · ${k === 2 ? `선물: ${FURN[gift].n} (방 보관함)` : '선물 40코인'}</p><button id="mClose">닫기</button>`); renderAll(); }); }
+    save(); closeModal(); modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${reps[k]}</p><p class="sub">친밀도 +${vnLast} · ${k === 2 ? `선물: ${FURN[gift].n} (방 보관함)` : '선물 40코인'}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function roomDaily(H){ const h = H % 24;
   if (h === 7 && roomHas('fridge')){ const p = S.pets.find(q => !SPI[q.sp].aq); if (p){ const k = (typeof bestFood === 'function' && Object.keys(SPI[p.sp].diet).find(x => SPI[p.sp].diet[x] >= 1 && FOODS[x])) || 'cricket'; S.inv[k] = (S.inv[k] || 0) + 1; } }
   if (h === 15 && S.started && roomComfort() >= 15 && rnd() < .18){ const V = vnState(); if (!V.pend.some(p => p.type === 'visit')){ const ks = VN_KEYS.filter(k => vnRel(k).xp >= 50 && dayOf() - (vnRel(k).visitDay || -99) >= 5); if (ks.length) V.pend.push({type:'visit', key:pick(ks), exp:H + 6}); } }
@@ -4421,7 +4495,40 @@ const AQUA_SHOPS = [
   {n:'강변 수족관', owner:'민재', line:'큰 수조를 볼 때마다 강가에 앉은 기분이에요.', favorite:1},
 ];
 let petStore = 0, fishStore = 0, lastShopSlot = -1;
-function stockSlot(){ return Math.floor(S.gh / 8); }
+/* 입고는 현실 시간으로 바뀌긔: 한국 시간 0·6·12·18시마다 새로 들어오긔 */
+const STOCK_H = 6;
+function stockSlot(){ return Math.floor((Date.now() + 9 * 3600e3) / (STOCK_H * 3600e3)); }
+function stockNextTxt(){ const ms = (stockSlot() + 1) * STOCK_H * 3600e3 - (Date.now() + 9 * 3600e3), m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; }
+/* 한 번 입고에 종마다 들어오는 마리 수: 흔함 3 · 보통 2 · 희귀 이상 1 */
+function stockQty(sp){ return sp.rar <= 1 ? 3 : sp.rar === 2 ? 2 : 1; }
+function stockLeft(key, sp){ const L = S.sold && S.sold[key]; const sold = L && L.slot === stockSlot() ? (L.ids[sp.id] || 0) : 0; return Math.max(0, stockQty(sp) - sold); }
+function stockTake(key, sp){ S.sold ||= {}; let L = S.sold[key]; if (!L || L.slot !== stockSlot()) L = S.sold[key] = {slot:stockSlot(), ids:{}}; L.ids[sp.id] = (L.ids[sp.id] || 0) + 1; }
+/* 사육 자격증: 키우기 어려운 종(희귀 이상)은 자격증을 따야 가게에 들어오긔 */
+const LICENSES = {
+  liz:{n:'도마뱀 사육사', g:['liz'], fee:150, need:[['adult_liz', 3, '도마뱀 성체로 키우기'], ['lay_liz', 1, '도마뱀 알 낳게 하기']]},
+  scale:{n:'뱀·거북 사육사', g:['snake', 'turt'], fee:200, need:[['adult_snaketurt', 2, '뱀이나 거북 성체로 키우기'], ['adult_liz', 2, '도마뱀 성체로 키우기']]},
+  amph:{n:'양서류 사육사', g:['amph'], fee:150, need:[['adult_amph', 3, '양서류 성체로 키우기'], ['lay_amph', 1, '양서류 알 낳게 하기']]},
+  arth:{n:'곤충 사육사', g:['arth'], fee:120, need:[['adult_arth', 3, '곤충 성충(성체)으로 키우기']]},
+  iso:{n:'등각류 사육사', g:['iso'], fee:100, need:[['iso_big', 2, '등각류 콜로니 50마리 넘기기']]},
+  rod:{n:'소동물 사육사', g:['rod'], fee:120, need:[['tame4', 2, '소동물 교감 4단계까지 키우기']]},
+  master:{n:'마스터 브리더', g:[], fee:500, need:[['hatch', 5, '알·새끼 태어나게 하기'], ['lic', 2, '다른 자격증 따기']]},
+};
+function licCount(k){
+  const st = (S.stat && S.stat[k]) || 0, P = S.pets.filter(p => SPI[p.sp]);
+  const now = k === 'lic' ? Object.keys(S.lic || {}).filter(x => x !== 'master').length
+    : k.startsWith('adult_') ? P.filter(p => p.stage === 2 && (k === 'adult_snaketurt' ? ['snake', 'turt'].includes(SPI[p.sp].g) : SPI[p.sp].g === k.slice(6))).length
+    : k === 'tame4' ? P.filter(p => (p.tame || 0) >= 4).length
+    : k === 'iso_big' ? P.filter(p => SPI[p.sp].g === 'iso' && (p.colony || 0) >= 50).length : 0;
+  return Math.max(st, now);
+}
+function licReady(id){ return LICENSES[id].need.every(([k, n]) => licCount(k) >= n); }
+function hasLic(id){ return !!(S.lic && S.lic[id]); }
+function speciesLocked(sp){
+  if (!sp.rar || sp.rar < 3) return false;
+  if (sp.rar >= 4) return !hasLic('master');
+  const id = Object.keys(LICENSES).find(k => LICENSES[k].g.includes(sp.g));
+  return id ? !hasLic(id) : false;
+}
 function shopRelation(key){
   S.shopRelations ||= {};
   return S.shopRelations[key] ||= {xp:0, talkDay:-1};
@@ -4432,13 +4539,15 @@ function rotatingStock(list, index, preferences, count, staples){
   const local = ordered.filter(preferences).slice(0,Math.ceil(count*.55));
   return [...new Set([...list.filter(x => staples.includes(x.id)), ...local, ...ordered])].slice(0, count);
 }
+/* 가게마다 한 번에 들어오는 종 수: 생물 6종 · 물고기 7종 */
 function petStock(index){
-  return rotatingStock(SP.filter(sp => !EXPEDITION_ONLY.has(sp.id)), index, sp => PET_SHOPS[index].groups.includes(sp.g), 30, ['crested','leo','syrian','kabuto']);
+  const own = sp => PET_SHOPS[index].groups.includes(sp.g);
+  return rotatingStock(SP.filter(sp => !EXPEDITION_ONLY.has(sp.id) && !speciesLocked(sp)), index, own, 6, ['crested','leo','syrian','kabuto'].filter(id => own(SPI[id])));
 }
 function fishStock(index){
-  return rotatingStock(FISH, index, f => index ? f.sz >= 12 : f.sz < 12, 14, ['guppy','neon']);
+  return rotatingStock(FISH, index, f => index ? f.sz >= 12 : f.sz < 12, 7, index ? [] : ['guppy','neon']);
 }
-function shopTrade(key){ const r = shopRelation(key); r.xp = Math.min(VN_MAX, r.xp + 4); }
+function shopTrade(key){ const r = shopRelation(key); vnGain(r, 4); }
 const SHOP_SCENES=['pet0','pet1','pet2','aq0','aq1','work'];
 // Each project has two ways to exhibit a player's own husbandry work.
 const SHOP_PROJECTS={
@@ -4742,6 +4851,10 @@ const GROUP_EV = [
   {id:'g6', who:['aq1', 'work'], t:'대형 수조 받침대', line:'민재의 2톤 수조 받침대를 태오가 만들게 됐긔. 둘 다 말수가 적어서 공방이 조용하긔.', o:[['대화 다리 놓아 주기', '알고 보니 둘 다 아버지에게 일을 배웠긔. 그날 공방은 밤늦게까지 시끄러웠긔.'], ['조용히 같이 작업하기', '말없이 세 사람이 만든 받침대는 2톤을 버티고도 흔들리지 않았긔.'], ['도시락 사 오기', '셋이 작업대에 둘러앉아 도시락을 먹었긔. 민재가 "다음 주에도"라고 말했긔.']]},
 ];
 
+/* 친밀도는 천천히 오르긔: 모든 상승에 VN_GAIN을 곱하긔 (깎이는 건 그대로) */
+const VN_GAIN = .3;
+let vnLast = 0;
+function vnGain(rel, n){ const g = n > 0 ? Math.max(1, Math.round(n * VN_GAIN)) : n; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + g)); vnLast = g; return g; }
 /* ================= 인연 2.0 — 엔진 ================= */
 function gameCal(day){ const d0 = (day == null ? dayOf() : day) - 1; return {y:Math.floor(d0 / 112), s:Math.floor((d0 % 112) / 28), d:d0 % 28 + 1, w:d0 % 7}; }
 function calTxt(day){ const c = gameCal(day); return `${SEASONS[c.s]} ${c.d}일 (${WEEK[c.w]})`; }
@@ -4780,7 +4893,7 @@ function vnCard(el, key, intro){
   el.append(card); card.querySelector('b').textContent = N.name; card.querySelector('.vn-name span').textContent = '♥ ' + rel.xp + '/' + VN_MAX + ' · ' + vnTier(rel.xp); card.querySelector('.vn-st').textContent = st.txt;
   const line = card.querySelector('.vn-line'), choices = card.querySelector('.vn-choices');
   const button = (label, fn, dis) => { const b = document.createElement('button'); b.textContent = label; if (dis) b.disabled = true; else b.onclick = fn; choices.append(b); return b; };
-  const finish = (words, gain = 10) => { rel.lastLine = words; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + gain)); save(); renderAll(); if (storeKey) renderShop(); };
+  const finish = (words, gain = 10) => { rel.lastLine = words; vnGain(rel, gain); save(); renderAll(); if (storeKey) renderShop(); };
   line.textContent = st.in || st.after ? (rel.lastLine || intro || N.talk.a[0]) : `(${N.name}은(는) 지금 자리에 없긔) ${rel.lastLine ? '· 마지막으로 들은 말: "' + rel.lastLine + '"' : ''}`;
   const here = st.in || st.after;
   // 이야기(챕터)
@@ -4805,7 +4918,7 @@ function vnScene(key, i){ const N = NPC[key], c = vnCh(key)[i], rel = vnRel(key)
   modal(`<h2>${i + 1}장 · ${c.t}</h2>${vnPic(key)}<p>${c.line}</p><div class="all">${c.opts.map((o, k) => `<button data-vo="${k}">${o}</button>`).join('')}</div><button id="mClose">다음에</button>`);
   document.querySelectorAll('[data-vo]').forEach(b => b.onclick = () => { if (rel.after[i]) return; const k = +b.dataset.vo; rel.after[i] = {day:today, choice:k}; rel.afterDay = today; if (!i && key !== 'rival') rel.afterHours = rel.after[0];
     rel.rt = rel.rt || [0, 0, 0]; rel.rt[k]++; const gift = [0, 60, 120, 300][i] || (i >= 4 ? 80 : 0); if (gift){ addCoins(gift, 'exhibit'); S.rep ||= {xp:0}; S.rep.xp += 5; }
-    rel.lastLine = c.reps[k]; rel.xp = Math.min(VN_MAX, rel.xp + 12); vnMem(rel, `${i + 1}장 ${c.t}`, c.opts[k], c.reps[k]);
+    rel.lastLine = c.reps[k]; vnGain(rel, 12); vnMem(rel, `${i + 1}장 ${c.t}`, c.opts[k], c.reps[k]);
     const last = i === vnCh(key).length - 1;
     if (last){ rel.ending = today; addCoins(500, 'exhibit'); S.rep.xp += 50; }
     save(); closeModal();
@@ -4820,7 +4933,7 @@ function vnGift(key){ const N = NPC[key], V = vnState(), rel = vnRel(key), today
     const r = N.love.includes(k) ? 'love' : N.like.includes(k) ? 'like' : N.hate.includes(k) ? 'hate' : 'meh'; (V.known[key] ||= {})[k] = r;
     let gain = {love:15, like:8, meh:3, hate:-5}[r], words = pick(N.gift[r]);
     if (bday && !V.bday[bk]){ V.bday[bk] = 1; gain = Math.max(gain, 0) * 2 + 10; words = N.bdayLine; vnMem(rel, '생일', G.n, N.bdayLine); }
-    rel.lastLine = words; rel.xp = Math.max(0, Math.min(VN_MAX, rel.xp + gain)); save(); closeModal();
+    rel.lastLine = words; vnGain(rel, gain); save(); closeModal();
     modal(`<h2>${G.n}</h2>${vnPic(key)}<p><b>${N.name}</b> ${words}</p><p class="sub">친밀도 ${gain >= 0 ? '+' : ''}${gain}</p><button id="mClose">닫기</button>`); renderTop(); if (storeKey) renderShop(); }); }
 /* 약속 */
 function vnSlots(key){ const N = NPC[key], out = [], d0 = dayOf();
@@ -4832,8 +4945,8 @@ function vnDatePick(key){ const N = NPC[key], V = vnState(), sl = vnSlots(key);
     rel.lastLine = `그럼 ${calTxt(s.day)} ${s.h}시에 ${N.dates[s.place][0]}에서 봐요. 늦으면 안 돼요.`; save(); closeModal(); toast('약속을 잡았긔!'); renderAll(); if (storeKey) renderShop(); }); }
 function vnDateScene(d){ const N = NPC[d.key], D = N.dates[d.place], rel = vnRel(d.key), V = vnState();
   modal(`<h2>📅 ${N.name} · ${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[1]}</p><div class="all">${D[2].map((o, k) => `<button data-dc="${k}">${o}</button>`).join('')}</div>`);
-  document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { if (!V.dates.includes(d)) return; const k = +b.dataset.dc; V.dates = V.dates.filter(x => x !== d); rel.xp = Math.min(VN_MAX, rel.xp + 14); rel.lastLine = D[3][k]; rel.dates = (rel.dates || 0) + 1; vnMem(rel, '약속 · ' + D[0], D[2][k], D[3][k]);
-    save(); closeModal(); modal(`<h2>${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[3][k]}</p><p class="sub">친밀도 +14</p><button id="mClose">닫기</button>`); renderAll(); }); }
+  document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { if (!V.dates.includes(d)) return; const k = +b.dataset.dc; V.dates = V.dates.filter(x => x !== d); vnGain(rel, 14); rel.lastLine = D[3][k]; rel.dates = (rel.dates || 0) + 1; vnMem(rel, '약속 · ' + D[0], D[2][k], D[3][k]);
+    save(); closeModal(); modal(`<h2>${D[0]}</h2>${vnPic(d.key)}<p><b>${N.name}</b> ${D[3][k]}</p><p class="sub">친밀도 +${vnLast}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 /* 매 게임 시간 */
 function vnHour(H){ if (!S.started) return; const V = vnState(), h = H % 24, day = Math.floor(H / 24) + 1; roomDaily(H);
   V.dates.slice().forEach(d => { const abs = (d.day - 1) * 24 + d.h;
@@ -4874,22 +4987,22 @@ function vnFest(fi, fk){ const F = FESTS[fi], V = vnState(), ks = VN_KEYS.filter
   modal(`<h2>🎆 ${F.n}</h2><p>${F.line}</p>${ks.length ? `<div class="all">${ks.map(k => `<button data-fs="${k}">${NPC[k].name}와 가기 (♥${vnRel(k).xp})</button>`).join('')}</div>` : '<p class="sub">같이 갈 만큼 친한 사람이 아직 없긔 (친밀도 30 이상)</p>'}<button data-fs="">혼자 구경하기</button><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { if (V.fest[fk]) return; V.fest[fk] = 1; const k = b.dataset.fs; closeModal();
     if (!k){ addLog(`${F.n}을(를) 혼자 구경했긔`); S.rep ||= {xp:0}; S.rep.xp += 3; save(); renderAll(); return; }
-    const rel = vnRel(k), w = F.say[k]; rel.xp = Math.min(VN_MAX, rel.xp + 15); rel.lastLine = w; vnMem(rel, F.n, '같이 가기', w); save();
-    modal(`<h2>${F.n} · ${NPC[k].name}</h2>${vnPic(k)}<p><b>${NPC[k].name}</b> ${w}</p><p class="sub">친밀도 +15</p><button id="mClose">닫기</button>`); renderAll(); }); }
+    const rel = vnRel(k), w = F.say[k]; vnGain(rel, 15); rel.lastLine = w; vnMem(rel, F.n, '같이 가기', w); save();
+    modal(`<h2>${F.n} · ${NPC[k].name}</h2>${vnPic(k)}<p><b>${NPC[k].name}</b> ${w}</p><p class="sub">친밀도 +${vnLast}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function vnEncScene(p){ const N = NPC[p.key], E = N.enc[p.kind], rel = vnRel(p.key), V = vnState();
   modal(`<h2>✨ 우연한 만남</h2>${vnPic(p.key)}<p>${E[0]}</p><div class="all">${E[1].map((o, k) => `<button data-ec="${k}">${o}</button>`).join('')}</div>`);
-  document.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.ec; V.pend = V.pend.filter(x => x !== p); rel.xp = Math.min(VN_MAX, rel.xp + 7); rel.lastLine = E[2][k]; vnMem(rel, '우연한 만남', E[1][k], E[2][k]); save(); closeModal();
-    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${E[2][k]}</p><p class="sub">친밀도 +7</p><button id="mClose">닫기</button>`); renderAll(); }); }
+  document.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.ec; V.pend = V.pend.filter(x => x !== p); vnGain(rel, 7); rel.lastLine = E[2][k]; vnMem(rel, '우연한 만남', E[1][k], E[2][k]); save(); closeModal();
+    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${E[2][k]}</p><p class="sub">친밀도 +${vnLast}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function vnGroup(p, g){ const V = vnState();
   modal(`<h2>👥 ${g.t}</h2><div class="vn-duo">${g.who.map(k => vnPic(k)).join('')}</div><p>${g.line}</p><div class="all">${g.o.map((o, k) => `<button data-gc="${k}">${o[0]}</button>`).join('')}</div>`);
-  document.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (V.grp[g.id]) return; const k = +b.dataset.gc; V.grp[g.id] = 1; V.pend = V.pend.filter(x => x !== p); g.who.forEach(w => { const r = vnRel(w); r.xp = Math.min(VN_MAX, r.xp + 10); vnMem(r, g.t, g.o[k][0], g.o[k][1]); });
+  document.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (V.grp[g.id]) return; const k = +b.dataset.gc; V.grp[g.id] = 1; V.pend = V.pend.filter(x => x !== p); g.who.forEach(w => { const r = vnRel(w); vnGain(r, 10); vnMem(r, g.t, g.o[k][0], g.o[k][1]); });
     save(); closeModal(); modal(`<h2>${g.t}</h2><p>${g.o[k][1]}</p><p class="sub">${g.who.map(w => NPC[w].name).join(', ')} 친밀도 +10</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function vnCrisis(p){ const N = NPC[p.key], C = N.crisis, V = vnState(), rel = vnRel(p.key);
   modal(`<h2>🚨 ${N.name}의 위기</h2>${vnPic(p.key)}<p>${C[0]}</p><div class="all">${C[1].map((o, k) => `<button data-cc="${k}" ${o[1] > 0 ? (S.coins < o[1] ? 'disabled' : '') : (stam().v < -o[1] ? 'disabled' : '')}>${o[0]}</button>`).join('')}</div><p class="sub">도와주면 보상: ${C[2]}</p><button id="mClose">나중에</button>`);
   document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const o = C[1][+b.dataset.cc];
     if (o[1] > 0){ if (S.coins < o[1]) return; spendCoins(o[1], 'gift'); } else { const s = stam(); if (s.v < -o[1]) return; s.v += o[1]; }
-    V.pend = V.pend.filter(x => x !== p); V.crisis[p.key] = 1; rel.perk = 1; rel.xp = Math.min(VN_MAX, rel.xp + 20); rel.lastLine = o[2]; vnMem(rel, '위기', o[0], o[2]); save(); closeModal();
-    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${o[2]}</p><p class="sub">친밀도 +20 · ${C[2]}</p><button id="mClose">닫기</button>`); renderAll(); }); }
+    V.pend = V.pend.filter(x => x !== p); V.crisis[p.key] = 1; rel.perk = 1; vnGain(rel, 20); rel.lastLine = o[2]; vnMem(rel, '위기', o[0], o[2]); save(); closeModal();
+    modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${o[2]}</p><p class="sub">친밀도 +${vnLast} · ${C[2]}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 /* 인연 수첩 */
 function vnNotebook(){ const V = vnState(), c = gameCal(), today = dayOf();
   const up = []; for (let d = today; d < today + 28; d++){ const g = gameCal(d); FESTS.forEach(f => { if (f.s === g.s && f.d === g.d) up.push(`${calTxt(d)} · 🎆 ${f.n}`); }); VN_KEYS.forEach(k => { const N = NPC[k]; if (vnRel(k).xp >= 20 && N.bday[0] === g.s && N.bday[1] === g.d) up.push(`${calTxt(d)} · 🎂 ${N.name} 생일`); }); }
@@ -4939,7 +5052,7 @@ function rodAct(kind, p){ const sp = SPI[p.sp], R = ROD[p.sp]; rodInit(p);
   else if (kind === 'vitc'){ if ((S.inv.vitc || 0) < 1){ say('비타민C 츄가 없긔. 샵 → 먹이에서 사오시긔', p); return; } if (p.vitc > 90){ say('오늘은 충분히 먹었긔', p); return; } S.inv.vitc--; p.vitc = Math.min(100, p.vitc + 45); say('비타민C 츄를 오물오물 먹긔. 뀨잇!', p); }
   else if (kind === 'tame'){ if (p.tameDay === dayOf()){ say('오늘 교감은 충분하긔. 하루에 한 단계씩 천천히 가야 하긔', p); return; }
     const need = [3, 4, 5, 6][Math.min(3, p.tame)], st = TAME[Math.min(3, p.tame)]; p.tameDay = dayOf(); p.tameN = (p.tameN || 0) + 1; bondAdd(p, 2);
-    if (p.tameN >= need && p.tame < 4){ p.tame++; p.tameN = 0; diaryAdd(p, `교감 ${p.tame}단계 · ${st} 성공!`); say(p.tame >= 4 ? '이제 방에 내려놔도 졸졸 따라다니긔! 내 방에서 가끔 산책하는 모습을 볼 수 있긔' : `「${st}」에 익숙해졌긔! 다음은 「${TAME[p.tame]}」이긔`, p); }
+    if (p.tameN >= need && p.tame < 4){ p.tame++; p.tameN = 0; if (p.tame >= 4) bump('tame4'); diaryAdd(p, `교감 ${p.tame}단계 · ${st} 성공!`); say(p.tame >= 4 ? '이제 방에 내려놔도 졸졸 따라다니긔! 내 방에서 가끔 산책하는 모습을 볼 수 있긔' : `「${st}」에 익숙해졌긔! 다음은 「${TAME[p.tame]}」이긔`, p); }
     else say(`「${st}」 연습 중 (${p.tameN}/${need}) · ${['코를 킁킁, 손 냄새를 맡았긔', '손바닥 간식을 잽싸게 물고 갔긔', '손 위에 올라왔다가 바로 내려갔긔', '방바닥을 조심조심 탐험하긔'][Math.min(3, p.tame)]}`, p); }
   save(); renderAll(); }
 function rodEnv(p){ const R = ROD[p.sp]; if (!R) return ''; rodInit(p); const age = rodAgeY(p), m = rodMates(p);
@@ -5010,7 +5123,7 @@ function shopTrustPanel(el,aq){
 function specialStock(stock, list, index, key){
   const r = shopRelation(key);
   if (r.xp < 25) return stock;
-  const rare = list.filter(x => x.rar >= 3 && !stock.includes(x) && !EXPEDITION_ONLY.has(x.id));
+  const rare = list.filter(x => x.rar >= 3 && !stock.includes(x) && !EXPEDITION_ONLY.has(x.id) && !(list === SP && speciesLocked(x)));
   return rare.length ? [...stock, rare[(stockSlot() + index) % rare.length]] : stock;
 }
 function renderShop(){
@@ -5081,7 +5194,8 @@ function renderShop(){
   filters($('shopF'), shopG, g => { shopG = g; renderShop(); });
   $('slotInfo').textContent = `빈 사육장 ${S.encs.filter(e => !e.pid).length}개`;
 
-  const stock = specialStock(petStock(petStore), SP, petStore, 'pet' + petStore);
+  const stock = specialStock(petStock(petStore), SP, petStore, 'pet' + petStore), skey = 'pet' + petStore;
+  $('slotInfo').textContent += ` · 다음 입고 ${stockNextTxt()} 뒤`;
   if (!stock.some(s => shopG === 'all' || s.g === shopG)) el.insertAdjacentHTML('beforeend','<p class="sub">이 분류는 현재 입고가 없긔. 다른 지점의 입고도 확인할 수 있긔.</p>');
   stock.filter(s => shopG === 'all' || s.g === shopG).forEach(sp => {
     const card = document.createElement('div'); card.className = 'card';
@@ -5091,12 +5205,28 @@ function renderShop(){
     card.insertAdjacentHTML('beforeend', `<div class="t"><b>${sp.n}</b><span class="rar">${RAR[sp.rar]}</span></div><div class="m">${G[sp.g]} · ${sp.temp[0]}~${sp.temp[1]}°C · 습도 ${sp.aq ? '수중' : sp.hum[0] + '~' + sp.hum[1] + '%'}<br>최애: ${dietTop || '-'}<br>사육장: ${ch.map(t => ENC[t].n.replace('유리 사육장 ', '').replace(' 사육장', '').replace('사육장', '')).join('·')} ${free ? '<span class="tagok">빈 곳 있음</span>' : '<span class="tagno">없음</span>'}</div>`);
     const row = document.createElement('div'); row.className = 'p';
     row.innerHTML = `<span><i class="coin"></i>${sp.price}</span>`;
-    const btn = document.createElement('button'); btn.textContent = free ? '입양' : '사육장 필요'; btn.disabled = S.coins < sp.price || !free; btn.className = btn.disabled ? '' : 'hi';
+    const left = stockLeft(skey, sp);
+    const btn = document.createElement('button'); btn.textContent = !left ? '품절' : free ? '입양' : '사육장 필요'; btn.disabled = !left || S.coins < sp.price || !free; btn.className = btn.disabled ? '' : 'hi';
     btn.onclick = () => adoptPick(sp, petStore);
-    row.appendChild(btn); card.appendChild(row);
+    row.appendChild(btn); card.insertAdjacentHTML('beforeend', `<div class="sub" style="margin:2px 0">${left ? `이번 입고 남은 ${left}마리` : '이번 입고 품절'}</div>`); card.appendChild(row);
     const info = document.createElement('button'); info.textContent = '자세히'; info.onclick = () => openInfo(sp.id); card.appendChild(info);
     el.appendChild(card);
   });
+  licPanel(el, petStore);
+}
+/* 가게 안 자격증 칸: 이 가게가 다루는 분류의 자격증 + 마스터 브리더 */
+function licPanel(el, store){
+  const ids = Object.keys(LICENSES).filter(id => id === 'master' || LICENSES[id].g.some(g => PET_SHOPS[store].groups.includes(g)));
+  const box = document.createElement('div'); box.className = 'panel'; box.style.gridColumn = '1/-1';
+  const nGot = ids.filter(hasLic).length, nReady = ids.filter(id => !hasLic(id) && licReady(id)).length;
+  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>사육 자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} · 희귀종은 자격증이 있어야 들어오긔</span></summary>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
+    return `<div class="ib"><div class="t"><b>${got ? '✓ ' : ''}${L.n}</b><span class="sub">${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}</span></div>`
+      + (got ? '' : L.need.map(([k, n, t]) => { const c = Math.min(n, licCount(k)); return `<div class="d">${t} ${c}/${n}</div><div class="tbar"><i style="width:${c / n * 100}%"></i></div>`; }).join('')
+      + `<div class="bt"><button data-lic="${id}" class="${ok ? 'hi' : ''}" ${S.coins < L.fee ? 'disabled' : ''}>발급받기 · ${L.fee}코인</button></div>`) + '</div>'; }).join('') + '</details>';
+  el.appendChild(box);
+  box.querySelectorAll('[data-lic]').forEach(b => b.onclick = () => { const id = b.dataset.lic, L = LICENSES[id];
+    if (!licReady(id)){ toast('아직 조건이 부족하긔'); return; } if (S.coins < L.fee) return;
+    spendCoins(L.fee, 'shop'); S.lic ||= {}; S.lic[id] = dayOf(); addLog(`「${L.n}」 자격증을 땄긔! 이제 ${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}이 가게에 들어오긔`); toast(`「${L.n}」 자격증 발급!`); save(); renderShop(); renderTop(); });
 }
 // 암수 지정 입양: 랜덤은 정가, 성별 지정은 +40%
 const SEXFEE = 1.4;
@@ -5114,10 +5244,11 @@ function adoptPick(sp, store){
 }
 function adopt(id, price, sex, store){
   if (store != null && !specialStock(petStock(store), SP, store, 'pet' + store).some(p => p.id === id)){ toast('입고가 바뀌었긔. 다시 확인해주시긔.'); renderShop(); return; }
+  if (store != null && !stockLeft('pet' + store, SPI[id])){ toast('방금 품절됐긔. 다음 입고를 기다려주시긔'); renderShop(); return; }
   if (EXPEDITION_ONLY.has(id)) return;
   const sp = SPI[id], enc = freeEncFor(sp);
   if (!enc || S.coins < price) return;
-  spendCoins(price, 'shop'); if (store != null) shopTrade('pet' + store); const p = newPet(id, sex ? {sex} : {}); S.pets.push(p); diaryAdd(p, `${sp.n} ${p.name}, 우리 집에 왔긔!`); enc.pid = p.id; S.cur = S.pets.length - 1; S.dex[id] = 1;
+  spendCoins(price, 'shop'); if (store != null){ shopTrade('pet' + store); stockTake('pet' + store, sp); } const p = newPet(id, sex ? {sex} : {}); S.pets.push(p); diaryAdd(p, `${sp.n} ${p.name}, 우리 집에 왔긔!`); enc.pid = p.id; S.cur = S.pets.length - 1; S.dex[id] = 1;
   addLog(`${sp.n} (${sp.morphs[p.morph].n}) ${p.sex === 'M' ? '수컷' : p.sex === 'F' ? '암컷' : ''} 입양했긔!`);
   autoLamp(p); if (S.pets.length >= 2) quest('shop');
   save(); show('vHome'); resetActor(); renderAll(); say('새 집이 낯설지만 금방 적응하긔', p);
@@ -7195,7 +7326,7 @@ function aqContestRender(){ const el = $('aqContest'); const A = aqInit(), tk = 
     const rivals = [['수초 동호회 회장', 62 + seed(1) * 30], ['강변 단골 할아버지', 50 + seed(2) * 30], ['초보 아쿠아리스트', 35 + seed(3) * 30]], me = Math.round(sc), all = [...rivals.map(r => [r[0], Math.round(r[1])]), ['나', me]].sort((a, b) => b[1] - a[1]), rank = all.findIndex(r => r[0] === '나') + 1;
     const prize = [400, 200, 100, 30][rank - 1]; A.contest = {wk, rank, tank:tk.name}; addCoins(prize, 'aq_sale'); S.rep ||= {xp:0}; S.rep.xp += [20, 10, 5, 2][rank - 1];
     const dl = rank === 1 ? '다온: "이 어항 엽서로 그려도 돼요? 진짜 1등이에요!" 민재: "…말이 필요 없네요."' : rank === 2 ? '다온: "조금만 더 다듬으면 1등이었어요!" 민재: "테마를 잘 읽었어요."' : rank === 3 ? '다온: "물고기들 표정이 좋아요." 민재: "다음 주가 기대되네요."' : '다온: "출품한 것만으로도 멋져요!" 민재: "처음은 다 그래요. 같이 다듬어요."';
-    ['aq0', 'aq1'].forEach(k => { const r = vnRel(k); r.xp = Math.min(VN_MAX, r.xp + (rank === 1 ? 8 : 4)); });
+    ['aq0', 'aq1'].forEach(k => { const r = vnRel(k); vnGain(r, (rank === 1 ? 8 : 4)); });
     aqLog(`레이아웃 콘테스트 「${T.n}」 ${rank}위 · ${prize}코인`); save();
     modal(`<h2>🏆 콘테스트 결과 · ${T.n}</h2>${all.map((r, i) => `<div class="sub">${i + 1}위 · ${r[0]} ${r[1]}점</div>`).join('')}<p>${dl}</p><p class="sub">상금 ${prize}코인 · 다온·민재 친밀도 +${rank === 1 ? 8 : 4}</p><button id="mClose">닫기</button>`); renderAll(); };
 }
@@ -7493,6 +7624,171 @@ $('bLogin').onclick = sbLogin; $('bLogout').onclick = sbLogout;
 setInterval(cloudInfo, 30000);
 
 requestAnimationFrame(tick);
+
+/* ===== 화면 구성: 집(방 → 사육장) · 동네 지도(가게·알바·의뢰) · 도감 ===== */
+(function uiProto(){
+  document.body.classList.add('proto');
+  const P = {
+    home:['...kk...', '..kook..', '.kooook.', 'kooooook', '.kowwok.', '.kowwok.', '.kowwok.', '.kkkkkk.', {o:'#E8904A', w:'#5A3A22'}],
+    town:['kkkkkkkk', 'kgggwggk', 'kgggwggk', 'kwwwwwwk', 'kgowgggk', 'kgggwgok', 'kgggwggk', 'kkkkkkkk', {g:'#6EB850', w:'#E8D49A', o:'#FF8A5A'}],
+    dex:['.kkkkkk.', 'kowwwwk.', 'kowkkwk.', 'kowwwwk.', 'kowkkwk.', 'kowwwwk.', 'kowwwwk.', '.kkkkkk.', {o:'#5AB0F0', w:'#F2EEDC'}],
+    todo:['.......k', '......ko', 'k....ko.', 'ok..ko..', '.okko...', '..oo....', '........', '........', {o:'#8EE07A'}],
+    all:['.k.k.k..', 'kokokok.', 'kokokok.', 'kooooook', 'kooooook', '.koooook', '..koook.', '...kkk..', {o:'#F2C8A0'}],
+    shop:['kkkkkkkk', 'owowowow', 'owowowow', 'kkkkkkkk', '.k....k.', '.k.ww.k.', '.k.ww.k.', '.kkkkkk.', {o:'#FF8A5A', w:'#F2EEDC'}],
+    fish:['........', '.....k..', '.kkkkok.', 'kooooook', 'kowooook', '.kkkkok.', '.....k..', '........', {o:'#5AB0F0', w:'#F2EEDC'}],
+    bus:['.kkkkkk.', 'kwwwwwwk', 'kwkwwkwk', 'kooooook', 'kooooook', 'kkkkkkkk', '.k....k.', '........', {o:'#FFD447', w:'#BFE6FF'}],
+    viv:['kkkkkkkk', 'kwwwwwwk', 'kwwwowwk', 'kwwooowk', 'kwgggggk', 'kggggggk', 'kkkkkkkk', '.k....k.', {o:'#C8884A', w:'#BFE6D2', g:'#6EB850'}],
+    deco:['...k....', '..kok...', '.kokok..', 'kok.kok.', '...k....', '..kkk...', '.kwwwk..', '.kkkkk..', {o:'#6EB850', w:'#C8784A'}],
+  };
+  const css = Object.entries(P).map(([k, rows]) => {
+    const pal = Object.assign({k:'#1A1410'}, rows[8]), cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d');
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){ const ch = rows[y][x]; if (!ch || ch === '.') continue; g.fillStyle = pal[ch] || '#F4EEDC'; g.fillRect(x, y, 1, 1); }
+    return `.pi-${k}{background-image:url(${cv.toDataURL()})}`;
+  }).join('');
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const pi = k => `<i class="ic pi pi-${k}" aria-hidden="true"></i>`, ic = k => `<i class="ic pi ic-${k}" aria-hidden="true"></i>`;
+
+  /* 위쪽 줄: 시간·코인 + 할 일 · 전체 돌봄 · 설정. 평판·엑셀은 설정 안으로 */
+  const chips = document.querySelector('.top .chips'), set = $('bSetG'), bTodo = $('bTodo'), bAll = $('bAll');
+  bAll.textContent = '전체 관리';
+  const qi = $('questInfo'); bTodo.innerHTML = pi('todo'); bTodo.appendChild(qi); bTodo.title = '오늘 할 일';
+  [bTodo, bAll].forEach(b => { b.classList.add('mini', 'pbtn'); chips.insertBefore(b, set); });
+  const setPanel = document.createElement('div'); setPanel.className = 'panel set'; setPanel.innerHTML = '<h3>더보기</h3><div class="row" id="protoSetRow"></div>';
+  $('vSet').prepend(setPanel); $('protoSetRow').append($('bRep'), $('bXL'));
+
+  /* 돌아가기 줄 */
+  const backBar = document.createElement('button'); backBar.id = 'pBack'; backBar.className = 'pback'; backBar.hidden = true;
+  document.querySelector('.top-care').after(backBar);
+
+  /* 아래 탭: 집 · 동네 · 도감 */
+  const nav = document.querySelector('.nav .in');
+  nav.innerHTML = `<button data-pv="vRoom">${pi('home')}<span>집</span></button><button data-pv="vTown">${pi('town')}<span>동네</span></button><button data-pv="vDex">${pi('dex')}<span>도감</span></button>`;
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.pv));
+
+  /* 동네 지도 */
+  const town = document.createElement('section'); town.id = 'vTown'; town.hidden = true;
+  const PLACES = [
+    ['pet0', 18, 17, 'shop', '초록 온실'], ['pet1', 54, 13, 'shop', '파충류점'], ['bus', 86, 17, 'bus', '정류장'],
+    ['pet2', 17, 43, 'shop', '생물상회'], ['work', 52, 38, 'tool', '일꾼 공방'], ['rival', 84, 44, 'fight', '대회장'],
+    ['board', 36, 61, 'note', '게시판'], ['vet', 70, 61, 'vet', '동물병원'],
+    ['aq0', 24, 89, 'fish', '물방울'], ['aq1', 72, 89, 'fish', '강변 수족관'],
+  ];
+  const icoOf = k => k === 'tool' ? activityIcon('tool') : k === 'note' ? activityIcon('note') : k === 'fight' ? ic('a-fight') : k === 'vet' ? ic('a-vet') : pi(k);
+  town.innerHTML = `<div class="pmap"><canvas id="pMapCv" width="120" height="160" aria-label="동네 지도"></canvas>${PLACES.map(([k, x, y, ico, n]) => `<button class="pplace" data-pl="${k}" style="left:${x}%;top:${y}%">${icoOf(ico)}<span>${n}</span></button>`).join('')}</div>`;
+  $('vSet').before(town);
+  (function drawMap(){
+    const g = $('pMapCv').getContext('2d'), W = 120, H = 160, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    R(0, 0, W, H, '#5E9446');
+    for (let i = 0; i < 260; i++) R(Math.floor(hash(i, 1, 7) * W), Math.floor(hash(i, 2, 7) * H), 1, 1, hash(i, 3, 7) < .5 ? '#6EA852' : '#527F3C');
+    const road = '#CDB27A', roadD = '#B39660';
+    R(0, 44, W, 6, road); R(0, 86, W, 6, road); R(40, 0, 6, 120, road); R(80, 0, 6, 120, road);
+    R(0, 50, W, 1, roadD); R(0, 92, W, 1, roadD);
+    R(0, 116, W, 14, '#4A90C8'); for (let x = 0; x < W; x += 6) R(x + (x % 12 ? 2 : 0), 120, 3, 1, '#8CC8EE');
+    R(38, 114, 10, 18, '#9A7A50'); R(78, 114, 10, 18, '#9A7A50');
+    R(0, 130, W, 30, '#5E9446'); R(0, 136, W, 5, road);
+    PLACES.forEach(([k, x, y], i) => { const px = Math.round(x / 100 * W) - 8, py = Math.round(y / 100 * H) - 14;
+      const roof = ['#C8584A', '#7A5AA8', '#3E8A5A', '#4A78B8', '#C88A3A'][i % 5];
+      R(px + 1, py + 6, 14, 8, '#EADCC0'); R(px, py + 2, 16, 5, roof); R(px + 2, py, 12, 3, roof); R(px + 6, py + 9, 4, 5, '#5A3A22'); R(px + 1, py + 14, 14, 1, '#3A5A2A'); });
+    for (let i = 0; i < 40; i++){ const x = Math.floor(hash(i, 5, 9) * W), y = Math.floor(hash(i, 6, 9) * 112);
+      if ((x > 37 && x < 48) || (x > 77 && x < 88) || (y > 41 && y < 52) || (y > 83 && y < 94)) continue;
+      if (PLACES.some(([, px, py]) => Math.abs(px / 100 * W - x) < 12 && Math.abs(py / 100 * H - y) < 14)) continue;
+      R(x, y, 4, 4, '#2F5A2A'); R(x + 1, y + 4, 2, 2, '#5A3A22'); }
+  })();
+  /* 건물을 누르면 화면이 살짝 어두워지고, 건물 위에 선택지가 뜨긔: 알바 / 사장님 / 가게 */
+  const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['bJob2', 'broom', '청소 알바']};
+  const ownerOf = k => k === 'rival' ? '한카이' : k === 'work' ? '태오' : k.startsWith('aq') ? AQUA_SHOPS[+k.slice(2)].owner : PET_SHOPS[+k.slice(3)].owner;
+  function setStoreCtx(k){ storeKey = k; if (k.startsWith('aq')) fishStore = +k.slice(2); else if (k.startsWith('pet')) petStore = +k.slice(3); }
+  function placeOpts(k){
+    if (k === 'bus') return [[activityIcon('map'), '국내 채집', () => { show('vJob'); selectJobPane('travel'); }], [pi('bus'), '해외 원정', () => { show('vJob'); selectJobPane('travel'); const b = [...document.querySelectorAll('#colL button')].find(x => x.textContent.includes('해외 원정')); if (b) b.click(); }]];
+    if (k === 'board') return [[activityIcon('note'), '의뢰 보기', () => { show('vJob'); selectJobPane('orders'); }]];
+    if (k === 'vet') return [[ic('a-vet'), '공사 중', () => toast('동물병원은 아직 공사 중이긔')]];
+    const o = [k === 'rival' ? [ic('a-fight'), '대회장', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]];
+    if (JOBAT[k]){ const [id, ico, n] = JOBAT[k]; o.push([activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
+    return o;
+  }
+  function openOwner(k, fromMap){ setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq'));
+    $('pRelX').onclick = () => { closeModal(); if (fromMap) storeKey = ''; else renderShop(); }; }
+  /* 가게 안: 맨 위에 가게 그림 + 주인 + 말풍선. 주인을 누르면 대화창 */
+  const oShop2 = renderShop;
+  renderShop = function(){ oShop2(); const top = $('storeTop'); if (!storeKey || !top || top.hidden) return;
+    const k = storeKey, inS = NPC[k] ? npcStatus(k).in : true, shop = k === 'rival' ? {line:'오늘도 한 판 붙어볼까?'} : k === 'work' ? {line:'작업대 한쪽, 비워 뒀어요.'} : k.startsWith('aq') ? AQUA_SHOPS[fishStore] : PET_SHOPS[petStore];
+    const line = inS ? shop.line : npcStatus(k).txt, hd = top.querySelector('.store-heading h2');
+    const hero = document.createElement('button'); hero.className = 'phero' + (inS ? '' : ' out'); hero.setAttribute('aria-label', ownerOf(k) + '와 대화');
+    hero.innerHTML = vnPic(k) + `<span class="pbub"><b>${ownerOf(k)}</b>${line}</span>${inS ? '' : '<span class="psign">자리 비움</span>'}`;
+    hero.onclick = () => openOwner(k, false);
+    top.prepend(hero); if (hd) hero.insertAdjacentHTML('afterbegin', `<span class="pname">${hd.textContent}</span>`); };
+
+  const dim = document.createElement('div'); dim.className = 'pdim'; dim.hidden = true; document.body.appendChild(dim);
+  dim.onclick = e => { if (e.target === dim) dim.hidden = true; };
+  town.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => {
+    const k = b.dataset.pl, r = b.getBoundingClientRect(), opts = placeOpts(k);
+    if (opts.length === 1){ opts[0][2](); return; }
+    dim.innerHTML = `<div class="pmenu" style="left:${Math.min(Math.max(r.left + r.width / 2, 120), innerWidth - 120)}px;top:${r.top < 220 ? r.bottom + 6 : r.top - 6}px;transform:translate(-50%,${r.top < 220 ? '0' : '-100%'})"><b>${b.textContent}</b><div class="pmenu-o">${opts.map(([i, n], j) => `<button data-po="${j}">${i}<span>${n}</span></button>`).join('')}</div></div>`;
+    dim.querySelectorAll('[data-po]').forEach(x => x.onclick = () => { dim.hidden = true; opts[+x.dataset.po][2](); });
+    dim.hidden = false; });
+  shopDirectory = function(){ storeKey = ''; show('vTown'); };
+
+  /* 활동 화면은 채집·의뢰만 (알바는 가게 안으로) */
+  const oSel = selectJobPane;
+  selectJobPane = function(key){ if (key === 'jobs') key = 'travel'; oSel(key); ['bJob2', 'bJob3', 'bJob'].forEach(id => $(id).closest('.panel').hidden = true); $('jobRec').closest('.panel').hidden = true; };
+
+  /* 집 = 방 전체가 배경. 옆에 작은 버튼(사육장 목록 · 방 꾸미기), 방 안의 사육장을 누르면 바로 들어가긔 */
+  const roomP = $('vRoom').querySelector('.panel'), decoP = $('vRoom').querySelectorAll('.panel')[1], rwrap = roomP.querySelector('.rwrap');
+  roomP.classList.add('proomP'); decoP.classList.add('pdecoP');
+  const stage = document.createElement('div'); stage.className = 'pstage'; const inner = document.createElement('div'); inner.className = 'pinner';
+  rwrap.before(stage); stage.appendChild(inner); inner.appendChild($('roomCv')); rwrap.remove();
+  const spots = document.createElement('div'); spots.className = 'pspots'; inner.appendChild(spots);
+  const side = document.createElement('div'); side.className = 'pside';
+  side.innerHTML = `<button id="pSideCase" title="사육장">${pi('viv')}<span>사육장</span></button><button id="pSideDeco" title="방 꾸미기">${pi('deco')}<span>꾸미기</span></button>`;
+  stage.after(side);
+  const drawer = document.createElement('div'); drawer.className = 'pdrawer'; drawer.hidden = true; side.after(drawer);
+  $('pSideCase').onclick = () => { drawer.hidden = !drawer.hidden; document.body.classList.remove('pdeco-open'); };
+  $('pSideDeco').onclick = () => { document.body.classList.toggle('pdeco-open'); drawer.hidden = true; };
+  const goPet = i => { S.cur = i; S.zone = 'viv'; show('vHome'); renderAll(); }, goTank = i => { S.aq.cur = i; S.zone = 'aq'; show('vAqua'); };
+  function paintShelf(){
+    const pets = S.pets.map((p, i) => ({p, i})), tanks = (S.aq ? S.aq.tanks : []).map((t, i) => ({t, i}));
+    /* 방 안: 뒷벽 앞 바닥에 사육장·어항을 나란히 놓긔 */
+    const all = [...pets.map(o => ['p', o]), ...tanks.map(o => ['t', o])], n = all.length, gap = Math.min(26, 200 / Math.max(1, n)), x0 = 120 - (Math.min(n, 99) - 1) * gap / 2 - 8;
+    spots.innerHTML = all.map(([kind, o], j) => { const x = x0 + j * gap, y = RFL - 4 + (j % 2) * 12, al = kind === 'p' ? petAlert(o.p) : aqAlert(o.t);
+      return `<button class="pspot${al ? ' al' : ''}" data-k="${kind}" data-i="${o.i}" style="left:${x / RW * 100}%;top:${y / RH * 100}%" aria-label="${kind === 'p' ? o.p.name : o.t.name}"><canvas width="48" height="36"></canvas><span>${kind === 'p' ? o.p.name : o.t.name}</span></button>`; }).join('');
+    spots.querySelectorAll('.pspot').forEach(b => { const i = +b.dataset.i;
+      if (b.dataset.k === 'p'){ const p = S.pets[i], e = S.encs.find(x => x.pid === p.id); try { drawEncIcon(b.querySelector('canvas'), e ? e.type : 'glass', e); } catch (er){} b.onclick = () => goPet(i); }
+      else { const g = b.querySelector('canvas').getContext('2d'), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+        R(5, 9, 38, 22, '#1A1A22'); R(6, 10, 36, 20, '#5AA8E0'); R(6, 10, 36, 3, '#8CCBF0'); R(6, 26, 36, 4, '#C8B07A'); R(12, 16, 5, 3, '#FF8A5A'); R(28, 20, 5, 3, '#FFD447'); R(34, 13, 1, 13, '#3E8A5A'); R(9, 18, 1, 8, '#3E8A5A'); R(4, 31, 40, 4, '#6A4428');
+        b.onclick = () => goTank(i); } });
+    /* 옆 버튼 목록 */
+    drawer.innerHTML = pets.map(({p, i}) => `<button class="pcase${petAlert(p) ? ' al' : ''}" data-pc="${i}"><canvas width="48" height="36"></canvas><span>${p.name}</span></button>`).join('')
+      + tanks.map(({t, i}) => `<button class="pcase tank${aqAlert(t) ? ' al' : ''}" data-pt="${i}">${pi('fish')}<span>${t.name}</span></button>`).join('')
+      + `<button class="pcase add" data-padd="1">${pi('town')}<span>입양하러</span></button>`;
+    drawer.querySelectorAll('[data-pc]').forEach(b => { const p = S.pets[+b.dataset.pc]; try { drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); } catch (e){} b.onclick = () => goPet(+b.dataset.pc); });
+    drawer.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => goTank(+b.dataset.pt));
+    drawer.querySelector('[data-padd]').onclick = () => show('vTown');
+  }
+  let centered = false;
+  const centerRoom = () => { if (centered || !stage.clientWidth) return; stage.scrollLeft = (inner.clientWidth - stage.clientWidth) / 2; centered = true; };
+
+  /* 화면 전환 */
+  const NAVOF = {vRoom:'vRoom', vHome:'vRoom', vAqua:'vRoom', vTown:'vTown', vShop:'vTown', vJob:'vTown', vDex:'vDex', vSet:''};
+  const BACK = {vHome:['vRoom', '집'], vAqua:['vRoom', '집'], vShop:['vTown', '동네'], vJob:['vTown', '동네']};
+  const oShow = show;
+  show = function(v){
+    if (v === 'vTown'){ oShow('vSet'); $('vSet').hidden = true; town.hidden = false; storeKey = ''; }
+    else { town.hidden = true; oShow(v); }
+    const cur = v === 'vTown' ? 'vTown' : curView();
+    nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.pv === NAVOF[cur]));
+    const bk = BACK[cur]; backBar.hidden = !bk; if (bk){ backBar.innerHTML = `‹ ${bk[1]}`; backBar.onclick = () => show(bk[0]); }
+    if (cur === 'vRoom'){ paintShelf(); requestAnimationFrame(centerRoom); }
+  };
+  const oRA = renderAll;
+  renderAll = function(){ oRA(); if (!$('vRoom').hidden) paintShelf(); };
+
+  /* 알바를 마치면 그 가게 사장님 친밀도가 조금 오르긔 */
+  const jobRel = (f, key) => function(){ const c0 = S.coins, r = f.apply(this, arguments); if (S.coins > c0){ const g = vnGain(shopRelation(key), 6); if (NPC[key]) addLog(`${NPC[key].name} 친밀도 +${g} (같이 일함)`); save(); } return r; };
+  endJob = jobRel(endJob, 'pet1'); endAqJob = jobRel(endAqJob, 'aq0'); endJob2 = jobRel(endJob2, 'work');
+
+  show('vRoom'); renderAll();
+})();
+
 })();
 </script>
 

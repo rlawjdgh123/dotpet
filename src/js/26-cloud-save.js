@@ -110,4 +110,3 @@ $('bLogin').onclick = sbLogin; $('bLogout').onclick = sbLogout;
 setInterval(cloudInfo, 30000);
 
 requestAnimationFrame(tick);
-})();

@@ -87,9 +87,9 @@ function vnVisit(p){ const N = NPC[p.key], V = vnState(), rel = vnRel(p.key), cf
   const gpool = Object.keys(FURN).filter(k => !roomHas(k)), gift = gpool.length ? pick(gpool) : 'plant';
   modal(`<h2>🚪 ${N.name}의 방문</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${lines.join(' ')}</p><div class="all"><button data-vv="0">차 대접하기</button><button data-vv="1">사육장 구경시켜 주기</button><button data-vv="2">방 꾸미기 조언 구하기</button></div>`);
   const reps = ['차 맛있어요. 다음엔 제가 대접할게요.', '애들 상태 진짜 좋네요. 많이 배워 가요.', `여기에 ${FURN[gift].n} 있으면 딱이겠다. …마침 하나 가져왔어요.`];
-  document.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.vv; V.pend = V.pend.filter(x => x !== p); rel.xp = Math.min(VN_MAX, rel.xp + 10); rel.lastLine = reps[k]; rel.visitDay = dayOf(); vnMem(rel, '방문', b.textContent, reps[k]);
+  document.querySelectorAll('[data-vv]').forEach(b => b.onclick = () => { if (!V.pend.includes(p)) return; const k = +b.dataset.vv; V.pend = V.pend.filter(x => x !== p); vnGain(rel, 10); rel.lastLine = reps[k]; rel.visitDay = dayOf(); vnMem(rel, '방문', b.textContent, reps[k]);
     if (k === 2){ S.room.inv = S.room.inv || {}; S.room.inv[gift] = (S.room.inv[gift] || 0) + 1; } else addCoins(40, 'gift_in');
-    save(); closeModal(); modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${reps[k]}</p><p class="sub">친밀도 +10 · ${k === 2 ? `선물: ${FURN[gift].n} (방 보관함)` : '선물 40코인'}</p><button id="mClose">닫기</button>`); renderAll(); }); }
+    save(); closeModal(); modal(`<h2>${N.name}</h2>${vnPic(p.key)}<p><b>${N.name}</b> ${reps[k]}</p><p class="sub">친밀도 +${vnLast} · ${k === 2 ? `선물: ${FURN[gift].n} (방 보관함)` : '선물 40코인'}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function roomDaily(H){ const h = H % 24;
   if (h === 7 && roomHas('fridge')){ const p = S.pets.find(q => !SPI[q.sp].aq); if (p){ const k = (typeof bestFood === 'function' && Object.keys(SPI[p.sp].diet).find(x => SPI[p.sp].diet[x] >= 1 && FOODS[x])) || 'cricket'; S.inv[k] = (S.inv[k] || 0) + 1; } }
   if (h === 15 && S.started && roomComfort() >= 15 && rnd() < .18){ const V = vnState(); if (!V.pend.some(p => p.type === 'visit')){ const ks = VN_KEYS.filter(k => vnRel(k).xp >= 50 && dayOf() - (vnRel(k).visitDay || -99) >= 5); if (ks.length) V.pend.push({type:'visit', key:pick(ks), exp:H + 6}); } }
