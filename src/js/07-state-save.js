@@ -172,11 +172,11 @@ const MATES = {};
 function drawMates(p, sp, aw, gy){
   const e = encOf(p); if (!e || sp.aq) return; const ms = encPets(e).filter(m => m !== p); if (!ms.length) return;
   ms.forEach((m, i) => { const st = MATES[m.id] = MATES[m.id] || {x:30 + i * 25, tx:30 + i * 25, dir:1, wait:0};
-    const awm = awake(SPI[m.sp]);
+    const awm = awake(SPI[m.sp]) && m.fastK !== 'brum';
     if (awm){ if (st.wait > 0) st.wait--; else if (Math.abs(st.x - st.tx) > 1){ st.dir = st.tx > st.x ? 1 : -1; st.x += st.dir * .4; } else { st.wait = 60 + Math.floor(rnd() * 120); st.tx = 16 + rnd() * 96; } }
     const walking = awm && st.wait <= 0 && Math.abs(st.x - st.tx) > 1, f = walking ? Math.floor(frame / 2) : (frame % 48 < 2 ? 0 : 1 + Math.floor(frame / 12) % 3);
     const msp = SPI[m.sp], top = TOPV.has(msp.spr.k), yy = gy;
-    const b = petSprite(m, f, awm ? 'idle' : 'sleep', {noTail:!m.tail});
+    const b = petSprite(m, f, awm ? 'idle' : 'sleep', {noTail:!m.tail,artAction:walking ? 'walk' : 'idle'});
     L.fillStyle = 'rgba(30,20,10,.22)'; L.fillRect(Math.round(st.x - 10), Math.round(yy), 20, 1);
     drawPetM(b, st.x, top ? yy - 38 : yy - 46, st.dir < 0, {sx:1, sy:1, rot:0, top}); });
 }

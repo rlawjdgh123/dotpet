@@ -6,6 +6,7 @@ let swarm = [];
 function resetActor(){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
   actor.pid = p.id; actor.x = sp.arb ? 70 : 64; actor.tx = actor.x; actor.wait = 10;
+  actor.lastY=null; actor.spot=null; actor.act=null;
   swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * 90, y:70 + rnd() * 20, tx:20 + rnd() * 90, ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
   foodItems = []; uvOn = false;
 }

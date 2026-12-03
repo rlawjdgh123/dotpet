@@ -77,13 +77,20 @@ function roomExtraComfort(){ let c = 0; if (!S.room) return 0; if (!isNight() &&
 const RWALK = new Map();
 function roomWalkers(){ return S.pets.filter(p => { const sp = SPI[p.sp]; if (!sp || sp.aq || sp.colony || boarded(p) || p.sick) return false; if (ROD[p.sp]) return (p.tame || 0) >= 4; return ['liz', 'turt'].includes(sp.g) && bondLv(p) >= 4; }).slice(0, 3); }
 function roomWalkDraw(g, list){ const ws = roomWalkers(); ws.forEach((p, i) => { let w = RWALK.get(p.id); if (!w){ w = {x:40 + i * 50, y:RFL + 30 + i * 12, tx:120, ty:RFL + 40, dir:1, nap:0}; RWALK.set(p.id, w); }
+    if (!awake(SPI[p.sp]) || p.fastK==='brum'){ list.push({y:w.y,walk:{p,w,pose:'sleep',action:'idle'}}); return; }
+    const previousX=w.x, previousY=w.y;
     if (Math.hypot(w.tx - w.x, w.ty - w.y) < 1.5){ if (rnd() < .02){ const cat = roomHas('cat') && rnd() < .4 && (S.room.items || []).find(o => o.k === 'cat'); w.tx = cat ? cat.x : 20 + rnd() * (RW - 40); w.ty = cat ? cat.y : RFL + 14 + rnd() * (RH - RFL - 20); } }
     else { const sp = ROD[p.sp] ? .45 : .2; const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy); w.x += dx / d * sp; w.y += dy / d * sp; w.dir = dx > 0 ? 1 : -1; }
-    list.push({y:w.y, walk:{p, w}}); }); }
-function roomWalkPaint(g, it){ const {p, w} = it.walk; let c = RWALK_CV.get(p.id + '|' + (frame % 8 < 4)); if (!c){ c = document.createElement('canvas'); c.width = 84; c.height = 52; petSprite(p, frame % 8 < 4 ? 0 : 1, 'idle', {artAction:'walk',noTail:p.tail === false}).draw(c.getContext('2d'), 0, 0); RWALK_CV.set(p.id + '|' + (frame % 8 < 4), c); if (RWALK_CV.size > 40) RWALK_CV.clear(); }
-  const s = .42; g.fillStyle = 'rgba(30,20,10,.2)'; g.fillRect(Math.round(w.x - 8), Math.round(w.y - 1), 16, 2);
-  g.save(); if (w.dir < 0){ g.translate(Math.round(w.x) * 2, 0); g.scale(-1, 1); } g.drawImage(c, Math.round(w.x - 42 * s), Math.round(w.y - 46 * s), Math.round(84 * s), Math.round(52 * s)); g.restore(); }
-const RWALK_CV = new Map();
+    list.push({y:w.y, walk:{p,w,pose:'idle',action:w.x!==previousX || w.y!==previousY ? 'walk' : 'idle'}}); }); }
+function roomWalkPaint(g, it){
+  const {p,w,pose,action}=it.walk;
+  const step=pose==='sleep' ? 0 : Math.floor(frame/(action==='walk' ? 3 : 12))%4;
+  const b=petSprite(p,step,pose,{artAction:action,noTail:p.tail===false});
+  const x=Math.round(w.x), y=Math.round(w.y);
+  g.fillStyle='rgba(30,20,10,.2)'; g.fillRect(x-8,y-1,16,2);
+  g.save(); g.imageSmoothingEnabled=false;
+  g.translate(x,y); g.scale(.5,.5); b.draw(g,-42,-46,w.dir<0); g.restore();
+}
 function roomVisitorPaint(g){ const V = S.vn && S.vn.pend && S.vn.pend.find(p => p.type === 'visit'); if (!V) return; const x = 18, y = RFL + 26, col = {pet0:'#6A4A2A', pet1:'#C8C8D0', pet2:'#C8783A', aq0:'#3A4A8A', aq1:'#2A2A30', work:'#8A6A4A', rival:'#1A1A22'}[V.key] || '#3A3A3A';
   R(g, x - 4, y - 22, 8, 8, '#F2D2B0'); R(g, x - 5, y - 24, 10, 4, col); R(g, x - 5, y - 14, 10, 10, ['#5E8A5A', '#3A3A4A', '#E8A040', '#4A7AB8', '#3A5A6A', '#8A5A34', '#B8302A'][VN_KEYS.indexOf(V.key)] || '#5A5A6A'); R(g, x - 4, y - 4, 3, 4, '#2A2A30'); R(g, x + 1, y - 4, 3, 4, '#2A2A30'); R(g, x - 2, y - 19, 1, 1, '#1A1A22'); R(g, x + 2, y - 19, 1, 1, '#1A1A22');
   if (frame % 20 < 14){ R(g, x + 6, y - 32, 18, 9, '#FFFDF3'); R(g, x + 8, y - 29, 2, 2, '#E8402A'); R(g, x + 12, y - 29, 2, 2, '#E8402A'); R(g, x + 16, y - 29, 2, 2, '#E8402A'); } }
