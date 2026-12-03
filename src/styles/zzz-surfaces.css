@@ -101,3 +101,6 @@ body.proto .reward-icon {width:16px;height:16px;vertical-align:-3px;margin-right
 body.proto .ach.lock .reward-icon {filter:grayscale(.85);opacity:.8}
 
 body.proto .guide-pixel{width:24px;height:24px;vertical-align:middle}body.proto .rank-pixel{width:12px;height:12px;vertical-align:middle}
+
+body.proto #bSetG{min-width:44px;align-content:center;gap:1px;font-size:12px;line-height:1}
+body.proto #bSetG .ic-controls{width:27px;height:27px}

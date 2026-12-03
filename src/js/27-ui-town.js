@@ -7,9 +7,9 @@
     dex:["................","...kkkkkkkkkkk..","..krRRRRRRRRRkk.",".krRHHHHHHHHrBk.",".kRrRRRRRRRRrBk.",".kRrRRkkkRRRrBk.",".kRrRkgGGkRRrBk.",".kRrRkGGgkRRrBk.",".kRrRRkGkRRRrBk.",".kRrRHRkRRRRrBk.",".kRrRRRRRRRRrBk.",".kRrHHHHHHHHrBk.",".kkkkkkkkkkkkBk.",".kwwwwwwwwwWLkk.",".kLLLLLLrrLWWk..","..kkkkkkkrrkk...",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     todo:["....kkkkkk..","..kkBppppBkk",".kwwkppppkwk",".kwwkkkkkkwk",".kwggwwwwwLk",".kwgGgwwwLLk",".kwwgwwkkkLk",".kwwwwwwwwLk",".kwkkwwwkkLk",".kwwwwwwwLLk",".kLLLLLLLLLk","..kkkkkkkkk.",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     all:["............","..kk..kk....",".krRkkrRk...",".krRkkrRk.kk","..kk..kk.krk",".........kRk","....kkkk..k.","...kwppwk...","..kwppppwk..",".kwppppppwk.",".kpppkkpppk.","..kkk..kkk..",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
-    shop:['kkkkkkkk', 'owowowow', 'owowowow', 'kkkkkkkk', '.k....k.', '.k.ww.k.', '.k.ww.k.', '.kkkkkk.', {o:'#FF8A5A', w:'#F2EEDC'}],
-    fish:['........', '.....k..', '.kkkkok.', 'kooooook', 'kowooook', '.kkkkok.', '.....k..', '........', {o:'#5AB0F0', w:'#F2EEDC'}],
-    bus:['.kkkkkk.', 'kwwwwwwk', 'kwkwwkwk', 'kooooook', 'kooooook', 'kkkkkkkk', '.k....k.', '........', {o:'#FFD447', w:'#BFE6FF'}],
+    'shop':["..AAAAAAAA........",".AIIJJIIJIA.......",".AIKDDIJDJA.......",".AIKJDJVVJA.......",".AIJVJKVDKA.......",".AIVHKJJHJA.......",".AIJJJJIJJA.......",".AAEAAAAEEAAAAAAA.","ACBBBBBBBBBBAAAABA","ADDDDDDDDDDSCCCCCA","ADSRSSRSSRSRRCRRCA","ADSCDSCSSCSRRCRCCA","AKUUUUUUUUUUFFFFUA","AJIIKDDHJIIIIIIIIA","AVUUUUUUUUUUTTTTUA","ADSRRRRRRRSRRRRRCA",".ASRRRRRRRSCCCCCA.","..AAAAAAAAAAAAAA..",{"A":"#302637","B":"#526175","C":"#8babb2","D":"#dfefdd","E":"#744735","F":"#b37b4e","H":"#fff0bd","I":"#9d4149","J":"#e46554","K":"#ff9697","R":"#499eae","S":"#91d5cc","T":"#655281","U":"#ac7ea7","V":"#f1c4ad"}],
+    'fish':["..........AAA.....","........AAMMMA....","......AAMMMAA.....",".....AMMMMLAA.....","....AMMMMLMMLA..A.","...AMMMMLMMLMA.AMA","..AMMMMMMMLMLMAMMA","..AMLFMLMLMMMMMMA.",".AMMLFMLMLMMMMMMA.",".AMMMMMLMMMMMMMMA.","AMMMMMMMMMMMMMMMA.","AMMMMMMMMMMMMMMMA.",".AMMMMMMMMMMMAAMA.","..AAMMMMMMMMA..AMA","....AMMMMMMA....A.",".....AAAMMAAA.....","........AAMMMA....","..........AAA.....",{"A":"#302637","F":"#b37b4e","L":"#ca903a","M":"#f5ce59"}],
+    'bus':["..................","..................","..................","..................",".....AAAAAAAAAA...",".AAAADDDDDDDDDDAA.","AUCCCCCCCCCCCCCCCA","AAABBBBBBBBBBBBBBA","ARABRRRRRRRRRRRBBA","ARABRRRRRRRRRRRBEA","ARABBBBBBBBBBBBBBA","AABUUUUUUUUUUUUUFA","AFCCCCUUUUUUCCCCUA","AUCAAUCUUUUCUAACUA","ACBBUACUUUUCACBBCA",".AAABAAAAAAAABAAA.","...AAA......AAA...","..................",{"A":"#302637","B":"#526175","C":"#8babb2","D":"#dfefdd","E":"#744735","F":"#b37b4e","R":"#499eae","U":"#ac7ea7"}],
     viv:["............",".kkkkkkkkkk.",".kHHHHHHHHk.",".kTTTtttTTk.",".kTtTttggTk.",".kTtttkgGTk.",".kTggtgGGtk.",".kgGGgggggk.",".kwwLLLLwwk.",".kkkkkkkkkk.","..kk....kk..","............",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     deco:["............",".....kk..kk.","..kkkgkkgGk.",".kgGGGkgGk..","..kgGGkgk...","...kkGk.....",".....kk.....","..krrrrrrk..","..kRHHHHRk..","...kRrrRk...","...kRrrRk...","....kkkk....",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
   };
@@ -44,7 +44,7 @@
 
   /* 위쪽 줄: 시간·코인 + 할 일 · 전체 돌봄 · 설정. 평판·엑셀은 설정 안으로 */
   const chips = document.querySelector('.top .chips'), set = $('bSetG'), bTodo = $('bTodo'), bAll = $('bAll');
-  set.innerHTML = ic('controls');
+  set.innerHTML = ic('controls') + '<span>설정</span>';
   set.title = '설정';
   $('bPetInfo').innerHTML = ic('a-info');
   bTodo.setAttribute('aria-label','오늘 할 일');
@@ -52,6 +52,7 @@
   const qi = $('questInfo'); bTodo.innerHTML = pi('todo'); bTodo.appendChild(qi); bTodo.title = '오늘 할 일';
   [bTodo, bAll].forEach(b => { b.classList.add('mini', 'pbtn'); chips.insertBefore(b, set); });
   const setPanel = document.createElement('div'); setPanel.className = 'panel set'; setPanel.innerHTML = '<h3>더보기</h3><div class="row" id="protoSetRow"></div>';
+  $('vSet').insertAdjacentHTML('beforeend', '<p class="sub">도트 아이콘 일부는 <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji · Twitter 및 기여자</a>의 그림을 재가공했어요. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>');
   $('vSet').prepend(setPanel); $('protoSetRow').append($('bRep'), $('bXL'));
 
   /* 돌아가기 줄 */

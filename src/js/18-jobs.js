@@ -28,26 +28,18 @@ function fatigue(){ return stamMult(stam().v); }
 function jobLeft(){ if (S.gh < (S.job.ban || 0)) return 0; return stam().v >= jobCost('job') ? 1 : 0; }
 function renderStam(){ const st = stam(), mx = stamMax(), m = stamMult(st.v); $('stamV').textContent = `${st.v}/${mx}`; $('stamBar').style.width = Math.min(100, st.v / mx * 100) + '%'; $('stamBar').style.background = st.v >= 70 ? 'var(--good)' : st.v >= 40 ? 'var(--warn)' : 'var(--bad)'; $('stamTip').textContent = `${m < 1 ? `피곤해서 수입 ${Math.round(m * 100)}% · ` : ''}${st.v >= mx ? '체력 가득' : `실제 10분마다 +15 · 다음 충전 ${stamNext()}분 뒤`} · 오늘 돌봄 보상 ${CARE.cap - careLeft()}/${CARE.cap}${S.room && roomComfort() ? ` (방 쾌적도 보너스 +${mx - 80})` : ''}`; }
 $('activityGear').onclick=()=>enterStore('work');
-const ACT_PIXELS={
-  camera:['...aaaa.....','..abbbba....','.aaaaaaaaaa.','abccbbbcccca','abbbbaaaabba','abbbaaccabba','abbbacddacba','abbbacddacba','abbbbaaaabba','.aaaaaaaaaa.'],
-  glass:['...aaaaa....','..acccccaa..','.accbddcca..','.acbddddca..','.acddddcca..','..accccaaa..','...aaaaaba..','.......abaa.','........abaa','.........aaa'],
-  tool:['.........aaa','........aa.a','........a..a','.......aaaa.','......baa...','.....baa....','....baa.....','...baa......','..baa.......','.bba........','.bb.........'],
-  case:['....aaaa....','...ab..ba...','.aaaaaaaaaa.','abbccccccbba','abbbbbbbbbba','acccaaccccca','acccbbccccca','acccccccccca','.aaaaaaaaaa.'],
-  map:['.aa...aa....','abba.aabaaaa','abbbbccbddda','abbbbccbddda','acccbccbbcda','adccbccbbcca','adddbccbbbba','adddbccbbbba','aaaaabbbaaaa','.....aaa....'],
-  note:['...aaaaaaa..','..accbbcca..','..acccccca..','..accaaaca..','..acccccca..','..accaaaca..','..acccccca..','..accaaaca..','..acccccca..','..aaaaaaaa..'],
-  broom:['..........aa','.........aba','........aba.','.......aba..','......aba...','.....aba....','....aaaa....','...accdaa...','..acddcda...','.acddcda....','acddcda.....','.aaaaa......'],
-  net:['..aaaaa.....','.acbbcca....','acbccbcca...','abbccbcba...','acbccbcca...','.accbbca....','..aaaaaaa...','.......aba..','........aba.','.........aba','..........aa'],
-  chat:['..aaaaaaaa..','.acccccccca.','acccccccccca','accabbabbcca','acccccccccca','.acccccccca.','..aaaccaaa..','....aca.....','....aa......']
+const activityIcons = {
+  "camera": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAABQ0lEQVR42s2UP0vDQBiHn6alnTo4GnDJ4FA7iEIlhEQoTik4CYr1Qyi4xTVbv4ZiwdVMUmhKCF2kQ+3Q4UCEOvkFClIXc6R/kqZbD2649+6eu/u9v/dg21ouPjjcP5nFx4NxP5cVVIgDNMNanJ9lgQzG/ZwSv4Vum7KLwF8LeLi6lS8pREHNsLg4O5CLQs9CBD5N16FYUTlXd3h5+yD0eojARzMsju9q8Pyv0aIucfDp/SXdVhtAbtZtE4BHx51bryRdW7dNuq02IvARpTLUG4hSWQIW9SykaSACH+oNdmtVGfvJDwm93pKOyqZ+mf5WV8YTQcWKujqeHyb7aOXJowmaYSE6r3zHJzqf6O4Nodebd3ZS1gCariM3RFm73jvi6et9yWepoCg7um1SrKhMRxPpo6VaWwfK2pRNCjOt1rbuO+IPXJ9vnEBjkMIAAAAASUVORK5CYII=",
+  "glass": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAA6ElEQVR42p2ToROCMBjF3zjOTiUaCFponOdpMhlINv+U5f0pNBPZxB2BRtFAIFLpllkcN7YxN15i+9jvvn1vj8BBaZJxed12DVH/CV0Ad0bnBcq4CiQ2iAZQVFA2wYgL5HbZT9/lMOLzHjRY4AMBgDyOtD0ACGytmw4IbXYxxPzSJOMBViqPI/eOfGQFlcPoXNNAbdeQgjIAmLmjStSsrsnrx/OldaLuae8oTTK+PZ4BAIfr6e9cjA9Shgj1dQVTRMTV5YiES5BZQH/ZsoWWLEH6ujIe8LLfFwIAQds1RMxiLUSzXbXeR194mXa4p8q86QAAAABJRU5ErkJggg==",
+  "tool": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAnklEQVR42qVUuRHAIAzDHLOkTpdhGMW1R2EYOmqWIU1CCK8BV8D5hKWTDCKr87jCe3begmCWykE04feAFLhgMr04b8Egxbsm/E04BOI2d6lFOkhbYCqlsVNy1MDVSeYCr4JBzT8tqgap6a2mRwpPJWA1w3bN1gKrTdgVe6Rfqh3L/pzJ1Ipn8hgVoZ2pKPQTbLmbMZbYM1sBZn7vLb0bzjtcHpahsmcAAAAASUVORK5CYII=",
+  "case": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAw0lEQVR42mNkwAEM1Mz/YxO/cOskIzZxRlyG5EoLYbVg8tN3WA1jIsUQBgYGhlxpIayuZcHllclP3+E0CFk9zHWMMEEXxX8M5IA995kYLtw6ycgCM0TzlwhZBjEovmFgYDD/z8TAwEC+IUh6mRioBFjwSfLbxjEYF5oxMDAwMJztP8Xw8fAinGqZGBgYGK6zvSHbJTC9jJTEGHLMUTeMKIk1BgYGhj0M76jnokFo0IVbJxlxZVBiAKxYYSRUkBECsNwPAMDRRooKClb6AAAAAElFTkSuQmCC",
+  "map": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAABNUlEQVR42s1TsWrDMBB9CkJbCJ4KgnQ0xVm8ac/UyaDFg3+ha/+nm4csgU6ZumvLYg8ZPRg6ldDNlLqLT5GVyAmdcmAwunfv7j3pgHsLBgBprHoA2B8MCwEJQ+FjWRqrfmtKAIBWRbAjYSgIS4SW6L39sqBMRqMiN7czDdZzDpFIAMCbfsH+YBgn4M40JzAaPKvHEVlXt/b/4/sHGPBbU0KroucueLXYoDrmZ7K6usXnrBwwp/PqmNtpuV+0WmyG4gIikaNJ3PAbzqaSFDTNw2/4Mnio21LJEQkAiESiMvltRDRVV7cQicTy6TUoLyjNl0MEIpH2uslH8nJSmivlFqPtRJmMsJ6POUPG+rizXXNfN/lz6ZX7rz2TEbQqwC4tpbtX1/ZPqyK87GmsevqmPLyW/1f8AUAthfM1QJBJAAAAAElFTkSuQmCC",
+  "note": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAw0lEQVR42mNgIAAM1Mz/G6iZ/yekjgWXZhg7urUawqhuhYtduHWSEa9BMAPWn1wGFysumsGALhZoHvUf3UAWZEOaQ8UxXGdfEo4hBlNXu9r8P8wwJnRF5pZaKHw/KUEGPylBvGqwGvTVOpVQuGJVw8RAJYA11jY9e4/hPbIMIkbjwHqNGBdTzWtYDVqz5ypeTSEu2sQZhE0hWS4iJzlgGCR09QLDO20DvBqFrl4gbNCh7QsZGLYvJNlrjLjKIWIAcjECAL5zPzOlJe2bAAAAAElFTkSuQmCC",
+  "chat": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAA2klEQVR42mNgIAAM1Mz/G6iZ/yekjhGbRmT++pPLGBgYGBgCzaNQ1F24dZIRp0EGaub/YRoJgUDzKBTDmMgxBOZSZNczkWMINsOYyDUEHTBhE9z07D0KG52PzVUYBq3Zc5Vh/uRtcA07Tj5i2HHyEdyQ+ZO3MazZcxXDchZ0ATYtKYZoJL4TL6qSaGcDBjYtKcIG+UkJMjBICcL5IS7aOOVQwujCrZOM6ImNFABLT0ywVEqOYciJkgk5yZNiGHrKZiHHFXjzGnrCxOU6dAPwugjd2SQDYssemgIAqzpsVXJvlPMAAAAASUVORK5CYII=",
+  "broom": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAA3klEQVR42mNgoAAYqJn/h7GZKDGkOVQcbhgjJYbAQO3ql6S7CJshF26dZGSihiEkhRE+Q4g2iJAhOAMbOVoZGBgYCBmC1SADNfP/0a3VDFnKyxkYGBgYYifLMDAwMDAkSt3EaQiG1wzUzP93brRl2Pf5D8O0u5EMDAwMDItzn+B1CYZBBmrm/4+uUGKw+f6UwYmXBath+AATsiEwkKW8HMMwggahG0KuYYzYXIQMpt2NZFha3Yo3fFBiDZdh1hH3CBqCEtgXbp1ktI64R5YhOFPx13OR/9ETJcUFFrEAABw+g+BlPUxJAAAAAElFTkSuQmCC",
+  "net": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAs0lEQVR42mNgoAJgRBcwUDP/jy524dZJRnyGsKBrjm6tZtj3+Q9cgRMvCwNDdet/fIYxwQyIbq1mWH9yGcO+z38gGqEG7Pv8h0GyopwhurUaqytRXLLv8x8Ghj1XsToXZhguwISuEB9N0BBCBhB0yYVbJxmfd3TiVETIJYzYohc5hpx4WRiWVrfijWqsgthioTlUnKF29UuCaQYvMFAz/7+52u8/rmgeNQjVIEZKDWKgFgAAe/J1eDWEd8cAAAAASUVORK5CYII="
 };
-const activityIcons={};
 function activityIcon(k){
-  if(!activityIcons[k]){
-    const cv=document.createElement('canvas');cv.width=cv.height=14;const g=cv.getContext('2d');
-    const colors={a:'#28203b',b:'#d08c57',c:'#fff2bc',d:'#d7ae66'};
-    if(k==='map')Object.assign(colors,{b:'#8bc36d',c:'#86dbdf',d:'#f1ce78'});
-    if(k==='net')Object.assign(colors,{b:'#70c7ce',c:'#d1f5e1'});
-    ACT_PIXELS[k].forEach((row,y)=>Array.from(row).forEach((c,x)=>{if(colors[c]){g.fillStyle=colors[c];g.fillRect(x+1,y+1,1,1);}}));activityIcons[k]=cv.toDataURL();
-  }
   return '<img class="action-icon" alt="" src="'+activityIcons[k]+'">';
 }
 function paintActivity(){
