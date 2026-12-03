@@ -33,7 +33,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tab span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .device{background:var(--shell);border-radius:26px;padding:14px 14px 16px;box-shadow:inset -6px -6px 0 var(--shell-dk),0 6px 0 #0D0B19}
 .bezel{background:#2B3A27;border-radius:14px;padding:8px;position:relative}
-#lcd{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;background:var(--lcd);touch-action:manipulation}
+#lcd{display:block;width:100%;aspect-ratio:auto;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;background:var(--lcd);touch-action:manipulation}
 .bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#FFFDF3;color:#2A1E12;font-size:16px;padding:6px 12px;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.25);max-width:88%;text-align:center;transition:opacity .25s}
 .bubble.off{opacity:0;pointer-events:none}
 .nameplate{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;color:#173B2E;flex-wrap:wrap}
@@ -311,8 +311,8 @@ input[type=text],textarea{border-radius:0}
 /* 홈 탭 */
 .hseg{grid-template-columns:repeat(3,minmax(0,1fr))}
 #bTodo .sub{margin-left:4px}
-#lcd.tall-enclosure{width:min(100%,260px);height:auto;aspect-ratio:4/5;margin:auto}
-#aqCv.wide-tank{height:auto;aspect-ratio:2/1}
+#lcd.tall-enclosure{width:min(100%,300px);height:auto;aspect-ratio:auto;margin:auto}
+#aqCv,#aqViewCv,#qCv{height:auto;aspect-ratio:auto}#aqStrip canvas,canvas[data-tk]{object-fit:contain}
 #aqViewCv{display:block;width:100%;image-rendering:pixelated;background:#142E44;border:4px solid var(--bd)}
 .shop-relation{grid-column:1/-1}.shop-relation h3{margin-top:8px}.shop-relation p{margin:4px 0 8px}.shop-branches{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.shop-branches button{padding:7px 10px;font-size:14px}
 .shop-tools{display:flex;gap:6px;margin-top:8px}.shop-tools button{flex:1;min-height:40px}
@@ -347,7 +347,7 @@ input[type=text],textarea{border-radius:0}
 .pl.add{justify-content:center;font-size:24px;color:var(--muted)}
 /* 비바리움 꾸미기 */
 .bwrap{background:#2B3A27;padding:6px;border:2px solid var(--bd)}
-#bCv{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;touch-action:none;cursor:grab}
+#decorCanvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:grab}
 .bsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:32px;font-size:14px}
 .bsel button{padding:6px 10px;font-size:13px}
 .bsel .bb{margin-left:auto;display:flex;gap:6px}
@@ -437,6 +437,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .mbox:has(.duel){max-width:500px;max-height:94dvh;padding:12px}.duel{gap:7px;color:#f8f0dd}.duel-heading,.duel-strip,.fighter-card header,.arena-entry{display:flex;align-items:center;justify-content:space-between;gap:8px}.duel-heading strong{font-size:19px}.duel-heading span,.duel-strip span{color:#e5cf9d}.duel-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fighter-card{padding:7px 9px;background:#253a3b;border-top:3px solid #89dabe;min-width:0}.fighter-card.En{background:#42313e;border-color:#eaa7a0}.fighter-card header{font-size:12px;color:#cff4df}.fighter-card.En header{color:#ffd0c5}.fighter-card strong{display:block;font-size:16px;overflow-wrap:anywhere;margin:3px 0}.fighter-hp,.charge{font-size:12px}.charge{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.charge b{color:#f6cf76;letter-spacing:1px}.charge em{font-style:normal;color:#ffceaa}.fighter-card .hpb{height:6px}.fighter-card.En .hpb i{background:#ed9998}
 .duel-stage{position:relative;overflow:hidden}.duel-stage #bCv{display:block;width:100%;height:clamp(90px,19dvh,164px);object-fit:cover;object-position:center bottom}.duel-stage span{position:absolute;top:5px;right:6px;padding:2px 6px;background:#173328;color:#d5eaca;font-size:12px}
 .duel-strip{font-size:14px}.duel .bmoves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.duel .bmoves button:not(.sk){position:relative;display:block;text-align:left;border-left:4px solid #e5a265;padding:7px 6px 7px 9px;line-height:1.3;color:#faf1e0}.duel .bmoves button[data-kind=brace],.duel .bmoves button[data-kind=mend]{border-left-color:#87cfbb}.duel .bmoves button[data-kind=skill]{border-left-color:#ebcb72}.duel button:disabled{opacity:1;color:#bdb3cb!important;background:#302b40}.duel .bmoves small{color:#d1c7dd;margin-top:3px}.move-count{float:right;font:12px monospace;color:#e5d6bc}.duel #bLatest,.battle-history{font-size:13px;line-height:1.45}.duel #bLatest{border-left:3px solid #b49abb;padding:5px 8px;background:#332e46}.battle-history summary,.arena-details summary{cursor:pointer;padding:4px 0}.arena-entry{background:#303148;padding:5px 10px}.arena-entry div{flex:1}.arena-entry span{font-size:13px;color:#ead6a5}.mbox .arena-entry canvas{width:64px;height:48px;background:transparent}.arena-details{font-size:13px}
+.mbox .bwrap #decorCanvas{width:min(100%,calc(38dvh * var(--scene-ratio)));height:auto;aspect-ratio:auto;margin:auto}.build-head,.placed-items,.move-tabs,.move-preview{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.build-head{justify-content:space-between}.placed-items button,.move-tabs button{min-height:32px}.placed-items button.sel,.move-tabs button.sel{outline:2px solid var(--good)}.mbox:has(.bwrap) .decoGrid{max-height:34dvh;overflow:auto}.mbox:has(.bwrap){gap:7px}.mbox .move-preview canvas{width:96px;height:72px;aspect-ratio:auto}.mbox #moveList .eb canvas{width:56px;height:42px}.care-tools button{min-width:0}
 </style>
 
 <div class="app">
@@ -484,6 +485,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
         <label class="tg" id="dustRow"><input type="checkbox" id="dust" checked> 곤충에 칼슘 더스팅하기</label>
       </div>
       <div class="care-tools">
+        <button id="homeSwap">사육장 변경</button><button id="homeBuild">꾸미기</button>
         <button id="bGear" type="button" aria-controls="decoBox" aria-expanded="false">사육장 장비</button>
       </div>
       <div id="decoBox" hidden>
@@ -499,7 +501,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
     <div class="panel hpane" id="homePane" data-tab="env">
       <div data-pane="env"><h3><span>사육 환경</span><span class="sub" id="pAct"></span></h3><div class="env" id="env"></div></div>
       <div data-pane="diary"><h3>사육일지</h3><div id="diary"></div><details class="ib"><summary>전체 사육 기록</summary><div class="log" id="log"></div></details></div>
-      <div data-pane="nest"><div id="nurseryPanel" hidden><h3>알·새끼 보관함 <span class="sub" id="incInfo"></span></h3><div id="nursery"></div></div><div class="sub" id="nestEmpty">보관함이 비어 있긔. 메이팅에 성공하면 알·새끼가 여기로 오긔</div></div>
+      <div data-pane="nest"><div id="storedHouses" hidden></div><div id="nurseryPanel" hidden><h3>알·새끼 보관함 <span class="sub" id="incInfo"></span></h3><div id="nursery"></div></div><div class="sub" id="nestEmpty">보관함이 비어 있긔. 메이팅에 성공하면 알·새끼가 여기로 오긔</div></div>
     </div>
   </section>
 
@@ -1966,11 +1968,14 @@ function makeBG(hab){
 }
 function bg(hab){ return BG[hab] || (BG[hab] = makeBG(hab)); }
 const SUBY = {desert:87, trop:85, forest:85, cage:89, aqua:88};
-function bg2(hab, sub, screen){
-  const key = [hab, sub, screen].join('|'); if (BG[key]) return BG[key];
-  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96; const g = cv.getContext('2d');
-  g.fillStyle = hab === 'aqua' ? '#abcacb' : '#c2ceca'; g.fillRect(0,0,128,96);
-  if(screen && BGW[screen]) drawBackWall(g,screen,hab);
+function enclosureExtra(e){const t=e?.type;return ENC[t]?.vert ? 74 : t==='rack' ? -30 : ['glass3','big'].includes(t) ? -32 : 0;}
+function fitEnclosure(cv,e){const h=96+enclosureExtra(e);if(cv.height!==h)cv.height=h;}
+function bg2(hab, sub, screen, extra=0){
+  const key = [hab, sub, screen, extra].join('|'); if (BG[key]) return BG[key];
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96+extra; const g = cv.getContext('2d');
+  g.fillStyle = hab === 'aqua' ? '#abcacb' : '#c2ceca'; g.fillRect(0,0,128,cv.height);
+  if(screen && BGW[screen]) drawBackWall(g,screen,hab,extra);
+  g.translate(0,extra);
   g.fillStyle = '#afbebb'; g.fillRect(0,SUBY[hab],128,96-SUBY[hab]);
   const y0 = SUBY[hab], S2 = SUBS[sub];
   if (!S2 && hab !== 'aqua'){ g.fillStyle = '#B8C8CC'; g.fillRect(0, y0, 128, 96 - y0); g.fillStyle = '#D8E6EA'; for (let x = 0; x < 128; x += 9) g.fillRect(x, y0 + 2, 5, 1); }
@@ -1999,7 +2004,12 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 function migrate(st){
-  (st.encs || []).forEach(e => { if (e.decor) e.decor = e.decor.filter(o => !o.pend); });
+  for(const e of [...(st.encs||[]),...(st.storedEncs||[])])clearDecorPreview(e);
+  for(const tank of st.aq?.tanks||[]){
+    tank.scape=(tank.scape||[]).filter(item=>!item.pend);
+    delete tank._psub;
+  }
+  if(st.room?.items)st.room.items=st.room.items.filter(item=>!item.pend);
   st.pets.forEach(p => { if (!p.tag){ const sp = SPI[p.sp]; p.tag = sp && sp.colony ? 'breed' : (p.customNamed || (p.bond || 0) >= 40 || !PET_NAMES.includes(p.name)) ? 'keep' : 'none'; } }); (st.nursery || []).forEach(n => (n.babies || []).forEach(b => { if (b.sale == null) b.sale = false; }));
   st.pets.forEach(p => { if (!p.unl){ p.unl = {}; const lv = Math.min(5, Math.floor((p.bond || 0) / 20)); for (let l = 1; l <= lv; l++) p.unl[l] = 1; if (lv >= 4){ st.dinv = st.dinv || {}; st.dinv['sign:M'] = (st.dinv['sign:M'] || 0) + 1; } if (lv >= 5) p.bff = 1; } });
   st.pets.forEach(p => { if (p.bond == null) p.bond = 15; if (p.wk == null) p.wk = .9 + Math.random() * .2; p.diary = p.diary || []; if (p.bornDay == null) p.bornDay = 0; });
@@ -2019,8 +2029,16 @@ function migrate(st){
   if (!st.ver || st.ver < 2){ ['cricket', 'cgd', 'seed', 'leaf', 'worm'].forEach(k => st.inv[k] = (st.inv[k] || 0) + 10); st.inv.calc = (st.inv.calc || 0) + 20; st.ver = 2; }
   return st;
 }
+// The editor keeps unpaid previews in live state. Persist purchased objects only.
+function serializeSave(state){
+  return JSON.stringify(state,(key,value)=>{
+    if(key==='_pv'||key==='_psub')return undefined;
+    if(['decor','scape','items'].includes(key)&&Array.isArray(value))return value.filter(item=>!item?.pend);
+    return value;
+  });
+}
 function load(){ try { const r = localStorage.getItem(KEY); if (r) return migrate(Object.assign(fresh(), JSON.parse(r))); } catch(e){} return fresh(); }
-function save(){ S.saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
+function save(){ S.saved = Date.now(); try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
 S = load();
 const BOOT_SAVED = (() => { try { return localStorage.getItem(KEY) ? (S.saved || 0) : 0; } catch(e){ return 0; } })();
 
@@ -2899,18 +2917,18 @@ function decoArt(k, sz, f){
 }
 function decoY(sp){ return sp.aq ? 88 : GROUND[sp.hab] + 1; }
 // 앞줄(z=1)에 놓으면 생물보다 앞에 그려져서 몸을 가리긔
-function decoYo(o, sp){ if (DECOR[o.k] && DECOR[o.k].top) return 0; if (o.y != null && DECOR[o.k] && DECOR[o.k].wall) return o.y; return decoY(sp) + (o.z ? 7 : 0); }
+function decoYo(o, sp, extra=0){ if (DECOR[o.k] && DECOR[o.k].top) return -extra; if (o.y != null && DECOR[o.k] && DECOR[o.k].wall) return o.y; return decoY(sp) + (o.z ? 7 : 0); }
 function decoDraw(g, o, y, f){ const D = DECOR[o.k]; if (!D) return; const A = decoArt(o.k, o.sz, f); A.b.draw(g, Math.round(o.x - (o.fl ? A.W - 1 - A.cx : A.cx)), Math.round(y - A.by), !!o.fl); }
 // 화면에서 소품이 차지하는 상자
-function decoBox(o, sp){ const A = decoArt(o.k, o.sz, 0), y = decoYo(o, sp), ox = o.x - (o.fl ? A.W - 1 - A.cx : A.cx), oy = y - A.by; const bx0 = o.fl ? A.W - A.box.x1 : A.box.x0, bx1 = o.fl ? A.W - A.box.x0 : A.box.x1; return {x0:ox + bx0, x1:ox + bx1, y0:oy + A.box.y0, y1:oy + A.H - (DECOR[o.k].top ? 0 : 2), ox, oy, A}; }
+function decoBox(o, sp, extra=0){ const A = decoArt(o.k, o.sz, 0), y = decoYo(o, sp,extra), ox = o.x - (o.fl ? A.W - 1 - A.cx : A.cx), oy = y - A.by; const bx0 = o.fl ? A.W - A.box.x1 : A.box.x0, bx1 = o.fl ? A.W - A.box.x0 : A.box.x1; return {x0:ox + bx0, x1:ox + bx1, y0:oy + A.box.y0, y1:oy + A.H - (DECOR[o.k].top ? 0 : 2), ox, oy, A}; }
 function doorAt(o, sp){ const A = decoArt(o.k, o.sz, 0), bx = decoBox(o, sp); const d = A.door || {x0:A.cx - 3, x1:A.cx + 3, y0:A.by - 6, y1:A.by}; const x0 = o.fl ? A.W - d.x1 : d.x0, x1 = o.fl ? A.W - d.x0 : d.x1; return {x:bx.ox + x0, y:bx.oy + d.y0, w:x1 - x0, h:d.y1 - d.y0}; }
 // 윗면 높이: 그림에서 직접 읽어서 울퉁불퉁한 돌 위에도 정확히 올라서긔
-function perchY(o, sp){ const D = DECOR[o.k]; if (!D || !D.perch) return null; const A = decoArt(o.k, o.sz, 0), bx = decoBox(o, sp); const cx = o.fl ? A.W - 1 - A.cx : A.cx; const t = A.top[Math.round(cx)]; return t == null ? null : bx.oy + t + 1; }
+function perchY(o, sp, extra=0){ const D = DECOR[o.k]; if (!D || !D.perch) return null; const A = decoArt(o.k, o.sz, 0), bx = decoBox(o, sp,extra); const cx = o.fl ? A.W - 1 - A.cx : A.cx; const t = A.top[Math.round(cx)]; return t == null ? null : bx.oy + t + 1; }
 const PERCH = Object.fromEntries(Object.keys(DECOR).filter(k => DECOR[k].perch).map(k => [k, 1]));
 function idealHide(sp, st){ const z = sizeOf(sp) + (st === 0 ? -1 : 0); return z <= 1 ? 'S' : z === 2 ? 'M' : 'L'; }
 function hideFits(o, p){ const sp = SPI[p.sp], want = idealHide(sp, p.stage), order = ['S', 'M', 'L']; const d = order.indexOf(o.sz || 'M') - order.indexOf(want); return d < 0 ? 'small' : d === 0 ? 'ok' : 'big'; }
 // layer: 'back' 생물 뒤 / 'front' 생물 앞(앞줄 소품 + 천장 소품)
-function drawDecor(g, p, sp, front){ ((encOf(p) || {}).decor || []).forEach(o => { const D = DECOR[o.k]; if (!D || o.pend) return; const isF = !!D.top || !!o.z; if (isF !== !!front) return; decoDraw(g, o, decoYo(o, sp), frame); }); }
+function drawDecor(g, p, sp, front){ const e=encOf(p); (e?.decor || []).forEach(o => { const D = DECOR[o.k]; if (!D || o.pend) return; const isF = !!D.top || !!o.z; if (isF !== !!front) return; decoDraw(g, o, decoYo(o, sp,enclosureExtra(e)), frame); }); }
 
 // 비바리움 점수: 핫/쿨존 은신처, 습식 은신처, 바스킹, 오를 곳, 식물, 배경판, 바닥재
 // 비바리움 점수: 종마다 중요하게 여기는 게 달라서 항목별 가중치(★)가 다르긔
@@ -2953,9 +2971,9 @@ Object.assign(BGW,{
   dunes:{n:'노을 사구',price:85,scene:'desert'}, canopy:{n:'열대 수관',price:100,scene:'trop'},
   woodland:{n:'이끼 숲길',price:95,scene:'forest'}, brook:{n:'물빛 강가',price:85,scene:'aqua'}
 });
-function drawBackWall(g, k, hab){
-  const y1 = SUBY[hab] || 80;
-  if(BGW[k]?.scene){ g.drawImage(bg(BGW[k].scene),0,0,128,96,0,0,128,y1); return; }
+function drawBackWall(g, k, hab, extra=0){
+  const y1 = (SUBY[hab] || 80)+extra;
+  if(BGW[k]?.scene){ const src=bg(BGW[k].scene),scale=Math.max(128/src.width,y1/src.height),w=128/scale,h=y1/scale;g.drawImage(src,(src.width-w)/2,(src.height-h)/2,w,h,0,0,128,y1); return; }
   if (k === 'cork'){ g.fillStyle = '#6A4428'; g.fillRect(0, 0, 128, y1); for (let i = 0; i < 260; i++){ const x = Math.floor(hash(i, 71) * 128), y = Math.floor(hash(i, 73) * y1); g.fillStyle = ['#8A5A34', '#5A3A20', '#7A4E2C', '#9A6A40'][i % 4]; g.fillRect(x, y, 1 + (i % 3), 1); } for (let x = 0; x < 128; x += 11 + (x % 3)){ g.fillStyle = '#4A2E18'; g.fillRect(x, 0, 1, y1); } }
   else if (k === 'rock'){ g.fillStyle = '#8A8478'; g.fillRect(0, 0, 128, y1); for (let i = 0; i < 26; i++){ const x = Math.floor(hash(i, 81) * 128), y = Math.floor(hash(i, 83) * y1), rx = 6 + Math.floor(hash(i, 85) * 8); E(g, x, y, rx, rx * .6, i % 2 ? '#9A9488' : '#7A746A'); E(g, x - 1, y - 1, rx * .6, rx * .3, '#ABA598'); } }
   else if (k === 'moss'){ g.fillStyle = '#2E4A26'; g.fillRect(0, 0, 128, y1); for (let i = 0; i < 380; i++){ const x = Math.floor(hash(i, 91) * 128), y = Math.floor(hash(i, 93) * y1); g.fillStyle = ['#3E6A30', '#4E8A3A', '#6EB850', '#2A4020'][i % 4]; g.fillRect(x, y, 2, 1); } }
@@ -2984,64 +3002,75 @@ function openEncSetup(e, tab){ if (!e) return; tab = tab || 'eq'; const ft = fam
   document.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const k = b.dataset.sb, q = tab === 'eq' ? EQUIP[k] : SUBS[k]; if (S.coins < q.price) return; spendCoins(q.price, 'shop'); if (tab === 'eq') e.eq[k] = 1; else e.sub = k; save(); renderTop(); openEncSetup(e, tab); });
   $('mClose').onclick = () => { closeModal(); renderShop(); };
 }
+function clearDecorPreview(e){
+  e.decor=(e.decor||[]).filter(o=>!o.pend);delete e._psub;delete e._pv;
+}
 function openBuild(e0){
   BUILD_E = e0 && e0.decor && S.encs.includes(e0) ? e0 : null; const p = buildPet(); if (!p) return; const e = encOf(p); if (!e) return;
-  e.decor = e.decor || []; bSel = -1;
+  clearDecorPreview(e);bSel=-1;bDrag=null;
   modal(`<h2>${BUILD_E ? '빈 사육장 꾸미기' : '비바리움 꾸미기'} <span class="sub">${ENC[e.type].n}</span></h2>
     ${BUILD_E ? `<div class="bt" style="flex-wrap:wrap;align-items:center">${[...new Set(SP.filter(s => encOK(s, e.type)).map(s => s.hab))].map(h => `<button class="mini${e.hab === h ? ' on' : ''}" data-hab="${h}">${HABN[h] || h}</button>`).join('')}<span class="sub">어떤 친구용인지 고르면 점수를 미리 보여주긔</span></div>` : ''}
-    <div class="bwrap"><canvas id="bCv" width="128" height="96"></canvas></div>
-    <div class="bsel" id="bSel"></div>
-    <div class="vscore" id="vScore"></div>
+    <div class="build-head"><button id="mClose" class="hi">완료</button><span class="sub">소품을 고른 뒤 탭하거나 끌어 배치</span></div><div class="bwrap"><canvas id="decorCanvas" width="128" height="96"></canvas></div>
+    <div class="placed-items" id="placedItems" aria-label="배치된 소품"></div><div class="bsel" id="bSel"></div>
+    <details><summary>사육 환경 점수</summary><div class="vscore" id="vScore"></div></details>
     <div class="tabseg" id="bSeg" style="grid-template-columns:repeat(4,1fr)">${Object.entries(BCAT).map(([k, [n]]) => `<button data-b="${k}">${n}</button>`).join('')}</div>
     <div class="decoGrid" id="bGrid"></div>
-    <button id="mClose" class="hi">다 꾸몄긔</button>`);
-  document.querySelectorAll('#bSeg button').forEach(b => b.onclick = () => { bTab = b.dataset.b; renderBuild(); });
+`);
+  document.querySelectorAll('#bSeg button').forEach(b => b.onclick = () => { clearDecorPreview(e);bSel=-1;bTab=b.dataset.b;renderBuild(); });
   document.querySelectorAll('[data-hab]').forEach(b => b.onclick = () => { e.decor = e.decor.filter(o => !o.pend); e.hab = b.dataset.hab; openBuild(e); });
+  $('bGrid').addEventListener('click',()=>{if(bSel>=0 || e._psub || e._pv)$('bSel').scrollIntoView({block:'nearest'});});
   const wasE = BUILD_E;
-  $('mClose').onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; bSel = -1; save(); closeModal(); renderAll(); if (wasE) openEncSetup(wasE, 'eq'); };
-  const cv = $('bCv');
-  const pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 128, (ev.clientY - r.top) / r.height * 96]; };
+  $('mClose').onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; bSel = -1; save(); closeModal(); renderAll(); if (wasE) openEncSetup(wasE, 'eq');else if(curPet())actor.spot=null; };
+  const cv = $('decorCanvas'), extraH=enclosureExtra(e);fitEnclosure(cv,e);cv.style.setProperty('--scene-ratio',String(cv.width/cv.height));
+  const pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 128, (ev.clientY - r.top) / r.height * cv.height-extraH]; };
   cv.onpointerdown = ev => {
     const [x, y] = pos(ev), sp = SPI[p.sp]; let hit = -1;
     // 앞줄·천장 소품부터 (위에 그려진 것 먼저)
-    const order = e.decor.map((o, i) => i).sort((a, b) => (+!!(e.decor[b].z || (DECOR[e.decor[b].k] || {}).top)) - (+!!(e.decor[a].z || (DECOR[e.decor[a].k] || {}).top)));
-    for (const i of order){ const o = e.decor[i]; if (!DECOR[o.k]) continue; const bx = decoBox(o, sp); if (x > bx.x0 - 1 && x < bx.x1 + 1 && y > bx.y0 - 1 && y < bx.y1 + 2){ hit = i; break; } }
-    bSel = hit; if (hit >= 0){ const o = e.decor[hit]; bDrag = {dx:o.x - x, dy:decoYo(o, sp) - y}; cv.setPointerCapture(ev.pointerId); }
+    const order = e.decor.map((o, i) => i).reverse().sort((a, b) => (+!!(e.decor[b].z || (DECOR[e.decor[b].k] || {}).top)) - (+!!(e.decor[a].z || (DECOR[e.decor[a].k] || {}).top)));
+    for (const i of order){ const o = e.decor[i]; if (!DECOR[o.k]) continue; const bx = decoBox(o, sp,extraH); if (x > bx.x0 - 1 && x < bx.x1 + 1 && y > bx.y0 - 1 && y < bx.y1 + 2){ hit = i; break; } }
+    if(hit<0 && bSel>=0 && e.decor[bSel]){placeDecor(e.decor[bSel],sp,x,y,extraH);if(!e.decor[bSel].pend)save();renderBuild();return;}
+    bSel = hit; if (hit >= 0){ const o = e.decor[hit]; bDrag = {dx:o.x - x, dy:decoYo(o, sp,extraH) - y}; cv.setPointerCapture(ev.pointerId); }
     renderBuild();
   };
   cv.onpointermove = ev => {
-    if (!bDrag || bSel < 0) return; const [x, y] = pos(ev), o = e.decor[bSel], D = DECOR[o.k], sp = SPI[p.sp], gy = decoY(sp);
-    o.x = Math.round(Math.max(4, Math.min(124, x + bDrag.dx)));
-    if (D.wall) o.y = Math.round(Math.max(14, Math.min(gy - 2, y + bDrag.dy)));
-    else if (!D.top && !sp.aq) o.z = y + bDrag.dy > gy + 4 ? 1 : 0;
+    if (!bDrag || bSel < 0) return; const [x, y] = pos(ev), o = e.decor[bSel], sp = SPI[p.sp];
+    placeDecor(o,sp,x+bDrag.dx,y+bDrag.dy,extraH);
     drawBuild();
   };
-  cv.onpointerup = () => { if (bDrag){ bDrag = null; save(); renderBuild(); } };
+  cv.onpointerup = cv.onpointercancel = () => { if (bDrag){ bDrag = null; if(!e.decor[bSel]?.pend)save(); renderBuild(); } };
   renderBuild();
 }
+function placeDecor(o,sp,x,y,extraH){
+  const d=DECOR[o.k];o.x=Math.round(Math.max(4,Math.min(124,x)));
+  if(d.wall)o.y=Math.round(Math.max(14-extraH,Math.min(decoY(sp)-2,y)));
+  else if(!d.top&&!sp.aq)o.z=Number(y>decoY(sp)+4);
+}
 function drawBuild(){
-  const p = buildPet(), e = encOf(p), sp = SPI[p.sp], cv = $('bCv'); if (!cv) return; const g = cv.getContext('2d');
-  g.drawImage(bg2(sp.hab, e._psub || e.sub, e._pv || e.bgw), 0, 0);
-  const lay = front => e.decor.forEach(o => { const D = DECOR[o.k]; if (!D || (!!D.top || !!o.z) !== front) return; if (o.pend) g.globalAlpha = .65; decoDraw(g, o, decoYo(o, sp), frame); g.globalAlpha = 1; });
+  const p = buildPet(), e = encOf(p), sp = SPI[p.sp], cv = $('decorCanvas'); if (!cv) return; const g = cv.getContext('2d');
+  const extraH=enclosureExtra(e);g.drawImage(bg2(sp.hab,e._psub||e.sub,e._pv||e.bgw,extraH),0,0);g.save();g.translate(0,extraH);
+  const lay = front => e.decor.forEach(o => { const D = DECOR[o.k]; if (!D || (!!D.top || !!o.z) !== front) return; if (o.pend) g.globalAlpha = .65; decoDraw(g, o, decoYo(o, sp,extraH), frame); g.globalAlpha = 1; });
   lay(false);
   if (!p._ghost){ const b = petSprite(p, 1, 'idle', {}); const gy = sp.aq ? 66 : GROUND[sp.hab]; g.globalAlpha = .5; b.draw(g, 64 - 42, (TOPV.has(sp.spr.k) ? gy - 38 : gy - 46)); g.globalAlpha = 1; }
   lay(true);
   if (!sp.aq){
-    g.fillStyle = 'rgba(120,180,255,.10)'; g.fillRect(0, 0, 48, 96); g.fillStyle = 'rgba(255,150,70,.12)'; g.fillRect(80, 0, 48, 96);
-    g.fillStyle = '#FFE8A0'; g.fillRect(112, 0, 12, 2);
+    g.fillStyle = 'rgba(120,180,255,.10)'; g.fillRect(0,-extraH,48,96+extraH); g.fillStyle = 'rgba(255,150,70,.12)'; g.fillRect(80,-extraH,48,96+extraH);
+    g.fillStyle = '#FFE8A0'; g.fillRect(112,-extraH,12,2);
     const t = (x, y, txt, c) => { g.fillStyle = 'rgba(16,14,30,.75)'; g.fillRect(x - 1, y - 1, txt.length * 4 + 2, 7); g.fillStyle = c; pixText(g, x, y, txt); };
-    t(3, 3, 'COOL', '#8AC8FF'); t(104, 5, 'HOT', '#FFB070');
+    t(4, 5-extraH, 'COOL', '#8AC8FF'); t(104, 5-extraH, 'HOT', '#FFB070');
     g.fillStyle = 'rgba(255,255,255,.18)'; for (let x = 0; x < 128; x += 4) g.fillRect(x, GROUND[sp.hab] + 5, 2, 1);
   }
-  if (bSel >= 0 && e.decor[bSel]){ const bx = decoBox(e.decor[bSel], sp); g.fillStyle = '#FFD447'; for (let x = bx.x0 - 1; x <= bx.x1; x += 2){ g.fillRect(x, bx.y0 - 2, 1, 1); g.fillRect(x, bx.y1 + 1, 1, 1); } for (let y = bx.y0 - 2; y <= bx.y1 + 1; y += 2){ g.fillRect(bx.x0 - 2, y, 1, 1); g.fillRect(bx.x1 + 1, y, 1, 1); } }
+  if (bSel >= 0 && e.decor[bSel]){ const bx = decoBox(e.decor[bSel], sp,extraH); g.fillStyle = '#FFD447'; for (let x = bx.x0 - 1; x <= bx.x1; x += 2){ g.fillRect(x, bx.y0 - 2, 1, 1); g.fillRect(x, bx.y1 + 1, 1, 1); } for (let y = bx.y0 - 2; y <= bx.y1 + 1; y += 2){ g.fillRect(bx.x0 - 2, y, 1, 1); g.fillRect(bx.x1 + 1, y, 1, 1); } }
+  g.restore();drawEnclosureFrame(g,e);
 }
 // 3x5 픽셀 글자 (영문 대문자 몇 개만)
 const PXF = {C:'111100100100111', O:'111101101101111', L:'100100100100111', H:'101101111101101', T:'111010010010010'};
 function pixText(g, x, y, s){ [...s].forEach((ch, k) => { const m = PXF[ch]; if (!m) return; for (let i = 0; i < 15; i++) if (m[i] === '1') g.fillRect(x + k * 4 + i % 3, y + Math.floor(i / 3), 1, 1); }); }
 function decoThumb(k, sz){ const cv = document.createElement('canvas'), A = decoArt(k, sz || 'M', 0); cv.width = 48; cv.height = 36; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const s = Math.min(1, 44 / A.W, 34 / A.H); g.save(); g.translate(24, DECOR[k].top ? 1 : 34); g.scale(s, s); A.b.draw(g, -A.cx, DECOR[k].top ? 0 : -(A.H - 2)); g.restore(); return cv; }
 function renderBuild(){
-  const p = buildPet(), e = encOf(p), sp = SPI[p.sp]; if (!$('bCv')) return;
+  const p = buildPet(), e = encOf(p), sp = SPI[p.sp]; if (!$('decorCanvas')) return;
   drawBuild();
+  const placed=$('placedItems');placed.replaceChildren();
+  e.decor.forEach((o,i)=>{const b=document.createElement('button');b.textContent=DECOR[o.k].n+(o.pend?' · 미리보기':'');b.classList.toggle('sel',i===bSel);b.onclick=()=>{delete e._psub;delete e._pv;bSel=i;renderBuild();};placed.append(b);});
   document.querySelectorAll('#bSeg button').forEach(b => b.classList.toggle('sel', b.dataset.b === bTab));
   const sel = $('bSel');
   S.dinv = S.dinv || {};
@@ -3053,7 +3082,7 @@ function renderBuild(){
   else if (bSel >= 0 && e.decor[bSel]){
     const o = e.decor[bSel], D = DECOR[o.k], isH = DFX[o.k] && DFX[o.k].hide, cost = dPrice(o.k, o.sz);
     const szb = `<span class="szb">${['S', 'M', 'L'].map(z => `<button data-sz="${z}" class="${(o.sz || 'M') === z ? 'sel' : ''}">${DSZN[z]}</button>`).join('')}</span>` + (isH ? `<span class="sub">${{ok:'딱 맞긔 ✓', big:'좀 헐렁하긔', small:'너무 작아서 못 들어가긔'}[hideFits(o, p)]}</span>` : '');
-    const tools = `<button data-fl="1" title="좌우 뒤집기">⇋</button>${!D.top && !D.wall && !sp.aq ? `<button data-row="1" class="${o.z ? 'sel' : ''}">${o.z ? '앞줄' : '뒷줄'}</button>` : ''}`;
+    const tools = `<button data-fl="1" title="좌우 뒤집기">좌우 반전</button>${!D.top && !D.wall && !sp.aq ? `<button data-row="1" class="${o.z ? 'sel' : ''}">${o.z ? '앞줄' : '뒷줄'}</button>` : ''}`;
     if (o.pend){
       sel.innerHTML = `<b>${D.n}</b> <span class="sub">미리보기</span>${szb}<span class="bb">${tools}<button class="hi" id="bBuy" ${S.coins < cost ? 'disabled' : ''}>구매 ${cost}</button><button id="bCancel">취소</button></span>`;
       $('bBuy').onclick = () => { if (S.coins < cost) return; spendCoins(cost, 'shop'); delete o.pend; quest('deco'); save(); renderBuild(); renderTop(); };
@@ -3066,7 +3095,7 @@ function renderBuild(){
     sel.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { o.fl = o.fl ? 0 : 1; save(); renderBuild(); });
     sel.querySelectorAll('[data-row]').forEach(b => b.onclick = () => { o.z = o.z ? 0 : 1; save(); renderBuild(); });
   }
-  else sel.innerHTML = `<span class="sub">고르면 미리보기로 놓이긔 · 끌어서 옮기고, 아래쪽으로 끌면 <b>앞줄</b>(몸을 가려주는 자리) · 크기·좌우도 바꿀 수 있긔 · ${e.decor.filter(o => !o.pend).length}/${lim}개</span>`;
+  else sel.innerHTML = `<span class="sub">고르면 미리보기로 놓이긔 · 끌어서 옮기고, 아래쪽으로 끌면 <b>앞줄</b> · ${e.decor.filter(o => !o.pend).length}/${lim}개</span>`;
   // 점수
   const v = vivCheck(p);
   $('vScore').innerHTML = `<div class="vg g${v.grade}">${v.grade}</div><div style="flex:1;min-width:0"><div class="vt">비바리움 점수 ${v.score} <span class="sub">· 기분 +${Math.round(v.score / 10)}</span></div><div class="tbar"><i style="width:${v.score}%;background:var(--good)"></i></div><div class="vl">${v.L.map(x => `<span class="${x.ok ? 'ok' : 'bd'}" title="${x.tip}">${x.ok ? '✓' : '✗'} ${x.t}${x.w >= 3 ? ' ★' : ''}</span>`).join('')}</div>${v.L.filter(x => !x.ok).sort((a, b) => b.w - a.w).slice(0, 1).map(x => `<div class="sub" style="margin-top:4px">💡 ${x.tip}</div>`).join('')}</div>`;
@@ -3188,7 +3217,7 @@ const STANDS = {floor:{n:'바닥에', h:0}, shelf:{n:'낮은 선반', h:9}, cabi
 function roomObjs(){
   const r = S.room; r.cg = r.cg || {}; const out = [];
   S.encs.forEach(e => out.push({key:'e:' + e.id, e, sz:CAGE_SZ[e.type] || [30, 18], def:e.type === 'rack' || e.type === 'big' ? 'floor' : e.type === 'bin' ? 'shelf' : 'metal'}));
-  (S.aq ? S.aq.tanks : []).forEach(t => out.push({key:'a:' + t.id, t, sz:AQ_SZ[t.size] || [30, 18], def:'cabinet'}));
+  (S.aq ? S.aq.tanks : []).forEach(t => out.push({key:'a:' + t.id, t, sz:[(AQ_SZ[t.size]||[30,18])[0],Math.round((AQ_SZ[t.size]||[30,18])[0]*AQH/tankWidth(t))], def:'cabinet'}));
   // 자리 없는 건 뒷벽을 따라 차례로
   let cx = 8;
   out.forEach(o => { if (!r.cg[o.key]){ const w = o.sz[0] + 6; if (cx + w > RW - 6) cx = 8; r.cg[o.key] = {x:cx + w / 2, y:RFL + 10 + (out.indexOf(o) >= 7 ? 22 : 0), st:o.def}; cx += w + 4; } Object.assign(o, r.cg[o.key]); o.st = o.st || o.def; o.lv = 0; o.root = o; });
@@ -3241,8 +3270,8 @@ function drawCage(g, o, idx){
   else {
     // 프레임 + 진짜 배경(축소) + 바닥재
     R(g, x - 1, y - 1, w + 2, h + 2, e.type === 'big' ? '#5A3A22' : '#14141C');
-    const m = bg2(sp?.hab || e.hab || 'desert', e.sub, e.bgw);
-    g.imageSmoothingEnabled = false; g.drawImage(m, 0, 10, 128, 86, x, y, w, h);
+    const m = bg2(sp?.hab || e.hab || 'desert', e.sub, e.bgw,enclosureExtra(e));
+    g.imageSmoothingEnabled = false; g.drawImage(m, 0, 10, 128, m.height-10, x, y, w, h);
     if (e.type === 'cage'){ for (let i = 2; i < w; i += 3) R(g, x + i, y, 1, h - 3, 'rgba(200,200,210,.9)'); R(g, x, y + h - 4, w, 4, '#5AA8C8'); }
     if (e.type === 'tank' || (sp && sp.aq)){ g.fillStyle = 'rgba(90,170,220,.45)'; g.fillRect(x, y + 4, w, h - 4); }
     // 친구: 사육장 안에서 어슬렁
@@ -3403,28 +3432,82 @@ document.querySelectorAll('#rSeg button').forEach(b => b.onclick = () => { rTab 
 })();
 
 function swapCost(e, t){ return Math.max(0, ENC[t].price - Math.floor(ENC[e.type].price * .8)); }
-function openSwap(){
-  const p = curPet(), e = encOf(p), sp = SPI[p.sp]; if (!e) return;
-  const ch = encChoices(sp).filter(t => t !== e.type);
-  modal(`<h2>사육장 교체</h2><p class="sub" style="margin:0;line-height:1.6">지금: <b>${ENC[e.type].n}</b> (${ENC[e.type].dim}) · 쓰던 사육장은 80% 값으로 보상 판매하긔. 장비·바닥재·소품은 새 사육장에 맞는 건 그대로 옮기긔.</p>
-    <div class="encbuy" style="margin-top:8px">${ch.map(t => { const E2 = ENC[t], c = swapCost(e, t); return `<div class="eb"><canvas width="48" height="36" data-et="${t}"></canvas><div class="en"><b>${E2.n}</b><span class="sub">${E2.dim}</span><span class="d">${E2.d}</span></div><button class="${S.coins >= c ? 'hi' : ''}" data-sw="${t}" ${S.coins < c ? 'disabled' : ''}><i class="coin"></i> ${c}</button></div>`; }).join('') || '<div class="sub">이 친구가 들어갈 수 있는 다른 사육장이 없긔</div>'}</div><button id="mClose">닫기</button>`);
-  document.querySelectorAll('canvas[data-et]').forEach(cv => drawEncIcon(cv, cv.dataset.et, e));
-  document.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
-    const t = b.dataset.sw, c = swapCost(e, t); if (S.coins < c) return; spendCoins(c, 'shop');
-    const old = e.type, ft = ENC[t].fam; e.type = t;
-    Object.keys(e.eq).forEach(k => { const q = EQUIP[k]; if (q && ((q.only && !q.only.includes(ft)) || (q.no && q.no.includes(ft)))) delete e.eq[k]; });
-    if (e.sub && SUBS[e.sub] && !SUBS[e.sub].only.includes(ft)) e.sub = null;
-    if (ENC[t].rack){ storeBackscreen(e); e.decor = (e.decor || []).slice(0, 1); }
-    (e.decor || []).forEach(o => { o.x = Math.max(6, Math.min(122, o.x)); });
-    addLog(`${p.name}의 집을 ${ENC[old].n} → ${ENC[t].n}(으)로 바꿨긔`); diaryAdd(p, `새 집으로 이사했긔: ${ENC[t].n}`);
-    closeModal(); save(); renderAll(); renderMg(); say(encFit(p).t ? `새 집이 마음에 드나 보긔. ${encFit(p).t}` : '새 집으로 이사 완료긔!', p);
-  });
+function storedEnclosures(){return S.storedEncs ||= [];}
+function storeEnclosure(e){
+  if(!e || !S.encs.includes(e) || e.pid || encPets(e).length)return false;
+  clearDecorPreview(e);S.encs.splice(S.encs.indexOf(e),1);storedEnclosures().push(e);
+  const positions=S.room?.cg,key='e:'+e.id;
+  if(positions){delete positions[key];for(const c of Object.values(positions))if(c.on===key)delete c.on;}
+  return true;
+}
+function restoreEnclosure(e){
+  const a=storedEnclosures(),i=a.indexOf(e);if(i<0||S.encs.length>=12)return false;
+  a.splice(i,1);S.encs.push(e);return true;
+}
+function renderStoredEnclosures(){
+  const el=$('storedHouses'),a=storedEnclosures();el.replaceChildren();el.hidden=!a.length;
+  if(!a.length)return;
+  const h=document.createElement('h3');h.textContent='사육장 보관함 · '+a.length;el.append(h);
+  for(const e of a){
+    const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+ENC[e.type].n+'</b><span>'+ (SUBS[e.sub]?.n||'바닥재 없음')+' · 장비 '+Object.keys(e.eq).length+' · 소품 '+e.decor.length+'</span></div><button>방에 꺼내기</button>';el.append(row);drawEncIcon(row.firstChild,e.type,e);
+    const b=row.lastChild;b.disabled=S.encs.length>=12;if(b.disabled)b.textContent='방 12칸 가득';
+    b.onclick=()=>{if(restoreEnclosure(e)){save();renderAll();toast('빈 사육장을 방에 꺼냈어요.');}};
+  }
+}
+function openSwap(mode){
+  const p=curPet(),e=encOf(p);if(!e)return;
+  const sp=SPI[p.sp],empty=[...S.encs,...storedEnclosures()].filter(h=>h!==e&&!h.pid&&encOK(sp,h.type));
+  mode=mode || (empty.length?'owned':'new');
+  const types=encChoices(sp).filter(t=>mode==='new'||t!==e.type);
+  modal('<h2>사육장 변경</h2><div id="movingPet"></div><div class="move-tabs"><button data-mode="owned">보유 빈집 ('+empty.length+')</button><button data-mode="new">새 집 구매</button><button data-mode="trade">보상 판매</button></div><div id="moveList"></div><button id="mClose">닫기</button>');
+  $('movingPet').textContent=p.name+' · 현재 '+ENC[e.type].n;
+  document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('sel',b.dataset.mode===mode);b.onclick=()=>openSwap(b.dataset.mode);});
+  const list=$('moveList'),owned=mode==='owned',trade=mode==='trade',alone=encPets(e).length===1;
+  if(owned&&!empty.length)list.textContent='이 개체가 들어갈 수 있는 빈 사육장이 없어요.';
+  if(!owned&&!types.length)list.textContent='교체할 수 있는 다른 모델이 없어요.';
+  for(const item of owned?empty:types){
+    const type=owned?item.type:item,q=ENC[type],cost=owned?0:trade?swapCost(e,type):q.price;
+    const crowded=trade&&encPets(e).length>1&&encPets(e).length>cohLimit({type},sp);
+    const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+q.n+'</b><span>'+q.dim+'</span><small>'+(owned?(storedEnclosures().includes(item)?'보관함':'방 '+(S.encs.indexOf(item)+1)+'번')+' · 소품 '+(item.decor||[]).length+'개':crowded?'합사 공간 부족':cost+'코인')+'</small></div><button>선택</button>';
+    list.append(row);drawEncIcon(row.querySelector('canvas'),type,owned?item:e);
+    const pick=row.querySelector('button');pick.disabled=crowded||S.coins<cost||(!trade&&!alone&&S.encs.length>=12&&!S.encs.includes(item));
+    pick.onclick=()=>{
+      const ft=q.fam, invalidEq=Object.keys(e.eq).filter(k=>{const a=EQUIP[k];return a&&((a.only&&!a.only.includes(ft))||(a.no&&a.no.includes(ft)));});
+      const invalidSub=e.sub && !SUBS[e.sub]?.only.includes(ft);
+      const removed=!trade?[]:invalidEq.map(k=>EQUIP[k].n);
+      const stored=!trade?[]:[...(invalidSub?[SUBS[e.sub].n]:[]),...(q.rack&&e.bgw?[BGW[e.bgw].n]:[]),...(q.rack?(e.decor||[]).slice(1).map(o=>DECOR[o.k].n):[])];
+      modal('<h2>'+q.n+'</h2><div class="move-preview"><canvas id="movePic" width="48" height="36"></canvas><div><b>'+q.dim+'</b><p>'+(owned?'무료 이사':cost+(trade?'코인 · 보상 판매 적용':'코인 · 새 빈집'))+'</p></div></div><p class="sub">'+(!trade?(alone?'장비·바닥재·장식은 각 집에 그대로 남아요.':'합사 친구가 있어 기존 집은 방에 남아요.'):'현재 집을 새 모델로 바꿔요. 함께 사는 개체도 같은 집을 사용해요.')+'</p>'+(!trade&&alone?'<label>이전 집 <select id="oldHome"><option value="store">보관함에 넣기</option>'+((S.encs.includes(item)||S.encs.length<12)?'<option value="room">방에 두기</option>':'')+'</select></label>':'')+(removed.length?'<p>해제되는 장비 · '+removed.join(', ')+'</p>':'')+(stored.length?'<p>보관함으로 · '+stored.join(', ')+'</p>':'')+'<div class="move-tabs"><button id="moveBack">다시 고르기</button><button class="hi" id="moveApply">'+(owned?'이 집으로 이사':cost+(trade?'코인으로 교체':'코인으로 구매·이사'))+'</button></div>');
+      drawEncIcon($('movePic'),type,owned?item:e);$('moveBack').onclick=()=>openSwap(mode);
+      $('moveApply').onclick=()=>{
+        if(encOf(p)!==e||!S.encs.includes(e))return openSwap();
+        if(!trade){
+          const pack=$('oldHome')?.value==='store'&&encPets(e).length===1;
+          const active=owned&&S.encs.includes(item);
+          if(owned&&(!active&&!storedEnclosures().includes(item)||item.pid))return openSwap(mode);
+          if(!active && S.encs.length>=12 && !pack || !owned&&S.coins<cost)return openSwap(mode);
+          if(e.pid===p.id)encFree(e);delete p.cohab;
+          if(pack)storeEnclosure(e);
+          if(owned){if(!active)restoreEnclosure(item);item.pid=p.id;}
+          else{spendCoins(cost,'enclosure');S.encs.push({id:gid(),type,pid:p.id,eq:{},sub:null,decor:[]});}
+        }else{
+          if(e.type===type||S.coins<cost)return openSwap(mode);
+          spendCoins(cost,'shop');e.type=type;invalidEq.forEach(k=>delete e.eq[k]);
+          S.dinv ||= {};
+          const keep=k=>S.dinv[k]=(S.dinv[k]||0)+1;
+          if(invalidSub){keep('sub:'+e.sub);e.sub=null;}
+          if(q.rack){storeBackscreen(e);(e.decor||[]).splice(1).forEach(o=>{if(!o.pend)keep(invKey(o.k,o.sz));});}
+          for(const o of e.decor||[])if(DECOR[o.k]?.wall && o.y!=null)o.y=Math.max(14-enclosureExtra(e),o.y);
+        }
+        diaryAdd(p,'새 집으로 이사 · '+q.n);addLog(p.name+'의 새 집 · '+q.n);save();closeModal();resetActor();renderAll();drawScene();toast(q.n+'으로 이사했어요.');
+      };
+    };
+  }
 }
 function renderMg(){
   quest('mg');
   const p = curPet(); if (!p) return; const e = encOf(p); if (!e) return; const sp = SPI[p.sp];
   $('mgHead').innerHTML = `<canvas width="48" height="36" id="mgIc"></canvas><div class="en"><b>${ENC[e.type].n}</b><span class="sub">${ENC[e.type].dim}${encFit(p).t ? ' · ' + encFit(p).t : ''}</span></div><button class="hi" id="bSwap">교체</button>`;
-  drawEncIcon($('mgIc'), e.type, e); $('bSwap').onclick = openSwap;
+  drawEncIcon($('mgIc'), e.type, e); $('bSwap').onclick = ()=>openSwap();
   const installed = Object.keys(EQUIP).filter(k => e.eq[k]).map(k => EQUIP[k].n);
   $('mgSummary').textContent = `현재 바닥재 ${SUBS[e.sub]?.n || (sp.aq ? '베어탱크' : '없음')} · 설치 장비 ${installed.join(', ') || '없음'}`;
   document.querySelectorAll('#mgSeg button').forEach(b => b.classList.toggle('sel', b.dataset.m === mgTab));
@@ -3476,6 +3559,7 @@ L.imageSmoothingEnabled = false;
 function heart(x, y, c){ const pts = [[1, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]]; L.fillStyle = c; pts.forEach(([a, b]) => L.fillRect(x + a, y + b, 1, 1)); }
 function target0(){ return foodItems && foodItems[0]; }
 function pickSpot(p, sp, dec, aw){
+  const perch=o=>{const extra=enclosureExtra(encOf(p)),y=perchY(o,sp,extra);return y==null?null:Math.max(14-extra,y);};
   if (sp.aq || sp.colony) return null;
   const z = zoneOf(p), want = z === 'hot' ? (x => x > 70) : z === 'cool' ? (x => x < 58) : (() => true);
   const hides = dec.filter(o => DFX[o.k] && DFX[o.k].hide && hideFits(o, p) !== 'small');
@@ -3484,17 +3568,17 @@ function pickSpot(p, sp, dec, aw){
   if ((p.water || 0) < 45 && bowls0.length){ const o = bowls0[0], soak = sp.g === 'snake' || sp.spr.k === 'frog'; return {pid:p.id, aw, x:soak ? o.x : Math.max(12, o.x - 12), y:null, bowl:o}; }   // 목마르면 물그릇부터
   const wet = dec.filter(o => DFX[o.k] && DFX[o.k].wet && hideFits(o, p) !== 'small');
   if (p.shed > 0 && wet.length && rnd() < .7) return {pid:p.id, aw, x:wet[0].x, y:null, hide:wet[0]};                                                             // 탈피 중엔 습식 은신처
-  if (frame - (actor.ate || -1e9) < 240 && sp.act === 'd' && REP(sp.g)){ const rk = dec.filter(o => DFX[o.k] && DFX[o.k].bask && perchY(o, sp) != null); if (rk.length) return {pid:p.id, aw, x:rk[0].x, y:perchY(rk[0], sp), bask:1}; } // 먹고 나면 일광욕으로 소화
-  const climbs = dec.filter(o => DFX[o.k] && (DFX[o.k].climb || DFX[o.k].perch) && perchY(o, sp) != null);
-  if (sp.arb && climbs.length && rnd() < .8){ const o = pick(climbs); return {pid:p.id, aw, x:o.x + Math.round((rnd() - .5) * 10), y:perchY(o, sp)}; }
+  if (frame - (actor.ate || -1e9) < 240 && sp.act === 'd' && REP(sp.g)){ const rk = dec.filter(o => DFX[o.k] && DFX[o.k].bask && perch(o) != null); if (rk.length) return {pid:p.id, aw, x:rk[0].x, y:perch(rk[0]), bask:1}; } // 먹고 나면 일광욕으로 소화
+  const climbs = dec.filter(o => DFX[o.k] && (DFX[o.k].climb || DFX[o.k].perch) && perch(o) != null);
+  if (sp.arb && climbs.length && rnd() < .8){ const o = pick(climbs); return {pid:p.id, aw, x:o.x + Math.round((rnd() - .5) * 10), y:perch(o)}; }
   const rocks = dec.filter(o => DFX[o.k] && DFX[o.k].bask && o.x > 70);
-  if (sp.act === 'd' && REP(sp.g) && rocks.length && rnd() < .6){ const o = pick(rocks); return {pid:p.id, aw, x:o.x, y:perchY(o, sp), bask:1}; }
+  if (sp.act === 'd' && REP(sp.g) && rocks.length && rnd() < .6){ const o = pick(rocks); return {pid:p.id, aw, x:o.x, y:perch(o), bask:1}; }
   if ((p.pers || {}).trait === '겁쟁이' && hides.length && rnd() < .4){ const h = pick(hides); return {pid:p.id, aw, x:h.x, y:null, hide:h}; }
   const bowls = dec.filter(o => DFX[o.k] && DFX[o.k].water && !sp.aq);
   if (bowls.length && rnd() < .12){ const o = pick(bowls), soak = sp.g === 'snake' || sp.spr.k === 'frog'; return {pid:p.id, aw, x:soak ? o.x : Math.max(12, o.x - 12), y:null, bowl:o}; }
   const digs = dec.filter(o => DFX[o.k] && DFX[o.k].dig);
   if (digs.length && rnd() < .2 && (sp.g === 'rod' || BURROW.has(sp.id) || sp.g === 'amph')){ const o = pick(digs); return {pid:p.id, aw, x:o.x, y:null, dig:o}; }
-  if (!sp.arb && rnd() < .3){ const o = dec.filter(o => PERCH[o.k] != null && !DECOR[o.k].wall && !DECOR[o.k].top)[0]; if (o) return {pid:p.id, aw, x:o.x, y:perchY(o, sp)}; }
+  if (!sp.arb && rnd() < .3){ const o = dec.filter(o => PERCH[o.k] != null && !DECOR[o.k].wall && !DECOR[o.k].top)[0]; if (o) return {pid:p.id, aw, x:o.x, y:perch(o)}; }
   return null;
 }
 /* ================= 행동 모션 =================
@@ -3734,16 +3818,16 @@ function drawEnclosureFrame(g, enc){
   const type = ENC[enc.type];
   g.save();
   if (type.vert){
-    g.fillStyle = '#22302D'; g.fillRect(0,0,18,96); g.fillRect(110,0,18,96);
-    g.fillStyle = '#61796F'; g.fillRect(18,0,3,96); g.fillRect(107,0,3,96);
-    g.strokeStyle = '#31443C'; g.strokeRect(21.5,2.5,85,91);
-    g.fillStyle = '#B4C9A8'; g.fillRect(102,48,3,10);
+    const h=96+enclosureExtra(enc);
+    g.strokeStyle='#42594e';g.lineWidth=2;g.strokeRect(1,1,126,h-2);
+    g.fillStyle='#62766d';g.fillRect(0,0,128,3);g.fillRect(0,h-3,128,3);g.fillRect(122,h>>1,3,8);
+    for(let x=5;x<124;x+=4)g.fillRect(x,3,2,1);
   } else if (type.rack){
-    g.fillStyle = '#534F56'; g.fillRect(0,0,128,13); g.fillRect(0,88,128,8);
-    g.fillStyle = '#B0A6A5'; g.fillRect(49,90,30,3);
+    g.fillStyle = '#534F56'; g.fillRect(0,0,128,5); g.fillRect(0,g.canvas.height-5,128,5);
+    g.fillStyle = '#B0A6A5'; g.fillRect(49,g.canvas.height-4,30,2);
   } else {
     g.strokeStyle = '#384A43'; g.lineWidth = type.cap >= 3 ? 4 : 2;
-    g.strokeRect(2,2,124,92);
+    g.strokeRect(2,2,124,92+enclosureExtra(enc));
     if (type.fam === 'cage'){
       g.fillStyle = 'rgba(32,42,41,.28)';
       for (let x = 9; x < 127; x += 10) g.fillRect(x,3,1,89);
@@ -3752,14 +3836,12 @@ function drawEnclosureFrame(g, enc){
   g.restore();
 }
 function drawScene(){
-  const p = curPet();
+  const p = curPet(), enc0=encOf(p), extraH=enclosureExtra(enc0);
+  fitEnclosure(L.canvas,enc0);
   if (!p){ L.fillStyle = '#C9DDB4'; L.fillRect(0, 0, 128, 96); L.fillStyle = '#1D2B1A'; for (let i = 0; i < 6; i++) L.fillRect(40 + i * 8, 46, 4, 4); return; }
   if (actor.pid !== p.id) resetActor();
   const sp = SPI[p.sp];
-  const enc0 = encOf(p);
-  L.save();
-  if (ENC[enc0?.type]?.vert){ L.translate(21,0); L.scale(86/128,1); }
-  L.drawImage(bg2(sp.hab, enc0?.sub, enc0?.bgw), 0, 0);
+  L.save();L.drawImage(bg2(sp.hab,enc0?.sub,enc0?.bgw,extraH),0,0);L.translate(0,extraH);
   drawDecor(L, p, sp, false);
   const gy = GROUND[sp.hab];
   const aw = awake(sp);
@@ -3797,16 +3879,16 @@ function drawScene(){
     }
   } else { drawMates(p, sp, aw, gy); actorScene(p, sp, pose, extra, aw, gy); }
   // 분무
-  if (mistT > 0){ L.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 24; i++) L.fillRect(Math.floor(hash(i, frame) * 128), Math.floor(hash(i + 5, frame) * 80), 1, 2); }
-  if (p.hum > 75 && !sp.aq){ L.fillStyle = 'rgba(230,245,255,.55)'; for (let i = 0; i < 18; i++) L.fillRect(Math.floor(hash(i, 9) * 128), Math.floor(hash(i, 10) * 70), 1, 1); }
+  if (mistT > 0){ L.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 24; i++) L.fillRect(Math.floor(hash(i, frame) * 128), Math.floor(hash(i + 5, frame) * (80+extraH))-extraH, 1, 2); }
+  if (p.hum > 75 && !sp.aq){ L.fillStyle = 'rgba(230,245,255,.55)'; for (let i = 0; i < 18; i++) L.fillRect(Math.floor(hash(i, 9) * 128), Math.floor(hash(i, 10) * (70+extraH))-extraH, 1, 1); }
   if (sparkT > 0){ L.fillStyle = '#FFFFFF'; for (let i = 0; i < 8; i++){ const x = Math.floor(hash(i, sparkT) * 120) + 4, y = 60 + Math.floor(hash(i + 3, sparkT) * 30); L.fillRect(x, y - 1, 1, 3); L.fillRect(x - 1, y, 3, 1); } }
   drawDecor(L, p, sp, true);
   // 히터
-  if (p.lamp > 0){ const a = .07 * p.lamp; L.fillStyle = `rgba(255,170,80,${a})`; for (let r = 30; r > 0; r -= 6) L.fillRect(118 - r, 0, r * 2, r); L.fillStyle = '#FFE8A0'; L.fillRect(112, 0, 12, 2); }
-  if (p.lamp < 0){ L.fillStyle = 'rgba(120,180,255,.12)'; L.fillRect(0, 0, 128, 96); }
+  if (p.lamp > 0){ const a = .07 * p.lamp; L.fillStyle = `rgba(255,170,80,${a})`; for (let r = 30; r > 0; r -= 6) L.fillRect(118 - r, -extraH, r * 2, r); L.fillStyle = '#FFE8A0'; L.fillRect(112, -extraH, 12, 2); }
+  if (p.lamp < 0){ L.fillStyle = 'rgba(120,180,255,.12)'; L.fillRect(0, -extraH, 128, 96+extraH); }
   // 밤
-  if (isNight()){ L.fillStyle = uvOn ? 'rgba(40,10,80,.5)' : 'rgba(18,20,60,.36)'; L.fillRect(0, 0, 128, 96); }
-  else if (uvOn){ L.fillStyle = 'rgba(80,20,140,.35)'; L.fillRect(0, 0, 128, 96); }
+  if (isNight()){ L.fillStyle = uvOn ? 'rgba(40,10,80,.5)' : 'rgba(18,20,60,.36)'; L.fillRect(0, -extraH, 128, 96+extraH); }
+  else if (uvOn){ L.fillStyle = 'rgba(80,20,140,.35)'; L.fillRect(0, -extraH, 128, 96+extraH); }
   // 형광체는 어둠 위에 다시 그리기
   if (uvOn && extra.glow && !sp.colony){ const b = petSprite(p, Math.floor(frame / 12) % 4, pose, extra); const oy = (sp.aq ? 66 : gy) - 46; b.draw(L, actor.x - 42, oy, actor.dir < 0, .85); }
   L.restore();
@@ -3953,6 +4035,7 @@ $('bTodo').onclick = () => {
   $('bTodo').classList.toggle('sel', open);
   if (open) renderQuests();
 };
+$('homeSwap').onclick=()=>openSwap();$('homeBuild').onclick=()=>openBuild();
 $('bGear').onclick = () => {
   $('decoBox').hidden = !$('decoBox').hidden;
   $('foodBox').hidden = true;
@@ -3964,7 +4047,7 @@ function renderPet(){
   $('petSocial').hidden = !p;
   $('bPetInfo').hidden = !p;
   const gear = $('bGear');
-  gear.hidden = !p;
+  gear.hidden = $('homeSwap').hidden = $('homeBuild').hidden = !p;
   if (!p) $('decoBox').hidden = true;
   const gearOpen = !$('decoBox').hidden;
   gear.classList.toggle('sel', gearOpen);
@@ -4279,9 +4362,10 @@ function renderShop(){
   const el = $('shopG'); el.innerHTML = '';
   if (shopSeg === 'gear'){
     const head = document.createElement('div'); head.className = 'panel'; head.style.gridColumn = '1/-1';
-    head.innerHTML = `<h3><span>내 사육장</span><span class="sub">${S.encs.length}/12 · 빈 곳 ${S.encs.filter(e => !e.pid).length}</span></h3><div class="encl">${S.encs.map(e => { const p = S.pets.find(q => q.id === e.pid); return `<div class="enc${p ? '' : ' empty'}"><canvas width="48" height="36" data-ei="${e.id}"></canvas><div class="en"><b>${ENC[e.type].n}</b><span>${p ? p.name.replace(/</g, '&lt;') + ' · ' + SPI[p.sp].n : '비어 있음'}</span><span class="sub">${e.sub ? SUBS[e.sub].n : '바닥재 없음'} · 장비 ${Object.keys(EQUIP).filter(k => e.eq[k]).length}개</span></div>${p ? `<button data-go="${p.id}">보기</button>` : `<span class="bt"><button data-setup="${e.id}">세팅</button><button data-sell="${e.id}">팔기 +${Math.floor(ENC[e.type].price * .8)}</button></span>`}</div>`; }).join('') || '<div class="sub">아직 사육장이 없긔</div>'}</div>`;
+    head.innerHTML = `<h3><span>내 사육장</span><span class="sub">${S.encs.length}/12 · 빈 곳 ${S.encs.filter(e => !e.pid).length}</span></h3><div class="encl">${S.encs.map(e => { const p = S.pets.find(q => q.id === e.pid); return `<div class="enc${p ? '' : ' empty'}"><canvas width="48" height="36" data-ei="${e.id}"></canvas><div class="en"><b>${ENC[e.type].n}</b><span>${p ? p.name.replace(/</g, '&lt;') + ' · ' + SPI[p.sp].n : '비어 있음'}</span><span class="sub">${e.sub ? SUBS[e.sub].n : '바닥재 없음'} · 장비 ${Object.keys(EQUIP).filter(k => e.eq[k]).length}개</span></div>${p ? `<button data-go="${p.id}">보기</button>` : `<span class="bt"><button data-setup="${e.id}">세팅</button><button data-store-empty="${e.id}">보관</button><button data-sell="${e.id}">팔기 +${Math.floor(ENC[e.type].price * .8)}</button></span>`}</div>`; }).join('') || '<div class="sub">아직 사육장이 없긔</div>'}</div>`;
     el.appendChild(head);
     head.querySelectorAll('canvas[data-ei]').forEach(cv => { const e = S.encs.find(x => x.id === cv.dataset.ei); drawEncIcon(cv, e.type, e); });
+    head.querySelectorAll('[data-store-empty]').forEach(b=>b.onclick=()=>{if(storeEnclosure(S.encs.find(e=>e.id===b.dataset.storeEmpty))){save();renderShop();toast('사육장 보관함에 넣었어요.');}});
     head.querySelectorAll('[data-setup]').forEach(b => b.onclick = () => openEncSetup(S.encs.find(x => x.id === b.dataset.setup)));
     head.querySelectorAll('button[data-sell]').forEach(b => b.onclick = () => { const i = S.encs.findIndex(e => e.id === b.dataset.sell); if (i < 0) return; addCoins(Math.floor(ENC[S.encs[i].type].price * .8), 'refund'); storeBackscreen(S.encs[i]); S.encs.splice(i, 1); save(); renderShop(); renderTop(); });
     head.querySelectorAll('button[data-go]').forEach(b => b.onclick = () => { S.cur = S.pets.findIndex(q => q.id === b.dataset.go); show('vHome'); renderAll(); });
@@ -4498,7 +4582,7 @@ function doMate(a, b, chance){
 }
 function modal(html){ $('mbox').innerHTML = html; $('modal').hidden = false; const c = $('mClose'); if (c) c.onclick = closeModal; }
 function closeModal(){ $('modal').hidden = true; BUILD_E = null; if (typeof FIELD !== 'undefined' && FIELD){ cancelAnimationFrame(FIELD.raf); FIELD = null; } }
-$('modal').addEventListener('click', e => { if (e.target === $('modal') && S.started && !JOB && !BAT && !COL && !CJ && !AJ) closeModal(); });
+$('modal').addEventListener('click', e => { if (e.target === $('modal') && S.started && !JOB && !BAT && !COL && !CJ && !AJ){ if($('placedItems')||$('qCv')) $('mClose').click();else closeModal(); } });
 
 /* 시작 */
 function starter(){
@@ -4534,7 +4618,7 @@ function renderSet(){ const bd = S.bak ? Math.floor((Date.now() - S.bak) / 864e5
   $('speed').innerHTML = [[1, '보통 (1분=1시간)'], [4, '빠르게 ×4'], [12, '폭주 ×12']].map(([v, n]) => `<button data-s="${v}" class="${S.speed === v ? 'sel' : ''}">${n}</button>`).join('');
   $('speed').querySelectorAll('button').forEach(b => b.onclick = () => { S.speed = +b.dataset.s; save(); renderSet(); });
 }
-function enc64(o){ return 'DOT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+function enc64(o){ return 'DOT1:' + btoa(unescape(encodeURIComponent(serializeSave(o)))); }
 function dec64(t){ t = t.trim(); if (!t.startsWith('DOT1:')) throw new Error('형식'); return JSON.parse(decodeURIComponent(escape(atob(t.slice(5))))); }
 $('bExport').onclick = () => { S.bak = Date.now(); save(); $('saveCode').value = enc64(S); $('saveMsg').textContent = `코드를 만들었긔 (${Math.round($('saveCode').value.length / 1024)}KB). 복사해서 보관하시긔`; };
 $('bCopy').onclick = () => { const t = $('saveCode'); if (!t.value) $('bExport').onclick(); const v = t.value; const ok = () => $('saveMsg').textContent = '복사했긔!'; try { navigator.clipboard.writeText(v).then(ok, () => { t.select(); $('saveMsg').textContent = '자동 복사가 막혀서 선택해뒀긔. 길게 눌러 복사하시긔'; }); } catch(e){ t.select(); $('saveMsg').textContent = '자동 복사가 막혀서 선택해뒀긔. 길게 눌러 복사하시긔'; } };
@@ -4693,7 +4777,7 @@ function ajDraw(){ const cv = $('ajCv'); if (!cv || !AJ) return; const g = cv.ge
   g.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 4; i++){ const x0 = (i * 47 + AJ.fr * .2) % 190 - 20; g.fillRect(Math.round(x0), 0, 6, 88); }
   g.fillStyle = '#D8C49A'; g.fillRect(0, 88, 160, 12); g.fillStyle = '#B8A47A'; for (let x = 0; x < 160; x += 3) g.fillRect(x, 90 + (x * 7) % 9, 1, 1); g.fillStyle = '#EAD8B0'; g.fillRect(0, 88, 160, 1);
   [[10, 30], [20, 22], [140, 36], [150, 24], [84, 12]].forEach(([x, h], k) => { for (let i = 0; i < h; i++){ g.fillStyle = (i + k) % 3 ? '#3E8A3A' : '#5EAA4A'; g.fillRect(Math.round(x + Math.sin(i / 5 + AJ.fr * .05 + k) * 1.5), 88 - i, 2, 1); } });
-  AJ.fish.forEach(o => { if (o.gone) return; fishSprite(o.sp, 0, o.s, Math.floor(AJ.fr / 4)).draw(g, Math.round(o.x - 24), Math.round(o.y - 15), o.vx < 0); });
+  AJ.fish.forEach(o => { if (o.gone) return; const b=fishSprite(o.sp,0,o.s,Math.floor(AJ.fr/4));b.draw(g,Math.round(o.x-b.w/2),Math.round(o.y-b.h/2),o.vx<0); });
   AJ.fx.forEach(f => { g.fillStyle = '#FFFFFF'; const Rr = 10 - f.t; for (let a = 0; a < 18; a++) g.fillRect(Math.round(f.x + Math.cos(a / 18 * 6.283) * Rr), Math.round(f.y + Math.sin(a / 18 * 6.283) * Rr), 1, 1); });
 }
 function ajLoop(){ if (!AJ) return; if (!$('ajCv')) return endAqJob(); AJ.t -= .05; AJ.fr++;
@@ -5738,7 +5822,9 @@ const AQD = {
   vallis:{n:'발리스네리아', price:15, plant:'bg', easy:1, cover:1, w:7, h:34, d(g, x, y, gr){ const h = 12 + gr * 20; for (let k = -4; k <= 4; k += 2) for (let i = 0; i < h - Math.abs(k); i++){ g.fillStyle = (i + k) % 4 ? '#5EAA3E' : '#4E9A3A'; g.fillRect(Math.round(x + k + Math.sin(i / 7 + k + frame * .05) * 1.5), Math.round(y - i), 1, 1); } }},
   float:{n:'부상수초', price:10, plant:'float', easy:1, cover:.5, w:12, h:3, d(g, x, y, gr){ for (let i = 0; i < 6 * gr; i++){ E(g, x - 10 + (i * 5) % 22, 13 + (i % 2), 2.2, 1.2, i % 2 ? '#6EBA4A' : '#5EA03A'); g.fillStyle = '#4E7A3A'; g.fillRect(x - 10 + (i * 5) % 22, 15, 1, 3); } }},
 };
-const AQH = 100, AQW = 160, AQY = 86; // 수조 화면 크기, 바닥 높이
+const AQH = 100, AQW = 160, AQY = 86;
+function tankWidth(tk){return ({t30:110,t45:132,t60:160,t90:200,t120:240,t300:280,t450:340})[tk.size] || AQW;}
+function tankX(tk,x){return x*tankWidth(tk)/AQW;} // 수조 화면 크기, 바닥 높이
 function aqInit(){ S.aq = S.aq || {tanks:[], cur:0, food:{flake:20}, dex:{}, market:{}, log:[]}; return S.aq; }
 function curTank(){ const A = aqInit(); return A.tanks[A.cur] || null; }
 function tankL(tk){ return TANKS[tk.size].L; }
@@ -5825,7 +5911,7 @@ function aqAuto(tk){ if (!tk.fish.length) return; const h = CUR_H, w = tk.w, hun
 function aqLog(m){ const A = aqInit(); A.log.unshift({t:`D${dayOf()} ${String(hourOf()).padStart(2, '0')}시`, m}); if (A.log.length > 40) A.log.length = 40; }
 /* ---------- 물고기 도트 ---------- */
 function makeFish(f, c, s, fr){
-  const d = f.spr, W = 48, H = 30, b = new Buf(W, H), S = v => v * s, cx = 24, cy = 15, sw = Math.sin(fr * .9) * .8;
+  const d = f.spr, W = s>1.2 ? 2*Math.ceil(21*s) : 48, H = s>1.2 ? 2*Math.ceil(17*s) : 30, b = new Buf(W, H), S = v => v * s, cx = W/2, cy = H/2, sw = Math.sin(fr * .9) * .8;
   const base = c.base, fin = c.fin || shade(base, -.1), fin2 = c.fin2 || shade(fin, -.25);
   if (d.k === 'shrimp'){
     const L = S(d.big ? 9 : 6.5), hh = S(d.big ? 2.6 : 2.2);
@@ -5898,72 +5984,73 @@ function fishScale(f){ return f.inv ? .9 : Math.max(.55, Math.min(2.4, .45 + f.s
 /* ---------- 수조 그리기 ---------- */
 const SWIM = new Map(); // 물고기 위치 (화면용)
 function aqDraw(cv, tk, live){
+  const width=tankWidth(tk);if(cv.width!==width)cv.width=width;
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
   const night = isNight(), algae = tk.algae / 100, murky = Math.min(.5, tk.w.nh3 * .4 + tk.w.no3 / 300);
   // 물
   const look = AQLOOK[tk.look] || AQLOOK.clear;
   const top = night ? look.night : look.day;
-  for (let y = 0; y < AQH; y++){ const t = y / AQH; g.fillStyle = mix(mix(top[0], top[1], t), '#5A7A3A', algae * .45 + murky * .4); g.fillRect(0, y, AQW, 1); }
+  for (let y = 0; y < AQH; y++){ const t = y / AQH; g.fillStyle = mix(mix(top[0], top[1], t), '#5A7A3A', algae * .45 + murky * .4); g.fillRect(0, y, width, 1); }
   const printed=BGW[tk.bgw]?.scene;
-  if(printed){g.save();g.globalAlpha=night ? .32 : .55;g.drawImage(bg(printed),0,0,AQW,AQY);g.restore();}
+  if(printed){g.save();g.globalAlpha=night ? .32 : .55;const src=bg(printed),scale=Math.max(width/src.width,AQY/src.height),w=width/scale,h=AQY/scale;g.drawImage(src,(src.width-w)/2,(src.height-h)/2,w,h,0,0,width,AQY);g.restore();}
   // 빛줄기
-  if (!night){ g.fillStyle = 'rgba(255,255,230,.08)'; for (let i = 0; i < 4; i++){ const x = 20 + i * 38 + Math.sin(frame * .02 + i) * 4; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 8, 0); g.lineTo(x + 20, AQY); g.lineTo(x + 10, AQY); g.fill(); } }
+  if (!night){ g.fillStyle = 'rgba(255,255,230,.08)'; for (let i = 0; i < Math.ceil(width/38); i++){ const x = 20 + i * 38 + Math.sin(frame * .02 + i) * 4; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 8, 0); g.lineTo(x + 20, AQY); g.lineTo(x + 10, AQY); g.fill(); } }
   for (let i = 0; i < 13; i++){
-    const x = Math.round(hash(i, 21) * AQW), y = (Math.floor(hash(i, 31) * 86) + 86 - ((frame >> 2) % 86)) % 86;
+    const x = Math.round(hash(i, 21) * width), y = (Math.floor(hash(i, 31) * 86) + 86 - ((frame >> 2) % 86)) % 86;
     g.fillStyle = i % 3 ? 'rgba(213,249,255,.20)' : 'rgba(220,252,255,.42)';
     g.fillRect(x, y, i % 3 ? 1 : 2, 1);
   }
-  g.fillStyle = 'rgba(220,250,255,.22)'; g.fillRect(0, 3, AQW, 1);
+  g.fillStyle = 'rgba(220,250,255,.22)'; g.fillRect(0, 3, width, 1);
   // 바닥재
-  const sk = (live === 'build' && tk._psub) || tk.sub, sub = AQSUB[sk]; g.fillStyle = sub ? sub.col[0] : '#C8D8DC'; g.fillRect(0, AQY, AQW, AQH - AQY);
-  if (sub) for (let i = 0; i < 260; i++){ g.fillStyle = i % 5 === 0 ? shade(sub.col[1], .25) : sub.col[1]; const x = Math.floor(hash(i, 5) * AQW), y = AQY - 1 + Math.floor(hash(i, 6) * (AQH - AQY + 1)); g.fillRect(x, y, sk === 'gravel' ? 2 : 1, sk === 'gravel' ? 2 : 1); if (sk === 'gravel' && i % 3 === 0){ g.fillStyle = '#D8D8E0'; g.fillRect(x, y, 1, 1); } }
-  g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, AQY, AQW, 1);
+  const sk = (live === 'build' && tk._psub) || tk.sub, sub = AQSUB[sk]; g.fillStyle = sub ? sub.col[0] : '#C8D8DC'; g.fillRect(0, AQY, width, AQH - AQY);
+  if (sub) for (let i = 0; i < 260; i++){ g.fillStyle = i % 5 === 0 ? shade(sub.col[1], .25) : sub.col[1]; const x = Math.floor(hash(i, 5) * width), y = AQY - 1 + Math.floor(hash(i, 6) * (AQH - AQY + 1)); g.fillRect(x, y, sk === 'gravel' ? 2 : 1, sk === 'gravel' ? 2 : 1); if (sk === 'gravel' && i % 3 === 0){ g.fillStyle = '#D8D8E0'; g.fillRect(x, y, 1, 1); } }
+  g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, AQY, width, 1);
   // 레이아웃 (뒤→앞: 후경, 하드스케이프, 중경, 전경)
   const order = {bg:0, float:5}, lay = o => { const D = AQD[o.k]; return D.hard ? 1 : order[D.plant] != null ? order[D.plant] : D.plant === 'mid' ? 2 : 3; };
-  tk.scape.filter(o => AQD[o.k] && !o.pend || live === 'build').slice().sort((a, b) => lay(a) - lay(b)).forEach(o => { if (!AQD[o.k]) return; if (o.pend) g.globalAlpha = .55; AQD[o.k].d(g, o.x, o.y != null ? o.y : AQY + 2, o.g || .6); g.globalAlpha = 1; });
+  tk.scape.filter(o => AQD[o.k] && (!o.pend || live === 'build')).slice().sort((a, b) => lay(a) - lay(b)).forEach(o => { if (!AQD[o.k]) return; if (o.pend) g.globalAlpha = .55; AQD[o.k].d(g, tankX(tk,o.x), o.y != null ? o.y : AQY + 2, o.g || .6); g.globalAlpha = 1; });
   // 물고기
   if (live !== 'build'){
     const now = frame;
     tk.fish.forEach((grp, gi) => {
       const f = FSI[grp.sp], sc = fishScale(f), show = Math.min(grp.n, f.inv ? 14 : 10);
-      const key = tk.id + gi + grp.sp + grp.morph;
-      let st = SWIM.get(key); if (!st || st.length !== show){ st = Array.from({length:show}, (_, i) => ({x:20 + rnd() * 120, y:30 + rnd() * 40, tx:20 + rnd() * 120, ty:40, ph:rnd() * 10})); SWIM.set(key, st); }
+      const key = tk.id + ':' + width + ':' + gi + grp.sp + grp.morph;
+      let st = SWIM.get(key); if (!st || st.length !== show){ st = Array.from({length:show}, (_, i) => ({x:15 + rnd() * (width-30), y:30 + rnd() * 40, tx:15 + rnd() * (width-30), ty:40, ph:rnd() * 10})); SWIM.set(key, st); }
       const lv = f.lv, yr = lv === 'top' ? [14, 34] : lv === 'bot' ? [AQY - 8, AQY - 1] : lv === 'glass' ? [20, AQY - 4] : [30, 66];
       const lead = st[0];
       st.forEach((o, i) => {
         if (live){
           if (Math.hypot(o.tx - o.x, o.ty - o.y) < 2 || (now + i) % 200 === 0){
-            if (f.sch > 1 && i > 0){ o.tx = lead.tx + (rnd() - .5) * 18; o.ty = Math.max(yr[0], Math.min(yr[1], lead.ty + (rnd() - .5) * 10)); }
-            else { o.tx = 10 + rnd() * (AQW - 20); o.ty = yr[0] + rnd() * (yr[1] - yr[0]); }
+            if (f.sch > 1 && i > 0){ o.tx = Math.min(width-8,Math.max(8,lead.tx+(rnd()-.5)*18)); o.ty = Math.max(yr[0], Math.min(yr[1], lead.ty + (rnd() - .5) * 10)); }
+            else { o.tx = 10 + rnd() * (width - 20); o.ty = yr[0] + rnd() * (yr[1] - yr[0]); }
           }
           const spd = (f.inv ? .15 : f.spr.k === 'arow' ? .5 : .35) * (grp.mood < 40 ? .4 : 1) * (night ? .4 : 1);
           const dx = o.tx - o.x, dy = o.ty - o.y, dd = Math.hypot(dx, dy) || 1; o.x += dx / dd * spd; o.y += dy / dd * spd * .6; o.dir = dx >= 0 ? 1 : -1;
         }
         const b = fishSprite(grp.sp, grp.morph, sc, Math.floor((now + o.ph * 3) / 3));
         g.globalAlpha = grp.sick && frame % 20 < 10 ? .8 : 1;
-        b.draw(g, Math.round(o.x - 24), Math.round(o.y - 15), (o.dir || 1) < 0); g.globalAlpha = 1;
+        b.draw(g, Math.round(o.x - b.w/2), Math.round(o.y - b.h/2), (o.dir || 1) < 0); g.globalAlpha = 1;
         if (grp.sick){ g.fillStyle = '#FFFFFF'; g.fillRect(Math.round(o.x - 2 + (i % 3)), Math.round(o.y - 1), 1, 1); g.fillRect(Math.round(o.x + 2), Math.round(o.y + 1), 1, 1); }
       });
     });
     // 먹이
-    (tk.fx || []).forEach(p => { p.y = Math.min(AQY, p.y + .5); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); p.t--; }); tk.fx = (tk.fx || []).filter(p => p.t > 0);
+    (tk.fx || []).forEach(p => { p.y = Math.min(AQY, p.y + .5); g.fillStyle = p.c; g.fillRect(Math.round(tankX(tk,p.x)), Math.round(p.y), 2, 1); p.t--; }); tk.fx = (tk.fx || []).filter(p => p.t > 0);
   }
   // 부상수초는 수면에
   // 기포
   if (tk.eq.air || tk.eq.sponge){ g.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 8; i++){ const y = (AQY - ((frame * 1.5 + i * 13) % AQY)); g.fillRect(6 + (i % 2), Math.round(y), 1, 1); } }
   // 이끼 (유리면)
-  if (tk.algae > 15){ g.fillStyle = `rgba(70,120,40,${Math.min(.5, algae * .6)})`; for (let i = 0; i < tk.algae * 3; i++) g.fillRect(Math.floor(hash(i, 9) * AQW), Math.floor(hash(i, 8) * AQY), 2, 2); }
+  if (tk.algae > 15){ g.fillStyle = `rgba(70,120,40,${Math.min(.5, algae * .6)})`; for (let i = 0; i < tk.algae * 3; i++) g.fillRect(Math.floor(hash(i, 9) * width), Math.floor(hash(i, 8) * AQY), 2, 2); }
   // 수면
-  g.fillStyle = 'rgba(255,255,255,.35)'; for (let x = 0; x < AQW; x += 6) g.fillRect(x + Math.round(Math.sin(frame * .1 + x) * 1), 4, 3, 1);
-  g.fillStyle = '#1A1A22'; g.fillRect(0, 0, AQW, 3);
-  if (tk.eq.plight || true){ g.fillStyle = tk.eq.plight ? '#F2F2E0' : '#C8C8C0'; g.fillRect(10, 0, AQW - 20, 2); }
-  if (night){ g.fillStyle = 'rgba(10,14,40,.35)'; g.fillRect(0, 0, AQW, AQH); }
+  g.fillStyle = 'rgba(255,255,255,.35)'; for (let x = 0; x < width; x += 6) g.fillRect(x + Math.round(Math.sin(frame * .1 + x) * 1), 4, 3, 1);
+  g.fillStyle = '#1A1A22'; g.fillRect(0, 0, width, 3);
+  if (tk.eq.plight || true){ g.fillStyle = tk.eq.plight ? '#F2F2E0' : '#C8C8C0'; g.fillRect(10, 0, width - 20, 2); }
+  if (night){ g.fillStyle = 'rgba(10,14,40,.35)'; g.fillRect(0, 0, width, AQH); }
 }
 /* ---------- 화면 ---------- */
 let aqTab = 'fish';
 function renderAqua(){
   const A = aqInit(), tk = curTank();
-  $('aqCv').classList.toggle('wide-tank', !!tk && TANKS[tk.size].w >= 300);
+  if(tk)aqDraw($('aqCv'),tk,false);
   // 수조 목록
   $('aqStrip').innerHTML = A.tanks.map((t, i) => `<button class="sc${i === A.cur ? ' on' : ''}" data-t="${i}"><canvas width="160" height="100"></canvas><span>${t.name.replace(/</g, '&lt;')}</span>${aqAlert(t) ? '<i class="al"></i>' : ''}</button>`).join('') + `<button class="sc add" id="aqAdd">＋</button>`;
   $('aqStrip').querySelectorAll('[data-t]').forEach(b => { aqDraw(b.querySelector('canvas'), A.tanks[+b.dataset.t], false); b.onclick = () => { A.cur = +b.dataset.t; renderAqua(); }; });
@@ -6119,16 +6206,16 @@ function openAqBuild(){
   modal(`<h2>레이아웃 꾸미기 <span class="sub">${tk.name}</span></h2><div class="bwrap"><canvas id="qCv" width="${AQW}" height="${AQH}" style="display:block;width:100%;image-rendering:pixelated;touch-action:none"></canvas></div><div class="bsel" id="qSelB"></div><div class="vscore" id="qScore"></div><div class="tabseg" id="qSeg" style="grid-template-columns:repeat(3,1fr)">${Object.entries(QCAT).map(([k, [n]]) => `<button data-c="${k}">${n}</button>`).join('')}</div><div class="decoGrid" id="qGrid"></div><button id="mClose" class="hi">다 꾸몄긔</button>`);
   $('mClose').onclick = () => { tk.scape = tk.scape.filter(o => !o.pend); delete tk._psub; save(); closeModal(); renderAqua(); };
   document.querySelectorAll('#qSeg button').forEach(b => b.onclick = () => { qTab = b.dataset.c; renderAqBuild(); });
-  const cv = $('qCv'), pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * AQW, (ev.clientY - r.top) / r.height * AQH]; };
-  cv.onpointerdown = ev => { const [x, y] = pos(ev); let hit = -1; for (let i = tk.scape.length - 1; i >= 0; i--){ const o = tk.scape[i], D = AQD[o.k]; if (!D) continue; const oy = D.plant === 'float' ? 16 : (o.y != null ? o.y : AQY + 2); const h = D.plant === 'bg' ? 12 + (o.g || .6) * 20 : D.h; if (x > o.x - D.w - 2 && x < o.x + D.w + 2 && y > oy - h - 2 && y < oy + 3){ hit = i; break; } } qSel = hit; if (hit >= 0){ qDrag = {dx:tk.scape[hit].x - x}; cv.setPointerCapture(ev.pointerId); } renderAqBuild(); };
-  cv.onpointermove = ev => { if (!qDrag || qSel < 0) return; const [x] = pos(ev); tk.scape[qSel].x = Math.round(Math.max(6, Math.min(AQW - 6, x + qDrag.dx))); aqDraw(cv, tk, 'build'); };
+  const cv = $('qCv'), pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * cv.width, (ev.clientY - r.top) / r.height * AQH]; };
+  cv.onpointerdown = ev => { const [x, y] = pos(ev); let hit = -1; for (let i = tk.scape.length - 1; i >= 0; i--){ const o = tk.scape[i], D = AQD[o.k]; if (!D) continue; const oy = D.plant === 'float' ? 16 : (o.y != null ? o.y : AQY + 2); const h = D.plant === 'bg' ? 12 + (o.g || .6) * 20 : D.h; if (x > tankX(tk,o.x) - D.w - 2 && x < tankX(tk,o.x) + D.w + 2 && y > oy - h - 2 && y < oy + 3){ hit = i; break; } } qSel = hit; if (hit >= 0){ qDrag = {dx:tankX(tk,tk.scape[hit].x) - x}; cv.setPointerCapture(ev.pointerId); } renderAqBuild(); };
+  cv.onpointermove = ev => { if (!qDrag || qSel < 0) return; const [x] = pos(ev); tk.scape[qSel].x = Math.max(6,Math.min(cv.width-6,x+qDrag.dx))*AQW/cv.width; aqDraw(cv, tk, 'build'); };
   cv.onpointerup = () => { if (qDrag){ qDrag = null; save(); renderAqBuild(); } };
   renderAqBuild();
 }
 function renderAqBuild(){
   const tk = curTank(), A = aqInit(); if (!$('qCv')) return; A.dinv = A.dinv || {};
   aqDraw($('qCv'), tk, 'build');
-  if (qSel >= 0 && tk.scape[qSel]){ const g = $('qCv').getContext('2d'), o = tk.scape[qSel], D = AQD[o.k]; g.fillStyle = '#FFD447'; const oy = D.plant === 'float' ? 16 : AQY + 2; for (let x = o.x - D.w; x <= o.x + D.w; x += 2) g.fillRect(x, oy + 1, 1, 1); }
+  if (qSel >= 0 && tk.scape[qSel]){ const g = $('qCv').getContext('2d'), o = tk.scape[qSel], D = AQD[o.k]; g.fillStyle = '#FFD447'; const oy = D.plant === 'float' ? 16 : AQY + 2; for (let x = tankX(tk,o.x) - D.w; x <= tankX(tk,o.x) + D.w; x += 2) g.fillRect(x, oy + 1, 1, 1); }
   document.querySelectorAll('#qSeg button').forEach(b => b.classList.toggle('sel', b.dataset.c === qTab));
   const sel = $('qSelB');
   if (tk._psub){ const Q = AQSUB[tk._psub]; sel.innerHTML = `<b>${Q.n}</b> <span class="sub">미리보기</span><span class="bb"><button class="hi" id="qBuy" ${S.coins < Q.price ? 'disabled' : ''}>깔기 ${Q.price}코인</button><button id="qCancel">취소</button></span>`; $('qBuy').onclick = () => { if (S.coins < Q.price) return; spendCoins(Q.price, 'aquarium'); if (tk.sub) A.dinv['sub:' + tk.sub] = (A.dinv['sub:' + tk.sub] || 0) + 1; tk.sub = tk._psub; delete tk._psub; save(); renderTop(); renderAqBuild(); }; $('qCancel').onclick = () => { delete tk._psub; renderAqBuild(); }; }
@@ -6247,8 +6334,8 @@ document.querySelectorAll('#homeSeg button').forEach(b => b.onclick = () => { ho
 function renderHomeTab(){
   $('homePane').dataset.tab = homeTab;
   document.querySelectorAll('#homeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.h === homeTab));
-  const nn = S.nursery.length; $('hsNest').textContent = nn ? `보관함 ${nn}` : '보관함';
-  $('nestEmpty').hidden = !$('nurseryPanel').hidden;
+  renderStoredEnclosures();const nn = S.nursery.length+storedEnclosures().length; $('hsNest').textContent = nn ? `보관함 ${nn}` : '보관함';
+  $('nestEmpty').hidden = !$('nurseryPanel').hidden||storedEnclosures().length>0;
   if (homeTab === 'diary') renderDiary();
 }
 function roomTick(){ if (!$('vRoom').hidden && frame % 4 === 0) drawRoom(); }
@@ -6278,7 +6365,7 @@ else {
 /* ===== 계정 저장 =====
    claude.ai 안에서 열면 claude 계정 저장(db), 웹 주소로 열면 수파베이스 + 구글 로그인 */
 const SB_URL = 'https://licbbhlplqfqcwyvxuas.supabase.co', SB_KEY = 'sb_publishable_oEDoeb1NaC0u253_ty5UOg_tLY-wXOD';
-var CL = {be:null, kind:'', ready:false, busy:false, again:false, last:0, t:null, cloudSaved:0, err:'', who:''};
+var CL = {verified:null, reading:null, be:null, kind:'', ready:false, busy:false, again:false, last:0, t:null, cloudSaved:0, err:'', who:''};
 const CHUNK = 50000;
 function cloudInfo(){ const el = $('cloudInfo'); if (!el) return; const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
   const who = CL.who ? ` (${CL.who})` : '';
@@ -6287,21 +6374,28 @@ function cloudInfo(){ const el = $('cloudInfo'); if (!el) return; const ago = t 
   const li = $('bLogin'), lo = $('bLogout'); if (li) li.hidden = !(CL.kind === 'sb' && SB && CL.ready && !CL.be); if (lo) lo.hidden = !(CL.kind === 'sb' && CL.be); }
 // --- 백엔드 1: claude.ai 아티팩트 db (본인만 보는 data/users/<id>/) ---
 function claudeBE(col){ return {
-  async read(){ const m = await col.doc('dotpet').get(); if (!m.exists) return null; const M = m.data(); if (!M || !M.n) return null;
+  async read(){ const m = await col.doc('dotpet').get(); if (!m.exists) return null; const M = m.data(); if (!M || !Number.isInteger(M.n) || M.n<1) throw Error('저장 목록 누락');
     const parts = await Promise.all(Array.from({length:M.n}, (_, i) => col.doc('dotpet_' + i).get()));
-    let str = ''; for (const p of parts){ const d = p.exists && p.data(); if (!d || d.gen !== M.gen) return null; str += d.s; } return {saved:M.saved, obj:JSON.parse(str)}; },
-  async write(){ const str = JSON.stringify(S), gen = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n = Math.ceil(str.length / CHUNK) || 1;
+    let str = ''; for (const p of parts){ const d = p.exists && p.data(); if (!d || d.gen !== M.gen) throw Error('저장 조각 불일치'); str += d.s; } return {saved:M.saved, obj:JSON.parse(str)}; },
+  async write(snapshot){ const str = JSON.stringify(snapshot), gen = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n = Math.ceil(str.length / CHUNK) || 1;
     for (let i = 0; i < n; i++) await col.doc('dotpet_' + i).set({gen, s:str.slice(i * CHUNK, (i + 1) * CHUNK)});
-    await col.doc('dotpet').set({gen, n, saved:S.saved || Date.now(), ver:S.ver || 2}); } }; }
+    await col.doc('dotpet').set({gen, n, saved:snapshot.saved, ver:snapshot.ver || 2}); } }; }
 // --- 백엔드 2: 수파베이스 saves 표 (RLS로 본인 줄만) ---
 function sbBE(sb, uid){ return {
   async read(){ const {data, error} = await sb.from('saves').select('data,client_saved').eq('user_id', uid).maybeSingle(); if (error) throw error; return data ? {saved:Number(data.client_saved) || 0, obj:data.data} : null; },
-  async write(){ const {error} = await sb.from('saves').upsert({user_id:uid, data:S, client_saved:S.saved || Date.now(), updated_at:new Date().toISOString()}); if (error) throw error; } }; }
+  async write(snapshot){ const {error} = await sb.from('saves').upsert({user_id:uid, data:snapshot, client_saved:snapshot.saved, updated_at:new Date().toISOString()}); if (error) throw error; } }; }
 async function cloudPush(){
-  if (!CL.be) return; if (CL.busy){ CL.again = true; return; }
+  const backend=CL.be;
+  if (!backend) return;
+  if (CL.verified!==backend){await cloudSync();return;}
+  if (CL.busy){ CL.again = true; return; }
   CL.busy = true; cloudInfo();
-  try { await CL.be.write(); CL.cloudSaved = S.saved || Date.now(); CL.last = Date.now(); CL.err = ''; }
-  catch(e){ CL.err = (e && (e.code === 'rate_limited' || e.status === 429)) ? '잠깐 뒤에 다시 저장하긔' : '계정 저장 실패 · 이 기기엔 저장돼 있긔'; }
+  try {
+    const snapshot=JSON.parse(serializeSave(S));
+    await backend.write(snapshot);
+    if(CL.be===backend){CL.cloudSaved=snapshot.saved;CL.last=Date.now();CL.err='';}
+  }
+  catch(e){ if(CL.be===backend) CL.err = (e && (e.code === 'rate_limited' || e.status === 429)) ? '잠깐 뒤에 다시 저장하긔' : '계정 저장 실패 · 이 기기엔 저장돼 있긔'; }
   CL.busy = false; cloudInfo();
   if (CL.again){ CL.again = false; cloudSoon(); }
 }
@@ -6311,13 +6405,23 @@ function adoptCloud(obj){
   S = migrate(Object.assign(fresh(), obj));
   const hrs = Math.min(12, (Date.now() - (S.saved || Date.now())) / 60000 * (S.speed || 1));
   if (hrs >= 1 && (S.pets.length || (S.aq && S.aq.tanks.length))){ advance(hrs); addLog(`자리 비운 사이 ${Math.floor(hrs)}시간이 지났긔`); }
-  S.saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+  S.saved = Date.now(); try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){}
   if (S.pets.length) S.started = true;
   closeModal(); resetActor(); show('vHome'); renderAll(); if (!S.pets.length && !(S.aq && S.aq.tanks.length)) starter();
 }
 // 로그인 직후: 계정 기록과 이 기기 기록 중 최신 걸로 맞추기
 async function cloudSync(){
-  let c = null; try { c = await CL.be.read(); } catch(e){ CL.err = '계정 기록을 못 읽었긔'; }
+  const backend=CL.be;
+  if(!backend||CL.reading===backend)return;
+  CL.reading=backend;
+  let c;
+  try {c=await backend.read();}
+  catch(e){
+    if(CL.be===backend){CL.verified=null;CL.last=Date.now();CL.err='계정 기록 확인 실패 · 업로드 대기';cloudInfo();}
+    return;
+  }finally{if(CL.reading===backend)CL.reading=null;}
+  if(CL.be!==backend)return;
+  CL.verified=backend;CL.err='';
   const localReal = BOOT_SAVED > 0 && (S.pets.length || (S.aq && S.aq.tanks.length) || S.started);
   if (c){ CL.cloudSaved = c.saved;
     if (!localReal || c.saved > BOOT_SAVED + 5000){ adoptCloud(c.obj); say('계정에 저장된 기록을 불러왔긔!'); }
@@ -6335,8 +6439,8 @@ async function sbStart(){
   catch(e){ CL.ready = true; CL.err = '로그인 서버에 연결 못 했긔 · 이 기기에만 저장되긔'; cloudInfo(); return; }
   SB = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'pkce'}});
   const use = async sess => {
-    if (sess && sess.user){ const fresh = !CL.be || CL.uid !== sess.user.id; CL.uid = sess.user.id; CL.who = sess.user.email || ''; CL.be = sbBE(SB, sess.user.id); CL.ready = true; CL.err = ''; if (fresh) await cloudSync(); }
-    else { CL.be = null; CL.uid = null; CL.who = ''; CL.ready = true; }
+    if (sess && sess.user){ const fresh = !CL.be || CL.uid !== sess.user.id; CL.uid = sess.user.id; CL.who = sess.user.email || ''; if(fresh){CL.be=sbBE(SB,sess.user.id);CL.cloudSaved=0;CL.verified=null;} CL.ready = true; CL.err = ''; if (fresh) await cloudSync(); }
+    else { CL.be = null;CL.verified=null;CL.cloudSaved=0;CL.err=''; CL.uid = null; CL.who = ''; CL.ready = true; }
     cloudInfo(); renderLoginHint();
   };
   const {data} = await SB.auth.getSession(); await use(data && data.session);
