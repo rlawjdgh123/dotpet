@@ -357,7 +357,13 @@ function decoArt(k, sz, f){
   const D = DECOR[k], s = dScale(k, sz), fr = D.anim ? Math.floor((f || 0) / D.anim) % 8 : 0, key = k + '|' + (sz || 'M') + '|' + fr;
   let A = DART.get(key); if (A) return A;
   const W = Math.ceil((D.w + 3) * s * 2) + 8, H = Math.ceil((D.h + 3) * s) + 8, b = new Buf(W, H), cx = Math.floor(W / 2), by = D.top ? 2 : D.wall ? Math.ceil((D.h + 1) * s) + 3 : H - 3;
-  if (typeof DART3 !== 'undefined' && DART3[k]){ DART3[k](b, cx, by, s, fr); if (!D.top && !D.wall) b.cut(Math.floor(by) + 1); b.outline(DOL); }
+  if (habitatPatterns[k]){
+    const width=Math.max(1,Math.round(2*D.w*s)), height=Math.max(1,Math.round(D.h*s));
+    const left=cx-Math.floor(width/2), topY=D.top ? by : by-height+1;
+    stampHabitat(k,width,height,fr,(x,y,color,tag)=>b.set(left+x,topY+y,color,tag));
+    b.outline('#392c31');
+  }
+  else if (typeof DART3 !== 'undefined' && DART3[k]){ DART3[k](b, cx, by, s, fr); if (!D.top && !D.wall) b.cut(Math.floor(by) + 1); b.outline(DOL); }
   else { D.art(b, cx, by, s, fr); grain(b, k.length * 7, .06); b.shade3d(); b.outline(OUT); }
   const top = new Array(W).fill(null); let door = null;
   b.each((x, y, i, t) => { if (top[x] == null || y < top[x]) top[x] = y; if (t === 6){ if (!door) door = {x0:x, y0:y, x1:x + 1, y1:y + 1}; else { door.x0 = Math.min(door.x0, x); door.y0 = Math.min(door.y0, y); door.x1 = Math.max(door.x1, x + 1); door.y1 = Math.max(door.y1, y + 1); } } });
@@ -422,10 +428,11 @@ Object.assign(BGW,{
 });
 function drawBackWall(g, k, hab, extra=0){
   const y1 = (SUBY[hab] || 80)+extra;
-  if(BGW[k]?.scene){ const src=bg(BGW[k].scene),scale=Math.max(128/src.width,y1/src.height),w=128/scale,h=y1/scale;g.drawImage(src,(src.width-w)/2,(src.height-h)/2,w,h,0,0,128,y1); return; }
-  if (k === 'cork'){ g.fillStyle = '#6A4428'; g.fillRect(0, 0, 128, y1); for (let i = 0; i < 260; i++){ const x = Math.floor(hash(i, 71) * 128), y = Math.floor(hash(i, 73) * y1); g.fillStyle = ['#8A5A34', '#5A3A20', '#7A4E2C', '#9A6A40'][i % 4]; g.fillRect(x, y, 1 + (i % 3), 1); } for (let x = 0; x < 128; x += 11 + (x % 3)){ g.fillStyle = '#4A2E18'; g.fillRect(x, 0, 1, y1); } }
-  else if (k === 'rock'){ g.fillStyle = '#8A8478'; g.fillRect(0, 0, 128, y1); for (let i = 0; i < 26; i++){ const x = Math.floor(hash(i, 81) * 128), y = Math.floor(hash(i, 83) * y1), rx = 6 + Math.floor(hash(i, 85) * 8); E(g, x, y, rx, rx * .6, i % 2 ? '#9A9488' : '#7A746A'); E(g, x - 1, y - 1, rx * .6, rx * .3, '#ABA598'); } }
-  else if (k === 'moss'){ g.fillStyle = '#2E4A26'; g.fillRect(0, 0, 128, y1); for (let i = 0; i < 380; i++){ const x = Math.floor(hash(i, 91) * 128), y = Math.floor(hash(i, 93) * y1); g.fillStyle = ['#3E6A30', '#4E8A3A', '#6EB850', '#2A4020'][i % 4]; g.fillRect(x, y, 2, 1); } }
+  if(BGW[k]?.scene){
+    drawHabitatScenery(g,BGW[k].scene,y1);
+    return;
+  }
+  drawWallTiles(g,k,y1);
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y1 - 2, 128, 2);
 }
 function storeBackscreen(e){
@@ -447,6 +454,7 @@ function openEncSetup(e, tab){ if (!e) return; tab = tab || 'eq'; const ft = fam
   modal(`<h2>빈 사육장 세팅 <span class="sub">${ENC[e.type].n}</span></h2><p class="sub" style="margin:0;line-height:1.5">친구를 데려오기 전에 장비·바닥재·꾸미기를 미리 해둘 수 있긔. 입양하면 빈 사육장부터 채워 쓰긔.</p>
     <div class="tabseg" style="grid-template-columns:repeat(3,1fr)"><button data-st="eq" class="${tab === 'eq' ? 'sel' : ''}">장비</button><button data-st="sub" class="${tab === 'sub' ? 'sel' : ''}">바닥재</button><button data-st="deco">꾸미기</button></div>
     <div class="encbuy">${items.map(([k, q]) => { const has = tab === 'eq' ? !!e.eq[k] : e.sub === k; return `<div class="eb"><div class="en" style="grid-column:1/3"><b>${q.n}</b><span class="d">${q.d}</span></div>${has ? `<span class="tagok">${tab === 'eq' ? '설치됨' : '깔려 있음'}</span>` : `<button class="${S.coins >= q.price ? 'hi' : ''}" data-sb="${k}" ${S.coins < q.price ? 'disabled' : ''}><i class="coin"></i> ${q.price}</button>`}</div>`; }).join('') || '<div class="sub">이 사육장엔 고를 게 없긔</div>'}</div><button id="mClose">닫기</button>`);
+  if(tab==='eq') document.querySelectorAll('#modal .encbuy .eb .en b').forEach((b,i)=>b.prepend(equipmentIcon(items[i][0])));
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => b.dataset.st === 'deco' ? openBuild(e) : openEncSetup(e, b.dataset.st));
   document.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const k = b.dataset.sb, q = tab === 'eq' ? EQUIP[k] : SUBS[k]; if (S.coins < q.price) return; spendCoins(q.price, 'shop'); if (tab === 'eq') e.eq[k] = 1; else e.sub = k; save(); renderTop(); openEncSetup(e, tab); });
   $('mClose').onclick = () => { closeModal(); renderShop(); };
@@ -496,7 +504,7 @@ function placeDecor(o,sp,x,y,extraH){
 }
 function drawBuild(){
   const p = buildPet(), e = encOf(p), sp = SPI[p.sp], cv = $('decorCanvas'); if (!cv) return; const g = cv.getContext('2d');
-  const extraH=enclosureExtra(e);g.drawImage(bg2(sp.hab,e._psub||e.sub,e._pv||e.bgw,extraH),0,0);g.save();g.translate(0,extraH);
+  const extraH=enclosureExtra(e);g.drawImage(bg2(sp.hab,e._psub||e.sub,e._pv||e.bgw,extraH),0,0);paintEquipment(g,e);g.save();g.translate(0,extraH);
   const lay = front => e.decor.forEach(o => { const D = DECOR[o.k]; if (!D || (!!D.top || !!o.z) !== front) return; if (o.pend) g.globalAlpha = .65; decoDraw(g, o, decoYo(o, sp,extraH), frame); g.globalAlpha = 1; });
   lay(false);
   if (!p._ghost){ const b = petSprite(p, 1, 'idle', {}); const gy = sp.aq ? 66 : GROUND[sp.hab]; g.globalAlpha = .5; b.draw(g, 64 - 42, (TOPV.has(sp.spr.k) ? gy - 38 : gy - 46)); g.globalAlpha = 1; }

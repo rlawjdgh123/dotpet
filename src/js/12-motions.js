@@ -276,7 +276,7 @@ function drawScene(){
   if (!p){ L.fillStyle = '#C9DDB4'; L.fillRect(0, 0, 128, 96); L.fillStyle = '#1D2B1A'; for (let i = 0; i < 6; i++) L.fillRect(40 + i * 8, 46, 4, 4); return; }
   if (actor.pid !== p.id) resetActor();
   const sp = SPI[p.sp];
-  L.save();L.drawImage(bg2(sp.hab,enc0?.sub,enc0?.bgw,extraH),0,0);L.translate(0,extraH);
+  L.save();L.drawImage(bg2(sp.hab,enc0?.sub,enc0?.bgw,extraH),0,0);paintEquipment(L,enc0);L.translate(0,extraH);
   drawDecor(L, p, sp, false);
   const gy = GROUND[sp.hab];
   const aw = awake(sp) && p.fastK !== 'brum';

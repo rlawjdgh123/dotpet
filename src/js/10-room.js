@@ -190,12 +190,27 @@ function drawCage(g, o, idx){
     // 프레임 + 진짜 배경(축소) + 바닥재
     R(g, x - 1, y - 1, w + 2, h + 2, e.type === 'big' ? '#5A3A22' : '#14141C');
     const m = bg2(sp?.hab || e.hab || 'desert', e.sub, e.bgw,enclosureExtra(e));
-    g.imageSmoothingEnabled = false; g.drawImage(m, 0, 10, 128, m.height-10, x, y, w, h);
-    if (e.type === 'cage'){ for (let i = 2; i < w; i += 3) R(g, x + i, y, 1, h - 3, 'rgba(200,200,210,.9)'); R(g, x, y + h - 4, w, 4, '#5AA8C8'); }
-    if (e.type === 'tank' || (sp && sp.aq)){ g.fillStyle = 'rgba(90,170,220,.45)'; g.fillRect(x, y + 4, w, h - 4); }
-    // 친구: 사육장 안에서 어슬렁
-    if (p){ const tc = thumbCache(p), sc = Math.min(1, (w * .55) / 48), dw = Math.round(48 * sc), dh = Math.round(30 * sc), t = frame / 60 + idx * 1.7, px = x + (w - dw) / 2 + Math.sin(t) * (w - dw) * .35, fl = Math.cos(t) < 0;
-      g.save(); if (fl){ g.translate(Math.round(px) * 2 + dw, 0); g.scale(-1, 1); } g.drawImage(tc, 18, 18, 48, 30, Math.round(px), y + h - dh - 1, dw, dh); g.restore(); }
+    g.imageSmoothingEnabled = false; g.drawImage(m,x,y,w,h);
+    // Render the same installed objects and front/back layers as the editor.
+    const habitat=sp || {hab:e.hab || 'desert',aq:e.type==='tank'};
+    const extra=enclosureExtra(e);
+    g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+    g.translate(x,y);g.scale(w/128,h/m.height);
+    paintEquipment(g,e,m.height);g.translate(0,extra);
+    const layer=front=>(e.decor||[]).forEach(item=>{
+      const d=DECOR[item.k];
+      if(d && !item.pend && !!(d.top || item.z)===front)decoDraw(g,item,decoYo(item,habitat,extra),frame);
+    });
+    layer(false);
+    if(p){
+      const active=awake(sp) && p.fastK!=='brum',t=frame/60+idx*1.7;
+      const px=active?64+Math.sin(t)*23:64;
+      const actor=petSprite(p,active?Math.floor(frame/5)%4:0,active?'idle':'sleep',{artAction:active?'walk':'idle',noTail:p.tail===false});
+      actor.draw(g,Math.round(px)-Math.floor(actor.w/2),(sp.aq?66:GROUND[sp.hab])-(sp.colony?10:TOPV.has(sp.spr.k)?38:46),active && Math.cos(t)<0);
+    }
+    layer(true);g.restore();
+    if(e.type==='cage'){for(let i=2;i<w;i+=4)R(g,x+i,y,1,h-3,'rgba(200,200,210,.55)');R(g,x,y+h-4,w,4,'#5a8791');}
+    if(e.type==='tank' || sp?.aq){g.fillStyle='rgba(90,170,220,.18)';g.fillRect(x,y+4,w,h-4);}
     // 뚜껑·조명
     R(g, x - 1, y - 2, w + 2, 1, '#8A8A94'); for (let i = 0; i < w; i += 2) R(g, x + i, y - 1, 1, 1, '#5A5A64');
     if (e.eq && (e.eq.heat || e.eq.dome)){ R(g, x + w - 9, y - 5, 6, 3, '#3A3A44'); R(g, x + w - 8, y - 3, 4, 1, '#FFE8A0'); }
@@ -445,6 +460,7 @@ function renderMg(){
       if (k === 'uvb' && (sp.g === 'liz' || sp.g === 'turt' || sp.g === 'amph') && sp.act === 'd') need = '<span class="tagno">이 친구는 필수</span>';
     }
     d.innerHTML = `<div class="t"><b>${q.n}</b>${has ? '<span class="tagok">' + (mgTab === 'eq' ? '설치됨' : '깔려 있음') + '</span>' : need || (good ? '<span class="tagok">이 친구한테 잘 맞음</span>' : '')}</div><div class="d">${q.d}</div>`;
+    if(mgTab==='eq')d.querySelector('.t b').prepend(equipmentIcon(k));
     if (!has){
       const bt = document.createElement('div'); bt.className = 'bt';
       const b = document.createElement('button'); b.className = S.coins >= q.price ? 'hi' : ''; b.disabled = S.coins < q.price;
