@@ -2,27 +2,52 @@
 (function uiProto(){
   document.body.classList.add('proto');
   const P = {
-    home:["........kk..",".....kkkrk..","....krrrkk..","...kroorrrk.","..kroooorrrk",".kroooooorrk","kkrrrrrrrrkk","..kwwwwwwk..","..kbkkddwk..","..kbbkddwk..","..kwwkddwk..",".kkkkkkkkkk.",{"r":"#ab402a","o":"#ff8950","w":"#ffe3a4","b":"#30b8b4","d":"#783b26"}],
-    town:["............",".kkk...kkk..","kwggkkkggwk.","kwgggtgggwk.","kwgtttgggwk.","kwgtbbbgwwk.","kwgtgbbgwwk.","kwttggbbgwk.","kwtggggbbwk.","kwggkkkggwk.",".kkk...kkk..","............",{"w":"#ffdf94","g":"#68a949","t":"#ffbd58","b":"#1d86a8"}],
-    dex:["...kkkkkkk..","..krrrrrrkk.",".krrrrrrrck.",".krwwwwrrck.",".krwggwrrck.",".krwggwrrck.",".krwwwwrrck.",".krrrrrrrck.",".krrrrrrrck.",".kkkkkkkkck.",".kpppppppck.","..kkkkkkkk..",{"r":"#c54739","c":"#812b31","w":"#ffd06a","g":"#438a63","p":"#ffeacf"}],
-    todo:['.......k', '......ko', 'k....ko.', 'ok..ko..', '.okko...', '..oo....', '........', '........', {o:'#8EE07A'}],
-    all:['.k.k.k..', 'kokokok.', 'kokokok.', 'kooooook', 'kooooook', '.koooook', '..koook.', '...kkk..', {o:'#F2C8A0'}],
+    settings:["......kkkk......",".....kSSSSk.....","..kkkksSSskkkk..","..kSSsSSSSsSSk..","..ksSSSHHSSSsk..","...kSSkkkkSSk...",".kkSSHk..kHSSkk.",".kSSSHk..kHSSSk.",".kSSSsk..ksSSSk.",".kkSSSkkkkSSSkk.","...ksSSSSSSsk...","..ksSSSssSSSsk..","..kSSsSSSSsSSk..","..kkkksSSskkkk..",".....kssssk.....","......kkkk......",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
+    home:["...........kkk..",".......kk..kBk..","......krRk.kBk..",".....krRRRkkBk..","....krHHRRRRBk..","...krRRRRRrrRrk.","..krHHHRrrrrRrrk",".kRrrrrRRRRrrrrk","..kBBBBBBBBBBBk.","..kwwwwwLLwwwwk.","..kwkkkwwkBBkwk.","..kktTkwLkBBkLk.","..kwTTkwLkBpkLk.","..kwkkkwLkBBkLk.",".kgGwwwwLkBBkGk.",".kkkkkkkkkkkkkk.",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
+    town:["................","....kkk....kkk..",".kkkwWWkkkkgGwkk",".kwggGWWWWgGGgwk",".kwgGGGwwggGGgwk",".kwggGsttttgggwk",".kwgssstbtggggwk",".kwgtttbbtgggrwk",".kwgtbbbttrrrrwk",".kwgtbbtgggrrgwk",".kwbbbtgggGGggwk",".kwbbtGGggGGggwk",".kwbtggGkkgGGgwk",".kkkggkk..kkwwkk","....kk......kk..","................",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
+    dex:["................","...kkkkkkkkkkk..","..krRRRRRRRRRkk.",".krRHHHHHHHHrBk.",".kRrRRRRRRRRrBk.",".kRrRRkkkRRRrBk.",".kRrRkgGGkRRrBk.",".kRrRkGGgkRRrBk.",".kRrRRkGkRRRrBk.",".kRrRHRkRRRRrBk.",".kRrRRRRRRRRrBk.",".kRrHHHHHHHHrBk.",".kkkkkkkkkkkkBk.",".kwwwwwwwwwWLkk.",".kLLLLLLrrLWWk..","..kkkkkkkrrkk...",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
+    todo:["....kkkkkk..","..kkBppppBkk",".kwwkppppkwk",".kwwkkkkkkwk",".kwggwwwwwLk",".kwgGgwwwLLk",".kwwgwwkkkLk",".kwwwwwwwwLk",".kwkkwwwkkLk",".kwwwwwwwLLk",".kLLLLLLLLLk","..kkkkkkkkk.",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
+    all:["............","..kk..kk....",".krRkkrRk...",".krRkkrRk.kk","..kk..kk.krk",".........kRk","....kkkk..k.","...kwppwk...","..kwppppwk..",".kwppppppwk.",".kpppkkpppk.","..kkk..kkk..",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
     shop:['kkkkkkkk', 'owowowow', 'owowowow', 'kkkkkkkk', '.k....k.', '.k.ww.k.', '.k.ww.k.', '.kkkkkk.', {o:'#FF8A5A', w:'#F2EEDC'}],
     fish:['........', '.....k..', '.kkkkok.', 'kooooook', 'kowooook', '.kkkkok.', '.....k..', '........', {o:'#5AB0F0', w:'#F2EEDC'}],
     bus:['.kkkkkk.', 'kwwwwwwk', 'kwkwwkwk', 'kooooook', 'kooooook', 'kkkkkkkk', '.k....k.', '........', {o:'#FFD447', w:'#BFE6FF'}],
-    viv:['kkkkkkkk', 'kwwwwwwk', 'kwwwowwk', 'kwwooowk', 'kwgggggk', 'kggggggk', 'kkkkkkkk', '.k....k.', {o:'#C8884A', w:'#BFE6D2', g:'#6EB850'}],
-    deco:['...k....', '..kok...', '.kokok..', 'kok.kok.', '...k....', '..kkk...', '.kwwwk..', '.kkkkk..', {o:'#6EB850', w:'#C8784A'}],
+    viv:["............",".kkkkkkkkkk.",".kHHHHHHHHk.",".kTTTtttTTk.",".kTtTttggTk.",".kTtttkgGTk.",".kTggtgGGtk.",".kgGGgggggk.",".kwwLLLLwwk.",".kkkkkkkkkk.","..kk....kk..","............",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
+    deco:["............",".....kk..kk.","..kkkgkkgGk.",".kgGGGkgGk..","..kgGGkgk...","...kkGk.....",".....kk.....","..krrrrrrk..","..kRHHHHRk..","...kRrrRk...","...kRrrRk...","....kkkk....",{"B":"#71412e","r":"#a64532","R":"#df6943","H":"#ffb568","p":"#f7bb59","w":"#ffe5ad","W":"#f1cc81","L":"#c79155","g":"#427c4c","G":"#81b74e","s":"#797784","S":"#a8b7b1","t":"#59aeb2","T":"#a1e0d0","b":"#367ba7"}],
   };
-  const css = Object.entries(P).map(([k, rows]) => {
-    const pal = Object.assign({k:'#251b22'}, rows[rows.length-1]), cv = document.createElement('canvas'); cv.width = cv.height = rows.length - 1; const g = cv.getContext('2d');
-    for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++){ const ch = rows[y][x]; if (!ch || ch === '.') continue; g.fillStyle = pal[ch] || '#F4EEDC'; g.fillRect(x, y, 1, 1); }
-    return `.pi-${k}{background-image:url(${cv.toDataURL()})}`;
+  function sprite(rows, selected) {
+    const size = rows.length - 1, pad = 2, canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size + pad * 2;
+    const g = canvas.getContext('2d'), colors = {k:'#34252a', ...rows[size]};
+    function paint(ink, dx, dy) {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const c = rows[y][x];
+        if (!colors[c]) continue;
+        g.fillStyle = ink || colors[c];
+        g.fillRect(x + pad + dx, y + pad + dy, 1, 1);
+      }
+    }
+    if (selected) {
+      for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) {
+        if (Math.abs(x) + Math.abs(y) <= 3) paint('#da8a35', x, y);
+      }
+      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) paint('#ffdf77', x, y);
+    }
+    paint(null, 0, 0);
+    return canvas.toDataURL();
+  }
+  const css = Object.entries(P).map(([key, rows]) => {
+    const normal = '.pi-' + key + '{background-image:url(' + sprite(rows, false) + ')}';
+    if (!['home','town','dex'].includes(key)) return normal;
+    return normal + 'body.proto .nav button.on .pi-' + key + '{background-image:url(' + sprite(rows, true) + ')}';
   }).join('');
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const pi = k => `<i class="ic pi pi-${k}" aria-hidden="true"></i>`, ic = k => `<i class="ic pi ic-${k}" aria-hidden="true"></i>`;
 
   /* 위쪽 줄: 시간·코인 + 할 일 · 전체 돌봄 · 설정. 평판·엑셀은 설정 안으로 */
   const chips = document.querySelector('.top .chips'), set = $('bSetG'), bTodo = $('bTodo'), bAll = $('bAll');
+  set.innerHTML = pi('settings');
+  $('bPetInfo').innerHTML = ic('a-info');
+  bTodo.setAttribute('aria-label','오늘 할 일');
   bAll.innerHTML = pi('all') + '<span>전체 관리</span>';
   const qi = $('questInfo'); bTodo.innerHTML = pi('todo'); bTodo.appendChild(qi); bTodo.title = '오늘 할 일';
   [bTodo, bAll].forEach(b => { b.classList.add('mini', 'pbtn'); chips.insertBefore(b, set); });
@@ -161,7 +186,11 @@
     if (v === 'vTown'){ oShow('vSet'); $('vSet').hidden = true; town.hidden = false; storeKey = ''; }
     else { town.hidden = true; oShow(v); }
     const cur = v === 'vTown' ? 'vTown' : curView();
-    nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.pv === NAVOF[cur]));
+    nav.querySelectorAll('button').forEach(b => {
+      const active = b.dataset.pv === NAVOF[cur];
+      b.classList.toggle('on', active);
+      if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     const bk = BACK[cur]; backBar.hidden = !bk; if (bk){ backBar.innerHTML = `‹ ${bk[1]}`; backBar.onclick = () => show(bk[0]); }
     if (cur === 'vRoom'){ requestAnimationFrame(() => { paintHouse(); paintShelf(); }); }
   };

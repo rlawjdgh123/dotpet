@@ -70,3 +70,26 @@ body.proto .tabseg button.sel {background:transparent;color:#ffd678;box-shadow:i
 body.proto .top .pbtn {background:transparent;border:0;padding:2px 4px;box-shadow:none;color:#fff1c3}
 body.proto #bAll .pi {width:18px;height:18px}
 @media(max-width:420px){body.proto .top .chips{flex-wrap:wrap}body.proto :is(#acts,#socialActs,#aqActs){gap:3px 4px}}
+
+/* A two-rail wooden dock. Keep sprite edges on the native pixel grid. */
+body.proto .nav {background:linear-gradient(to bottom,#36252c 0 2px,#c18a54 2px 4px,#855235 4px 8px,#69412e 8px 10px,#54362d 10px calc(100% - 4px),#39272a calc(100% - 4px));border:0;box-shadow:none;padding-top:4px}
+body.proto .nav .in {justify-content:center;gap:clamp(6px,6vw,48px)}
+body.proto .nav button,body.proto .nav button.on {position:relative;isolation:isolate;min-width:78px;min-height:55px;gap:0;padding:0 6px 2px;border-radius:0!important}
+body.proto .nav button::before {content:'';position:absolute;z-index:-1;width:34px;height:4px;top:34px;background:#382929;box-shadow:4px -2px #48312a,-4px -2px #48312a}
+body.proto .nav button .pi,body.proto .nav button.on .pi {display:block;width:40px;height:40px;image-rendering:pixelated;filter:none;transition:transform .12s steps(2,end)}
+body.proto .nav button.on .pi {transform:translateY(-4px)}
+body.proto .nav button span {margin-top:-1px;font-size:12px;color:#f4dcb5;line-height:1.2}
+body.proto .nav button.on span {color:#ffe394}
+body.proto .nav button.on span::before {content:none}
+body.proto #bSetG {display:grid;place-items:center;min-width:40px;min-height:44px;border:0;background:transparent;box-shadow:none;padding:0}
+body.proto #bSetG .pi {width:40px;height:40px}
+body.proto #bAll .pi,body.proto #bTodo .pi {width:32px;height:32px}
+body.proto .pside button .pi {width:32px;height:32px;filter:none}
+body.proto #bPetInfo {background:transparent;border:0;box-shadow:none}
+body.proto #bPetInfo .ic {width:16px;height:16px}
+body.proto :is(#acts,#socialActs,#aqActs) button .ic {width:32px;height:32px;filter:none}
+body.proto :is(#acts,#socialActs,#aqActs) button.sel .ic {transform:translateY(-4px);filter:none}
+body.proto :is(#acts,#socialActs,#aqActs) button.sel span {color:#ffe394;border-bottom:2px solid #dd933d}
+body.proto :is(.panel,.mbox,.card,.tabseg,.phero,.pstage,.nav,.pside,.pmap,.dexgrid) :is(button,canvas),body.proto :is(.panel,.mbox,.card,.phero,.pstage,.tabseg,.device,.dexgrid .dx canvas) {border-radius:0!important}
+body.proto #vDex .dx canvas {border-radius:0!important;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% 100%,0 100%)}
+@media(prefers-reduced-motion:reduce){body.proto .nav button .pi{transition:none}}
