@@ -75,10 +75,8 @@
     if (k === 'bus') return [[activityIcon('map'), '국내 채집', () => { show('vJob'); selectJobPane('travel'); }], [pi('bus'), '해외 원정', () => { show('vJob'); selectJobPane('travel'); const b = [...document.querySelectorAll('#colL button')].find(x => x.textContent.includes('해외 원정')); if (b) b.click(); }]];
     if (k === 'board') return [[activityIcon('note'), '의뢰 보기', () => { show('vJob'); selectJobPane('orders'); }]];
     if (k === 'vet') return [[ic('a-vet'), '공사 중', () => toast('동물병원은 아직 공사 중이긔')]];
-    const o = [];
+    const o = [k === 'rival' ? [ic('a-fight'), '대회장', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]];
     if (JOBAT[k]){ const [id, ico, n] = JOBAT[k]; o.push([activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
-    o.push([ic('a-mate'), ownerOf(k), () => openOwner(k, true)]);
-    o.push(k === 'rival' ? [ic('a-fight'), '배틀', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]);
     return o;
   }
   function openOwner(k, fromMap){ setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq'));
@@ -97,6 +95,7 @@
   dim.onclick = e => { if (e.target === dim) dim.hidden = true; };
   town.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => {
     const k = b.dataset.pl, r = b.getBoundingClientRect(), opts = placeOpts(k);
+    if (opts.length === 1){ opts[0][2](); return; }
     dim.innerHTML = `<div class="pmenu" style="left:${Math.min(Math.max(r.left + r.width / 2, 120), innerWidth - 120)}px;top:${r.top < 220 ? r.bottom + 6 : r.top - 6}px;transform:translate(-50%,${r.top < 220 ? '0' : '-100%'})"><b>${b.textContent}</b><div class="pmenu-o">${opts.map(([i, n], j) => `<button data-po="${j}">${i}<span>${n}</span></button>`).join('')}</div></div>`;
     dim.querySelectorAll('[data-po]').forEach(x => x.onclick = () => { dim.hidden = true; opts[+x.dataset.po][2](); });
     dim.hidden = false; });
