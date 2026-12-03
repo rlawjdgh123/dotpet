@@ -76,7 +76,10 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E(`closeModal(); show('vAqua'); renderAll()`); await E(`show('vRoom'); renderAll()`); await pg.waitForTimeout(400); ok(await pg.$('#roomCv'), '내 방');
     ok(await E(`(() => { S.coins = 99999; const c0 = encCap(); show('vRoom'); document.body.classList.add('pdeco-open'); renderRoom(); document.getElementById('roomUp').click(); closeModal(); document.body.classList.remove('pdeco-open'); return roomLv() === 1 && encCap() > c0 && tankCap() === 7; })()`), '방 넓히기');
     ok(await E(`(() => { const c = S.coins, n0 = S.nursery.length; const a = achReward('pet5', 80); const b = achReward('rare', 200); closeModal(); const nb = S.nursery[S.nursery.length - 1]; return S.coins === c + 80 && S.nursery.length === n0 + 1 && SPI.crested.morphs[nb.babies[0].morph].limKey === 'crested_charcoal' && SPI.crested.morphs[nb.babies[0].morph].w === 0; })()`), '업적: 쉬운 건 코인, 어려운 건 한정 모프');
-    ok(await E(`(() => { achReward('rich', 300); achReward('room40', 200); closeModal(); return S.room.inv.goldsafe >= 1 && S.room.own.walls.includes('starviv'); })()`), '업적: 한정 가구·벽지');
+    ok(await E(`(() => { achReward('rich', 300); achReward('feed1000', 250); closeModal(); return S.room.inv.goldsafe >= 1 && S.room.own.walls.includes('starviv'); })()`), '업적: 한정 가구·벽지');
+    ok(await E(`ACH.length >= 120 && ACH_LIM.vnEnd_pet0.k === 'crested_sakura' && limMorphIdx('hog_moon') > 0`), '업적 대량 + 인연 한정판 (' + await E('ACH.length') + '개)');
+    ok(await E(`(() => { vnRel('pet1').xp = 150; checkAch(); closeModal(); return !!S.ach.vn150_pet1 && S.room.inv.seoyun_lamp === 1; })()`), '서윤 ♥150 → 자수정 램프');
+    await E(`show('vDex'); renderAch()`); ok((await pg.$$('.ach-cat')).length === 8, '업적 분류 8칸');
     console.log('6. 열흘 진행');
     await E(`for (let d = 0; d < 10; d++){ for (let h = 0; h < 24; h += 6){ advance(6); S.pets.forEach(p => { careOne(p, 80); if (SPI[p.sp].calc && p.calc < 50 && S.inv.calc > 0){ S.inv.calc--; p.calc = clamp(p.calc + 18); } if (p.sick){ S.cur = S.pets.indexOf(p); act('vet'); } }); } }`);
     ok(await E('S.pets.length') >= 2, '돌봐주면 열흘 뒤에도 살아 있음');
