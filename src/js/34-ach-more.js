@@ -35,7 +35,7 @@ achAdd('성장·번식', [
   ...step('hatchs', '해칭', '새끼 #마리 태어나게 하기', 20, () => ST('hatch'), [[5, 40, '북적북적'], [20, 100, '어린이집 원장']]),
   ...step('adults', '성체', '성체로 키운 친구 #마리', 20, () => Object.keys(S.stat || {}).filter(k => k.startsWith('adult_')).reduce((t, k) => t + S.stat[k], 0), [[3, 40, '잘 키웠긔'], [10, 100, '성장 전문가']]),
   ...step('tames', '길들이기', '소동물 교감 4단계 #마리', 30, () => ST('tame4'), [[1, 40, '손 위의 햄찌'], [3, 100, '소동물 조련사']]),
-  ['vivA', '멋진 비바리움', '비바리움 점수 A 받기', 0, () => S.pets.some(p => !SPI[p.sp].colony && ['A', 'S'].includes(vivCheck(p).grade))],
+  ['vivA', '멋진 비바리움', '비바리움 점수 A 받기', 50, () => S.pets.some(p => !SPI[p.sp].colony && ['A', 'S'].includes(vivCheck(p).grade))],
 ]);
 achAdd('알바', [
   ...step('jobs', '출근', '알바 #번 하기', 20, jobSum, [[1, 10, '첫 출근'], [10, 40, '성실 알바생'], [100, 150, '알바의 신']]),

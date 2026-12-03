@@ -8915,7 +8915,7 @@ achAdd('성장·번식', [
   ...step('hatchs', '해칭', '새끼 #마리 태어나게 하기', 20, () => ST('hatch'), [[5, 40, '북적북적'], [20, 100, '어린이집 원장']]),
   ...step('adults', '성체', '성체로 키운 친구 #마리', 20, () => Object.keys(S.stat || {}).filter(k => k.startsWith('adult_')).reduce((t, k) => t + S.stat[k], 0), [[3, 40, '잘 키웠긔'], [10, 100, '성장 전문가']]),
   ...step('tames', '길들이기', '소동물 교감 4단계 #마리', 30, () => ST('tame4'), [[1, 40, '손 위의 햄찌'], [3, 100, '소동물 조련사']]),
-  ['vivA', '멋진 비바리움', '비바리움 점수 A 받기', 0, () => S.pets.some(p => !SPI[p.sp].colony && ['A', 'S'].includes(vivCheck(p).grade))],
+  ['vivA', '멋진 비바리움', '비바리움 점수 A 받기', 50, () => S.pets.some(p => !SPI[p.sp].colony && ['A', 'S'].includes(vivCheck(p).grade))],
 ]);
 achAdd('알바', [
   ...step('jobs', '출근', '알바 #번 하기', 20, jobSum, [[1, 10, '첫 출근'], [10, 40, '성실 알바생'], [100, 150, '알바의 신']]),
@@ -9095,6 +9095,28 @@ referenceSprite = function(sp, morph, stage, frame, pose, extra, fire){
   let x0 = W, x1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (b.c[y * W + x]){ if (x < x0) x0 = x; if (x > x1) x1 = x; }
   b.artW = x1 - x0 + 1; b._cv = null; return b;
 };
+
+/* ================= 사육장 화면 또렷하게 =================
+   사육장 캔버스(128×96·128×170)를 화면에 1.76배처럼 딱 안 떨어지는 배율로 늘리면 픽셀마다 크기가 달라져서 도트가 깨져 보이긔.
+   기기 픽셀 기준으로 정수 배율(2·3·4…배)이 되도록 화면 크기를 맞추긔. 남는 폭은 가운데 정렬. */
+function fitLcd(){
+  const c = $('lcd'); if (!c || !c.parentElement) return;
+  const dpr = window.devicePixelRatio || 1, W = c.width, H = c.height;
+  const boxW = c.parentElement.clientWidth || 360, tall = c.classList.contains('tall-enclosure');
+  const maxH = tall ? Math.max(Math.min(innerHeight * .46, 380), 2 * H / dpr) : 1e9;
+  const k = Math.max(1, Math.floor(Math.min(boxW * dpr / W, maxH * dpr / H)));
+  const w = k * W / dpr + 'px', h = k * H / dpr + 'px';
+  if (c.style.width !== w) c.style.width = w;
+  if (c.style.height !== h) c.style.height = h;
+  c.style.marginLeft = c.style.marginRight = 'auto';
+}
+(function(){
+  const c = $('lcd'); if (!c) return;
+  new MutationObserver(fitLcd).observe(c, {attributes:true, attributeFilter:['width', 'height', 'class']});
+  if (window.ResizeObserver && c.parentElement) new ResizeObserver(fitLcd).observe(c.parentElement);
+  addEventListener('resize', fitLcd);
+  fitLcd();
+})();
 
 })();
 </script>
