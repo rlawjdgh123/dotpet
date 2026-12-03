@@ -2,9 +2,9 @@
 (function uiProto(){
   document.body.classList.add('proto');
   const P = {
-    home:['...kk...', '..kook..', '.kooook.', 'kooooook', '.kowwok.', '.kowwok.', '.kowwok.', '.kkkkkk.', {o:'#E8904A', w:'#5A3A22'}],
-    town:['kkkkkkkk', 'kgggwggk', 'kgggwggk', 'kwwwwwwk', 'kgowgggk', 'kgggwgok', 'kgggwggk', 'kkkkkkkk', {g:'#6EB850', w:'#E8D49A', o:'#FF8A5A'}],
-    dex:['.kkkkkk.', 'kowwwwk.', 'kowkkwk.', 'kowwwwk.', 'kowkkwk.', 'kowwwwk.', 'kowwwwk.', '.kkkkkk.', {o:'#5AB0F0', w:'#F2EEDC'}],
+    home:["........kk..",".....kkkrk..","....krrrkk..","...kroorrrk.","..kroooorrrk",".kroooooorrk","kkrrrrrrrrkk","..kwwwwwwk..","..kbkkddwk..","..kbbkddwk..","..kwwkddwk..",".kkkkkkkkkk.",{"r":"#ab402a","o":"#ff8950","w":"#ffe3a4","b":"#30b8b4","d":"#783b26"}],
+    town:["............",".kkk...kkk..","kwggkkkggwk.","kwgggtgggwk.","kwgtttgggwk.","kwgtbbbgwwk.","kwgtgbbgwwk.","kwttggbbgwk.","kwtggggbbwk.","kwggkkkggwk.",".kkk...kkk..","............",{"w":"#ffdf94","g":"#68a949","t":"#ffbd58","b":"#1d86a8"}],
+    dex:["...kkkkkkk..","..krrrrrrkk.",".krrrrrrrck.",".krwwwwrrck.",".krwggwrrck.",".krwggwrrck.",".krwwwwrrck.",".krrrrrrrck.",".krrrrrrrck.",".kkkkkkkkck.",".kpppppppck.","..kkkkkkkk..",{"r":"#c54739","c":"#812b31","w":"#ffd06a","g":"#438a63","p":"#ffeacf"}],
     todo:['.......k', '......ko', 'k....ko.', 'ok..ko..', '.okko...', '..oo....', '........', '........', {o:'#8EE07A'}],
     all:['.k.k.k..', 'kokokok.', 'kokokok.', 'kooooook', 'kooooook', '.koooook', '..koook.', '...kkk..', {o:'#F2C8A0'}],
     shop:['kkkkkkkk', 'owowowow', 'owowowow', 'kkkkkkkk', '.k....k.', '.k.ww.k.', '.k.ww.k.', '.kkkkkk.', {o:'#FF8A5A', w:'#F2EEDC'}],
@@ -14,8 +14,8 @@
     deco:['...k....', '..kok...', '.kokok..', 'kok.kok.', '...k....', '..kkk...', '.kwwwk..', '.kkkkk..', {o:'#6EB850', w:'#C8784A'}],
   };
   const css = Object.entries(P).map(([k, rows]) => {
-    const pal = Object.assign({k:'#1A1410'}, rows[8]), cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d');
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){ const ch = rows[y][x]; if (!ch || ch === '.') continue; g.fillStyle = pal[ch] || '#F4EEDC'; g.fillRect(x, y, 1, 1); }
+    const pal = Object.assign({k:'#251b22'}, rows[rows.length-1]), cv = document.createElement('canvas'); cv.width = cv.height = rows.length - 1; const g = cv.getContext('2d');
+    for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++){ const ch = rows[y][x]; if (!ch || ch === '.') continue; g.fillStyle = pal[ch] || '#F4EEDC'; g.fillRect(x, y, 1, 1); }
     return `.pi-${k}{background-image:url(${cv.toDataURL()})}`;
   }).join('');
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -23,7 +23,7 @@
 
   /* 위쪽 줄: 시간·코인 + 할 일 · 전체 돌봄 · 설정. 평판·엑셀은 설정 안으로 */
   const chips = document.querySelector('.top .chips'), set = $('bSetG'), bTodo = $('bTodo'), bAll = $('bAll');
-  bAll.textContent = '전체 관리';
+  bAll.innerHTML = pi('all') + '<span>전체 관리</span>';
   const qi = $('questInfo'); bTodo.innerHTML = pi('todo'); bTodo.appendChild(qi); bTodo.title = '오늘 할 일';
   [bTodo, bAll].forEach(b => { b.classList.add('mini', 'pbtn'); chips.insertBefore(b, set); });
   const setPanel = document.createElement('div'); setPanel.className = 'panel set'; setPanel.innerHTML = '<h3>더보기</h3><div class="row" id="protoSetRow"></div>';

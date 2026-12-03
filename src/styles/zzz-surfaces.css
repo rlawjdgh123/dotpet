@@ -45,3 +45,28 @@ body.proto #vDex .dx.got {color:#fff0cd}
 body.proto #vJob>.panel,body.proto #vSet>.panel {background:transparent;border:0;border-top:1px solid #65705d;border-radius:0!important;box-shadow:none;padding-block:14px}
 body.proto .mbox {border:1px solid #758069;border-top:4px solid #d7b780;background:#313b32;box-shadow:0 8px 32px #151b1680;border-radius:10px!important}
 body.proto .mbox button:focus-visible,body.proto .app button:focus-visible,body.proto .nav button:focus-visible {outline:2px solid #ffd389;outline-offset:2px}
+
+/* Object controls: the sprite is the visible control; the hit area includes its caption. */
+body.proto .nav {background:#372737;border-top:3px solid #b88650;box-shadow:inset 0 2px #574153}
+body.proto .nav .in {display:flex;align-items:flex-end;justify-content:space-evenly;max-width:490px}
+body.proto .nav button,body.proto .nav button.on {position:relative;min-width:72px;min-height:56px;padding:3px 8px;gap:0;background:transparent;box-shadow:none;border:0}
+body.proto .nav button .pi {width:34px;height:34px;filter:drop-shadow(0 2px #211921)}
+body.proto .nav button span {font-size:12px;color:#e6d7bb}
+body.proto .nav button.on .pi {transform:translateY(-3px);filter:drop-shadow(1px 0 #ffcf64) drop-shadow(-1px 0 #ffcf64) drop-shadow(0 2px #201921)}
+body.proto .nav button.on span::before {content:'◆';font-size:8px;color:#ffb744;margin-right:4px}
+body.proto .pside {gap:12px}
+body.proto .pside button {min-height:50px;width:54px;padding:0;gap:1px;border:0;background:transparent;box-shadow:none}
+body.proto .pside button .pi {width:32px;height:32px;filter:drop-shadow(1px 0 #ffe6b7) drop-shadow(-1px 0 #ffe6b7) drop-shadow(0 2px #422438)}
+body.proto .pside button span {background:#382539;color:#fff2ce;padding:1px 5px;font-size:12px}
+body.proto :is(#acts,#socialActs,#aqActs) {display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:flex-end;gap:5px 7px;padding:5px 6px 7px;background:linear-gradient(to top,#5d3e33 0 3px,#ae7849 3px 6px,transparent 6px)}
+body.proto :is(#acts,#socialActs,#aqActs) button:is(button,[data-a],[data-q]) {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:0 1 auto;gap:2px;min-width:49px;min-height:53px;padding:4px 3px;background:transparent;color:#fff1cc;box-shadow:none;border:0}
+body.proto :is(#acts,#socialActs,#aqActs) button .ic {width:27px;height:27px;filter:drop-shadow(0 2px #171b1a)}
+body.proto :is(#acts,#socialActs,#aqActs) button span {font-size:12px;line-height:1.2}
+body.proto :is(#acts,#socialActs,#aqActs) button.hi::after {content:'!';position:absolute;right:0;top:0;background:#b43034;color:white;padding:0 4px}
+body.proto :is(#acts,#socialActs,#aqActs) button.sel .ic {transform:translateY(-3px);filter:drop-shadow(1px 0 #ffd66b) drop-shadow(-1px 0 #ffd66b)}
+body.proto .tabseg:not(.hidden) {background:transparent;border:0;border-bottom:2px solid #716047;padding:0;gap:3px}
+body.proto .tabseg button {background:transparent;box-shadow:none;border:0;padding-inline:5px}
+body.proto .tabseg button.sel {background:transparent;color:#ffd678;box-shadow:inset 0 -3px #e69b3f}
+body.proto .top .pbtn {background:transparent;border:0;padding:2px 4px;box-shadow:none;color:#fff1c3}
+body.proto #bAll .pi {width:18px;height:18px}
+@media(max-width:420px){body.proto .top .chips{flex-wrap:wrap}body.proto :is(#acts,#socialActs,#aqActs){gap:3px 4px}}
