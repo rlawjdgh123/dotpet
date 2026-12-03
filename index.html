@@ -429,7 +429,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 @media(min-width:820px){#vJob:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#vJob>*{grid-column:1/-1}#vJob>.panel:has(#bJob),#vJob>.panel:has(#bJob2),#vJob>.panel:has(#bJob3){grid-column:auto}}
 .aqWater{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:6px}.aqWater summary{cursor:pointer}.aqhd button,#aqPane button{min-height:32px}#aqCycle{margin:4px 0}.journal-tabs button.sel{font-weight:bold}.bmoves button{white-space:normal}.bmoves button small{display:block;font-size:11px}.blog{max-height:7em;overflow:auto}
 .bmoves button small{line-height:1.45;word-break:keep-all}.store-card span,.store-card small{color:#c6c2db}
-:root{--venue-atlas:url(img/venues.jpg)}
+:root{--venue-atlas:url(venues.jpg)}
 .store-art{background-image:var(--venue-atlas);background-size:200% 300%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;image-rendering:pixelated;aspect-ratio:3/2}
 .store-card{overflow:hidden;display:flex;flex-flow:column;gap:4px;padding:0 0 10px}.store-card>.store-art{width:100%}.store-card>b,.store-card>span,.store-card>small{padding-inline:9px}
 .store-list{grid-template-columns:repeat(auto-fill,minmax(min(145px,44%),1fr))}
@@ -4408,6 +4408,39 @@ const AFTER_HOURS={
  aq1:['두 번째 의자','마감 후 여기 앉아서 물소리를 들어요. 오늘은 어느 자리가 좋아요?','물결이 보이는 창가','여과기 소리 옆','내일 이 자리에서 저녁빛을 봐요.','말없이 같이 있어도 괜찮아서 좋아요.'],
  work:['첫 번째 시제품','이 손잡이는 제 손에도 안 맞아요. 버리려다가 자꾸 도로 챙겼어요.','손잡이를 같이 다듬기','첫 작품 그대로 전시하기','이제 두 사람 손에 닳은 자국이 남겠네요.','첫 실패에 날짜까지 적어 주니 제법 작품 같아요.']
 };
+
+/* 사장님 이야기 2차: 친밀도 45·70·95에서 열리는 마감 후 이야기 + 오늘의 안부 대사 */
+const AFTER_MORE={
+ pet0:[[45,['비 오는 오후','온실 지붕에 비가 오면 손님이 없어요. 이럴 때 몰래 크레스티드한테 말을 걸어요.','무슨 얘기 하는지 물어보기','같이 빗소리 듣기','…오늘은 당신 얘기 했어요. 좋은 얘기만요.','말 안 해도 편한 사람은 처음이에요.']],
+  [70,['첫 손님 명단','가게 연 첫 주에 온 손님 이름을 다 적어 뒀어요. 맨 아래 칸이 하나 비어 있어요.','내 이름 적기','유리 씨 이름 적기','이제 이 명단은 다 찼네요. 절대 안 버릴게요.','주인 이름을 손님 칸에 쓰다니… 이상하게 자꾸 웃음이 나요.']],
+  [95,['온실 열쇠','저… 이거 여분 열쇠예요. 제가 없을 때 애들 좀 봐 줄 수 있어요?','소중히 받기','"같이 있을 때 열게요"','열 번은 연습했는데, 막상 하니까 한 번에 말했어요.','…그 말이 더 좋네요. 그래도 열쇠는 가져가요.']]],
+ pet1:[[45,['정전','가게 불이 다 나갔어요. 어둠은 익숙한데, 오늘은 혼자가 아니라서 신기해요.','손전등 켜기','어둠 속에서 같이 기다리기','불빛에 눈이 반짝이는 거 봤어요? 다들 당신 쪽을 보고 있었어요.','어둠 속에서도 누가 옆에 있는지는 알 수 있네요.']],
+  [70,['진열하지 않는 아이','진열장에 안 두는 아이가 하나 있어요. 처음 이 가게를 열게 만든 아이요.','이름 물어보기','조용히 인사만 하기','"달"이에요. 이 이름을 말한 건 당신이 처음이에요.','이 아이도 당신을 처음부터 알았던 것 같네요.']],
+  [95,['새벽 첫 차','오늘은 불을 끄고 나서도 집에 가기 싫어요. 첫 차까지 같이 있어 줄래요?','끝까지 있어 주기','집까지 데려다 주기','해 뜨는 걸 이렇게 오래 본 건 처음이에요. 밤만 좋아했는데.','다음엔 제가 데려다 줄 차례예요. 약속해요.']]],
+ pet2:[[45,['야간 채집 약속','오늘 밤 가로등 밑에 사슴벌레가 뜬대요! 같이 갈래요? 아니, 가요!','랜턴 챙겨서 따라가기','간식 챙겨서 따라가기','봤어요? 제 손바닥만 했어요! 다음에도 꼭 같이 가요!','채집보다 간식이 더 기억에 남는 건 비밀이에요.']],
+  [70,['우승 트로피','드디어 지역 대회 우승했어요! …근데 제일 먼저 생각난 게 당신이었어요.','트로피 같이 들어 주기','축하 저녁 사 주기','트로피 반은 당신 거예요. 진짜로요.','다음 대회도 우승하면 이번엔 제가 살게요!']],
+  [95,['첫 선수의 은퇴식','첫 선수가 은퇴해요. 같이 이름 불러 줄래요? 혼자 부르면 울 것 같아서요.','같이 이름 불러 주기','말없이 손 잡아 주기','…괜찮아요. 우는 건 이따 둘이 있을 때 할게요.','이 손, 다음 대회 때도 빌려줘요.']]],
+ aq0:[[45,['수초 트리밍','자란 수초를 자르는 게 아까워요. 잘라낸 것도 다 살려 주고 싶은데.','작은 병에 옮겨 심기','엽서에 눌러 붙이기','병 속 수초가 뿌리를 내렸어요. 당신 덕분에 작은 어항이 하나 생겼네요.','초록색이 종이에 번진 게 꼭 물속 같아요.']],
+  [70,['첫 치어의 생일','오늘이 처음 태어난 치어 1년 되는 날이에요. 기억하는 사람은 저밖에 없었는데.','축하 노래 불러 주기','엽서에 축하 적기','물고기가 노래를 들을까요? 그래도 저는 들었어요.','이 엽서는 액자에 넣을래요. 둘이 같이 쓴 첫 엽서니까.']],
+  [95,['마지막 엽서','엽서 시리즈 마지막 장이에요. 주인공을 아직 못 정했어요.','다온 씨를 그려 주기','둘이 같이 있는 그림 그리기','…저를 그리면 반칙이에요. 너무 예쁘게 그렸잖아요.','물고기도 수초도 아니고 우리라니. 이게 제일 마음에 들어요.']]],
+ aq1:[[45,['강가 산책','쉬는 날엔 강에 가서 물고기 대신 물살을 봐요. 오늘 같이 갈래요?','같이 물살 보기','물수제비 시합하기','물이 어디서 오는지 생각하다 보면 마음이 가라앉아요. 오늘은 옆이 따뜻하네요.','져 놓고 그렇게 웃는 사람은 처음 봐요. 한 판 더 해요.']],
+  [70,['대형 수조 청소','2톤 수조 청소는 혼자 하면 하루가 걸려요. …도와줄 거죠?','호스 잡기','유리 닦기','둘이 하니까 반나절이네요. 남은 반나절은 같이 써요.','유리 너머로 웃는 얼굴이 보여서 계속 닦게 되더라고요.']],
+  [95,['강물의 끝','이 강이 바다에 닿는 곳까지 가 본 적이 없어요. 처음은 같이 가고 싶었어요.','지금 같이 떠나기','지도에 길 그려 두기','바다 앞에서도 결국 당신 쪽을 보고 있었네요.','지도는 제가 들고 다닐게요. 출발하는 날은 당신이 정해요.']]],
+ work:[[45,['손 다친 날','조각칼이 미끄러졌어요. 별거 아닌데… 오늘 작업은 못 하겠네요.','반창고 붙여 주기','대신 손이 되어 주기','반창고에 그림까지 그려 주면 어떡해요. 아까워서 못 떼겠어요.','제 말대로 깎는 당신 손, 생각보다 좋네요. 재능 있어요.']],
+  [70,['주문 제작','손님 주문 말고, 당신 걸 하나 만들고 싶어요. 뭐가 필요해요?','튼튼한 먹이 핀셋','둘이 쓰는 작업 의자','핀셋 끝을 일부러 살짝 굽혔어요. 당신 손버릇에 맞춰서.','등받이 하나에 앉는 자리 둘. 설계하는 내내 웃었어요.']],
+  [95,['공방 간판','간판을 새로 달려고요. 제 이름 옆에 한 사람 이름을 더 넣어도 될까요?','고개 끄덕이기','"작게 넣어 주세요"','그럼 크게 넣을게요. 제가 만든 것 중에 제일 잘 만든 간판이 될 거예요.','작게 넣어도 제일 잘 보이는 자리에 둘 거예요.']]]
+};
+const SHOP_TALKS={
+ pet0:[[0,'어서 오세요… 아, 아니 어서 오세요! 두 번 말했네요.'],[0,'오늘 들어온 아이들, 아직 낯을 가려요. 저처럼요.'],[0,'물그릇 갈아 주는 소리를 좋아하는 아이가 있어요.'],[0,'크레스티드는 속눈썹처럼 생긴 돌기가 있어요. 한번 보세요.'],[30,'당신이 오는 요일을 외워 버렸어요. 이상한가요?'],[30,'오늘은 손님 앞에서 한 번도 안 더듬었어요!'],[60,'온실 화분 하나에 당신 이름표를 꽂아 뒀어요.'],[60,'요즘엔 문 종소리가 나면 당신인가 먼저 봐요.'],[85,'오늘도 와 줬네요. …오늘도라는 말이 좋아요.']],
+ pet1:[[0,'…어서 와요. 여긴 조금 어두워도 괜찮죠?'],[0,'뱀은 귀가 밖으로 없어요. 그래서 여기선 작게 말해도 돼요.'],[0,'낮에 자는 아이들이 깨는 시간이 제일 좋아요.'],[0,'거북이는 생각보다 사람 얼굴을 잘 기억해요.'],[30,'이제 당신 발소리는 구분돼요.'],[30,'창가 불 하나는 당신 오는 날 켜 둬요.'],[60,'밤이 길다고 생각한 적이 없어졌어요.'],[60,'오늘은 제가 먼저 말 걸고 싶었어요. 어서 와요.'],[85,'달이는 당신이 오면 꼭 고개를 들어요. 저도요.']],
+ pet2:[[0,'어서 와요! 오늘 장수풍뎅이 컨디션 최고예요!'],[0,'곤충 젤리 새 맛 들어왔어요. 저도 맛… 아니 냄새만 맡아 봤어요.'],[0,'등각류는 말리면 안 돼요! 그것만 기억해 줘요!'],[0,'햄스터 쳇바퀴는 클수록 좋아요. 허리가 안 휘어야 해요.'],[30,'당신 선수 요즘 폼 좋던데요? 라이벌로 인정할게요!'],[30,'훈련장 기록판에 당신 이름이 제일 많이 보여요.'],[60,'당신 오는 날은 왠지 다들 힘이 넘쳐요. 저도요!'],[60,'다음 시즌엔 당신이랑 결승에서 만나고 싶어요.'],[85,'오늘 하루 중에 지금이 제일 신나요. 진짜로!']],
+ aq0:[[0,'어서 오세요~ 오늘 구피가 새끼를 낳았어요.'],[0,'수초 냄새 좋죠? 손님들이 다 비 온 뒤 냄새래요.'],[0,'네온테트라는 무리 지어야 예뻐요. 혼자면 쓸쓸해해요.'],[0,'새우는 물이 깨끗해야 탈피를 잘해요.'],[30,'당신 어항 사진, 엽서로 만들어도 돼요?'],[30,'엽서 그리다가 당신 어항 색을 썼어요.'],[60,'요즘 그리는 물고기들이 다 웃고 있대요. 왜일까요.'],[60,'당신 오는 시간에 맞춰서 먹이 시간을 바꿨어요.'],[85,'어서 와요. 오늘은 제일 좋은 수조 앞자리를 비워 뒀어요.']],
+ aq1:[[0,'천천히 보고 가세요. 큰 애들은 서두르면 숨어요.'],[0,'아로와나는 점프를 잘해요. 뚜껑은 꼭 닫아야 해요.'],[0,'물살 소리 들리세요? 이 소리 들으려고 여과기를 골랐어요.'],[0,'큰 물고기일수록 물갈이는 작게, 자주가 좋아요.'],[30,'두 번째 의자에 요즘 먼지가 안 쌓여요.'],[30,'당신이 오면 수조 조명을 한 단계 밝혀요. 물고기들도 좋아해요.'],[60,'강에 갈 때마다 당신한테 보여 줄 돌을 하나씩 주워 와요.'],[60,'오늘은 의자 대신 같이 서서 볼까요?'],[85,'물소리보다 당신 목소리가 더 편해진 것 같아요.']],
+ work:[[0,'어, 왔어요? 손 조심해요. 대패밥 날려요.'],[0,'도구는 손에 맞아야 해요. 비싼 거 말고 맞는 거.'],[0,'핀셋 끝이 1mm만 달라도 먹이가 안 떨어져요.'],[0,'뜰채 망은 촘촘할수록 물고기 지느러미가 안 다쳐요.'],[30,'당신 장비는 따로 손봐 뒀어요. 무료예요, 단골이니까.'],[30,'작업대 한쪽, 당신 자리로 비워 뒀어요.'],[60,'요즘 실패작이 줄었어요. 옆에서 봐 주는 사람이 있어서.'],[60,'당신 손 크기에 맞춘 손잡이 본을 떠 뒀어요.'],[85,'오늘은 일 말고 그냥 얘기해요. 그래도 되죠?']]
+};
+function talkLine(key, rel, shop){ const pool = (SHOP_TALKS[key] || []).filter(t => rel.xp >= t[0]); if (!pool.length) return shop.line; rel.heard ||= [];
+  const fresh = pool.filter(t => !rel.heard.includes(t[1])), use = fresh.length ? fresh : pool, top = Math.max(...use.map(t => t[0])), L = use.filter(t => t[0] === top), ln = L[Math.floor(rnd() * L.length)][1];
+  rel.heard = [ln, ...rel.heard.filter(x => x !== ln)].slice(0, 12); return ln; }
 function projectGoal(key,route){
   if(key.startsWith('aq'))return route?'수조 관찰 도감 한 장 기록':'수조 관상 사진 한 장 촬영';
   if(key==='pet2')return route?'곤충 전문 훈련 한 번 완료':'곤충 배틀 한 판 마치기';
@@ -4463,12 +4496,17 @@ function shopTrustPanel(el,aq){
     if(today>=due)[0,1].forEach(n=>button(script[2+n]+' 다시 기획',()=>{if(p.phase!==3)return;p.phase=1;p.route=n;delete p.stations;delete p.evidence;finish('이번 주 작품을 기다릴게요.');}));
   }
   if(p.history?.length)button('지난 전시 수첩',()=>modal('<h2>지난 전시</h2>'+p.history.map(o=>'<div class="ib"><b>Day '+o.day+' · '+script[2+o.route]+'</b><p>'+o.stations.map(i=>EXHIBITS[key][i]).join(' → ')+' · 손님 반응 '+o.score+'/3</p></div>').join('')+'<button id="mClose">닫기</button>'));
-  if(rel.xp>=20&&!rel.afterHours){const scene=AFTER_HOURS[key];button('마감 후 · '+scene[0],()=>{
+  const scenes=[[20,AFTER_HOURS[key]],...(AFTER_MORE[key]||[])];rel.after||={};if(rel.afterHours&&!rel.after[0])rel.after[0]=rel.afterHours;
+  const nextI=scenes.findIndex((sc,i)=>!rel.after[i]);
+  if(nextI>=0&&rel.xp>=scenes[nextI][0]&&rel.afterDay!==today){const scene=scenes[nextI][1];button('마감 후 · '+scene[0],()=>{
     modal('<h2>'+scene[0]+'</h2>'+storePicture(key)+'<p>'+scene[1]+'</p><button id="privateA">'+scene[2]+'</button><button id="privateB">'+scene[3]+'</button><button id="mClose">다음에</button>');
-    [0,1].forEach(n=>$(n?'privateB':'privateA').onclick=()=>{if(rel.afterHours)return;rel.afterHours={day:today,choice:n};closeModal();finish(scene[4+n]);});
+    [0,1].forEach(n=>$(n?'privateB':'privateA').onclick=()=>{if(rel.after[nextI])return;rel.after[nextI]={day:today,choice:n};rel.afterDay=today;if(!nextI)rel.afterHours=rel.after[0];
+      const gift=[0,60,120,300][nextI]||0;if(gift){addCoins(gift,'exhibit');S.rep||={xp:0};S.rep.xp+=5*nextI;}closeModal();finish(scene[4+n]+(gift?' (선물 '+gift+'코인 · 평판 +'+5*nextI+')':''));renderTop();});
   });}
-  if(rel.afterHours){const s=AFTER_HOURS[key],m=rel.afterHours;button('둘의 추억 · '+s[0],()=>modal('<h2>'+s[0]+'</h2>'+storePicture(key)+'<p>Day '+m.day+' · '+s[2+m.choice]+'</p><p>'+s[4+m.choice]+'</p><button id="mClose">닫기</button>'));}
-  if(rel.talkDay!==today)button('오늘의 안부',()=>{if(rel.talkDay===today)return;finish(p.phase?script[2+(p.route||0)]+' 준비하던 날이 생각나요. 오늘도 와 줬네요.':shop.line);});
+  else if(nextI>=0){const b=document.createElement('button');b.disabled=true;b.textContent=rel.afterDay===today&&rel.xp>=scenes[nextI][0]?'다음 이야기는 내일':'다음 이야기 · ♥'+scenes[nextI][0];choices.append(b);}
+  const seen=scenes.map((sc,i)=>[sc[1],i]).filter(([,i])=>rel.after[i]);
+  if(seen.length)button('둘의 추억 '+seen.length+'/'+scenes.length,()=>modal('<h2>'+shop.owner+'와의 추억</h2>'+seen.map(([sc,i])=>{const m=rel.after[i];return '<div class="ib"><b>'+sc[0]+'</b><p class="sub" style="margin:2px 0">Day '+m.day+' · '+sc[2+m.choice]+'</p><p style="margin:2px 0">'+sc[4+m.choice]+'</p></div>';}).join('')+'<button id="mClose">닫기</button>'));
+  if(rel.talkDay!==today)button('오늘의 안부',()=>{if(rel.talkDay===today)return;finish(talkLine(key,rel,shop));});
 }
 function specialStock(stock, list, index, key){
   const r = shopRelation(key);
@@ -4934,17 +4972,43 @@ function endAqJob(){ if (!AJ) return; clearInterval(AJ.timer); const fat = AJ.fa
   addCoins(pay, 'job_aqua'); bump('job3'); quest('job'); addLog(`수족관 뜰채 알바 끝! 주문 ${done}건 처리하고 ${pay}코인 받았긔`);
   save(); renderTop(); renderJob();
   modal(`<h2>수족관 알바 끝!</h2><p style="margin:0">주문 ${done}건을 끝내고 물고기 ${got}마리를 건졌긔${miss ? ` (엉뚱한 애 ${miss}번)` : ''}.</p><p style="margin:0">기본급 8 + 주문당 3 + 마리당 1${miss ? ' − 실수당 2' : ''}${fat < 1 ? ` · 피곤 ${Math.round(fat * 100)}%` : ''} = <b>${pay}코인</b></p><p class="sub" style="margin:0">남은 체력 ${stam().v}</p><button id="mClose" class="hi">퇴근하기</button>`); }
+const CARE_Q = [
+  {q:'탈피 껍질이 발가락에 남았어요. 어떡해요?', a:'미지근한 물에 불려서 살살 떼줘요', w:['그냥 두면 알아서 떨어져요', '손톱으로 바로 뜯어줘요', '먹이를 더 많이 줘요']},
+  {q:'새로 데려온 애가 밥을 안 먹어요', a:'며칠은 건드리지 말고 적응할 시간을 줘요', w:['억지로 입을 벌려서 먹여요', '매일 손에 올려서 친해져요', '먹이를 매일 다른 걸로 바꿔요']},
+  {q:'귀뚜라미를 그냥 줘도 돼요?', a:'칼슘 가루를 묻혀서 줘요', w:['물에 적셔서 줘요', '얼렸다가 녹여서 줘요', '다리를 다 떼고 줘요']},
+  {q:'사육장 온도는 어디를 재야 해요?', a:'따뜻한 쪽과 시원한 쪽을 둘 다 재요', w:['천장 한 곳만 재요', '방 온도만 재면 돼요', '물그릇 안을 재요']},
+  {q:'똥에 하얀 덩어리가 같이 나와요', a:'요산이라서 정상이에요', w:['기생충이라 바로 병원 가야 해요', '칼슘을 너무 많이 먹어서예요', '물을 끊어야 해요']},
+  {q:'야생에서 잡은 애(WC)를 데려왔어요', a:'따로 두고 기생충 검사부터 해요', w:['바로 다른 애랑 합사해요', '바로 번식을 시켜요', '매일 목욕을 시켜요']},
+  {q:'수컷 두 마리를 한 사육장에 같이 키워도 돼요?', a:'대부분 싸우니까 따로 키워요', w:['좁을수록 빨리 친해져요', '먹이만 많이 주면 괜찮아요', '밤에만 같이 두면 돼요']},
+  {q:'어항 물을 한 번에 싹 갈아도 돼요?', a:'20~30%씩 나눠서 갈아요', w:['매주 100% 다 갈아요', '물은 안 갈아도 돼요', '수돗물을 바로 부어요']},
+  {q:'새 어항에 물고기를 바로 넣어도 돼요?', a:'물잡이(사이클링)부터 끝내고 넣어요', w:['오늘 바로 많이 넣어요', '소금부터 한 컵 넣어요', '먹이를 잔뜩 넣고 바로 넣어요']},
+  {q:'등각류 사육장이 바싹 말랐어요', a:'한쪽만 촉촉하게 적셔서 습도 차이를 줘요', w:['전체를 물에 잠기게 해요', '히터로 더 말려요', '통풍구를 다 막아요']},
+  {q:'거북이 등껍질이 말랑말랑해요', a:'UVB 조명과 칼슘이 부족한지 봐요', w:['원래 그래서 괜찮아요', '물을 끊어요', '먹이를 줄여요']},
+  {q:'먹이벌레는 얼마나 큰 걸 줘야 해요?', a:'눈과 눈 사이 폭보다 작은 걸 줘요', w:['몸통만 한 걸 줘요', '클수록 배불러서 좋아요', '크기는 상관없어요']},
+  {q:'핸들링은 언제 시작하면 돼요?', a:'잘 먹고 적응한 뒤에 짧게 시작해요', w:['데려온 첫날부터 오래 해요', '밥 먹은 직후에 바로 해요', '탈피 중일 때 해요']},
+  {q:'바스킹 조명이랑 히터, 밤에도 켜둬요?', a:'밤엔 조명은 끄고 필요한 보온만 유지해요', w:['24시간 밝게 켜둬요', '밤엔 보온도 다 꺼요', '낮에 끄고 밤에 켜요']},
+  {q:'물그릇 물은 얼마나 자주 갈아요?', a:'매일 깨끗한 물로 갈아줘요', w:['한 달에 한 번이면 돼요', '줄어들 때만 채워요', '물은 안 줘도 돼요']},
+];
 const HD = {love:'좋아해요', ok:'괜찮아요', hate:'싫어해요', no:'만지면 안 돼요', roll:'건드리면 공처럼 말려요', run:'건드리면 도망가요', dead:'건드리면 죽은 척해요'};
 const ACTN = {n:'밤에 활동해요', d:'낮에 활동해요', c:'새벽·저녁에 활동해요'};
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function distinct(correct, pool, n = 3){ const out = []; shuffle(pool.slice()).forEach(x => { if (x !== correct && !out.includes(x) && out.length < n) out.push(x); }); return out; }
 function makeQ(){
   const sp = pick(SP), nm = sp.n, intro = pick(['저기요~ ', '사장님, ', '혹시 ', '알바생님! ', '', '저 처음 키워보는데요, ']);
-  const ty = pick(['temp', 'food', 'handle', 'act', 'hum', 'from', 'food', 'temp']);
+  const ty = pick(['food', 'food', 'handle', 'act', 'from', 'hab', 'arb', 'grp', 'sub', 'morph', 'morph', 'fact', 'fact', 'care', 'care', 'care', 'temp', 'hum']);
   let text, ans, opts;
+  if (ty === 'care'){ const c = pick(CARE_Q); return {text:intro + c.q, ans:c.a, opts:shuffle([c.a, ...c.w])}; }
+  if (ty === 'fact' && sp.fact){ const same = SP.filter(x => x.id !== sp.id && x.g === sp.g), pool = (same.length >= 3 ? same : SP.filter(x => x.id !== sp.id)).map(x => x.n);
+    const f = sp.fact.split(nm).join('이 친구'); return {text:`${intro}도감에서 "${f}" 라고 봤는데, 이거 어떤 친구 얘기예요?`, ans:nm, opts:shuffle([nm, ...distinct(nm, pool)])}; }
+  if (ty === 'morph'){ const mine = sp.morphs.filter((m, i) => i > 0 && !m.expedition).map(m => m.n);
+    if (mine.length){ const a = pick(mine), others = [...new Set(SP.filter(x => x.id !== sp.id).flatMap(x => x.morphs.filter(m => !m.expedition).map(m => m.n)))].filter(n => !sp.morphs.some(m => m.n === n)); return {text:`${intro}${nm} 모프 중에 실제로 있는 건 뭐예요?`, ans:a, opts:shuffle([a, ...distinct(a, others)])}; } }
+  if (ty === 'hab'){ const H = {desert:'건조한 사막형', trop:'습한 열대우림형', forest:'촉촉하고 서늘한 숲 바닥형', cage:'케이지에서 키우는 소동물형', aqua:'물이 있는 수조형'}; ans = H[sp.hab]; return {text:`${intro}${nm} 사육장은 어떤 느낌으로 꾸며야 해요?`, ans, opts:shuffle([ans, ...distinct(ans, Object.values(H))])}; }
+  if (ty === 'arb'){ const A3 = ['키가 높은 세로형', '바닥이 넓은 가로형', '물이 있는 수조형']; ans = sp.aq || sp.hab === 'aqua' ? A3[2] : sp.arb ? A3[0] : A3[1]; return {text:`${intro}${nm} 사육장은 세로형이 좋아요, 가로형이 좋아요?`, ans, opts:shuffle([...A3])}; }
+  if (ty === 'grp'){ ans = G[sp.g]; return {text:`${intro}${nm}는 무슨 종류예요? 아이가 숙제로 물어봐서요`, ans, opts:shuffle([ans, ...distinct(ans, Object.values(G))])}; }
+  if (ty === 'sub' && SUBS[SUB_DEFAULT[sp.hab]]){ ans = SUBS[SUB_DEFAULT[sp.hab]].n; const pool = [...new Set(Object.values(SUB_DEFAULT).filter(k => SUBS[k]).map(k => SUBS[k].n))]; if (pool.length >= 3) return {text:`${intro}${nm} 바닥재는 뭘 깔아야 해요?`, ans, opts:shuffle([ans, ...distinct(ans, pool)])}; }
   if (ty === 'temp'){ ans = `${sp.temp[0]}~${sp.temp[1]}°C`; opts = distinct(ans, SP.map(x => `${x.temp[0]}~${x.temp[1]}°C`)); text = `${intro}${nm} 키우려면 온도를 몇 도로 맞춰야 해요?`; }
   else if (ty === 'hum'){ ans = sp.aq ? '물속에서 살아요' : `${sp.hum[0]}~${sp.hum[1]}%`; opts = distinct(ans, SP.filter(x => !x.aq).map(x => `${x.hum[0]}~${x.hum[1]}%`).concat(['물속에서 살아요'])); text = `${intro}${nm} 습도는 어느 정도가 좋아요?`; }
-  else if (ty === 'food'){ const fav = Object.keys(sp.diet).filter(k => sp.diet[k] >= 1); ans = FOODS[pick(fav)].n; opts = distinct(ans, Object.keys(FOODS).filter(k => !sp.diet[k] || sp.diet[k] < 0).map(k => FOODS[k].n)); text = `${intro}${nm}한테 뭘 먹이면 제일 잘 먹어요?`; }
+  else if (ty === 'food' && Object.keys(sp.diet).some(k => sp.diet[k] >= 1 && FOODS[k])){ const fav = Object.keys(sp.diet).filter(k => sp.diet[k] >= 1 && FOODS[k]); ans = FOODS[pick(fav)].n; opts = distinct(ans, Object.keys(FOODS).filter(k => !sp.diet[k] || sp.diet[k] < 0).map(k => FOODS[k].n)); text = `${intro}${nm}한테 뭘 먹이면 제일 잘 먹어요?`; }
   else if (ty === 'handle'){ ans = HD[sp.handle]; opts = distinct(ans, Object.values(HD)); text = `${intro}${nm} 손에 올려봐도 돼요?`; }
   else if (ty === 'act'){ ans = ACTN[sp.act]; opts = distinct(ans, Object.values(ACTN), 2); text = `${intro}${nm}는 언제 활동해요? 집에 없는 시간이 많아서요`; }
   else { ans = sp.from; opts = distinct(ans, SP.map(x => x.from)); text = `${intro}${nm}는 원래 어디 살던 애예요?`; }
@@ -5509,7 +5573,7 @@ function renderEvCard(){
   el.querySelectorAll('button').forEach(b => b.onclick = () => evDo(p, b.dataset.e));
 }
 // Immutable atlas keys prevent a later morph or pet rename from changing an album entry.
-const PHOTO_ATLASES={"crested":{"cols":3,"rows":5,"image":"img/photo_crested.jpg"},"leo":{"cols":3,"rows":5,"image":"img/photo_leo.jpg"},"rare":{"cols":3,"rows":4,"image":"img/photo_rare.jpg"},"b0":{"cols":5,"rows":5,"image":"img/photo_b0.jpg"},"b1":{"cols":5,"rows":5,"image":"img/photo_b1.jpg"},"b2":{"cols":5,"rows":5,"image":"img/photo_b2.jpg"},"b5":{"cols":5,"rows":5,"image":"img/photo_b5.jpg"}};
+const PHOTO_ATLASES={"crested":{"cols":3,"rows":5,"image":"photo_crested.jpg"},"leo":{"cols":3,"rows":5,"image":"photo_leo.jpg"},"rare":{"cols":3,"rows":4,"image":"photo_rare.jpg"},"b0":{"cols":5,"rows":5,"image":"photo_b0.jpg"},"b1":{"cols":5,"rows":5,"image":"photo_b1.jpg"},"b2":{"cols":5,"rows":5,"image":"photo_b2.jpg"},"b5":{"cols":5,"rows":5,"image":"photo_b5.jpg"}};
 const PHOTO_INDEX={"crested/0/peek":["crested",0],"crested/0/yawn":["crested",1],"crested/0/lick":["crested",2],"crested/1/peek":["crested",3],"crested/1/yawn":["crested",4],"crested/1/lick":["crested",5],"crested/2/peek":["crested",6],"crested/2/yawn":["crested",7],"crested/2/lick":["crested",8],"crested/3/peek":["crested",9],"crested/3/yawn":["crested",10],"crested/3/lick":["crested",11],"crested/4/peek":["crested",12],"crested/4/yawn":["crested",13],"crested/4/lick":["crested",14],"crested/5/peek":["rare",0],"crested/5/yawn":["rare",1],"crested/5/lick":["rare",2],"crested/6/peek":["rare",3],"crested/6/yawn":["rare",4],"crested/6/lick":["rare",5],"leo/0/peek":["leo",0],"leo/0/yawn":["leo",1],"leo/0/lick":["leo",2],"leo/1/peek":["leo",3],"leo/1/yawn":["leo",4],"leo/1/lick":["leo",5],"leo/2/peek":["leo",6],"leo/2/yawn":["leo",7],"leo/2/lick":["leo",8],"leo/3/peek":["leo",9],"leo/3/yawn":["leo",10],"leo/3/lick":["leo",11],"leo/4/peek":["leo",12],"leo/4/yawn":["leo",13],"leo/4/lick":["leo",14],"leo/5/peek":["rare",6],"leo/5/yawn":["rare",7],"leo/5/lick":["rare",8],"leo/6/peek":["rare",9],"leo/6/yawn":["rare",10],"leo/6/lick":["rare",11],"crested/0/explore":["b0",0],"crested/1/explore":["b0",1],"crested/2/explore":["b0",2],"crested/3/explore":["b0",3],"crested/4/explore":["b0",4],"crested/5/explore":["b0",5],"crested/6/explore":["b0",6],"gargoyle/0/peek":["b0",7],"gargoyle/0/yawn":["b0",8],"gargoyle/0/lick":["b0",9],"gargoyle/0/explore":["b0",10],"gargoyle/1/peek":["b0",11],"gargoyle/1/yawn":["b0",12],"gargoyle/1/lick":["b0",13],"gargoyle/1/explore":["b0",14],"gargoyle/2/peek":["b0",15],"gargoyle/2/yawn":["b0",16],"gargoyle/2/lick":["b0",17],"gargoyle/2/explore":["b0",18],"frogeye/0/peek":["b0",19],"frogeye/0/yawn":["b0",20],"frogeye/0/lick":["b0",21],"frogeye/0/explore":["b0",22],"frogeye/1/peek":["b0",23],"frogeye/1/yawn":["b0",24],"frogeye/1/lick":["b1",0],"frogeye/1/explore":["b1",1],"frogeye/2/peek":["b1",2],"frogeye/2/yawn":["b1",3],"frogeye/2/lick":["b1",4],"frogeye/2/explore":["b1",5],"dune/0/peek":["b1",6],"dune/0/yawn":["b1",7],"dune/0/lick":["b1",8],"dune/0/explore":["b1",9],"viper/0/peek":["b1",10],"viper/0/yawn":["b1",11],"viper/0/lick":["b1",12],"viper/0/explore":["b1",13],"pristurus/0/peek":["b1",14],"pristurus/0/yawn":["b1",15],"pristurus/0/lick":["b1",16],"pristurus/0/explore":["b1",17],"pristurus/0/bask":["b1",18],"leo/0/explore":["b1",19],"leo/1/explore":["b1",20],"leo/2/explore":["b1",21],"leo/3/explore":["b1",22],"leo/4/explore":["b1",23],"leo/5/explore":["b1",24],"leo/6/explore":["b2",0],"fattail/0/peek":["b2",1],"fattail/0/yawn":["b2",2],"fattail/0/lick":["b2",3],"fattail/0/explore":["b2",4],"fattail/1/peek":["b2",5],"fattail/1/yawn":["b2",6],"fattail/1/lick":["b2",7],"fattail/1/explore":["b2",8],"fattail/2/peek":["b2",9],"fattail/2/yawn":["b2",10],"fattail/2/lick":["b2",11],"fattail/2/explore":["b2",12],"fattail/3/peek":["b2",13],"fattail/3/yawn":["b2",14],"fattail/3/lick":["b2",15],"fattail/3/explore":["b2",16],"halma/0/peek":["b2",17],"halma/0/yawn":["b2",18],"halma/0/lick":["b2",19],"halma/0/explore":["b2",20],"halma/1/peek":["b2",21],"halma/1/yawn":["b2",22],"halma/1/lick":["b2",23],"halma/1/explore":["b2",24],"beardie/1/bask":["b5",0],"beardie/2/peek":["b5",1],"beardie/2/yawn":["b5",2],"beardie/2/lick":["b5",3],"beardie/2/explore":["b5",4],"beardie/2/bask":["b5",5],"beardie/3/peek":["b5",6],"beardie/3/yawn":["b5",7],"beardie/3/lick":["b5",8],"beardie/3/explore":["b5",9],"beardie/3/bask":["b5",10],"beardie/4/peek":["b5",11],"beardie/4/yawn":["b5",12],"beardie/4/lick":["b5",13],"beardie/4/explore":["b5",14],"beardie/4/bask":["b5",15],"bts/0/peek":["b5",16],"bts/0/yawn":["b5",17],"bts/0/lick":["b5",18],"bts/0/explore":["b5",19],"bts/0/bask":["b5",20],"bts/1/peek":["b5",21],"bts/1/yawn":["b5",22],"bts/1/lick":["b5",23],"bts/1/explore":["b5",24]};
 function photoPlate(a){
   const ref=PHOTO_INDEX[[a.sp,a.morph,a.event].join('/')];if(!ref)return null;
