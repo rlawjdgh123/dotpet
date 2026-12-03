@@ -34,6 +34,8 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E(`(() => { const d = S.vn.dates[0], T = (d.day - 1) * 24 + d.h + .5; while (S.gh < T){ advance(Math.min(6, T - S.gh)); S.pets.forEach(p => careOne(p, 80)); } renderAll(); })()`); await pg.waitForTimeout(300);
     const bar = await pg.$('#vnBar button'); ok(!!bar, '약속 알림'); if (bar){ await bar.click(); await pg.click('[data-dc="0"]'); await pg.waitForTimeout(200); await E('closeModal()'); }
     ok(await E('S.vn.dates.length === 0 && shopRelation("pet0").xp > 50'), '약속 완료');
+    await E(`closeModal(); enterStore('pet0')`); await pg.waitForTimeout(200); await pg.click('#shopSeg button[data-s="farm"]'); await pg.waitForTimeout(200);
+    ok(await pg.$('#shopG button.hi'), '먹이 농장 탭 (모든 생물 가게)');
     console.log('5. 어항 · 방');
     await E(`(() => { const A = aqInit(); const t = newTank('t60'); t.eq = {hang:1, heater:1}; t.sub = 'sand'; t.cycled = 1; t.fish = [{id:'f1', sp:'neon', morph:0, n:8, hp:90, hun:60, mood:80}]; A.tanks.push(t); A.cur = A.tanks.length - 1; show('vAqua'); renderAll(); })()`); await pg.waitForTimeout(400);
     ok(await pg.$('#aqContest details'), '레이아웃 콘테스트'); await E(`show('vRoom'); renderAll()`); await pg.waitForTimeout(400); ok(await pg.$('#roomCv'), '내 방');
