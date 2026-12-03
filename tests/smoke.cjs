@@ -1,4 +1,4 @@
-// 도트 사육일기 스모크 테스트: node build.mjs --debug 뒤에 실행 (npm test)
+// 도트 사육일기 스모크 테스트 (6번은 칼슘 더스팅·아프면 병원까지 챙기는 '제대로 돌보기' 기준): node build.mjs --debug 뒤에 실행 (npm test)
 // 실패하면 종료 코드 1. 페이지 오류가 하나라도 나면 실패로 본다.
 const {chromium} = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -17,13 +17,14 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);
     ok(await E('S.pets.length') === 1, '첫 친구 입양'); ok(await E('S.encs[0].decor.length') > 0, '기본 꾸미기');
-    await E('S.coins = 99999; S.stam = {v:300, t:Date.now()}; ["cgd", "jelly", "cricket", "fruit", "seed", "veg"].forEach(k => S.inv[k] = 999); save()');
+    await E('S.coins = 99999; S.stam = {v:300, t:Date.now()}; ["cgd", "jelly", "cricket", "fruit", "seed", "veg", "calc"].forEach(k => S.inv[k] = 999); save()');
     console.log('2. 알바'); await E(`show('vJob'); renderAll()`);
     for (const id of ['bJob2', 'bJob3', 'bJob']){ await pg.click('#' + id); await pg.waitForTimeout(500); await E(`(() => { if (CJ) CJ.t = .05; if (AJ) AJ.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }
     ok(await E('(S.job2 && S.job2.n) >= 1 && (S.job3 && S.job3.n) >= 1'), '청소·수족관 알바 완료');
     console.log('3. 곤충 배틀');
-    await E(`(() => { const p = newPet('kabuto'); p.stage = 2; S.pets.push(p); S.encs.push({id:'eb', type:'bin', eq:{}, sub:null, decor:[], pid:p.id}); openArena(p); })()`); await pg.waitForTimeout(200);
-    await pg.click('#tierL button.hi'); await pg.waitForTimeout(400);
+    await E(`(() => { const p = newPet('kabuto'); p.stage = 2; p.health = 100; p.sick = false; p.molt = null; p.fast = 0; S.pets.push(p); S.encs.push({id:'eb', type:'bin', eq:{}, sub:null, decor:[], pid:p.id}); window.__bp = p; openArena(p); })()`); await pg.waitForTimeout(400);
+    // 업적 알림 같은 다른 창이 아레나를 덮을 수 있어서, 없으면 다시 열고 누르긔
+    await E(`(() => { if (!document.querySelector('#tierL button.hi')){ closeModal(); openArena(window.__bp); } document.querySelector('#tierL button.hi').click(); })()`); await pg.waitForTimeout(400);
     for (let i = 0; i < 25 && !(await E('!BAT || BAT.over')); i++){ const bt = await pg.$('#bMoves button:not([disabled])'); if (bt) await bt.click(); await pg.waitForTimeout(1000); }
     ok(await E('BAT && BAT.over'), '배틀이 끝까지 진행'); await E('closeModal(); BAT = null');
     console.log('4. 인연');
@@ -37,7 +38,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E(`(() => { const A = aqInit(); const t = newTank('t60'); t.eq = {hang:1, heater:1}; t.sub = 'sand'; t.cycled = 1; t.fish = [{id:'f1', sp:'neon', morph:0, n:8, hp:90, hun:60, mood:80}]; A.tanks.push(t); A.cur = A.tanks.length - 1; show('vAqua'); renderAll(); })()`); await pg.waitForTimeout(400);
     ok(await pg.$('#aqContest details'), '레이아웃 콘테스트'); await E(`show('vRoom'); renderAll()`); await pg.waitForTimeout(400); ok(await pg.$('#roomCv'), '내 방');
     console.log('6. 열흘 진행');
-    await E(`for (let d = 0; d < 10; d++){ for (let h = 0; h < 24; h += 6){ advance(6); S.pets.forEach(p => careOne(p, 80)); } }`);
+    await E(`for (let d = 0; d < 10; d++){ for (let h = 0; h < 24; h += 6){ advance(6); S.pets.forEach(p => { careOne(p, 80); if (SPI[p.sp].calc && p.calc < 50 && S.inv.calc > 0){ S.inv.calc--; p.calc = clamp(p.calc + 18); } if (p.sick){ S.cur = S.pets.indexOf(p); act('vet'); } }); } }`);
     ok(await E('S.pets.length') >= 2, '돌봐주면 열흘 뒤에도 살아 있음');
     console.log('7. 막 누르기');
     for (let i = 0; i < 60; i++){ const bs = await pg.$$('button:visible'); if (!bs.length) break; const bt = bs[Math.floor(Math.random() * bs.length)]; try { await bt.click({timeout:300}); } catch(e){} await pg.waitForTimeout(40); }
