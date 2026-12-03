@@ -283,8 +283,8 @@ function renderRoom(){
   else { sel.innerHTML = '<span class="sub">사육장·어항·가구 모두 끌어서 옮기긔 · 사육장 위로 끌어가면 쌓이긔</span><span class="bb"><button id="rAuto">🧹 사육장 자동 정리</button></span>'; $('rAuto').onclick = autoArrange; }
   const grid = $('rGrid'); grid.innerHTML = '';
   if (rTab === 'furn'){
-    Object.entries(FURN).forEach(([k, D]) => {
-      const b = document.createElement('button'); b.className = 'dc';
+    Object.entries(FURN).filter(([k, D]) => !D.lim || (r.inv[k] || 0) > 0).forEach(([k, D]) => {
+      const b = document.createElement('button'); b.className = 'dc' + (D.lim ? ' lim' : '');
       const cv = document.createElement('canvas'); cv.width = 56; cv.height = 40; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = D.wall ? '#E8DCC0' : '#C8A070'; g.fillRect(0, 0, 56, 40); const img = furnImg(k, 0), s = Math.min(1, 52 / img.width, 38 / img.height); g.drawImage(img, Math.round(28 - img.width * s / 2), Math.round(39 - img.height * s), Math.round(img.width * s), Math.round(img.height * s)); b.appendChild(cv);
       const own = r.inv[k] || 0;
       b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">쾌적도 +${D.cf}${D.wall ? ' · 벽' : ''}${Object.values(RSETS).filter(Q => Q.items.includes(k)).map(Q => ' · ' + Q.n.replace(' 세트', '')).join('')}${RFX[k] ? ' · ' + RFX[k] : ''}</small><span>${own ? `보관 ${own} · 무료로 놓기` : `<i class="coin"></i>${D.price}`}</span>${own ? `<button class="mini" data-rs="${k}">팔기 +${Math.round(D.price * .8)}</button>` : ''}`);
@@ -295,8 +295,8 @@ function renderRoom(){
     });
   } else {
     const L = rTab === 'wall' ? WALLS : FLOORS, key = rTab === 'wall' ? 'wall' : 'floor', own = r.own[key + 's'];
-    Object.entries(L).forEach(([k, D]) => {
-      const b = document.createElement('button'); b.className = 'dc' + (r[key] === k ? ' sel' : '');
+    Object.entries(L).filter(([k, D]) => !D.lim || own.includes(k)).forEach(([k, D]) => {
+      const b = document.createElement('button'); b.className = 'dc' + (r[key] === k ? ' sel' : '') + (D.lim ? ' lim' : '');
       const cv = document.createElement('canvas'); cv.width = 48; cv.height = 36; const g = cv.getContext('2d'); g.fillStyle = D.c[0]; g.fillRect(0, 0, 48, 36); g.fillStyle = D.c[1]; for (let x = 0; x < 48; x += 8) g.fillRect(x, 0, 1, 36); b.appendChild(cv);
       const has = own.includes(k);
       b.insertAdjacentHTML('beforeend', `${D.n}<span>${r[key] === k ? '사용 중' : has ? '바꾸기' : `<i class="coin"></i>${D.price}`}</span>`);
