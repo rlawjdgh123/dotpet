@@ -33,6 +33,18 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E(`(() => { if (!document.querySelector('#tierL button.hi')){ closeModal(); openArena(window.__bp); } document.querySelector('#tierL button.hi').click(); })()`); await pg.waitForTimeout(400);
     for (let i = 0; i < 25 && !(await E('!BAT || BAT.over')); i++){ const bt = await pg.$('#bMoves button:not([disabled])'); if (bt) await bt.click(); await pg.waitForTimeout(1000); }
     ok(await E('BAT && BAT.over'), '배틀이 끝까지 진행'); await E('closeModal(); BAT = null');
+    // 동호회: 기술 슬롯을 바꾸고 1번 동호회에 도전, 끝까지 진행
+    await E(`(() => { const p = S.pets.find(q => q.sp === 'kabuto'); p.health = 100; p.sick = false; arena().n = 0; p.slots = ['charge', 'skill', 'mend']; clubEnter(p, 0, false); })()`); await pg.waitForTimeout(300);
+    ok(await E(`BAT && BAT.club === 0 && moveSet(BAT.me).join() === 'basic,charge,skill,mend'`), '기술 슬롯 3칸 + 기본기로 출전');
+    for (let i = 0; i < 30 && !(await E('!BAT || BAT.over')); i++){ const bt = await pg.$('#bMoves button:not([disabled])'); if (bt) await bt.click(); await pg.waitForTimeout(1000); }
+    ok(await E('BAT && BAT.over'), '동호회 경기가 끝까지 진행');
+    await E(`(() => { closeModal(); BAT = null; const ids = ['stag', 'roach']; ids.forEach(sp => { const q = newPet(sp); q.stage = 2; q.health = 100; q.tmp = 1; S.pets.push(q); }); arena().n = 0; club().bands = 5; const p = S.pets.find(q => q.sp === 'kabuto'); startClub(S.pets.filter(q => FIGHT[q.sp] && q.stage === 2).slice(0, 3), 5, false); })()`); await pg.waitForTimeout(300);
+    for (let i = 0; i < 60 && !(await E('!BAT || BAT.over')); i++){ const bt = await pg.$('#bMoves button:not([disabled])'); if (bt) await bt.click(); await pg.waitForTimeout(700); }
+    ok(await E('BAT && BAT.over && (BAT.mi > 0 || BAT.ei > 0)'), '3:3 팀전 교체가 일어나고 끝까지 진행');
+    await E(`(() => { closeModal(); BAT = null; const r = mateReqs()[0]; const q = newPet(r.sp, {sex:r.sex}); q.stage = 2; q.tmp = 1; q.bgenes = {hp:10, atk:10, def:10, spd:10}; S.pets.push(q); openMate(q); })()`); await pg.waitForTimeout(200);
+    await pg.click('[data-mt]'); await pg.waitForTimeout(200);
+    ok(await E(`(() => { const q = S.pets.find(x => x.hotel && x.hotel.mate); if (!q) return false; const c = S.coins; q.hotel.until = S.gh + 1; advance(2); return !q.hotel && S.coins > c; })()`), '짝 구하기 대여 후 돌아오면 사례');
+    await E('closeModal(); S.pets = S.pets.filter(q => !q.tmp); S.cur = 0; S.pets.forEach(p => Object.assign(p, {health:100, sick:false, crit:0, food:100, water:100, clean:100, calc:100}))');
     console.log('4. 인연');
     await E(`S.speed = 1; S.gh = 24 * 2 + 10; shopRelation('pet0').xp = 50; renderAll(); enterStore('pet0')`); await pg.waitForTimeout(300);
     await pg.click('.phero'); await pg.waitForTimeout(200);

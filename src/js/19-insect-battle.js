@@ -246,6 +246,7 @@ function resolveMove(att,def,key){
     if(fx.drain){const h=Math.round(total*fx.drain);att.hp=Math.min(att.st.hp,att.hp+h);result+=' · 흡혈 +'+h;}
     if(move.guardUp&&att.armor<2){att.armor++;result+=' · 방어 상승';}
     if(fx.selfArmor){att.armor=Math.min(2,att.armor+fx.selfArmor);result+=' · 방어 상승';}
+    if(move.heal){const prev=att.hp;att.hp=Math.min(att.st.hp,att.hp+Math.ceil(att.st.hp*move.heal));result+=' · 체력 +'+(att.hp-prev);}
     if(fx.heal){const prev=att.hp;att.hp=Math.min(att.st.hp,att.hp+Math.ceil(att.st.hp*fx.heal));result+=' · 체력 +'+(att.hp-prev);}
     if(fx.evade){att.evade=1;result+=' · 의태';}
     }
@@ -259,6 +260,8 @@ function resolveMove(att,def,key){
       if(move.armor && def.armor>-2){def.armor--;result+=' · 방어 하락';}
       if(move.slow && def.slow<2){def.slow++;result+=' · 속도 하락';}
       if(move.toxin){def.toxin=3;result+=' · 중독';}
+      if(move.bleed){def.bleed=2;result+=' · 조이기 2턴';}
+      if(move.weaken&&(def.weak||0)<2){def.weak=(def.weak||0)+1;result+=' · 공격 하락';}
     }
     BAT.anim={who:att===BAT.me?'me':'en',t:0,big:key==='skill'};
   }
