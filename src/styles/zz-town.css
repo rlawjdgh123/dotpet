@@ -11,10 +11,16 @@ body.proto #toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bott
 body.proto .pback{display:inline-flex;align-items:center;margin:8px 0;min-height:36px;padding:4px 12px;font-size:14px}
 body.proto .pback[hidden]{display:none}
 body.proto #storeBack{display:none}
-body.proto .pmap{position:relative;width:100%;max-width:520px;margin:8px auto 0;aspect-ratio:3/4;border:3px solid #2A2546;border-radius:6px;overflow:hidden}
-body.proto #pMapCv{width:100%;height:100%;image-rendering:pixelated;display:block}
-body.proto .pplace{position:absolute;transform:translate(-50%,-10%);display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 4px;min-height:0;background:rgba(20,16,40,.82);border:2px solid #1A1410;box-shadow:none;font-size:11px;white-space:nowrap;margin-top:10px}
-body.proto .pplace .action-icon,body.proto .pplace .ic{width:18px;height:18px}
+body.proto .pmap{position:relative;isolation:isolate;width:100%;max-width:560px;aspect-ratio:3/4;margin:8px auto 0;overflow:hidden;background:#62764a;border:2px solid #504633;box-sizing:border-box}
+body.proto .pmap>img{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
+body.proto .pplace{position:absolute;transform:translate(-50%,-95%);display:flex;align-items:flex-end;justify-content:center;width:25%;height:15%;min-height:44px;margin:0;padding:0;border:0;box-shadow:none;background:transparent;color:#392d21}
+body.proto .pplace span{padding:2px 7px;line-height:1.2;font-size:clamp(12px,2.8vw,15px);white-space:nowrap;background:#fff0cc;border:1px solid #76573b;box-shadow:0 2px 0 #745837;pointer-events:none}
+body.proto .pplace:is(:hover,:focus-visible) span{background:#fff9dd;color:#192f29;outline:2px solid #386c60;outline-offset:1px}
+body.proto .pplace:active span{transform:translateY(1px)}
+body.proto .pplace:focus-visible{outline:2px dashed #fff3bc;outline-offset:-2px}
+body.proto .pdim{background:rgba(20,38,32,.6)}
+body.proto .pmenu>b{background:#fff0cc;color:#392d21;border-color:#76573b}
+body.proto .pmenu-o button{background:#23483e;color:#fff0cc;border-color:#dcc995}
 body.proto .pjob{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px}
 body.proto .pjob .action-icon{width:64px;height:64px}
 body.proto .pjob small{color:var(--muted)}

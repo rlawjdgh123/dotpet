@@ -40,33 +40,35 @@
 
   /* 동네 지도 */
   const town = document.createElement('section'); town.id = 'vTown'; town.hidden = true;
+  // Coordinates mark the doorsteps in town-riverside.jpg. The building above each sign is tappable.
   const PLACES = [
-    ['pet0', 18, 17, 'shop', '초록 온실'], ['pet1', 54, 13, 'shop', '파충류점'], ['bus', 86, 17, 'bus', '정류장'],
-    ['pet2', 17, 43, 'shop', '생물상회'], ['work', 52, 38, 'tool', '일꾼 공방'], ['rival', 84, 44, 'fight', '대회장'],
-    ['board', 36, 61, 'note', '게시판'], ['vet', 70, 61, 'vet', '동물병원'],
-    ['aq0', 24, 89, 'fish', '물방울'], ['aq1', 72, 89, 'fish', '강변 수족관'],
+    ['pet0',18,22,'초록 온실'], ['pet1',49,22,'파충류점'], ['bus',82,22,'정류장'],
+    ['pet2',16,43,'생물상회'], ['work',48,43,'일꾼 공방'], ['rival',81,43,'대회장'],
+    ['board',29,60,'게시판'], ['vet',69,60,'동물병원'],
+    ['aq0',24,94,'물방울'], ['aq1',69,94,'강변 수족관'],
   ];
-  const icoOf = k => k === 'tool' ? activityIcon('tool') : k === 'note' ? activityIcon('note') : k === 'fight' ? ic('a-fight') : k === 'vet' ? ic('a-vet') : pi(k);
-  town.innerHTML = `<div class="pmap"><canvas id="pMapCv" width="120" height="160" aria-label="동네 지도"></canvas>${PLACES.map(([k, x, y, ico, n]) => `<button class="pplace" data-pl="${k}" style="left:${x}%;top:${y}%">${icoOf(ico)}<span>${n}</span></button>`).join('')}</div>`;
+  const map = document.createElement('div');
+  map.className = 'pmap';
+  map.setAttribute('role', 'group');
+  map.setAttribute('aria-label', '동네 지도');
+  const art = document.createElement('img');
+  art.src = 'town-riverside.jpg';
+  art.alt = '';
+  map.append(art);
+  for (const [key, x, y, name] of PLACES) {
+    const place = document.createElement('button');
+    place.type = 'button';
+    place.className = 'pplace';
+    place.dataset.pl = key;
+    place.style.left = x + '%';
+    place.style.top = y + '%';
+    const sign = document.createElement('span');
+    sign.textContent = name;
+    place.append(sign);
+    map.append(place);
+  }
+  town.append(map);
   $('vSet').before(town);
-  (function drawMap(){
-    const g = $('pMapCv').getContext('2d'), W = 120, H = 160, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    R(0, 0, W, H, '#5E9446');
-    for (let i = 0; i < 260; i++) R(Math.floor(hash(i, 1, 7) * W), Math.floor(hash(i, 2, 7) * H), 1, 1, hash(i, 3, 7) < .5 ? '#6EA852' : '#527F3C');
-    const road = '#CDB27A', roadD = '#B39660';
-    R(0, 44, W, 6, road); R(0, 86, W, 6, road); R(40, 0, 6, 120, road); R(80, 0, 6, 120, road);
-    R(0, 50, W, 1, roadD); R(0, 92, W, 1, roadD);
-    R(0, 116, W, 14, '#4A90C8'); for (let x = 0; x < W; x += 6) R(x + (x % 12 ? 2 : 0), 120, 3, 1, '#8CC8EE');
-    R(38, 114, 10, 18, '#9A7A50'); R(78, 114, 10, 18, '#9A7A50');
-    R(0, 130, W, 30, '#5E9446'); R(0, 136, W, 5, road);
-    PLACES.forEach(([k, x, y], i) => { const px = Math.round(x / 100 * W) - 8, py = Math.round(y / 100 * H) - 14;
-      const roof = ['#C8584A', '#7A5AA8', '#3E8A5A', '#4A78B8', '#C88A3A'][i % 5];
-      R(px + 1, py + 6, 14, 8, '#EADCC0'); R(px, py + 2, 16, 5, roof); R(px + 2, py, 12, 3, roof); R(px + 6, py + 9, 4, 5, '#5A3A22'); R(px + 1, py + 14, 14, 1, '#3A5A2A'); });
-    for (let i = 0; i < 40; i++){ const x = Math.floor(hash(i, 5, 9) * W), y = Math.floor(hash(i, 6, 9) * 112);
-      if ((x > 37 && x < 48) || (x > 77 && x < 88) || (y > 41 && y < 52) || (y > 83 && y < 94)) continue;
-      if (PLACES.some(([, px, py]) => Math.abs(px / 100 * W - x) < 12 && Math.abs(py / 100 * H - y) < 14)) continue;
-      R(x, y, 4, 4, '#2F5A2A'); R(x + 1, y + 4, 2, 2, '#5A3A22'); }
-  })();
   /* 건물을 누르면 화면이 살짝 어두워지고, 건물 위에 선택지가 뜨긔: 알바 / 사장님 / 가게 */
   /* 가게마다 알바 하나: [버튼 id 또는 새 알바 키, 아이콘, 이름] */
   const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['bJob2', 'broom', '청소 알바'],
