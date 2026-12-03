@@ -205,7 +205,9 @@ function actorScene(p, sp, pose, extra, aw, gy){
   // 뱀·모니터는 걸어다니며 혀로 냄새를 맡긔 (가만히 있을 땐 이유가 있을 때만)
   if (!portrait && walking && (sp.g === 'snake' || TONGUE.has(sp.id)) && frame % 30 < 4 && !actor.act) ACTS.tongue.run(1, {}, M, C);
   const f = walking || wheelT > 0 ? Math.floor(frame / 2) : (frame % 48 < 2 ? 0 : 1 + Math.floor(frame / 12) % 3);
-  const b0 = petSprite(p, f, pose, extra), b = petVar(b0, portrait || aw || (actor.act && ACTS[actor.act.id] && ACTS[actor.act.id].sleep) ? M.mod : '');
+  const activity = portrait ? moment : actor.act?.id;
+  extra.artAction = activity === 'lick' ? 'tongue' : ['blink','yawn','tongue','eat'].includes(activity) ? activity : walking || wheelT > 0 ? 'walk' : 'idle';
+  const b0 = petSprite(p, f, pose, extra), b = b0.referenceArt ? b0 : petVar(b0, portrait || aw || (actor.act && ACTS[actor.act.id] && ACTS[actor.act.id].sleep) ? M.mod : '');
   let flip = actor.dir < 0; if (M.flipT) flip = !flip;
   const oy = (M.top ? gyy - 38 : gyy - 46) + M.dy, px = actor.x + M.dx;
   L.fillStyle = 'rgba(30,20,10,.22)'; if (!sp.aq && !M.rot) L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1);
@@ -302,7 +304,7 @@ function drawScene(){
         if (d < 1){ a.tx = 14 + rnd() * 100; a.ty = 68 + rnd() * 22; } else { a.x += dx / d * sp2; a.y += dy / d * sp2 * .6; }
         if (frame % 2 === 0) a.f++;
       }
-      const b = petSprite(p, a.f, 'idle', {rolled});
+      const b = petSprite(p, a.f, 'idle', {rolled,artAction:aw && !rolled ? 'walk' : 'idle'});
       b.draw(L, a.x - 8, a.y - 6, a.tx < a.x);
     }
   } else { drawMates(p, sp, aw, gy); actorScene(p, sp, pose, extra, aw, gy); }

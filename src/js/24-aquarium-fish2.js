@@ -225,7 +225,7 @@ function makeFish(f, c, s, fr){
   return b;
 }
 const FCACHE = new Map();
-function fishSprite(spId, mi, s, fr){ const k = [spId, mi, s, fr % 4].join('|'); let b = FCACHE.get(k); if (!b){ const f = FSI[spId]; b = makeFish(f, (f.morphs[mi] || f.morphs[0]).c, s, fr % 4); FCACHE.set(k, b); if (FCACHE.size > 400) FCACHE.clear(); } return b; }
+function fishSprite(spId, mi, s, fr){ const k = [spId, mi, s, fr % 4].join('|'); let b = FCACHE.get(k); if (!b){ const f = FSI[spId]; b = makeFish(f, (f.morphs[mi] || f.morphs[0]).c, s, fr % 4); finishPetPixels(b); FCACHE.set(k, b); if (FCACHE.size > 400) FCACHE.clear(); } return b; }
 function fishScale(f, tk, width){ if (!tk) return f.inv ? .9 : Math.max(.55, Math.min(2.4, .45 + f.sz * .11)); const T = TANKS[tk.size] || {w:60}, px = f.sz * ((width || 160) / T.w) * 1.45; return Math.max(f.inv ? .36 : .4, Math.min(3, px / 21)); }
 /* ---------- 수조 그리기 ---------- */
 const SWIM = new Map(); // 물고기 위치 (화면용)
@@ -324,7 +324,8 @@ function renderAqua(){
   $('aqWatch').onclick=()=>aqAct('view');
   $('aqInfo').onclick=()=>{modal('<h2>어항 정보</h2><p id="tankInfoText"></p><button id="tankRename">이름 바꾸기</button><button id="mClose">닫기</button>');$('tankInfoText').textContent=tk.name+' · '+TANKS[tk.size].n+' · '+tankL(tk)+'L';$('tankRename').onclick=()=>{closeModal();aqAct('rename');};};
   const acts = [['feed','먹이'],['wc','환수 30%'],['scrub','이끼 청소'],['trim','수초 손질'],['med','치료']];
-  $('aqActs').innerHTML = acts.filter(([k]) => k !== 'med' || tk.fish.some(g => g.sick)).map(([k, n]) => `<button data-q="${k}" class="${k === 'med' ? 'hi' : ''}">${n}</button>`).join('');
+  const tankTools = {feed:'feed', wc:'change', scrub:'clean', trim:'shears', med:'vet'};
+  $('aqActs').innerHTML = acts.filter(([k]) => k !== 'med' || tk.fish.some(g => g.sick)).map(([k, n]) => `<button data-q="${k}" class="${k === 'med' ? 'hi' : ''}"><i aria-hidden="true" class="ic ic-a-${tankTools[k]}"></i><span>${n}</span></button>`).join('');
   $('aqActs').querySelectorAll('button').forEach(b => b.onclick = () => aqAct(b.dataset.q));
   // 탭
   document.querySelectorAll('#aqSeg button').forEach(b => b.classList.toggle('sel', b.dataset.a === (aqTab==='log'?'water':aqTab)));

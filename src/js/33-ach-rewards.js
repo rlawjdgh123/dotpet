@@ -38,7 +38,7 @@ var ACH_LIM = {
   vivS:{t:'floor', k:'mossfl'}, aqGuppy:{t:'floor', k:'glasstile'}, room40:{t:'wall', k:'starviv'}, aqS:{t:'wall', k:'ripple'},
 };
 function limName(L){ return L.t === 'morph' ? `${SPI[LIM_MORPH[L.k].sp].n} 「${LIM_MORPH[L.k].n}」` : L.t === 'furn' ? FURN[L.k].n : L.t === 'wall' ? WALLS[L.k].n : FLOORS[L.k].n; }
-function achStars(c){ return c >= 800 ? '★★★★' : c >= 300 ? '★★★' : '★★'; }
+function achStars(c){ const count = c >= 800 ? 4 : c >= 300 ? 3 : 2; return '<span role="img" aria-label="별 ' + count + '개">' + '<i class="ic ic-star rank-pixel" aria-hidden="true"></i>'.repeat(count) + '</span>'; }
 function achRewardTag(k, c, got){ const L = ACH_LIM && ACH_LIM[k]; if (!L) return got ? '완료' : '+' + c; return `<span class="ach-lim">${achStars(c)} 한정</span>${got ? '' : `<small>${limName(L).replace(/ \((전설 )?한정\)/, '')}</small>`}`; }
 function achReward(k, c){
   if (!ACH_LIM){ (S.achPend ||= []).push([k, c]); return '(보상은 곧 들어오긔)'; }
