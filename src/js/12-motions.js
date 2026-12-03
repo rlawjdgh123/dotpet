@@ -215,7 +215,10 @@ function actorScene(p, sp, pose, extra, aw, gy){
   const b0 = petSprite(p, f, pose, extra), b = b0.referenceArt ? b0 : petVar(b0, portrait || aw || (actor.act && ACTS[actor.act.id] && ACTS[actor.act.id].sleep) ? M.mod : '');
   let flip = actor.dir < 0; if (M.flipT) flip = !flip;
   const oy = (M.top ? gyy - 38 : gyy - 46) + M.dy, px = actor.x + M.dx;
-  L.fillStyle = 'rgba(30,20,10,.22)'; if (!sp.aq && !M.rot) L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1);
+  if (!sp.aq && !M.rot){
+    if (b.artW){ const sw = Math.round(b.artW * .72 * M.sx); L.fillStyle = 'rgba(30,20,10,.3)'; L.fillRect(Math.round(actor.x - sw / 2), Math.round(gyy), sw, 1); L.fillStyle = 'rgba(30,20,10,.14)'; L.fillRect(Math.round(actor.x - sw / 2 + 2), Math.round(gyy) + 1, Math.max(2, sw - 4), 1); }   // 새 도트는 몸 크기만큼 그림자
+    else { L.fillStyle = 'rgba(30,20,10,.22)'; L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1); }
+  }
   drawPetM(b, px, oy, flip, M);
   // 물그릇·낙엽 속에 들어가 있으면 앞쪽을 다시 그려서 몸이 잠긴 것처럼
   if (M.under){ const o = M.under, A2 = decoArt(o.k, o.sz, frame), y = decoYo(o, sp), ox = Math.round(o.x - (o.fl ? A2.W - 1 - A2.cx : A2.cx)), oy2 = Math.round(y - A2.by), cut = o.k === 'bowl' ? A2.by - 3 * dScale(o.k, o.sz) : A2.by - 3;
