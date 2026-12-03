@@ -64,7 +64,16 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await pg.click('[data-lic="liz"]'); await pg.waitForTimeout(200); ok(await E(`hasLic('liz') && !speciesLocked(SP.find(sp => sp.g === 'liz' && sp.rar === 3))`), '자격증을 따면 희귀 도마뱀 해금');
     console.log('5. 어항 · 방');
     await E(`(() => { const A = aqInit(); const t = newTank('t60'); t.eq = {hang:1, heater:1}; t.sub = 'sand'; t.cycled = 1; t.fish = [{id:'f1', sp:'neon', morph:0, n:8, hp:90, hun:60, mood:80}]; A.tanks.push(t); A.cur = A.tanks.length - 1; show('vAqua'); renderAll(); })()`); await pg.waitForTimeout(400);
-    ok(await pg.$('#aqContest details'), '레이아웃 콘테스트'); await E(`show('vRoom'); renderAll()`); await pg.waitForTimeout(400); ok(await pg.$('#roomCv'), '내 방');
+    ok(await pg.$('#aqContest details'), '레이아웃 콘테스트');
+    // 어항 세팅 의뢰: 작업 수조를 조건에 맞게 만들어 납품 → 돈 받고 수조는 넘어감
+    ok(await E(`(() => { const A = aqInit(), t = newTank('t45'); t.cycled = 1; t.eq = {hang:1, heater:1}; t.sub = 'sand'; t.scape = [{k:'seiryu', x:60, y:90}]; t.fish = [{id:'fz', sp:'neon', morph:0, n:8, hp:90, hun:60, mood:80}]; A.tanks.push(t);
+      const P = aqPro(); P.job = {id:'cafe', tk:t.id, due:dayOf() + 4, at:dayOf()}; const c = S.coins, n = A.tanks.length; aqjDeliver(); closeModal(); return S.coins > c && A.tanks.length === n - 1 && P.done === 1; })()`), '어항 세팅 의뢰 납품');
+    ok(await E(`(() => { const A = aqInit(), t = newTank('t30'); A.tanks.push(t); A.cur = A.tanks.length - 1; show('vAqua'); renderAll(); return !!document.getElementById('aqSellTk'); })()`), '어항 통째로 팔기 버튼');
+    await pg.click('#aqSellTk'); await pg.waitForTimeout(150); await pg.click('#tsOk'); await pg.waitForTimeout(150);
+    await E(`(() => { enterStore('aq1'); shopSeg = 'aqjob'; renderShop(); })()`); await pg.waitForTimeout(200); ok(await pg.$('[data-aqj]'), '강변 수족관 세팅 의뢰 탭');
+    await E('closeModal()'); await pg.click('#cClock'); await pg.waitForTimeout(150); ok((await pg.$$('.cal-d')).length === 28, '달력 28일');
+    ok(await E(`(() => { const t = newTank('t30'); t.cycled = 1; const base = tankAppraise(t); const g0 = S.gh; while (!isAqExpo()) S.gh += 24; const v = tankAppraise(t); S.gh = g0; return v > base; })()`), '박람회 날엔 어항이 더 비싸게 팔림');
+    await E(`closeModal(); show('vAqua'); renderAll()`); await E(`show('vRoom'); renderAll()`); await pg.waitForTimeout(400); ok(await pg.$('#roomCv'), '내 방');
     console.log('6. 열흘 진행');
     await E(`for (let d = 0; d < 10; d++){ for (let h = 0; h < 24; h += 6){ advance(6); S.pets.forEach(p => { careOne(p, 80); if (SPI[p.sp].calc && p.calc < 50 && S.inv.calc > 0){ S.inv.calc--; p.calc = clamp(p.calc + 18); } if (p.sick){ S.cur = S.pets.indexOf(p); act('vet'); } }); } }`);
     ok(await E('S.pets.length') >= 2, '돌봐주면 열흘 뒤에도 살아 있음');
