@@ -709,18 +709,16 @@ function juvenile(sp, d, c, st){
   return [d, c];
 }
 function thumbSprite(spId, morph = 0, stage = 2){ return petSprite({sp:spId, morph, stage}, 1, 'idle'); }
+/* 목록·입양·도감 썸네일: 84×52 논리 크기를 K배(짝수) 캔버스에 그려서 2배 그림도 픽셀이 안 빠지게, 화면엔 부드럽게 줄여 보여주긔 */
+function thumbK(cv){ const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 0; return Math.max(2, 2 * Math.ceil((w ? w * dpr / 84 : 4) / 2)); }
 function drawThumb(cv, spId, locked, morph = 0, stage = 2){
-  const ctx = cv.getContext('2d'); cv.width = 84; cv.height = 52; ctx.clearRect(0, 0, 84, 52);
+  if (cv.isConnected && !cv.style.width && cv.clientWidth && cv.clientWidth === cv.width){ cv.style.width = cv.clientWidth + 'px'; cv.style.height = cv.clientHeight + 'px'; }   // CSS 크기가 없던 캔버스는 보이던 크기 유지
+  const K = thumbK(cv); cv.width = 84 * K; cv.height = 52 * K; cv.style.imageRendering = 'auto';
+  const ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, 84, 52);
   const sp = SPI[spId];
   if (sp.spr.k === 'iso'){
     const b = petSprite({sp:spId, morph, stage}, 1, 'idle');
-    [[20, 22], [40, 30], [56, 18], [30, 36]].forEach(([x, y], i) => drawBuf(ctx, b, x, y, i % 2, locked));
-    return;
-  }
-  drawBuf(ctx, thumbSprite(spId, morph, stage), 0, 0, false, locked);
-}
-function drawBuf(ctx, b, ox, oy, flip, locked){
-  if (!locked){ b.draw(ctx, ox, oy, flip); return; }
-  ctx.fillStyle = '#0E0C1A';
-  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.c[y * b.w + x]) ctx.fillRect(ox + (flip ? b.w - 1 - x : x), oy + y, 1, 1);
+    [[20, 22], [40, 30], [56, 18], [30, 36]].forEach(([x, y], i) => b.draw(ctx, x, y, i % 2));
+  } else thumbSprite(spId, morph, stage).draw(ctx, 0, 0, false);
+  if (locked){ ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#0E0C1A'; ctx.fillRect(0, 0, 84, 52); ctx.globalCompositeOperation = 'source-over'; }   // 미발견은 실루엣
 }

@@ -2341,20 +2341,18 @@ function juvenile(sp, d, c, st){
   return [d, c];
 }
 function thumbSprite(spId, morph = 0, stage = 2){ return petSprite({sp:spId, morph, stage}, 1, 'idle'); }
+/* 목록·입양·도감 썸네일: 84×52 논리 크기를 K배(짝수) 캔버스에 그려서 2배 그림도 픽셀이 안 빠지게, 화면엔 부드럽게 줄여 보여주긔 */
+function thumbK(cv){ const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 0; return Math.max(2, 2 * Math.ceil((w ? w * dpr / 84 : 4) / 2)); }
 function drawThumb(cv, spId, locked, morph = 0, stage = 2){
-  const ctx = cv.getContext('2d'); cv.width = 84; cv.height = 52; ctx.clearRect(0, 0, 84, 52);
+  if (cv.isConnected && !cv.style.width && cv.clientWidth && cv.clientWidth === cv.width){ cv.style.width = cv.clientWidth + 'px'; cv.style.height = cv.clientHeight + 'px'; }   // CSS 크기가 없던 캔버스는 보이던 크기 유지
+  const K = thumbK(cv); cv.width = 84 * K; cv.height = 52 * K; cv.style.imageRendering = 'auto';
+  const ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, 84, 52);
   const sp = SPI[spId];
   if (sp.spr.k === 'iso'){
     const b = petSprite({sp:spId, morph, stage}, 1, 'idle');
-    [[20, 22], [40, 30], [56, 18], [30, 36]].forEach(([x, y], i) => drawBuf(ctx, b, x, y, i % 2, locked));
-    return;
-  }
-  drawBuf(ctx, thumbSprite(spId, morph, stage), 0, 0, false, locked);
-}
-function drawBuf(ctx, b, ox, oy, flip, locked){
-  if (!locked){ b.draw(ctx, ox, oy, flip); return; }
-  ctx.fillStyle = '#0E0C1A';
-  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.c[y * b.w + x]) ctx.fillRect(ox + (flip ? b.w - 1 - x : x), oy + y, 1, 1);
+    [[20, 22], [40, 30], [56, 18], [30, 36]].forEach(([x, y], i) => b.draw(ctx, x, y, i % 2));
+  } else thumbSprite(spId, morph, stage).draw(ctx, 0, 0, false);
+  if (locked){ ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#0E0C1A'; ctx.fillRect(0, 0, 84, 52); ctx.globalCompositeOperation = 'source-over'; }   // 미발견은 실루엣
 }
 
 /* ================= 배경 ================= */
@@ -3855,6 +3853,7 @@ function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o
 function roomMood(){ return Math.round(roomComfort() / 12 * 10) / 10 + (typeof roomSetOn === 'function' && roomSetOn('jungle') ? .3 : 0); }
 const TCACHE = new Map();
 function thumbCache(p){ const k = [p.sp, p.morph, p.stage].join('|'); let c = TCACHE.get(k); if (!c){ c = document.createElement('canvas'); drawThumb(c, p.sp, false, p.morph, p.stage); TCACHE.set(k, c); } return c; }
+function thumbInto(cv, p){ const c = thumbCache(p); if (cv.width !== c.width) cv.width = c.width; if (cv.height !== c.height) cv.height = c.height; cv.style.imageRendering = 'auto'; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 0, 0); }
 /* ================= 내 방 2.0 =================
    사육장·어항을 방 어디든 끌어다 놓고 받침(서랍장·철제 스탠드·선반·바닥)을 고르긔.
    사육장 안에는 실제 배경·바닥재와 움직이는 친구가 보이고, 어항은 실시간으로 헤엄치긔. 밤엔 조명이 은은하게 빛나긔 */
@@ -4774,7 +4773,7 @@ function renderTabs(){
     return [pet, index, group];
   });
   el.innerHTML = L.map(([q, i, group]) => `<button class="sc${i === S.cur ? ' on' : ''}" data-i="${i}"><canvas width="84" height="52"></canvas><span>${q.fav ? '★' : ''}${q.name.replace(/</g, '&lt;')}${q.gravid ? '🥚' : ''}</span>${group.length > 1 ? `<small class="sc-count">${group.length}마리</small>` : ''}${group.some(([pet]) => petAlert(pet)) ? '<i class="al"></i>' : ''}</button>`).join('') + (pFil === 'all' ? `<button class="sc add" id="scAdd" aria-label="데려오기">＋</button>` : (L.length ? '' : '<span class="sub" style="padding:14px 6px">해당하는 친구가 없긔</span>'));
-  el.querySelectorAll('.sc[data-i]').forEach(b => { const q = S.pets[+b.dataset.i]; b.querySelector('canvas').getContext('2d').drawImage(thumbCache(q), 0, 0,84,52); b.onclick = () => {
+  el.querySelectorAll('.sc[data-i]').forEach(b => { const q = S.pets[+b.dataset.i]; thumbInto(b.querySelector('canvas'), q); b.onclick = () => {
     const i = +b.dataset.i, group = L.find(([, index]) => index === i)[2];
     if (group.length < 2){ goPet(i); return; }
     modal(`<h2>합사 개체 선택</h2><div id="cohabList" class="all"></div><button id="mClose">닫기</button>`);
@@ -4803,7 +4802,7 @@ function openAllList(){
     const groups = alSort === 'sp' || alSort === 'name' ? [['', L]] : Object.keys(G).map(g => [G[g], L.filter(([p]) => SPI[p.sp].g === g)]).filter(x => x[1].length);
     const mb = (v, aq) => aq ? '' : `<i class="${v < 25 ? 'b' : v < 50 ? 'w' : ''}" style="--v:${Math.max(4, v)}%"></i>`;
     $('alL').innerHTML = groups.map(([gn, arr]) => `${gn ? `<div class="alg">${gn} <span class="sub">${arr.length}</span></div>` : ''}${arr.map(([p, i]) => { const sp = SPI[p.sp]; return `<button class="ar${i === S.cur ? ' on' : ''}" data-i="${i}"><canvas width="84" height="52"></canvas><span class="an"><b>${p.fav ? '★' : ''}${p.name.replace(/</g, '&lt;')}${p.sex === 'M' ? '♂' : p.sex === 'F' ? '♀' : ''}</b><span>${sp.n} · ${stageName(sp, p.stage)}</span></span><span class="amb">${mb(p.food)}${mb(p.water, sp.aq)}${mb(p.clean)}</span>${petAlert(p) ? '<em>⚠</em>' : ''}</button>`; }).join('')}`).join('') || '<div class="sub">찾는 친구가 없긔</div>';
-    document.querySelectorAll('#alL .ar').forEach(b => { const p = S.pets[+b.dataset.i]; b.querySelector('canvas').getContext('2d').drawImage(thumbCache(p), 0, 0,84,52); b.onclick = () => { closeModal(); goPet(+b.dataset.i); }; });
+    document.querySelectorAll('#alL .ar').forEach(b => { const p = S.pets[+b.dataset.i]; thumbInto(b.querySelector('canvas'), p); b.onclick = () => { closeModal(); goPet(+b.dataset.i); }; });
   };
   $('alQ').oninput = e => { alQ = e.target.value; draw(); };
   $('alS').onchange = e => { alSort = e.target.value; draw(); };

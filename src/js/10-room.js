@@ -30,6 +30,7 @@ function roomComfort(){ const r = S.room; let c = (r.items || []).filter(o => !o
 function roomMood(){ return Math.round(roomComfort() / 12 * 10) / 10 + (typeof roomSetOn === 'function' && roomSetOn('jungle') ? .3 : 0); }
 const TCACHE = new Map();
 function thumbCache(p){ const k = [p.sp, p.morph, p.stage].join('|'); let c = TCACHE.get(k); if (!c){ c = document.createElement('canvas'); drawThumb(c, p.sp, false, p.morph, p.stage); TCACHE.set(k, c); } return c; }
+function thumbInto(cv, p){ const c = thumbCache(p); if (cv.width !== c.width) cv.width = c.width; if (cv.height !== c.height) cv.height = c.height; cv.style.imageRendering = 'auto'; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 0, 0); }
 /* ================= 내 방 2.0 =================
    사육장·어항을 방 어디든 끌어다 놓고 받침(서랍장·철제 스탠드·선반·바닥)을 고르긔.
    사육장 안에는 실제 배경·바닥재와 움직이는 친구가 보이고, 어항은 실시간으로 헤엄치긔. 밤엔 조명이 은은하게 빛나긔 */
