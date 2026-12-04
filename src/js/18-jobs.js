@@ -150,11 +150,11 @@ function ajLoop(){ if (!AJ) return; if (!$('ajCv')) return endAqJob(); AJ.t -= .
   $('ajT').textContent = Math.ceil(AJ.t); $('ajBar').style.width = Math.max(0, AJ.t / AJ.T * 100) + '%';
   if (AJ.t <= 0) endAqJob(); }
 function endAqJob(){ if (!AJ) return; clearInterval(AJ.timer); const fat = AJ.fat, done = AJ.done, got = AJ.got, miss = AJ.miss; AJ = null;
-  const pay = Math.max(6, Math.round((8 + done * 3 + got - miss * 2) * fat));
+  const pay = Math.max(8, Math.round((16 + done * 5 + got * 2 - miss * 2) * fat));
   S.job3 = S.job3 || {n:0, total:0, best:0}; S.job3.n++; S.job3.total += pay; S.job3.best = Math.max(S.job3.best, pay);
   addCoins(pay, 'job_aqua'); bump('job3'); quest('job'); addLog(`수족관 뜰채 알바 끝! 주문 ${done}건 처리하고 ${pay}코인 받았긔`);
   save(); renderTop(); renderJob();
-  modal(`<h2>수족관 알바 끝!</h2><p style="margin:0">주문 ${done}건을 끝내고 물고기 ${got}마리를 건졌긔${miss ? ` (엉뚱한 애 ${miss}번)` : ''}.</p><p style="margin:0">기본급 8 + 주문당 3 + 마리당 1${miss ? ' − 실수당 2' : ''}${fat < 1 ? ` · 피곤 ${Math.round(fat * 100)}%` : ''} = <b>${pay}코인</b></p><p class="sub" style="margin:0">남은 체력 ${stam().v}</p><button id="mClose" class="hi">퇴근하기</button>`); }
+  modal(`<h2>수족관 알바 끝!</h2><p style="margin:0">주문 ${done}건을 끝내고 물고기 ${got}마리를 건졌긔${miss ? ` (엉뚱한 애 ${miss}번)` : ''}.</p><p style="margin:0">기본급 16 + 주문당 5 + 마리당 2${miss ? ' − 실수당 2' : ''}${fat < 1 ? ` · 피곤 ${Math.round(fat * 100)}%` : ''} = <b>${pay}코인</b></p><p class="sub" style="margin:0">남은 체력 ${stam().v}</p><button id="mClose" class="hi">퇴근하기</button>`); }
 const CARE_Q = [
   {q:'탈피 껍질이 발가락에 남았어요. 어떡해요?', a:'미지근한 물에 불려서 살살 떼줘요', w:['그냥 두면 알아서 떨어져요', '손톱으로 바로 뜯어줘요', '먹이를 더 많이 줘요']},
   {q:'새로 데려온 애가 밥을 안 먹어요', a:'며칠은 건드리지 말고 적응할 시간을 줘요', w:['억지로 입을 벌려서 먹여요', '매일 손에 올려서 친해져요', '먹이를 매일 다른 걸로 바꿔요']},
@@ -274,7 +274,7 @@ function startJob(){
   save();
   const fm = useStam(jobCost('job')); if (!fm) return; const cm = (hasJG('cert') ? 1.3 : 1) * (roomHas('shelf') ? 1.05 : 1);
   const expo = isExpo(), easy = (S.job.shifts || 0) < 3;   // 처음 3번은 초보 근무
-  JOB = {i:0, total:easy ? 4 : expo ? 8 : 6, expo, easy, earn:0, combo:0, ok:0, mult:RANKS[jobRank()][1] * fm * 2.5 * (expo ? 1.4 : 1) * cm, base:Math.round(25 * RANKS[jobRank()][1] * fm * (expo ? 1.4 : 1) * cm), rank0:jobRank()};
+  JOB = {i:0, total:easy ? 4 : expo ? 8 : 6, expo, easy, earn:0, combo:0, ok:0, mult:RANKS[jobRank()][1] * fm * 2.1 * (expo ? 1.4 : 1) * cm, base:Math.round(25 * RANKS[jobRank()][1] * fm * (expo ? 1.4 : 1) * cm), rank0:jobRank()};
   S.job.n++;
   nextCust();
 }

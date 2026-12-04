@@ -5,7 +5,7 @@ const _actAch = act;
 act = function(kind){ bump('act_' + kind); return _actAch.apply(this, arguments); };
 const dexIn = g => SP.filter(sp => sp.g === g && S.dex[sp.id]).length;
 const petsW = f => S.pets.filter(p => SPI[p.sp] && f(p, SPI[p.sp])).length;
-const jobSum = () => (S.job && S.job.shifts || 0) + ST('job2') + ST('job3') + ['mist', 'larva', 'water', 'judge'].reduce((t, k) => t + ST('job_' + k), 0);
+const jobSum = () => (S.job && S.job.shifts || 0) + ST('job2') + ST('job3') + ['mist', 'larva', 'water', 'judge', 'build'].reduce((t, k) => t + ST('job_' + k), 0);
 const bwSum = () => S.pets.reduce((t, p) => t + (p.bw || 0), 0);
 const placed = () => ((S.room && S.room.items) || []).filter(o => !o.pend && !o.st).length;   // 처음 받은 기본 가구(st)는 빼고 세긔
 const ACH_CAT = {};
@@ -40,8 +40,8 @@ achAdd('성장·번식', [
 achAdd('알바', [
   ...step('jobs', '출근', '알바 #번 하기', 20, jobSum, [[1, 10, '첫 출근'], [10, 40, '성실 알바생'], [100, 150, '알바의 신']]),
   ...[['mist', '온실 분무'], ['larva', '애벌레 분류'], ['water', '수질 검사'], ['judge', '심판 보조']].map(([k, n]) => [`job5_${k}`, `${n} 숙련`, `${n} 알바 5번 하기`, 40, () => ST('job_' + k) >= 5]),
-  ['j2x10', '청소 숙련', '사육장 청소 알바 10번', 40, () => ST('job2') >= 10], ['j3x10', '뜰채 숙련', '뜰채 알바 10번', 40, () => ST('job3') >= 10],
-  ['jalls', '만능 알바생', '7가지 알바 모두 해보기', 80, () => ST('job2') && ST('job3') && (S.job && S.job.shifts) && ['mist', 'larva', 'water', 'judge'].every(k => ST('job_' + k))],
+  ['j2x10', '조립 숙련', '사육장 조립 알바 10번', 40, () => ST('job2') + ST('job_build') >= 10], ['j3x10', '뜰채 숙련', '뜰채 알바 10번', 40, () => ST('job3') >= 10],
+  ['jalls', '만능 알바생', '7가지 알바 모두 해보기', 80, () => (ST('job2') || ST('job_build')) && ST('job3') && (S.job && S.job.shifts) && ['mist', 'larva', 'water', 'judge'].every(k => ST('job_' + k))],
 ]);
 achAdd('곤충 배틀', [
   ...step('band', '완장', '동호회 완장 #개 모으기', 40, () => (S.club && S.club.bands) || 0, [[1, 30, '첫 완장'], [3, 60, '완장 셋'], [5, 100, '완장 다섯'], [8, 180, '완장 컬렉터']]),

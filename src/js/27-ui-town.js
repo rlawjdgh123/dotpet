@@ -98,8 +98,8 @@
   $('vSet').before(town);
   /* 건물로 들어가면 점장과 알바 표찰을 같은 카운터에서 누를 수 있다. */
   /* 가게마다 알바 하나: [버튼 id 또는 새 알바 키, 아이콘, 이름] */
-  const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['bJob2', 'broom', '청소 알바'],
-    pet0:['mist', 'a-mist', '분무 알바'], pet2:['larva', 'a-weigh', '분류 알바'], aq1:['water', 'a-observe', '수질 검사'], rival:['judge', 'a-fight', '심판 보조']};
+  const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['build', 'a-gear', '조립 알바'],
+    pet0:['mist', 'a-mist', '습도 알바'], pet2:['larva', 'a-weigh', '분류 알바'], aq1:['water', 'a-observe', '수질 검사'], rival:['judge', 'a-fight', '심판 보조']};
   const ownerOf = k => k === 'rival' ? '한카이' : k === 'work' ? '태오' : k.startsWith('aq') ? AQUA_SHOPS[+k.slice(2)].owner : PET_SHOPS[+k.slice(3)].owner;
   function setStoreCtx(k){ storeKey = k; if (k.startsWith('aq')) fishStore = +k.slice(2); else if (k.startsWith('pet')) petStore = +k.slice(3); }
   function startCounterJob(k){
@@ -202,8 +202,9 @@
   renderAll = function(){ oRA(); if (!$('vRoom').hidden) paintShelf(); };
 
   /* 알바를 마치면 그 가게 사장님 친밀도가 조금 오르긔 */
-  const jobRel = (f, key) => function(){ const c0 = S.coins, r = f.apply(this, arguments); if (S.coins > c0){ const g = vnGain(shopRelation(key), 6); if (NPC[key]) addLog(`${NPC[key].name} 친밀도 +${g} (같이 일함)`); save(); } return r; };
-  endJob = jobRel(endJob, 'pet1'); endAqJob = jobRel(endAqJob, 'aq0'); endJob2 = jobRel(endJob2, 'work');
+  /* 너무 못하면(상담 절반 미만 응대, 뜰채 실수가 주문보다 많음) 오히려 친밀도가 조금 깎이긔 */
+  const jobRel = (f, key, isBad) => function(){ const bad = !!(isBad && isBad()), c0 = S.coins, r = f.apply(this, arguments); if (S.coins > c0 || bad){ const g = vnGain(shopRelation(key), bad ? -2 : 6); if (NPC[key]) addLog(`${NPC[key].name} 친밀도 ${g > 0 ? '+' : ''}${g} (${bad ? '실수가 많았긔' : '같이 일함'})`); if (bad) toast(`${NPC[key] ? NPC[key].name : '사장님'} 친밀도 ${g} · 실수가 좀 많았긔`); save(); } return r; };
+  endJob = jobRel(endJob, 'pet1', () => JOB && JOB.i >= 2 && JOB.ok < JOB.i / 2); endAqJob = jobRel(endAqJob, 'aq0', () => AJ && AJ.miss > AJ.done); endJob2 = jobRel(endJob2, 'work');
 
   show('vRoom'); renderAll();
 })();

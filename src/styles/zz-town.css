@@ -147,3 +147,8 @@ body.proto .pcost{display:block;font-size:10px;color:var(--muted)}
 .zoombar button{width:26px;height:26px;padding:0;border:2px solid #1A2618;background:rgba(43,58,39,.85);color:#F4EEDC;font:bold 16px/1 monospace;border-radius:0;cursor:pointer}
 .zoombar button:disabled{opacity:.35;cursor:default}
 #lcd{touch-action:pan-y}
+.mg-hum{position:relative;height:22px;margin:10px 2px 0;background:#2A2620;border:2px solid #1A1612}
+.mg-hum .band{position:absolute;left:60%;width:20%;top:0;bottom:0;background:#3E7A3A}
+.mg-hum .ndl{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#E8D49A;transition:left .1s linear}
+.mg-hum .ndl.in{background:#9CF08A}.mg-hum .ndl.over{background:#FF6B5A}
+.mg-hum span{position:absolute;top:24px;transform:translateX(-50%);font-size:10px;color:var(--muted)}
