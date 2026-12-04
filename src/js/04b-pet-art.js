@@ -1,4 +1,11 @@
 // Sprite Studio art shares the original actors' ground and colony anchors.
+/* 파이어업·다운: 대부분은 살짝, 할마헤라처럼 차이가 큰 종은 확 (업 = 진하고 선명, 다운 = 창백한 크림빛) */
+const FIRE_K = {halma:1};
+function fireArt(col, fire, id){
+  const k = FIRE_K[id]; if (!k) return shade(col, -.06 * fire);
+  const [r, g, b] = hex2rgb(col); if ((Math.max(r, g, b) + Math.min(r, g, b)) / 510 < .16) return col;   // 외곽선은 그대로
+  return fire > 0 ? satur(shade(col, -.28 * k), .4 * k) : mix(satur(col, -.45 * k), '#EFE6D0', .5 * k);
+}
 function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const atlas = referencePets[sp.id];
   if (!atlas || extra.glow || extra.rolled || extra.cheek ||
@@ -18,7 +25,7 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   if (atlas.blk){   // 정수 칸 수로만 키워서 그리긔: 어른 blk칸, 청소년은 한 칸 작게, 새끼는 절반(최소 1칸)
     const px = atob(encoded), B = beetle || stage === 2 ? atlas.blk : stage === 1 ? Math.max(1, atlas.blk - 1) : Math.max(1, Math.floor(atlas.blk / 2));
     const R = 2, bb = new Buf(84 * R, 52 * R, R), w = width * B, h = height * B, left = Math.floor((bb.w - w) / 2), ground = (sp.spr.k === 'tara' ? 38 : 46) * R;
-    const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && shade(col,-.06*fire)) : pal0;
+    const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && fireArt(col, fire, sp.id)) : pal0;
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.rect(left + x * B, ground - h + y * B, B, B, colors[i]); }
     bb.referenceArt = true; return bb;
   }
@@ -28,7 +35,7 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const R = atlas.res || 1;   // res:2 그림은 2배 버퍼에 그려서 2배 캔버스에서 1:1로 보이게
   const b = new Buf((colony ? 16 : 84) * R,(colony ? 12 : 52) * R, R);
   const left = Math.floor((b.w-w)/2), ground = (colony ? 10 : sp.spr.k === 'tara' ? 38 : 46) * R;
-  const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && shade(col,-.06*fire)) : pal0;
+  const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && fireArt(col, fire, sp.id)) : pal0;
   for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
     const i = pixels.charCodeAt(Math.floor(y*height/h)*width+Math.floor(x*width/w));
     if (i) b.set(left+x,ground-h+y,colors[i]);
