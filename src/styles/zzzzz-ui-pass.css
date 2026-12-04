@@ -9,3 +9,11 @@ body.proto #toast{white-space:nowrap;max-width:94vw!important;overflow:hidden;te
 .pnote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.proto .pplace.locked{filter:grayscale(.85) brightness(.85)}
 body.proto .pplace.locked span{background:#d8cfb4;color:#6b5f4a}
+/* 좁은 폰: 위쪽 줄이 화면 밖으로 안 나가게 간격·글씨를 줄이고, 시계 칩은 줄어들 수 있게 */
+body.proto .top{min-width:0;overflow:hidden}
+body.proto .top .chips{min-width:0;max-width:100%;justify-content:space-between}
+body.proto .top .chips > *{min-width:0}
+body.proto .top .chips #cClock{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:430px){body.proto .top .chips .chip,body.proto .top .chips .mini{padding:4px 5px!important;font-size:11px!important}body.proto .top .chips{gap:2px!important}body.proto #bAll .pi,body.proto #bTodo .pi{width:22px!important;height:22px!important}}
+@media(max-width:360px){body.proto #bAll span{font-size:10px!important}}
+@media(max-width:340px){body.proto .top .chips #cClock{font-size:10px!important;letter-spacing:-.3px}}
