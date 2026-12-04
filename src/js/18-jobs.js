@@ -178,7 +178,8 @@ function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floo
 function distinct(correct, pool, n = 3){ const out = []; shuffle(pool.slice()).forEach(x => { if (x !== correct && !out.includes(x) && out.length < n) out.push(x); }); return out; }
 function makeQ(){
   const sp = pick(SP), nm = sp.n, intro = pick(['저기요~ ', '사장님, ', '혹시 ', '알바생님! ', '', '저 처음 키워보는데요, ']);
-  const ty = pick(['food', 'food', 'handle', 'act', 'from', 'hab', 'arb', 'grp', 'sub', 'morph', 'morph', 'fact', 'fact', 'care', 'care', 'care', 'temp', 'hum']);
+  const easy = JOB && JOB.easy;
+  const ty = easy ? pick(['grp', 'grp', 'act', 'arb', 'handle']) : pick(['food', 'food', 'handle', 'act', 'from', 'hab', 'arb', 'grp', 'sub', 'morph', 'morph', 'fact', 'fact', 'care', 'care', 'care', 'temp', 'hum']);
   let text, ans, opts;
   if (ty === 'care'){ const c = pick(CARE_Q); return {text:intro + c.q, ans:c.a, opts:shuffle([c.a, ...c.w])}; }
   if (ty === 'fact' && sp.fact){ const same = SP.filter(x => x.id !== sp.id && x.g === sp.g), pool = (same.length >= 3 ? same : SP.filter(x => x.id !== sp.id)).map(x => x.n);
@@ -187,7 +188,7 @@ function makeQ(){
     if (mine.length){ const a = pick(mine), others = [...new Set(SP.filter(x => x.id !== sp.id).flatMap(x => x.morphs.filter(m => !m.expedition).map(m => m.n)))].filter(n => !sp.morphs.some(m => m.n === n)); return {text:`${intro}${nm} 모프 중에 실제로 있는 건 뭐예요?`, ans:a, opts:shuffle([a, ...distinct(a, others)])}; } }
   if (ty === 'hab'){ const H = {desert:'건조한 사막형', trop:'습한 열대우림형', forest:'촉촉하고 서늘한 숲 바닥형', cage:'케이지에서 키우는 소동물형', aqua:'물이 있는 수조형'}; ans = H[sp.hab]; return {text:`${intro}${nm} 사육장은 어떤 느낌으로 꾸며야 해요?`, ans, opts:shuffle([ans, ...distinct(ans, Object.values(H))])}; }
   if (ty === 'arb'){ const A3 = ['키가 높은 세로형', '바닥이 넓은 가로형', '물이 있는 수조형']; ans = sp.aq || sp.hab === 'aqua' ? A3[2] : sp.arb ? A3[0] : A3[1]; return {text:`${intro}${nm} 사육장은 세로형이 좋아요, 가로형이 좋아요?`, ans, opts:shuffle([...A3])}; }
-  if (ty === 'grp'){ ans = G[sp.g]; return {text:`${intro}${nm}는 무슨 종류예요? 아이가 숙제로 물어봐서요`, ans, opts:shuffle([ans, ...distinct(ans, Object.values(G))])}; }
+  if (ty === 'grp'){ ans = G[sp.g]; return {text:`${intro}${nm}는 무슨 종류예요? 아이가 숙제로 물어봐서요`, ans, opts:shuffle([ans, ...distinct(ans, Object.values(G), easy ? 2 : 3)])}; }
   if (ty === 'sub' && SUBS[SUB_DEFAULT[sp.hab]]){ ans = SUBS[SUB_DEFAULT[sp.hab]].n; const pool = [...new Set(Object.values(SUB_DEFAULT).filter(k => SUBS[k]).map(k => SUBS[k].n))]; if (pool.length >= 3) return {text:`${intro}${nm} 바닥재는 뭘 깔아야 해요?`, ans, opts:shuffle([ans, ...distinct(ans, pool)])}; }
   if (ty === 'temp'){ ans = `${sp.temp[0]}~${sp.temp[1]}°C`; opts = distinct(ans, SP.map(x => `${x.temp[0]}~${x.temp[1]}°C`)); text = `${intro}${nm} 키우려면 온도를 몇 도로 맞춰야 해요?`; }
   else if (ty === 'hum'){ ans = sp.aq ? '물속에서 살아요' : `${sp.hum[0]}~${sp.hum[1]}%`; opts = distinct(ans, SP.filter(x => !x.aq).map(x => `${x.hum[0]}~${x.hum[1]}%`).concat(['물속에서 살아요'])); text = `${intro}${nm} 습도는 어느 정도가 좋아요?`; }
@@ -195,6 +196,7 @@ function makeQ(){
   else if (ty === 'handle'){ ans = HD[sp.handle]; opts = distinct(ans, Object.values(HD)); text = `${intro}${nm} 손에 올려봐도 돼요?`; }
   else if (ty === 'act'){ ans = ACTN[sp.act]; opts = distinct(ans, Object.values(ACTN), 2); text = `${intro}${nm}는 언제 활동해요? 집에 없는 시간이 많아서요`; }
   else { ans = sp.from; opts = distinct(ans, SP.map(x => x.from)); text = `${intro}${nm}는 원래 어디 살던 애예요?`; }
+  if (easy) opts = opts.slice(0, 2);
   return {text, ans, opts:shuffle([ans, ...opts])};
 }
 function drawCust(cv){
@@ -271,8 +273,8 @@ function startJob(){
   if (jobLeft() <= 0 || JOB) return;
   save();
   const fm = useStam(jobCost('job')); if (!fm) return; const cm = (hasJG('cert') ? 1.3 : 1) * (roomHas('shelf') ? 1.05 : 1);
-  const expo = isExpo();
-  JOB = {i:0, total:expo ? 8 : 6, expo, earn:0, combo:0, ok:0, mult:RANKS[jobRank()][1] * fm * 2.5 * (expo ? 1.4 : 1) * cm, base:Math.round(25 * RANKS[jobRank()][1] * fm * (expo ? 1.4 : 1) * cm), rank0:jobRank()};
+  const expo = isExpo(), easy = (S.job.shifts || 0) < 3;   // 처음 3번은 초보 근무
+  JOB = {i:0, total:easy ? 4 : expo ? 8 : 6, expo, easy, earn:0, combo:0, ok:0, mult:RANKS[jobRank()][1] * fm * 2.5 * (expo ? 1.4 : 1) * cm, base:Math.round(25 * RANKS[jobRank()][1] * fm * (expo ? 1.4 : 1) * cm), rank0:jobRank()};
   S.job.n++;
   nextCust();
 }
@@ -280,13 +282,13 @@ function nextCust(){
   clearInterval(jobTimer);
   if (!JOB) return;
   if (JOB.i >= JOB.total) return endJob();
-  if (JOB.i > 0 && !JOB.skipEv && (JOB.ev || 0) < 2 && rnd() < .4){ JOB.ev = (JOB.ev || 0) + 1; return jobEvent(); }
+  if (JOB.i > 0 && !JOB.easy && !JOB.skipEv && (JOB.ev || 0) < 2 && rnd() < .4){ JOB.ev = (JOB.ev || 0) + 1; return jobEvent(); }
   JOB.skipEv = 0;
-  JOB.i++; JOB.q = makeQ(); JOB.left = 12; JOB.locked = false;
+  JOB.i++; JOB.q = makeQ(); JOB.left = JOB.lim = JOB.easy ? 20 : 12; JOB.locked = false;
   modal(`<div class="job"><div class="jobst"><span>${JOB.expo ? '🎪 ' : ''}손님 ${JOB.i}/${JOB.total}</span><span>콤보 ${JOB.combo}</span><span>번 돈 ${JOB.earn}</span></div><div class="cust"><canvas id="jCv"></canvas><div class="q">${JOB.q.text}</div></div><div class="tbar"><i id="jBar" style="width:100%"></i></div><div class="opts" id="jOpts"></div><div class="sub" id="jFb">&nbsp;</div></div>`);
   drawCust($('jCv'));
   JOB.q.opts.forEach(o => { const b = document.createElement('button'); b.textContent = o; b.onclick = () => answer(b, o); $('jOpts').appendChild(b); });
-  jobTimer = setInterval(() => { if (!JOB) return clearInterval(jobTimer); if (!$('jFb')){ clearInterval(jobTimer); endJob(); return; } JOB.left -= .1; const bar = $('jBar'); if (bar) bar.style.width = Math.max(0, JOB.left / 12 * 100) + '%'; if (JOB.left <= 0) answer(null, null); }, 100);
+  jobTimer = setInterval(() => { if (!JOB) return clearInterval(jobTimer); if (!$('jFb')){ clearInterval(jobTimer); endJob(); return; } JOB.left -= .1; const bar = $('jBar'); if (bar) bar.style.width = Math.max(0, JOB.left / (JOB.lim || 12) * 100) + '%'; if (JOB.left <= 0) answer(null, null); }, 100);
 }
 function answer(btn, o){ if (!$('jFb')) return;
   if (!JOB || JOB.locked) return; JOB.locked = true; clearInterval(jobTimer);
