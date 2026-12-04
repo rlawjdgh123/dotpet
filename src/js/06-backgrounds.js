@@ -60,7 +60,7 @@ function makeBG(hab){
 function bg(hab){ return BG[hab] || (BG[hab] = makeBG(hab)); }
 const SUBY = {desert:87, trop:85, forest:85, cage:89, aqua:88};
 function enclosureExtra(e){const t=e?.type;return ENC[t]?.vert ? 74 : t==='rack' ? -30 : ['glass3','big'].includes(t) ? -32 : 0;}
-function fitEnclosure(cv,e){const h=96+enclosureExtra(e);if(cv.height!==h)cv.height=h;}
+function fitEnclosure(cv,e){const R=cv.id==='lcd'?RES:1,h=(96+enclosureExtra(e))*R,w=128*R;if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;if(R!==1){const g=cv.getContext('2d');g.setTransform(R,0,0,R,0,0);g.imageSmoothingEnabled=false;}}
 function bg2(hab, sub, screen, extra=0){
   const key = [hab, sub, screen, extra].join('|'); if (BG[key]) return BG[key];
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96+extra; const g = cv.getContext('2d');

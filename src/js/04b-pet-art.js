@@ -17,8 +17,9 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const pixels = atob(encoded), colony = sp.g === 'iso';
   const scale = beetle ? 1 : [.72,.87,1][stage];
   const w = Math.max(1,Math.round(width * scale)), h = Math.max(1,Math.round(height * scale * (pose === 'sleep' && !form.sleep && !beetle ? .88 : 1)));
-  const b = new Buf(colony ? 16 : 84,colony ? 12 : 52);
-  const left = Math.floor((b.w-w)/2), ground = colony ? 10 : sp.spr.k === 'tara' ? 38 : 46;
+  const R = atlas.res || 1;   // res:2 그림은 2배 버퍼에 그려서 2배 캔버스에서 1:1로 보이게
+  const b = new Buf((colony ? 16 : 84) * R,(colony ? 12 : 52) * R, R);
+  const left = Math.floor((b.w-w)/2), ground = (colony ? 10 : sp.spr.k === 'tara' ? 38 : 46) * R;
   const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && shade(col,-.06*fire)) : pal0;
   for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
     const i = pixels.charCodeAt(Math.floor(y*height/h)*width+Math.floor(x*width/w));

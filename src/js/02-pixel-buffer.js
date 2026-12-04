@@ -1,6 +1,6 @@
 /* ================= 픽셀 버퍼 ================= */
 class Buf {
-  constructor(w, h){ this.w = w; this.h = h; this.c = new Array(w * h).fill(null); this.t = new Uint8Array(w * h); }
+  constructor(w, h, res = 1){ this.w = w; this.h = h; this.res = res; this.c = new Array(w * h).fill(null); this.t = new Uint8Array(w * h); }
   set(x, y, col, tag = 1){ x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; this.c[i] = col; this.t[i] = tag; this._cv = null; }
   get(x, y){ if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.c[y * this.w + x]; }
   tag(x, y){ if (x < 0 || y < 0 || x >= this.w || y >= this.h) return 0; return this.t[y * this.w + x]; }
@@ -49,7 +49,9 @@ class Buf {
     const k = flip ? 1 : 0; if (!this._cv[k]) this._cv[k] = this.bake()(flip);
     ctx.imageSmoothingEnabled = false;
     if (alpha !== 1) ctx.globalAlpha = alpha;
-    ctx.drawImage(this._cv[flip ? 1 : 0], Math.round(ox), Math.round(oy));
+    const R = this.res || 1;   // 2배 해상도 그림은 논리 크기(w/2)로 그려서, 2배 캔버스에서 1:1 픽셀이 되게
+    if (R === 1) ctx.drawImage(this._cv[flip ? 1 : 0], Math.round(ox), Math.round(oy));
+    else ctx.drawImage(this._cv[flip ? 1 : 0], Math.round(ox * R) / R, Math.round(oy * R) / R, this.w / R, this.h / R);
     if (alpha !== 1) ctx.globalAlpha = 1;
   }
 }

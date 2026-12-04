@@ -5,7 +5,7 @@ function fitLcd(){
   const c = $('lcd'); if (!c || !c.parentElement) return;
   const dpr = window.devicePixelRatio || 1, W = c.width, H = c.height;
   const boxW = c.parentElement.clientWidth || 360, tall = c.classList.contains('tall-enclosure');
-  const maxH = tall ? Math.max(Math.min(innerHeight * .46, 380), 2 * H / dpr) : 1e9;
+  const maxH = tall ? Math.max(Math.min(innerHeight * .46, 380), H / dpr) : 1e9;
   const k = Math.max(1, Math.floor(Math.min(boxW * dpr / W, maxH * dpr / H)));
   const w = k * W / dpr + 'px', h = k * H / dpr + 'px';
   if (c.style.width !== w) c.style.width = w;
