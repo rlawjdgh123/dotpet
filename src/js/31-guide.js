@@ -43,7 +43,7 @@ const TUT = [
 function tut(){ return S.tut || (S.tut = {done:true}); }
 function G_FLAG(k){ return !!(S.tut && S.tut.f && S.tut.f[k]); }
 function guideFlag(k){ const T = S.tut; if (!T || T.done) return; T.f ||= {}; if (!T.f[k]){ T.f[k] = 1; guideCheck(); } }
-function jobsDone(){ const st = S.stat || {}; return (st.job2 || 0) + (st.job3 || 0) + ((S.job && S.job.shifts) || 0) + ['mist', 'larva', 'water', 'judge'].reduce((t, k) => t + (st['job_' + k] || 0), 0); }
+function jobsDone(){ const st = S.stat || {}; return (st.job2 || 0) + (st.job3 || 0) + ((S.job && S.job.shifts) || 0) + ['mist', 'larva', 'water', 'judge', 'build'].reduce((t, k) => t + (st['job_' + k] || 0), 0); }
 const tutBar = document.createElement('div'); tutBar.id = 'tutBar'; tutBar.hidden = true; document.body.appendChild(tutBar);
 function guideCheck(){ const T = S.tut; if (!T || T.done || !S.started || S.noGuide){ tutBar.hidden = true; return; }
   let moved = false; while (T.step < TUT.length && TUT[T.step].ok()){ T.step++; moved = true; }
