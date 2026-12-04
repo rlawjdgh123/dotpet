@@ -145,7 +145,6 @@ textarea{font-family:var(--pix);font-size:9px;background:var(--panel2);color:var
 .job .opts button.right{background:var(--good);color:#12300A}
 .job .opts button.wrong{background:var(--bad);color:#3A0A10}
 .tbar{height:8px;background:#3A3460;border-radius:4px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--warn)}
-.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.cgrid button{aspect-ratio:1;font-size:26px;padding:0;background:#6A4A2A;border-radius:10px}.cgrid button.pp{background:#7A5A34}.cgrid button.an{background:#3E6A3A}.cgrid button.hit{background:var(--good)}.cgrid button.oops{background:var(--bad)}
 .jobst{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
 .bat{display:flex;flex-direction:column;gap:8px}
 .bat canvas{width:100%;aspect-ratio:128/72;image-rendering:pixelated;border-radius:10px;background:#2E4A2A}
@@ -364,7 +363,6 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 #roomCv{display:block;width:100%;aspect-ratio:240/150;image-rendering:pixelated;touch-action:none}
 #vRoom{display:flex;flex-direction:column;gap:10px}
 #vRoom[hidden]{display:none!important}
-.cgrid.colg{grid-template-columns:repeat(3,1fr)}.colg button{font-size:30px}
 .encl,.encbuy{display:flex;flex-direction:column;gap:6px}
 .enc,.eb{display:grid;grid-template-columns:56px 1fr auto;gap:8px;align-items:center;background:var(--panel2);border:2px solid var(--bd);padding:6px}
 .enc canvas,.eb canvas{width:56px;height:42px;image-rendering:pixelated;background:#2E2850}
@@ -410,9 +408,6 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 *{border-radius:0!important}
 .job .q{border:2px solid var(--bd);box-shadow:inset -2px -2px 0 #D8CCA8,3px 3px 0 var(--bd);font-size:15px}
 .job .cust canvas{border:2px solid var(--bd)}
-.cgrid button{background-color:#6A4A2A;background-image:radial-gradient(#5A3C20 1px,transparent 1.2px);background-size:6px 6px;border:2px solid var(--bd);box-shadow:inset -2px -2px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.08);display:grid;place-items:center;overflow:hidden}
-.cgrid button.pp{background-color:#7A5A34}.cgrid button.an{background-color:#3E6A3A}.cgrid button.hit{background-color:var(--good)}.cgrid button.oops{background-color:var(--bad)}
-.cgrid button canvas{width:80%;height:80%;image-rendering:pixelated;display:block;pointer-events:none;background:transparent!important;border:0!important}
 .aqj #ajCv{width:100%;aspect-ratio:160/100;image-rendering:pixelated;border:2px solid var(--bd);display:block;touch-action:manipulation;cursor:crosshair}
 .aqj .ord{display:flex;align-items:center;gap:8px;background:#FFFDF3;color:#2A1E12;border:2px solid var(--bd);padding:6px 8px;box-shadow:3px 3px 0 var(--bd);font-size:15px}
 .aqj .ord canvas{width:64px;height:40px;image-rendering:pixelated;background:#4A90B4;border:2px solid var(--bd);flex:none}
@@ -422,7 +417,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .store-card{text-align:left;padding:14px;display:grid;gap:6px;min-height:92px}.store-card small,.store-card span{color:var(--dim);font-size:13px}.store-card b{font-size:17px}.hotel{grid-column:1/-1}.hotel .bt{flex-wrap:wrap}
 #vJob:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#vJob>h2,#shopDirectory>h2{margin:4px 0}#activityTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 #vJob>.panel{margin:0!important;min-width:0}#vJob .panel h3{gap:6px;flex-wrap:wrap}#vJob>.panel:has(#jobRec){order:3}
-@media(min-width:820px){#vJob:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#vJob>*{grid-column:1/-1}#vJob>.panel:has(#bJob),#vJob>.panel:has(#bJob2),#vJob>.panel:has(#bJob3){grid-column:auto}}
+@media(min-width:820px){#vJob:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#vJob>*{grid-column:1/-1}#vJob>.panel:has(#bJob),#vJob>.panel:has(#bJob3){grid-column:auto}}
 .aqWater{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:6px}.aqWater summary{cursor:pointer}.aqhd button,#aqPane button{min-height:32px}#aqCycle{margin:4px 0}.journal-tabs button.sel{font-weight:bold}.bmoves button{white-space:normal}.bmoves button small{display:block;font-size:11px}.blog{max-height:7em;overflow:auto}
 .bmoves button small{line-height:1.45;word-break:keep-all}.store-card span,.store-card small{color:#c6c2db}
 :root{--venue-atlas:url(venues.jpg)}

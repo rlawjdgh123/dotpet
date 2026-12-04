@@ -66,7 +66,7 @@
 
   /* 동네 지도 */
   const town = document.createElement('section'); town.id = 'vTown'; town.hidden = true;
-  // Coordinates mark the doorsteps in town-riverside.jpg. The building above each sign is tappable.
+  // Coordinates mark the doorsteps in town-riverside.png. The building above each sign is tappable.
   const PLACES = [
     ['pet0',18,22,'초록 온실'], ['pet1',49,22,'파충류점'], ['bus',82,22,'정류장'],
     ['pet2',16,43,'생물상회'], ['work',48,43,'일꾼 공방'], ['rival',81,43,'대회장'],
@@ -135,7 +135,7 @@
 
   /* 활동 화면은 채집·의뢰만 (알바는 가게 안으로) */
   const oSel = selectJobPane;
-  selectJobPane = function(key){ if (key === 'jobs') key = 'travel'; oSel(key); $('vJob').dataset.place=key; ['bJob2', 'bJob3', 'bJob'].forEach(id => $(id).closest('.panel').hidden = true); $('jobRec').closest('.panel').hidden = true; };
+  selectJobPane = function(key){ if (key === 'jobs') key = 'travel'; oSel(key); $('vJob').dataset.place=key; ['bJob3', 'bJob'].forEach(id => $(id).closest('.panel').hidden = true); $('jobRec').closest('.panel').hidden = true; };
 
   /* 집 = 방 전체가 배경. 옆에 작은 버튼(사육장 목록 · 방 꾸미기), 방 안의 사육장을 누르면 바로 들어가긔 */
   const roomP = $('vRoom').querySelector('.panel'), decoP = $('vRoom').querySelectorAll('.panel')[1], rwrap = roomP.querySelector('.rwrap');
@@ -160,25 +160,15 @@
   const side = document.createElement('div'); side.className = 'pside';
   side.innerHTML = `<button id="pSideCase" title="사육장">${pi('viv')}<span>사육장</span></button><button id="pSideAqua" title="어항" hidden>${pi('fish')}<span>어항</span></button><button id="pSideDeco" title="방 꾸미기">${pi('deco')}<span>꾸미기</span></button>`;
   stage.after(side);
-  const drawer = document.createElement('div'); drawer.className = 'pdrawer'; drawer.hidden = true; side.after(drawer);
   /* 사육장 버튼: 고르지 않고 바로 사육장 화면으로 (마지막에 보던 친구, 없으면 어항, 둘 다 없으면 동네) */
-  $('pSideCase').onclick = () => { document.body.classList.remove('pdeco-open'); drawer.hidden = true;
+  $('pSideCase').onclick = () => { document.body.classList.remove('pdeco-open');
     if (S.pets.length){ S.cur = Math.min(Math.max(0, S.cur || 0), S.pets.length - 1); S.zone = 'viv'; show('vHome'); renderAll(); }
     else if (S.aq && S.aq.tanks.length){ S.zone = 'aq'; show('vAqua'); } else show('vTown'); };
   /* 어항 버튼: 어항이 있으면 보이고, 누르면 마지막에 보던 어항 관리 화면으로 */
-  $('pSideAqua').onclick = () => { document.body.classList.remove('pdeco-open'); drawer.hidden = true; if (!(S.aq && S.aq.tanks.length)) return show('vTown'); S.aq.cur = Math.min(Math.max(0, S.aq.cur || 0), S.aq.tanks.length - 1); S.zone = 'aq'; show('vAqua'); renderAll(); };
-  $('pSideDeco').onclick = () => { document.body.classList.toggle('pdeco-open'); drawer.hidden = true; };
-  const goPet = i => { S.cur = i; S.zone = 'viv'; show('vHome'); renderAll(); }, goTank = i => { S.aq.cur = i; S.zone = 'aq'; show('vAqua'); };
-  function paintShelf(){
-    houseSize(); $('pSideAqua').hidden = !(S.aq && S.aq.tanks.length); const pets = S.pets.map((p, i) => ({p, i})), tanks = (S.aq ? S.aq.tanks : []).map((t, i) => ({t, i}));
-    /* 방 안의 사육장·어항은 방 그림이 직접 그리긔(꾸미기에서 끌어 옮김). 여기서는 따로 그리지 않긔 */
-    /* 옆 버튼 목록 */
-    drawer.innerHTML = pets.map(({p, i}) => `<button class="pcase${petAlert(p) ? ' al' : ''}" data-pc="${i}"><canvas width="48" height="36"></canvas><span>${p.name}</span></button>`).join('')
-      + tanks.map(({t, i}) => `<button class="pcase tank${aqAlert(t) ? ' al' : ''}" data-pt="${i}">${pi('fish')}<span>${t.name}</span></button>`).join('')
-      + `<button class="pcase add" data-padd="1">${pi('town')}<span>입양하러</span></button>`;
-    drawer.querySelectorAll('[data-pc]').forEach(b => { const p = S.pets[+b.dataset.pc]; try { drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); } catch (e){} b.onclick = () => goPet(+b.dataset.pc); });
-    drawer.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => goTank(+b.dataset.pt));
-    drawer.querySelector('[data-padd]').onclick = () => show('vTown');
+  $('pSideAqua').onclick = () => { document.body.classList.remove('pdeco-open'); if (!(S.aq && S.aq.tanks.length)) return show('vTown'); S.aq.cur = Math.min(Math.max(0, S.aq.cur || 0), S.aq.tanks.length - 1); S.zone = 'aq'; show('vAqua'); renderAll(); };
+  $('pSideDeco').onclick = () => { document.body.classList.toggle('pdeco-open'); };
+  function paintShelf(){   /* 방 안의 사육장·어항은 방 그림이 직접 그리긔. 여기서는 옆 버튼만 갱신 */
+    houseSize(); $('pSideAqua').hidden = !(S.aq && S.aq.tanks.length);
   }
 
   /* 화면 전환 */
@@ -204,7 +194,7 @@
   /* 알바를 마치면 그 가게 사장님 친밀도가 조금 오르긔 */
   /* 너무 못하면(상담 절반 미만 응대, 뜰채 실수가 주문보다 많음) 오히려 친밀도가 조금 깎이긔 */
   const jobRel = (f, key, isBad) => function(){ const bad = !!(isBad && isBad()), c0 = S.coins, r = f.apply(this, arguments); if (S.coins > c0 || bad){ const g = vnGain(shopRelation(key), bad ? -2 : 6); if (NPC[key]) addLog(`${NPC[key].name} 친밀도 ${g > 0 ? '+' : ''}${g} (${bad ? '실수가 많았긔' : '같이 일함'})`); if (bad) toast(`${NPC[key] ? NPC[key].name : '사장님'} 친밀도 ${g} · 실수가 좀 많았긔`); save(); } return r; };
-  endJob = jobRel(endJob, 'pet1', () => JOB && JOB.i >= 2 && JOB.ok < JOB.i / 2); endAqJob = jobRel(endAqJob, 'aq0', () => AJ && AJ.miss > AJ.done); endJob2 = jobRel(endJob2, 'work');
+  endJob = jobRel(endJob, 'pet1', () => JOB && JOB.i >= 2 && JOB.ok < JOB.i / 2); endAqJob = jobRel(endAqJob, 'aq0', () => AJ && AJ.miss > AJ.done);
 
   show('vRoom'); renderAll();
 })();

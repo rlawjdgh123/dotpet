@@ -20,8 +20,6 @@ body.proto .tabseg button.sel {background:#48583f;color:#fff1c6;box-shadow:inset
 body.proto .pstage {border-color:#58442e;box-shadow:0 3px 0 #1c2119;border-radius:10px!important}
 body.proto .proomP {padding:0;background:transparent;border:0;box-shadow:none}
 body.proto .pside button {border:1px solid #8c825f;background:#29392fea;color:#f7ecd3;border-radius:9px!important;box-shadow:0 2px 0 #292c20}
-body.proto .pdrawer {background:#303d33;border-color:#998969}
-body.proto .pcase {background:#445441;border-color:#66765c}
 body.proto .device {background:#86ae8e;border-color:#425d4b;box-shadow:inset 0 -4px 0 #60866e}
 body.proto .dock {background:transparent;border:0;box-shadow:none;padding-inline:0}
 body.proto #acts,body.proto #aqActs {gap:6px}

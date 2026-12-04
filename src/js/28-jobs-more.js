@@ -21,7 +21,7 @@ const SHOPJOB = {
 let MG = null;
 function miniLeft(k){ return stam().v >= jobCost(k); }
 function miniStart(k){
-  const M = SHOPJOB[k]; if (MG || JOB || CJ || AJ) return;
+  const M = SHOPJOB[k]; if (MG || JOB || AJ) return;
   if (!miniLeft(k)){ toast(`체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`); return; }
   const fat = useStam(jobCost(k)); if (!fat) return;
   MG = {k, t:M.secs, score:0, miss:0, fat, tick:0};
@@ -41,7 +41,6 @@ function miniEnd(){
   modal(`<h2>${M.n} 끝!</h2>${vnPic(M.shop)}<p><b>${N.name}</b> ${bad ? '실수가 좀 많았네요… 다음엔 천천히 해봐요.' : sc > 0 ? pick(M.thanks) : '음… 오늘은 좀 힘들었죠? 다음엔 잘할 거예요.'}</p><p style="margin:0">${sc}점${miss ? ` (실수 ${miss}번)` : ''} · 기본급 ${M.base} + 점수당 ${M.per}${fat < 1 ? ` · 피곤 ${Math.round(fat * 100)}%` : ''} = <b>${pay}코인</b>${g ? ` · 친밀도 ${g > 0 ? '+' : ''}${g}` : ''}</p><p class="sub" style="margin:0">남은 체력 ${stam().v}</p><button id="mClose" class="hi">퇴근하기</button>`);
 }
 /* 픽셀 그리기 도우미 */
-function mgCv(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function mgRect(g, x, y, w, h, c){ g.fillStyle = c; g.fillRect(x, y, w, h); }
 
 const MINI_SETUP = {
@@ -81,14 +80,6 @@ function mistPaint(){ const c = $('msCv'); if (!c || !MG) return; const g = c.ge
   if (MG.fx) for (let i = 0; i < 24; i++) mgRect(g, (i * 13 + MG.fx * 7) % 96, (i * 7 + MG.fx * 5) % 30, 1, 2, '#8CCBF0');
   g.fillStyle = `rgba(255,255,255,${Math.max(0, k - .75) * 1.6})`; g.fillRect(0, 0, 96, 32);
   const n = $('msN'); if (n){ n.style.left = Math.max(0, Math.min(100, MG.h)) + '%'; n.className = 'ndl' + (MG.h > 92 ? ' over' : MG.h >= 60 && MG.h <= 80 ? ' in' : ''); } }
-function mistDraw(p){ const g = p.cv.getContext('2d'); g.clearRect(0, 0, 24, 24); const k = p.m / 100;
-  const leaf = mix('#C8A04A', '#4EA84A', Math.min(1, k * 1.3)), dk = shade(leaf, -.25);
-  mgRect(g, 7, 17, 10, 6, '#B8643A'); mgRect(g, 6, 16, 12, 2, '#D07A48'); mgRect(g, 8, 17, 8, 1, '#5A3A22');
-  const droop = k < .35 ? 3 : 0;
-  [[11, 6, 2, 11], [6, 9 + droop, 5, 3], [13, 8 + droop, 5, 3], [8, 4 + droop, 3, 3], [14, 3 + droop, 3, 3]].forEach(([x, y, w, h], i) => mgRect(g, x, y, w, h, i ? leaf : dk));
-  if (k < .35){ mgRect(g, 19, 2, 3, 3, '#FF6B5A'); }
-  if (p.fx) for (let i = 0; i < 6; i++) mgRect(g, 4 + ((i * 7 + p.fx * 3) % 16), 2 + ((i * 5 + p.fx * 2) % 12), 1, 2, '#8CCBF0');
-  p.b.className = k < .35 ? 'pp' : ''; }
 function larvaNext(){ MG.lv = Math.floor(rnd() * 3); const g = $('lvCv').getContext('2d'); g.clearRect(0, 0, 96, 48);
   mgRect(g, 0, 0, 96, 48, '#3A2A1E'); for (let i = 0; i < 60; i++) mgRect(g, Math.floor(hash(i, MG.tick, 3) * 96), Math.floor(hash(i, MG.tick, 5) * 48), 1, 1, '#5A4230');
   [[.45, '#7AC85A'], [.72, '#E8C84A'], [1, '#E8784A']].forEach(([f, c], i) => mgRect(g, 8, 38 + i * 3, Math.round(80 * f), 2, c));
