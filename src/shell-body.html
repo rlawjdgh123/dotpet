@@ -100,8 +100,8 @@
     <div id="shopDirectory"></div><div id="storeTop"></div>
     <div class="tabseg" id="shopSeg"></div>
     <div class="panel" id="shopHead" style="margin-top:10px">
-      <h3>입양샵 <span class="sub" id="slotInfo"></span></h3>
-      <div class="filters" id="shopF"></div>
+      <h3>입고 진열대 <span class="sub" id="slotInfo"></span></h3>
+      <details class="shelf-filter"><summary>종류별로 보기</summary><div class="filters" id="shopF"></div></details>
     </div>
     <div class="grid" id="shopG" style="margin-top:10px"></div>
   </section>
@@ -113,14 +113,15 @@
       <div class="sub" id="stamTip" style="margin-top:6px"></div>
     </div>
     <div class="panel" style="margin-bottom:10px">
-      <h3><span>야외 채집 · 원정</span><span class="sub">국내 지역부터 해외 원정까지</span></h3>
+      <h3 class="station-title"><span>강변 정류장</span><span class="sub">국내 지역부터 해외 원정까지</span></h3>
       <div id="colL"></div>
       <div class="sub" style="margin-top:6px;line-height:1.5"><details><summary>채집 안내</summary>야생 채집 개체(WC)는 처음엔 예민하고 기생충이 있을 수 있긔. 실제로는 국립공원·보호구역 채집이 금지돼 있고, 양서류는 병을 옮길 수 있어서 함부로 데려오면 안 되긔.</details></div>
     </div>
     <div class="panel" style="margin-bottom:10px">
-      <h3>단골 주문 게시판 <span class="sub" id="repInfo"></span></h3>
+      <h3 class="notice-title">단골 주문 게시판 <span class="sub" id="repInfo"></span></h3>
       <div class="ib" style="margin-top:0"><div class="t"><b id="repName">동네 손님</b><span class="sub" id="repPerk"></span></div><div class="tbar"><i id="repBar" style="width:0%;background:var(--good)"></i></div></div>
-      <div id="expeditionOrder"></div><div id="orderL"></div>
+      <div id="orderL"></div>
+      <details class="research-mail"><summary>연구소에서 온 의뢰</summary><div id="expeditionOrder"></div></details>
     </div>
     <div class="panel" style="margin-bottom:10px">
       <h3><span>사육장 청소 알바 <span class="tagok">평타·안전</span></span> <span class="sub" id="job2Left"></span></h3>

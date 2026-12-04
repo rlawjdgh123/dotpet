@@ -1,0 +1,66 @@
+/* Street, shop counter and the notice shelter share the map's wood and canvas colours. */
+.pmap .town-air{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+body.proto .pplace{z-index:1}
+body.proto .pplace span{border:2px solid #503d2e;background:#fff0bd;box-shadow:inset 0 -2px #e5bd7c,2px 2px #544130}
+body.proto #storeTop{position:relative}
+body.proto #storeTop .pname{background:#3f3429;color:#fff1c9;border-bottom:3px solid #d5a25c}
+body.proto #storeTop .pbub{right:34%;background:#fff2d2;color:#322a22;box-shadow:2px 3px #422f25}
+body.proto #storeTop .pbub::after{border-left-color:#fff2d2}
+body.proto #storeTop .counter-job{position:absolute;bottom:12px;right:9px;display:grid;justify-items:center;gap:2px;min-width:56px;min-height:48px;padding:5px 7px;background:#ffe9b4;color:#51371f;border:2px solid #624b34;box-shadow:0 3px #432d20;transform:rotate(2deg)}
+.counter-job :is(.ic,.action-icon){width:23px;height:23px;image-rendering:pixelated}
+.counter-job span{font-size:12px}
+body.proto #shopSeg{display:flex;align-items:stretch;justify-content:space-evenly;gap:2px;padding:6px 1px 8px;border:0;background:linear-gradient(to top,#4b382b 3px,#bf985e 3px 7px,#71503b 7px 10px,#384438 10px)}
+body.proto #shopSeg button{display:grid;justify-items:center;align-content:end;gap:3px;min-height:50px;padding:3px;color:#f5ead0;font-size:12px}
+body.proto #shopSeg button.sel{color:#ffe692;box-shadow:inset 0 -2px #ffd17e}
+#shopSeg :is(.ic,.action-icon){width:27px;height:27px;image-rendering:pixelated}
+body.proto #vShop #shopG:has(>.card){align-items:start;gap:12px 6px;background:repeating-linear-gradient(90deg,#3f4234 0 4px,#46483a 4px 8px);padding:8px 6px}
+body.proto #vShop #shopG>.card{position:relative;min-width:0;background:#efe1bb;border:2px solid #6f5d42;box-shadow:0 4px #8e673e,0 7px #4a3529}
+body.proto #vShop #shopG>.card>canvas{width:100%;image-rendering:pixelated;background:linear-gradient(130deg,transparent 24%,#fff3 25% 29%,transparent 30% 34%,#fff2 35% 37%,transparent 38%),linear-gradient(#b4d3bd,#d5e0bb 77%,#a48d62 78%);border-bottom:3px solid #705f43}
+.shelf-care summary{cursor:pointer;font-size:12px;padding:5px 0;color:#40533e}
+#vJob[data-place]>.activity-heading h2{font-size:0}
+#vJob[data-place="orders"]>.activity-heading h2::after{content:'마을 게시판';font-size:22px}
+#vJob[data-place="travel"]>.activity-heading h2::after{content:'강변 정류장';font-size:22px}
+#vJob[data-place="orders"]>.stam{display:none}
+body.proto #vJob>.panel:has(#orderL){position:relative;padding:0 10px 18px;background:repeating-linear-gradient(2deg,#936343 0 2px,#a1734f 3px 13px,#a87950 14px 24px,#704e36 25px 26px);border:5px solid #604430;box-shadow:inset 0 0 0 2px #c09968,0 4px #41352c}
+body.proto #vJob .notice-title{justify-content:center;position:relative;color:#fff0cb;letter-spacing:.05em;background:#3f624e;margin:0 -14px 10px;padding:18px 4px 7px;border-bottom:4px solid #63472f;text-shadow:1px 2px #314338}
+.notice-title::before{content:'';position:absolute;inset:0 0 auto;height:9px;background:repeating-linear-gradient(90deg,#658762 0 11px,#8ca375 11px 13px,#3d614e 13px 17px);border-bottom:2px solid #354f40}
+#vJob .notice-title .sub{color:#f3d895}
+body.proto #vJob .notice-title+.ib{margin:0 auto 9px;padding:5px 8px;color:#f8e8c8;background:#483c2c;border:0}
+body.proto #vJob .notice-title+.ib .sub{color:#e9cfaa}
+#orderL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px 9px;padding:8px 2px}
+.town-notice{min-width:0;background:#fff0c8;color:#413a2e;box-shadow:2px 4px #553d30;position:relative;border-bottom:3px solid #d7bb83;transform:rotate(-1deg)}
+.town-notice:nth-child(even){background:#e4edd1;transform:rotate(1deg)}
+.town-notice::before{content:'';position:absolute;left:48%;top:4px;width:6px;height:6px;background:#a84e3e;box-shadow:1px 2px #764f37;pointer-events:none}
+.town-notice summary{display:grid;justify-items:center;padding:12px 4px 8px;gap:2px;cursor:pointer;text-align:center;list-style:none}
+.town-notice summary::-webkit-details-marker{display:none}
+.town-notice .order-pet{float:none;margin:0;width:82px;height:61px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.town-notice summary b{font-size:15px}.town-notice summary small{font-size:12px;color:#69553e}
+.town-notice[open]{grid-column:1/-1;transform:none}
+.town-notice[open] summary{grid-template-columns:auto 1fr;align-items:center;text-align:left;justify-items:start;padding:9px 12px}
+.town-notice[open] canvas{grid-row:span 2}
+.notice-sheet{border-top:1px dashed #ab926d;padding:8px 12px;font-size:14px}
+.notice-sheet .sub,.notice-sheet .d{color:#554b3b}
+.notice-sheet .d b{color:#73410d!important}
+.notice-sheet .t{display:flex;justify-content:space-between;gap:6px}
+.notice-sheet .bt{margin:5px 0}.notice-sheet button{min-height:44px}
+body.proto #vJob>.panel:has(#colL){padding-top:0;border:0}
+body.proto #vJob .station-title{min-height:90px;align-items:flex-end;margin:0;padding:6px 10px;color:#fff6d6;text-shadow:1px 2px #2b352b;background:linear-gradient(to top,#293b32 0%,transparent 55%),url(town-riverside.png) 97% 14% / 250% auto;image-rendering:pixelated;border-bottom:4px solid #8a663d}
+.station-title .sub{color:#f8e5c4}
+body.proto #vJob[data-place]>.activity-heading,body.proto #vJob[data-place]>#activityTabs{display:none}
+body.proto #vShop #shopHead{border:0;border-bottom:2px solid #90784e;padding:6px 3px;background:transparent;box-shadow:none}
+.shelf-filter summary,.research-mail summary{cursor:pointer;min-height:32px;line-height:32px}
+.shelf-filter summary{font-size:13px;color:#eddbb5}
+.research-mail{color:#423326;background:#efe1bf;border:2px solid #735b3d;margin-top:10px;padding:4px 9px}
+.research-mail[open] #expeditionOrder{color:#f5e8c9;background:#34483b;padding:7px}
+.research-mail summary::before{content:'✉';margin-right:8px}
+body.proto #colL>.ib:has(.field-species){border:0;border-left:4px solid #c49c60;padding:7px 9px;background:#33483e;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+  .phero:not(.out)::after{content:'';position:absolute;pointer-events:none;left:15%;top:20%;width:2px;height:2px;background:#fff2bc;box-shadow:23px 24px #e9dca4,36px -4px #fff3ca,3px 43px #ffe4a8;animation:counter-dust 6s steps(16) infinite}
+  .phero[data-venue^="aq"]:not(.out)::after{width:3px;height:3px;background:#bfece1;box-shadow:6px 7px #cceadd,19px 18px #93cdbf;animation:counter-bubbles 4s steps(18) infinite}
+  @keyframes counter-dust{0%,100%{opacity:0}24%,74%{opacity:.85}100%{transform:translate(11px,13px)}}
+  @keyframes counter-bubbles{0%{transform:translateY(26px);opacity:0}25%,75%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
+  #vShop:not([hidden]),#vJob:not([hidden]){animation:town-entry .22s ease-out}
+  .town-notice[open] .notice-sheet{animation:town-entry .16s ease-out}
+  .counter-job:hover,#shopSeg button:hover .ic,#shopSeg button:hover img{translate:0 -2px}
+  @keyframes town-entry{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+}

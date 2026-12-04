@@ -189,6 +189,7 @@ function renderShop(){
     const dietTop = Object.entries(sp.diet).filter(([, v]) => v >= 1).map(([k]) => FOODS[k].n).join('·');
     const free = freeEncFor(sp), ch = encChoices(sp);
     card.insertAdjacentHTML('beforeend', `<div class="t"><b>${sp.n}</b><span class="rar">${RAR[sp.rar]}</span></div><div class="m">${G[sp.g]} · ${sp.temp[0]}~${sp.temp[1]}°C · 습도 ${sp.aq ? '수중' : sp.hum[0] + '~' + sp.hum[1] + '%'}<br>최애: ${dietTop || '-'}<br>사육장: ${ch.map(t => ENC[t].n.replace('유리 사육장 ', '').replace(' 사육장', '').replace('사육장', '')).join('·')} ${free ? '<span class="tagok">빈 곳 있음</span>' : '<span class="tagno">없음</span>'}</div>`);
+    const care=document.createElement('details');care.className='shelf-care';care.innerHTML='<summary>사육 조건</summary>';const spec=card.querySelector('.m');spec.before(care);care.append(spec);
     const row = document.createElement('div'); row.className = 'p';
     row.innerHTML = `<span><i class="coin"></i>${sp.price}</span>`;
     const left = stockLeft(skey, sp);

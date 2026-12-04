@@ -18,6 +18,13 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);
     ok(await E('S.pets.length') === 1, '첫 친구 입양'); ok(await E('S.encs[0].decor.length') > 0, '기본 꾸미기');
     await E('S.coins = 99999; S.stam = {v:300, t:Date.now()}; ["cgd", "jelly", "cricket", "fruit", "seed", "veg", "calc"].forEach(k => S.inv[k] = 999); save()');
+    console.log('동네 지도와 의뢰지');
+    await pg.click('.nav button[data-pv="vTown"]'); await pg.click('[data-pl="board"]');
+    await pg.locator('.town-notice summary').first().click();
+    ok(await pg.locator('.town-notice[open] .notice-sheet').isVisible(), '동물 의뢰지를 눌러 조건 펼치기');
+    await pg.click('.research-mail summary'); ok(await pg.locator('#expeditionOrder').isVisible(), '연구소 의뢰 열기');
+    await pg.click('#pBack'); await pg.click('[data-pl="bus"]'); await pg.click('[data-ct="abr"]');
+    ok(await pg.locator('[data-col]').count()>0, '정류장에서 해외 원정 선택');
     console.log('2. 알바'); await E(`show('vJob'); renderAll()`);
     // 동네 지도에서 건물을 누르고 '알바'를 고르긔 (공방=청소, 물방울=뜰채, 파충류점=상담)
     for (const pl of ['work', 'aq0', 'pet1']){ await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(200); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(200); await pg.click('[data-po="1"]'); await pg.waitForTimeout(500); await E(`(() => { if (CJ) CJ.t = .05; if (AJ) AJ.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }

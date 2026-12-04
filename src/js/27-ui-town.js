@@ -78,9 +78,10 @@
   map.setAttribute('role', 'group');
   map.setAttribute('aria-label', '동네 지도');
   const art = document.createElement('img');
-  art.src = 'town-riverside.jpg';
+  art.src = 'town-riverside.png';
   art.alt = '';
   map.append(art);
+  const townWeather = createTownAmbience(map);
   for (const [key, x, y, name] of PLACES) {
     const place = document.createElement('button');
     place.type = 'button';
@@ -95,21 +96,16 @@
   }
   town.append(map);
   $('vSet').before(town);
-  /* 건물을 누르면 화면이 살짝 어두워지고, 건물 위에 선택지가 뜨긔: 알바 / 사장님 / 가게 */
+  /* 건물로 들어가면 점장과 알바 표찰을 같은 카운터에서 누를 수 있다. */
   /* 가게마다 알바 하나: [버튼 id 또는 새 알바 키, 아이콘, 이름] */
   const JOBAT = {pet1:['bJob', 'chat', '상담 알바'], aq0:['bJob3', 'net', '뜰채 알바'], work:['bJob2', 'broom', '청소 알바'],
     pet0:['mist', 'a-mist', '분무 알바'], pet2:['larva', 'a-weigh', '분류 알바'], aq1:['water', 'a-observe', '수질 검사'], rival:['judge', 'a-fight', '심판 보조']};
   const ownerOf = k => k === 'rival' ? '한카이' : k === 'work' ? '태오' : k.startsWith('aq') ? AQUA_SHOPS[+k.slice(2)].owner : PET_SHOPS[+k.slice(3)].owner;
   function setStoreCtx(k){ storeKey = k; if (k.startsWith('aq')) fishStore = +k.slice(2); else if (k.startsWith('pet')) petStore = +k.slice(3); }
-  function placeOpts(k){
-    if (k === 'bus') return [[activityIcon('map'), '국내 채집', () => { show('vJob'); selectJobPane('travel'); }], [pi('bus'), '해외 원정', () => { show('vJob'); selectJobPane('travel'); const b = [...document.querySelectorAll('#colL button')].find(x => x.textContent.includes('해외 원정')); if (b) b.click(); }]];
-    if (k === 'board') return [[activityIcon('note'), '의뢰 보기', () => { show('vJob'); selectJobPane('orders'); }]];
-    if (k === 'vet') return [[ic('a-vet'), '공사 중', () => toast('동물병원은 아직 공사 중이긔')]];
-    const o = [k === 'rival' ? [ic('a-fight'), '대회장', () => enterStore('rival')] : [pi('shop'), '가게', () => enterStore(k)]];
-    if (JOBAT[k]){ const [id, ico, n] = JOBAT[k];
-      o.push(SHOPJOB[id] ? [ic(ico), `${n}<small class="pcost">체력 ${jobCost(id)}</small>`, () => miniStart(id)]
-        : [activityIcon(ico), n, () => { renderJob(); const bt = $(id); if (bt.disabled){ toast(bt.textContent); return; } bt.click(); }]); }
-    return o;
+  function startCounterJob(k){
+    const [id]=JOBAT[k];
+    if(SHOPJOB[id])return miniStart(id);
+    renderJob();const b=$(id);if(b.disabled){toast(b.textContent);return;}b.click();
   }
   function openOwner(k, fromMap){ setStoreCtx(k); modal('<div id="pRel"></div><div class="row" style="margin-top:10px"><button id="pRelX">닫기</button></div>'); shopTrustPanel($('pRel'), k.startsWith('aq'));
     $('pRelX').onclick = () => { closeModal(); if (fromMap) storeKey = ''; else renderShop(); }; }
@@ -120,22 +116,26 @@
     const line = inS ? shop.line : npcStatus(k).txt, hd = top.querySelector('.store-heading h2');
     const hero = document.createElement('button'); hero.className = 'phero' + (inS ? '' : ' out'); hero.setAttribute('aria-label', ownerOf(k) + '와 대화');
     hero.innerHTML = vnPic(k) + `<span class="pbub"><b>${ownerOf(k)}</b>${line}</span>${inS ? '' : '<span class="psign">자리 비움</span>'}`;
+    hero.dataset.venue=k;
     hero.onclick = () => openOwner(k, false);
-    top.prepend(hero); if (hd) hero.insertAdjacentHTML('afterbegin', `<span class="pname">${hd.textContent}</span>`); };
-
-  const dim = document.createElement('div'); dim.className = 'pdim'; dim.hidden = true; document.body.appendChild(dim);
-  dim.onclick = e => { if (e.target === dim) dim.hidden = true; };
-  town.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => {
-    const k = b.dataset.pl, r = b.getBoundingClientRect(), opts = placeOpts(k);
-    if (opts.length === 1){ opts[0][2](); return; }
-    dim.innerHTML = `<div class="pmenu" style="left:${Math.min(Math.max(r.left + r.width / 2, 120), innerWidth - 120)}px;top:${r.top < 220 ? r.bottom + 6 : r.top - 6}px;transform:translate(-50%,${r.top < 220 ? '0' : '-100%'})"><b>${b.textContent}</b><div class="pmenu-o">${opts.map(([i, n], j) => `<button data-po="${j}">${i}<span>${n}</span></button>`).join('')}</div></div>`;
-    dim.querySelectorAll('[data-po]').forEach(x => x.onclick = () => { dim.hidden = true; opts[+x.dataset.po][2](); });
-    dim.hidden = false; });
+    top.prepend(hero); if(hd)hero.insertAdjacentHTML('afterbegin','<span class="pname">'+hd.textContent+'</span>');
+    const [id,ico,name]=JOBAT[k], job=document.createElement('button');
+    job.className='counter-job';job.dataset.po='1';job.innerHTML=(SHOPJOB[id]?ic(ico):activityIcon(ico))+'<span>'+name+'</span>';
+    job.onclick=()=>startCounterJob(k);top.append(job);
+    const symbols={pet:pi('viv'),gear:pi('viv'),fish:pi('fish'),tank:pi('viv'),food:ic('a-feed'),aqfood:ic('a-feed'),hotel:pi('home'),farm:pi('deco'),aqjob:activityIcon('note'),rival:ic('a-fight'),work:activityIcon('tool')};
+    for(const b of $('shopSeg').querySelectorAll('[data-s]'))b.insertAdjacentHTML('afterbegin',symbols[b.dataset.s]||'');
+  };
+  town.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.pl;
+    if(k==='board'||k==='bus'){show('vJob');selectJobPane(k==='board'?'orders':'travel');return;}
+    if(k==='vet'){toast('동물병원은 아직 공사 중이긔');return;}
+    enterStore(k);
+  });
   shopDirectory = function(){ storeKey = ''; show('vTown'); };
 
   /* 활동 화면은 채집·의뢰만 (알바는 가게 안으로) */
   const oSel = selectJobPane;
-  selectJobPane = function(key){ if (key === 'jobs') key = 'travel'; oSel(key); ['bJob2', 'bJob3', 'bJob'].forEach(id => $(id).closest('.panel').hidden = true); $('jobRec').closest('.panel').hidden = true; };
+  selectJobPane = function(key){ if (key === 'jobs') key = 'travel'; oSel(key); $('vJob').dataset.place=key; ['bJob2', 'bJob3', 'bJob'].forEach(id => $(id).closest('.panel').hidden = true); $('jobRec').closest('.panel').hidden = true; };
 
   /* 집 = 방 전체가 배경. 옆에 작은 버튼(사육장 목록 · 방 꾸미기), 방 안의 사육장을 누르면 바로 들어가긔 */
   const roomP = $('vRoom').querySelector('.panel'), decoP = $('vRoom').querySelectorAll('.panel')[1], rwrap = roomP.querySelector('.rwrap');
@@ -186,6 +186,7 @@
   show = function(v){
     if (v === 'vTown'){ oShow('vSet'); $('vSet').hidden = true; town.hidden = false; storeKey = ''; }
     else { town.hidden = true; oShow(v); }
+    townWeather();
     const cur = v === 'vTown' ? 'vTown' : curView();
     nav.querySelectorAll('button').forEach(b => {
       const active = b.dataset.pv === NAVOF[cur];

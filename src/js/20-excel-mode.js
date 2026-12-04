@@ -100,6 +100,7 @@ function renderExpeditionOrder(){
     document.querySelectorAll('[data-xs]').forEach(x => x.onclick = () => { if (expContracts().cycle !== C.cycle || S.expDone.k.includes(c.k)) return; const m = ms[+x.dataset.xs]; if (!m || !expSend(c, m)) return;
       S.expDone.k.push(c.k); S.rep ||= {xp:0}; S.rep.xp += c.rep; addCoins(c.reward, 'order'); bump('order'); addLog(`해외 원정 의뢰 완료 · ${c.client} · ${c.reward}코인 · 평판 +${c.rep}`);
       save(); closeModal(); resetActor(); renderAll(); renderJob(); toast(`${c.reward}코인을 받았긔!`); }); }); }
+let openTownNotice=null;
 function renderOrders(){
   renderExpeditionOrder();
   if (!S.orders || !S.orders.length) dayTick();
@@ -109,12 +110,17 @@ function renderOrders(){
   $('repBar').style.width = nx ? `${(x - REPL[lv][0]) / (nx[0] - REPL[lv][0]) * 100}%` : '100%';
   const el = $('orderL'); el.innerHTML = '';
   S.orders.forEach(o => {
-    const ms = orderMatches(o), box = document.createElement('div'); box.className = 'ib';
+    const ms = orderMatches(o), box = document.createElement('div'); box.className = 'notice-sheet';
     box.innerHTML = `<div class="t"><b>${o.who}</b><span class="sub">${Math.max(0, Math.ceil((o.exp - S.gh) / 24))}일 남음</span></div><div class="d">${needText(o)}${o.gen ? ` · F${o.gen} 이상 혈통` : o.bred ? ' · 집에서 번식한 개체만' : ''} 구해요 → <b style="color:var(--coin)">${o.reward}코인</b> · 평판 +${o.rep}</div>`;
     const bt = document.createElement('div'); bt.className = 'bt';
     if (!ms.length) bt.innerHTML = `<span class="sub">조건에 맞는 친구가 없긔${S.dex[o.sp] ? '' : ' (아직 안 키워본 종)'}</span>`;
     ms.slice(0, 4).forEach(m => { const b = document.createElement('button'); b.className = 'hi'; b.textContent = m.p ? (o.colony ? `${m.p.name} 군체에서 보내기` : `${m.p.name} 보내기`) : `해칭한 새끼(${SPI[o.sp].morphs[m.n.babies[m.bi].morph].n}) 보내기`; b.onclick = () => confirmSend(o, m); bt.appendChild(b); });
     const cv=document.createElement('canvas');cv.width=48;cv.height=36;cv.className='order-pet';cv.setAttribute('aria-hidden','true');box.prepend(cv);drawThumb(cv,o.sp,false,o.morph||0);
-    box.appendChild(bt); el.appendChild(box);
+    const note=document.createElement('details'),pin=document.createElement('summary');
+    note.className='town-notice';note.open=openTownNotice===o.id;
+    pin.innerHTML='<b>'+SPI[o.sp].n+'</b><small>'+o.reward+'코인 · '+Math.max(0,Math.ceil((o.exp-S.gh)/24))+'일</small>';
+    pin.prepend(cv);note.append(pin,box);box.appendChild(bt);el.appendChild(note);
+    pin.onclick=e=>{e.preventDefault();const opening=!note.open;for(const n of el.children)n.open=false;note.open=opening;openTownNotice=opening?o.id:null;};
+
   });
 }
