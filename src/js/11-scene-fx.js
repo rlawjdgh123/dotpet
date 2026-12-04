@@ -5,14 +5,14 @@ const actor = {x:64, tx:64, dir:1, wait:0, pid:null};
 let swarm = [];
 function resetActor(){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
-  actor.pid = p.id; actor.x = sp.arb ? 70 : 64; actor.tx = actor.x; actor.wait = 10;
+  actor.pid = p.id; actor.x = SW / 2 + (sp.arb ? 6 : 0); actor.tx = actor.x; actor.wait = 10;
   actor.lastY=null; actor.spot=null; actor.act=null;
-  swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * 90, y:70 + rnd() * 20, tx:20 + rnd() * 90, ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
+  swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * (SW - 38), y:70 + rnd() * 20, tx:20 + rnd() * (SW - 38), ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
   foodItems = []; uvOn = false;
 }
 function spawnFood(fid, sp){
   const fd = FOODS[fid], gy = GROUND[sp.hab];
-  if (fd.ins){ for (let i = 0; i < 3; i++) foodItems.push({k:'bug', x:20 + rnd() * 90, y:gy - 1, col:fd.col, t:40 + i * 8, vx:(rnd() < .5 ? -1 : 1) * .6}); }
+  if (fd.ins){ for (let i = 0; i < 3; i++) foodItems.push({k:'bug', x:20 + rnd() * (SW - 38), y:gy - 1, col:fd.col, t:40 + i * 8, vx:(rnd() < .5 ? -1 : 1) * .6}); }
   else if (fid === 'worm') foodItems.push({k:'worm', x:actor.x + 12, y:30, col:fd.col, t:40});
   else foodItems.push({k:'dish', x:sp.arb ? 74 : 60, y:gy, col:fd.col, t:60});
 }
@@ -23,7 +23,7 @@ function target0(){ return foodItems && foodItems[0]; }
 function pickSpot(p, sp, dec, aw){
   const perch=o=>{const extra=enclosureExtra(encOf(p)),y=perchY(o,sp,extra);return y==null?null:Math.max(14-extra,y);};
   if (sp.aq || sp.colony) return null;
-  const z = zoneOf(p), want = z === 'hot' ? (x => x > 70) : z === 'cool' ? (x => x < 58) : (() => true);
+  const z = zoneOf(p), want = z === 'hot' ? (x => x > SW * .55) : z === 'cool' ? (x => x < SW * .45) : (() => true);
   const hides = dec.filter(o => DFX[o.k] && DFX[o.k].hide && hideFits(o, p) !== 'small');
   if (!aw){ const h = hides.filter(o => want(o.x))[0] || hides[0]; return h ? {pid:p.id, aw, x:h.x, y:null, hide:h} : null; }
   const bowls0 = dec.filter(o => DFX[o.k] && DFX[o.k].water);

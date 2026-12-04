@@ -227,7 +227,7 @@ function renderPet(){
   document.querySelectorAll('#acts button, #socialActs button').forEach(b => b.onclick = () => {
     const k = b.dataset.a;
     if (k === 'feed'){ $('foodBox').hidden = !$('foodBox').hidden; $('decoBox').hidden = true; renderFoods(); renderPet(); return; }
-    if (k === 'call'){ if (!awake(sp)){ say('자고 있어서 대답이 없긔. 깨어 있을 때 불러보시긔', p); return; } actor.tx = 64; actor.wait = 0; actor.spot = null; actor.act = null; heartT = 12; bondAdd(p, .3); say(pick([`${p.name}! 부르니까 유리 앞으로 다가오긔`, '이름을 알아듣는 것 같긔!', '고개를 들고 이쪽을 보긔']), p); save(); renderPet(); return; }
+    if (k === 'call'){ if (!awake(sp)){ say('자고 있어서 대답이 없긔. 깨어 있을 때 불러보시긔', p); return; } actor.tx = SW / 2; actor.wait = 0; actor.spot = null; actor.act = null; heartT = 12; bondAdd(p, .3); say(pick([`${p.name}! 부르니까 유리 앞으로 다가오긔`, '이름을 알아듣는 것 같긔!', '고개를 들고 이쪽을 보긔']), p); save(); renderPet(); return; }
     if (k === 'fight'){ openArena(p); return; }
     act(k);
   });

@@ -6,7 +6,7 @@
    칸 두께가 고르고(정수배), 화면을 100% 채우긔(남는 폭 버리지 않음). */
 function fitLcd(){
   const c = $('lcd'); if (!c || !c.parentElement) return;
-  const dpr = window.devicePixelRatio || 1, W = 128, H = c.height / RES;
+  const dpr = window.devicePixelRatio || 1, W = c.width / RES, H = c.height / RES;
   const par = c.parentElement, ps = getComputedStyle(par), boxW = (par.clientWidth - parseFloat(ps.paddingLeft || 0) - parseFloat(ps.paddingRight || 0)) || 360, tall = c.classList.contains('tall-enclosure');
   const cssW = tall ? Math.min(boxW, Math.min(innerHeight * .46, 380) * W / H) : boxW;
   const R = Math.max(4, 4 * Math.ceil(cssW * dpr / (W * 4)));   // 4의 배수: 1.5배 확대에서도 정수 칸
@@ -49,8 +49,8 @@ function applyZoom(extraH, hasPet){
   const z = hasPet ? zoomK() : 1, H = 96 + extraH, R = RES;
   if (z === 1){ cam.x = cam.y = 0; }
   else {
-    const fx = actor.x ?? 64, fy = (actor.lastY ?? 80) + extraH - 12;
-    const tx = Math.max(0, Math.min(128 - 128 / z, fx - 64 / z)), ty = Math.max(0, Math.min(H - H / z, fy - H / z * .6));
+    const fx = actor.x ?? SW / 2, fy = (actor.lastY ?? 80) + extraH - 12;
+    const tx = Math.max(0, Math.min(SW - SW / z, fx - SW / 2 / z)), ty = Math.max(0, Math.min(H - H / z, fy - H / z * .6));
     if (cam.z !== z){ cam.x = tx; cam.y = ty; } else { cam.x += (tx - cam.x) * .15; cam.y += (ty - cam.y) * .15; }
   }
   cam.z = z;
@@ -74,7 +74,7 @@ function petHitBox(b, px, oy, flip, M){
 function lcdHitsPet(e){
   const p = curPet(); if (!p) return false; const sp = SPI[p.sp]; if (sp.colony || !actor.hit) return true;   // 무리 생물은 사육장 어디를 눌러도
   const r = lcd.getBoundingClientRect(), H = lcd.height / RES, z = cam.z || 1;
-  const wx = (e.clientX - r.left) / r.width * 128 / z + (cam.ox || 0), wy = (e.clientY - r.top) / r.height * H / z + (cam.oy || 0) - (actor.extraH || 0);
+  const wx = (e.clientX - r.left) / r.width * SW / z + (cam.ox || 0), wy = (e.clientY - r.top) / r.height * H / z + (cam.oy || 0) - (actor.extraH || 0);
   const b = actor.hit; return wx >= b.x0 && wx <= b.x1 && wy >= b.y0 && wy <= b.y1;
 }
 let pinch = null;
