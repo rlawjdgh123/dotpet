@@ -158,17 +158,19 @@
   drawRoom = function(cv){ const r = oDrawRoom.apply(this, arguments); if (!cv || cv === $('roomCv')) paintHouse(); return r; };
   addEventListener('resize', () => { if (!$('vRoom').hidden){ paintHouse(); paintShelf(); } });
   const side = document.createElement('div'); side.className = 'pside';
-  side.innerHTML = `<button id="pSideCase" title="사육장">${pi('viv')}<span>사육장</span></button><button id="pSideDeco" title="방 꾸미기">${pi('deco')}<span>꾸미기</span></button>`;
+  side.innerHTML = `<button id="pSideCase" title="사육장">${pi('viv')}<span>사육장</span></button><button id="pSideAqua" title="어항" hidden>${pi('fish')}<span>어항</span></button><button id="pSideDeco" title="방 꾸미기">${pi('deco')}<span>꾸미기</span></button>`;
   stage.after(side);
   const drawer = document.createElement('div'); drawer.className = 'pdrawer'; drawer.hidden = true; side.after(drawer);
   /* 사육장 버튼: 고르지 않고 바로 사육장 화면으로 (마지막에 보던 친구, 없으면 어항, 둘 다 없으면 동네) */
   $('pSideCase').onclick = () => { document.body.classList.remove('pdeco-open'); drawer.hidden = true;
     if (S.pets.length){ S.cur = Math.min(Math.max(0, S.cur || 0), S.pets.length - 1); S.zone = 'viv'; show('vHome'); renderAll(); }
     else if (S.aq && S.aq.tanks.length){ S.zone = 'aq'; show('vAqua'); } else show('vTown'); };
+  /* 어항 버튼: 어항이 있으면 보이고, 누르면 마지막에 보던 어항 관리 화면으로 */
+  $('pSideAqua').onclick = () => { document.body.classList.remove('pdeco-open'); drawer.hidden = true; if (!(S.aq && S.aq.tanks.length)) return show('vTown'); S.aq.cur = Math.min(Math.max(0, S.aq.cur || 0), S.aq.tanks.length - 1); S.zone = 'aq'; show('vAqua'); renderAll(); };
   $('pSideDeco').onclick = () => { document.body.classList.toggle('pdeco-open'); drawer.hidden = true; };
   const goPet = i => { S.cur = i; S.zone = 'viv'; show('vHome'); renderAll(); }, goTank = i => { S.aq.cur = i; S.zone = 'aq'; show('vAqua'); };
   function paintShelf(){
-    houseSize(); const pets = S.pets.map((p, i) => ({p, i})), tanks = (S.aq ? S.aq.tanks : []).map((t, i) => ({t, i}));
+    houseSize(); $('pSideAqua').hidden = !(S.aq && S.aq.tanks.length); const pets = S.pets.map((p, i) => ({p, i})), tanks = (S.aq ? S.aq.tanks : []).map((t, i) => ({t, i}));
     /* 방 안의 사육장·어항은 방 그림이 직접 그리긔(꾸미기에서 끌어 옮김). 여기서는 따로 그리지 않긔 */
     /* 옆 버튼 목록 */
     drawer.innerHTML = pets.map(({p, i}) => `<button class="pcase${petAlert(p) ? ' al' : ''}" data-pc="${i}"><canvas width="48" height="36"></canvas><span>${p.name}</span></button>`).join('')
