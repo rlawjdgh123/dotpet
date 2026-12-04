@@ -266,7 +266,7 @@ function hourTick(p){
   if (p.stuck){ p.stuckH = (p.stuckH || 0) + 1; if (p.stuckH === 48 && !p.toeLoss){ p.toeLoss = true; p.health = clamp(p.health - 10); say('탈피 껍질을 너무 오래 뒀긔… 발가락 끝이 상해버렸긔. 되돌릴 수 없긔', p); } } else p.stuckH = 0;
   // 경고 (가끔)
   if (tOff > 3 && rnd() < .25) say(p.bt > sp.temp[1] ? `쿨존까지 가도 덥긔 (${zoneT(p).cool.toFixed(0)}°C). 적정 ${sp.temp[0]}~${sp.temp[1]}°C이긔` : `핫존에 붙어 있어도 춥긔 (${p.temp.toFixed(0)}°C). 히터를 올려주시긔`, p);
-  if (sp.calc && p.calc < 20 && rnd() < .15) say('칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 칼슘 파우더 뿌린 먹이를 주시긔', p);
+  if (sp.calc && p.calc < 20 && rnd() < .15) { const cf = Object.keys(sp.diet).filter(k => sp.diet[k] > 0 && FOODS[k] && (FOODS[k].ins || FOODS[k].dust || FOODS[k].calc)).map(k => FOODS[k].n); say(`칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 챙겨주시긔${cf.length ? ` · 칼슘 되는 먹이: ${cf.slice(0, 3).join(', ')}` : ''} (곤충·채소는 칼슘 파우더 켜고 주기)`, p); }
   if (sp.g === 'rod' && ROD[sp.id]) rodHour(p);
   // 성장
   const avg = (p.food + (sp.aq ? 100 : p.water) + p.clean + p.mood + p.health) / 5;

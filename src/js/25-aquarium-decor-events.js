@@ -164,7 +164,7 @@ function advance(hours){
     if (S.pets.length < b0.pets) L.push(`<span style="color:var(--bad)">무지개다리를 건넌 친구가 있긔…</span>`);
     const bakD = Math.floor((Date.now() - (S.bak || S.bak0 || Date.now())) / 864e5);
     if (S.pets.length >= 3 && bakD >= 3) L.push(`백업 안 한 지 ${bakD}일 · 설정 → 세이브 코드 만들기`);
-    setTimeout(() => { modal(`<h2>다녀오셨긔!</h2><p class="sub" style="margin:0">자리 비운 사이 ${Math.floor(hrs)}시간이 흘렀긔${mins * S.speed > 12 * 60 ? ' (최대 12시간까지만 흘러가긔)' : ''}</p><div style="line-height:1.9;margin:10px 0">${L.length ? L.map(x => '· ' + x).join('<br>') : '· 별일 없었긔. 다들 잘 지냈긔'}</div><div class="row" style="display:flex;gap:6px"><button class="hi" id="mCare">전체 관리 하기</button><button id="mClose">닫기</button></div>`); $('mCare').onclick = () => { closeModal(); careAll(); }; }, 300);
+    setTimeout(() => { modal(`<h2>다녀오셨긔!</h2><p class="sub" style="margin:0">자리 비운 사이 ${Math.floor(hrs)}시간이 흘렀긔${mins * S.speed > 12 ? ' (최대 12시간까지만 흘러가긔)' : ''}</p><div style="line-height:1.9;margin:10px 0">${L.length ? L.map(x => '· ' + x).join('<br>') : '· 별일 없었긔. 다들 잘 지냈긔'}</div><div class="row" style="display:flex;gap:6px"><button class="hi" id="mCare">전체 관리 하기</button><button id="mClose">닫기</button></div>`); $('mCare').onclick = () => { closeModal(); careAll(); }; }, 300);
   }
 })();
 if (!S.bak0) S.bak0 = Date.now();

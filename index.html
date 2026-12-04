@@ -787,7 +787,7 @@ body.proto .top .chips{flex-wrap:nowrap!important;gap:4px!important}
 body.proto #bSetG.gear{width:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;flex:none}
 body.proto #bSetG.gear .ic-controls{width:24px!important;height:24px!important}
 body.proto #bSetG.gear span{display:none}
-body.proto #toast{white-space:nowrap;max-width:94vw!important;overflow:hidden;text-overflow:ellipsis;top:calc(6px + env(safe-area-inset-top,0px))!important;bottom:auto!important;font-size:12px!important;padding:6px 12px!important;border-radius:0!important;background:#2B3A27!important;color:#FFE9A8!important;border:2px solid #1A2618!important;box-shadow:0 2px 0 #11180f}
+body.proto #toast{white-space:nowrap;max-width:94vw!important;overflow:hidden;text-overflow:ellipsis;top:calc(66px + env(safe-area-inset-top,0px))!important;pointer-events:none;bottom:auto!important;font-size:12px!important;padding:6px 12px!important;border-radius:0!important;background:#2B3A27!important;color:#FFE9A8!important;border:2px solid #1A2618!important;box-shadow:0 2px 0 #11180f}
 .pnote{position:absolute;left:8px;top:8px;z-index:4;max-width:46%;display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;background:#fff6c8;color:#4a3a22;border:1px solid #b89a5a;box-shadow:2px 3px 0 rgba(40,30,10,.35);transform:rotate(-2deg);font-size:12px;line-height:1.35;cursor:pointer}
 .pnote b{font-size:12px;color:#7a4e1e;margin-bottom:2px}
 .pnote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -877,7 +877,7 @@ body.proto .top .chips #cClock{flex:0 1 auto;overflow:hidden;text-overflow:ellip
       <div class="acts" id="acts"></div>
       <div id="foodBox" hidden>
         <div class="foods" id="foods"></div>
-        <label class="tg" id="dustRow"><input type="checkbox" id="dust" checked> 곤충에 칼슘 더스팅하기</label>
+        <label class="tg" id="dustRow"><input type="checkbox" id="dust" checked> 곤충·채소에 칼슘 더스팅하기</label>
       </div>
       <div class="care-tools">
         <button id="homeSwap">사육장 변경</button><button id="homeBuild">꾸미기</button>
@@ -991,7 +991,7 @@ body.proto .top .chips #cClock{flex:0 1 auto;overflow:hidden;text-overflow:ellip
     </div>
     <div class="panel set" style="margin-top:10px">
       <h3><span><i class="ic guide-pixel pi-dex" aria-hidden="true"></i> 도움말</span></h3>
-      <p class="sub" style="margin:0;line-height:1.6">종마다 적정 온도·습도·먹이·활동 시간이 다르긔. 환경 칸이 빨간색이면 바로 맞춰주시긔. 야행성은 낮에 자니까 만지면 싫어하긔. 파충류·양서류는 칼슘이 떨어지면 건강이 깎이니 곤충 줄 때 더스팅을 켜두시긔. 상태가 좋으면 경험치가 쌓여 성장하고, 기분이 좋을수록 코인이 잘 모이긔.</p>
+      <p class="sub" style="margin:0;line-height:1.6">종마다 적정 온도·습도·먹이·활동 시간이 다르긔. 환경 칸이 빨간색이면 바로 맞춰주시긔. 야행성은 낮에 자니까 만지면 싫어하긔. 파충류·양서류는 칼슘이 떨어지면 건강이 깎이니 곤충·채소 줄 때 칼슘 파우더를 켜두시긔 (거북 펠렛·CGD엔 칼슘이 들어 있긔). 상태가 좋으면 경험치가 쌓여 성장하고, 기분이 좋을수록 코인이 잘 모이긔.</p>
     </div>
     <div class="panel set" style="margin-top:10px">
       <h3><span><i class="ic guide-pixel pi-home" aria-hidden="true"></i> 계정 저장</span></h3>
@@ -1495,10 +1495,10 @@ const SP = [
  {id:'whites', n:'화이트 트리프록', sci:'Ranoidea caerulea', g:'amph', from:'호주', act:'n', temp:[24, 29], hum:[50, 70], diet:{cricket:1, dubia:.9}, handle:'ok', price:110, rar:2, hab:'trop', arb:1, met:.9, wd:1, mist:1, calc:1,
   spr:{k:'frog', w:7, h:5.4, pads:1, ridge:1}, morphs:[M('노멀', 3, {base:'#5FAE7A', dark:'#3A7A50', light:'#8ED8A0', belly:'#F2EEDC', eye:'#D8B84A', pat:'none'}), M('블루', 1, {base:'#5A9AC0', dark:'#3A6A8A', light:'#8AC8E8', belly:'#F2F2EE', eye:'#D8B84A', pat:'none'})],
   fact:'통통해서 "덤피 프록"이라고도 하긔. 눈 위에 지방 주름이 있긔.'},
- {id:'newt', n:'파이어벨리 뉴트', sci:'Cynops orientalis', g:'amph', from:'중국', act:'c', temp:[15, 21], hum:[80, 100], diet:{worm:1}, handle:'hate', price:120, rar:2, hab:'aqua', aq:1, met:.7, wd:0, calc:1,
+ {id:'newt', n:'파이어벨리 뉴트', sci:'Cynops orientalis', g:'amph', from:'중국', act:'c', temp:[15, 21], hum:[80, 100], diet:{worm:1}, handle:'hate', price:120, rar:2, hab:'aqua', aq:1, met:.7, wd:0,
   spr:{k:'liz', bl:7, bh:2.4, hx:3.6, hy:2.2, eye:1, leg:2.4, tail:'fin', tl:10, tw:2.2, toe:'none', pupil:'round', smooth:1}, morphs:[M('노멀', 1, {base:'#2A2624', dark:'#141210', light:'#3A3430', belly:'#F06A1E', eye:'#2A2010', pat:'none'})],
   fact:'배가 불꽃처럼 주황색이라 파이어벨리긔. 그 색은 "나 독 있다"는 경고색이긔.'},
- {id:'axo', n:'아홀로틀', sci:'Ambystoma mexicanum', g:'amph', from:'멕시코 소치밀코', act:'n', temp:[14, 20], hum:[80, 100], diet:{worm:1, seed:.5}, handle:'hate', price:260, rar:3, hab:'aqua', aq:1, met:.7, wd:0, calc:1, uv:1,
+ {id:'axo', n:'아홀로틀', sci:'Ambystoma mexicanum', g:'amph', from:'멕시코 소치밀코', act:'n', temp:[14, 20], hum:[80, 100], diet:{worm:1, seed:.5}, handle:'hate', price:260, rar:3, hab:'aqua', aq:1, met:.7, wd:0, uv:1,
   spr:{k:'liz', bl:8, bh:3.2, hx:5, hy:3.6, eye:1, leg:2.6, tail:'fin', tl:11, tw:3, toe:'none', pupil:'dot', gills:1, smooth:1}, morphs:[M('리우시스틱', 3, {base:'#F6C8D0', dark:'#E89AA8', light:'#FFE8EC', belly:'#FFF0F2', eye:'#1A1A1A', gill:'#E8506A', pat:'none'}), M('와일드', 2, {base:'#5A5A3E', dark:'#2E2E1E', light:'#8A8A5A', belly:'#7A7A5A', eye:'#C8B84A', gill:'#7A4A5A', pat:'spots'}), M('골든 알비노', 2, {base:'#F2D47A', dark:'#E0B04A', light:'#FFF0B8', belly:'#FFF4D0', eye:'#E89A9A', gill:'#F07A6A', pat:'none'}), M('멜라노이드', 1, {base:'#1E1E22', dark:'#0E0E10', light:'#2E2E34', belly:'#26262A', eye:'#0A0A0A', gill:'#3A2A3A', pat:'none'}), M('GFP', 1, {base:'#F6D8DC', dark:'#E8B0B8', light:'#FFF0F2', belly:'#FFF4F4', eye:'#1A1A1A', gill:'#E8506A', pat:'none', gfp:1})],
   fact:'어른이 돼도 아가미를 단 채 사는 "유형성숙" 도롱뇽이긔. 다리가 잘려도 다시 자라긔. 야생에선 멸종 위기종이긔.'},
  {id:'redeye', n:'레드아이 트리프록', sci:'Agalychnis callidryas', g:'amph', from:'중앙아메리카', act:'n', temp:[24, 28], hum:[65, 85], diet:{cricket:1, ff:.6}, handle:'hate', price:160, rar:2, hab:'trop', arb:1, met:.9, wd:1, mist:1, calc:1,
@@ -2790,7 +2790,7 @@ function hourTick(p){
   if (p.stuck){ p.stuckH = (p.stuckH || 0) + 1; if (p.stuckH === 48 && !p.toeLoss){ p.toeLoss = true; p.health = clamp(p.health - 10); say('탈피 껍질을 너무 오래 뒀긔… 발가락 끝이 상해버렸긔. 되돌릴 수 없긔', p); } } else p.stuckH = 0;
   // 경고 (가끔)
   if (tOff > 3 && rnd() < .25) say(p.bt > sp.temp[1] ? `쿨존까지 가도 덥긔 (${zoneT(p).cool.toFixed(0)}°C). 적정 ${sp.temp[0]}~${sp.temp[1]}°C이긔` : `핫존에 붙어 있어도 춥긔 (${p.temp.toFixed(0)}°C). 히터를 올려주시긔`, p);
-  if (sp.calc && p.calc < 20 && rnd() < .15) say('칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 칼슘 파우더 뿌린 먹이를 주시긔', p);
+  if (sp.calc && p.calc < 20 && rnd() < .15) { const cf = Object.keys(sp.diet).filter(k => sp.diet[k] > 0 && FOODS[k] && (FOODS[k].ins || FOODS[k].dust || FOODS[k].calc)).map(k => FOODS[k].n); say(`칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 챙겨주시긔${cf.length ? ` · 칼슘 되는 먹이: ${cf.slice(0, 3).join(', ')}` : ''} (곤충·채소는 칼슘 파우더 켜고 주기)`, p); }
   if (sp.g === 'rod' && ROD[sp.id]) rodHour(p);
   // 성장
   const avg = (p.food + (sp.aq ? 100 : p.water) + p.clean + p.mood + p.health) / 5;
@@ -3000,13 +3000,13 @@ function actCore(kind, arg){
   }
   else if (kind === 'mist'){
     if (sp.g === 'rod'){ p.clean = clamp(p.clean - 15); say('소동물한테 분무하면 안 되긔! 베딩이 젖으면 피부병·감기 걸리긔', p); save(); renderAll(); return; }
-    p.hum = clamp(p.hum + 25);
+    const room = sp.hum[1] - p.hum; p.hum = clamp(p.hum + (room > 20 ? 25 : Math.max(5, room + 3)));   // 적정 위쪽에 가까우면 살짝만 오르긔
     if (sp.mist) p.water = clamp(p.water + 22);
     mistT = 12; actor.mist = frame;
     if (p.hum > sp.hum[1] + 10) say(`습도 ${p.hum.toFixed(0)}%… ${sp.n}에겐 너무 습하긔`, p);
     else say(sp.mist ? '벽에 맺힌 물방울을 핥아 먹긔' : '촉촉해졌긔', p);
   }
-  else if (kind === 'dish'){ p.water = 100; say(sp.g === 'rod' ? '급수기에 새 물을 채웠긔' : sp.mist ? '물그릇보다 물방울을 더 좋아하긴 하긔' : '물그릇을 새 물로 채웠긔', p); }
+  else if (kind === 'dish'){ if (sp.id === 'veiled'){ p.water = clamp(Math.max(p.water, 35)); say('카멜레온은 고인 물을 잘 못 알아보긔. 물그릇으로는 조금만 마셨긔. 분무해주시긔', p); save(); renderAll(); return; } p.water = 100; say(sp.g === 'rod' ? '급수기에 새 물을 채웠긔' : sp.mist ? '물그릇보다 물방울을 더 좋아하긴 하긔' : '물그릇을 새 물로 채웠긔', p); }
   else if (kind === 'change'){ p.clean = 100; p.poop = 0; p.water = 100; say('환수 완료! 물이 맑아졌긔', p); sparkT = 10; }
   else if (kind === 'clean'){ quest('clean'); p.clean = 100; p.poop = 0; sparkT = 10; say(sp.colony ? '청소 완료. 등각류는 배설물도 분해해서 너무 자주 안 해도 되긔' : '깨끗해졌긔', p); }
   else if (kind === 'lamp'){
@@ -8119,7 +8119,7 @@ function advance(hours){
     if (S.pets.length < b0.pets) L.push(`<span style="color:var(--bad)">무지개다리를 건넌 친구가 있긔…</span>`);
     const bakD = Math.floor((Date.now() - (S.bak || S.bak0 || Date.now())) / 864e5);
     if (S.pets.length >= 3 && bakD >= 3) L.push(`백업 안 한 지 ${bakD}일 · 설정 → 세이브 코드 만들기`);
-    setTimeout(() => { modal(`<h2>다녀오셨긔!</h2><p class="sub" style="margin:0">자리 비운 사이 ${Math.floor(hrs)}시간이 흘렀긔${mins * S.speed > 12 * 60 ? ' (최대 12시간까지만 흘러가긔)' : ''}</p><div style="line-height:1.9;margin:10px 0">${L.length ? L.map(x => '· ' + x).join('<br>') : '· 별일 없었긔. 다들 잘 지냈긔'}</div><div class="row" style="display:flex;gap:6px"><button class="hi" id="mCare">전체 관리 하기</button><button id="mClose">닫기</button></div>`); $('mCare').onclick = () => { closeModal(); careAll(); }; }, 300);
+    setTimeout(() => { modal(`<h2>다녀오셨긔!</h2><p class="sub" style="margin:0">자리 비운 사이 ${Math.floor(hrs)}시간이 흘렀긔${mins * S.speed > 12 ? ' (최대 12시간까지만 흘러가긔)' : ''}</p><div style="line-height:1.9;margin:10px 0">${L.length ? L.map(x => '· ' + x).join('<br>') : '· 별일 없었긔. 다들 잘 지냈긔'}</div><div class="row" style="display:flex;gap:6px"><button class="hi" id="mCare">전체 관리 하기</button><button id="mClose">닫기</button></div>`); $('mCare').onclick = () => { closeModal(); careAll(); }; }, 300);
   }
 })();
 if (!S.bak0) S.bak0 = Date.now();
