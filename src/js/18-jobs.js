@@ -231,17 +231,37 @@ const JEV = [
   {t:'유통기한 임박 귀뚜라미를 직원가로 정리한대요 (20코인에 20회분)', o:[
     ['사가기', J => { if (S.coins < 20) return '코인이 부족해서 못 샀긔'; spendCoins(20, 'food'); S.inv.cricket = (S.inv.cricket || 0) + 20; return '귀뚜라미 20회분을 챙겼긔'; }],
     ['괜찮아요', J => '지나갔긔']]},
-  {t:'가게 앞에 누가 상자에 거북이를 두고 갔긔…', o:[
+  {turt:1, t:'가게 앞에 누가 상자에 거북이를 두고 갔긔…', o:[
     ['구조 단체에 연락하기', J => { S.rep = S.rep || {xp:0}; S.rep.xp += 4; return '구조 단체가 데려갔긔. 사장님이 잘했다며 칭찬했긔 (평판 +4)'; }],
-    ['내가 데려가서 키우기', J => { let n = S.nursery.find(x => x.rescue); if (!n){ n = {sp:'russian', ready:true, rescue:1, wc:1, from:'가게 앞 구조', label:'구조', babies:[]}; S.nursery.push(n); } n.babies.push({morph:0, sex:rnd() < .5 ? 'M' : 'F', stage:2, sale:false}); return '러시안 육지거북을 보관함으로 데려왔긔. 사육장이 있어야 데려올 수 있긔'; }]]},
+    ['내가 데려가서 키우기', J => { if (rescuedTurts() >= 2) return '이미 구조한 거북이 둘이나 있긔… 이번엔 사장님이 구조 단체에 연락했긔'; let n = S.nursery.find(x => x.rescue); if (!n){ n = {sp:'russian', ready:true, rescue:1, wc:1, from:'가게 앞 구조', label:'구조', babies:[]}; S.nursery.push(n); } n.babies.push({morph:0, sex:rnd() < .5 ? 'M' : 'F', stage:2, sale:false}); return '러시안 육지거북을 보관함으로 데려왔긔. 사육장이 있어야 데려올 수 있긔'; }]]},
+  {t:'택배로 온 사육장 유리가 금이 가 있긔. 반품 서류를 써야 하긔', o:[
+    ['사진 찍고 꼼꼼히 반품 처리하기', J => { S.job.trust = clamp(S.job.trust + 4); return '업체에서 새 유리를 바로 보내준대요. 사장님이 든든해했긔 (신뢰 +4)'; }],
+    ['테이프로 붙여서 진열하기', J => { S.job.trust = clamp(S.job.trust - 6); return '손님이 금 간 걸 발견했긔… (신뢰 −6)'; }]]},
+  {t:'처음 키워본다는 손님이 "제일 싸고 안 죽는 애로 주세요" 하긔', o:[
+    ['사육 환경부터 물어보고 맞는 종 추천하기', J => { const g = Math.round(14 * J.mult); J.earn += g; S.job.trust = clamp(S.job.trust + 3); return `레오파드 게코랑 사육장 세트를 사갔긔 (매출 ${g}, 신뢰 +3)`; }],
+    ['제일 싼 애 바로 꺼내주기', J => { const g = Math.round(5 * J.mult); J.earn += g; return `싸게 팔았긔. 뭔가 찜찜하긔 (매출 ${g})`; }]]},
+  {t:'정전이 됐긔! 매장 히터가 다 꺼졌긔', o:[
+    ['핫팩이랑 담요로 사육장 감싸기', J => { S.job.trust = clamp(S.job.trust + 6); return '전기가 들어올 때까지 다 무사했긔. 사장님이 핫팩값을 줬긔 (신뢰 +6)'; }],
+    ['곧 들어오겠지 하고 기다리기', J => { S.job.trust = clamp(S.job.trust - 3); return '한 시간 뒤에 들어왔긔. 몇몇 친구가 추워서 웅크려 있었긔 (신뢰 −3)'; }]]},
+  {t:'손님이 키우던 크레스티드 꼬리가 떨어졌다며 울먹이긔', o:[
+    ['크레는 꼬리가 다시 안 나지만 건강엔 괜찮다고 안심시키기', J => { S.job.trust = clamp(S.job.trust + 5); const tip = Math.round(5 * J.mult); J.earn += tip; return `손님이 한결 편해졌다며 먹이를 잔뜩 사갔긔 (신뢰 +5, 매출 ${tip})`; }],
+    ['병원 가보시라고만 하기', J => '손님이 걱정 가득한 얼굴로 나갔긔']]},
+  {t:'근처 학교 선생님이 교실에서 키울 생물을 추천해달래요', o:[
+    ['손이 덜 가는 등각류·대벌레 세트 추천하기', J => { const g = Math.round(16 * J.mult); J.earn += g; S.rep = S.rep || {xp:0}; S.rep.xp += 3; return `아이들 관찰용으로 딱이라며 세트로 사갔긔 (매출 ${g}, 평판 +3)`; }],
+    ['비싼 카멜레온 추천하기', J => { S.job.trust = clamp(S.job.trust - 4); return '방학 땐 누가 돌보냐며 그냥 가셨긔 (신뢰 −4)'; }]]},
+  {t:'사장님이 진열대 정리를 맡겼긔. 마감 전에 끝내야 하긔', o:[
+    ['종류별·가격별로 싹 정리하기', J => { S.job.trust = clamp(S.job.trust + 3); J.total = Math.max(J.i, J.total - 1); const g = Math.round(10 * J.mult); J.earn += g; return `깔끔해졌긔! 정리 수당 ${g}코인 (남은 손님 −1, 신뢰 +3)`; }],
+    ['손님 받으면서 틈틈이 하기', J => '반쯤 정리했긔. 내일 마저 하기로 했긔']]},
   {reg:1, t:J => `단골 ${J.reg}님이 또 왔긔! 지난번에 데려간 친구가 잘 크고 있대요`, o:[
     ['사진 보여달라고 하며 수다 떨기', J => { S.job.trust = clamp(S.job.trust + 4); const tip = Math.round(6 * J.mult); J.earn += tip; return `한참 자랑을 들었긔. 기분 좋다며 팁 ${tip}코인 (신뢰 +4)`; }],
     ['새 용품 추천하기', J => { const g = Math.round(12 * J.mult); J.earn += g; return `바스킹 램프를 업그레이드해갔긔 (매출 ${g})`; }]]},
 ];
+function rescuedTurts(){ return S.pets.filter(p => p.wc && p.sp === 'russian').length + S.nursery.filter(n => n.rescue).reduce((t, n) => t + n.babies.length, 0); }
 function jobEvent(){
   const J = JOB; S.job.regs = S.job.regs || [];
-  let pool = JEV.filter(e => !e.reg || S.job.regs.length);
-  const E = pick(pool); if (E.reg) J.reg = pick(S.job.regs);
+  const turtOK = dayOf() - (S.job.turtDay ?? -99) >= 5 && rnd() < .5;   // 거북 상자는 5일에 한 번, 그것도 반반
+  let pool = JEV.filter(e => (!e.reg || S.job.regs.length) && (!e.turt || turtOK) && e !== J.lastEv);
+  const E = pick(pool); J.lastEv = E; if (E.turt) S.job.turtDay = dayOf(); if (E.reg) J.reg = pick(S.job.regs);
   const title = typeof E.t === 'function' ? E.t(J) : E.t;
   modal(`<div class="job"><div class="jobst"><span>${J.expo ? '🎪 주말 박람회 · ' : ''}잠깐!</span><span>번 돈 ${J.earn}</span></div><p style="margin:10px 0;font-size:17px;line-height:1.5">${title}</p><div class="opts" style="display:flex;flex-direction:column;gap:6px">${E.o.map((o, i) => `<button data-jo="${i}">${o[0]}</button>`).join('')}</div><div class="sub" id="jeFb" style="margin-top:8px"></div></div>`);
   document.querySelectorAll('[data-jo]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-jo]').forEach(x => x.disabled = true); $('jeFb').textContent = E.o[+b.dataset.jo][1](J); renderTop();

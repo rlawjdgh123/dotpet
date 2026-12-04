@@ -28,7 +28,7 @@ function actCore(kind, arg){
     bondAdd(p, e2 > 0 ? .6 : 0);
     p.mood = clamp(p.mood + 6 * e2 + (arg === pr.fav ? 10 : 0) - (arg === pr.hate ? 8 : 0) + (pr.trait === '먹보' ? 5 : 0));
     let dusted = false;
-    if (sp.calc){ if (fd.ins && $('dust').checked && (S.inv.calc || 0) > 0){ S.inv.calc--; dusted = true; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
+    if (sp.calc){ if ((fd.ins || fd.dust) && $('dust').checked && (S.inv.calc || 0) > 0){ S.inv.calc--; dusted = true; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
     if (arg === pr.fav){ spawnFood(arg, sp); p.poopT = 6 + Math.floor(rnd() * 6); const first = !p.known.fav; p.known.fav = 1; say(first ? `엄청 허겁지겁 먹긔! 이 친구는 ${fd.n}을(를) 제일 좋아하는 것 같긔 (취향 발견)` : `${fd.n}! 이 친구가 제일 좋아하는 먹이긔${dusted ? ' (칼슘 더스팅)' : ''}`, p); save(); renderAll(); return; }
     if (arg === pr.hate){ spawnFood(arg, sp); p.poopT = 6 + Math.floor(rnd() * 6); p.known.hate = 1; say(`먹긴 했는데… 이 친구는 ${fd.n}을(를) 별로 안 좋아하는 것 같긔`, p); save(); renderAll(); return; }
     if (sp.g === 'rod' && sp.id !== 'hedge') cheekT = 30;
@@ -38,7 +38,7 @@ function actCore(kind, arg){
     if (sp.id === 'pacman') lines.push('한입에 꿀꺽했긔');
     if (sp.colony) lines.push('우르르 몰려들긔');
     if (!aw && sp.act === 'n') lines.push('밤에 먹으려고 남겨두긔');
-    say(pick(lines) + (dusted ? ' (칼슘 더스팅 완료)' : (fd.ins && sp.calc && $('dust').checked ? ' (칼슘 파우더가 떨어졌긔)' : '')), p);
+    say(pick(lines) + (dusted ? ' (칼슘 더스팅 완료)' : ((fd.ins || fd.dust) && sp.calc && $('dust').checked ? ' (칼슘 파우더가 떨어졌긔)' : '')), p);
   }
   else if (kind === 'mist'){
     if (sp.g === 'rod'){ p.clean = clamp(p.clean - 15); say('소동물한테 분무하면 안 되긔! 베딩이 젖으면 피부병·감기 걸리긔', p); save(); renderAll(); return; }

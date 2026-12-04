@@ -241,7 +241,7 @@ function renderFoods(){
   $('foods').innerHTML = Object.entries(FOODS).filter(([k]) => diet[k] || (S.inv[k] || 0) > 0).map(([k, f]) => { const e = diet[k]; const cls = e >= 1 ? 'fav' : e > 0 ? '' : 'no'; return `<button data-f="${k}" class="${cls}">${k === pf ? '♥ ' : e >= 1 ? '★ ' : ''}${f.n} ×${S.inv[k] || 0}</button>`; }).join('') || '<span class="sub">먹일 수 있는 먹이 재고가 없긔</span>';
   $('foods').querySelectorAll('button').forEach(b => b.onclick = () => act('feed', b.dataset.f));
   $('dustRow').hidden = !sp.calc;
-  $('dustRow').lastChild.textContent = ` 곤충에 칼슘 더스팅하기 (파우더 ${S.inv.calc || 0}회분)`;
+  $('dustRow').lastChild.textContent = ` ${sp.g === 'turt' || !Object.keys(sp.diet).some(k => FOODS[k] && FOODS[k].ins) ? '먹이(채소)에 칼슘 파우더 뿌리기' : '곤충·채소에 칼슘 더스팅하기'} (파우더 ${S.inv.calc || 0}회분)`;
 }
 function renderLog(){ $('log').innerHTML = S.log.slice(0, 30).map(l => `<div><time>${l.t}</time><span>${l.m.replace(/</g, '&lt;')}</span></div>`).join('') || '<div class="sub">아직 기록이 없긔</div>'; }
 function renderTop(){ $('bRep').textContent = '평판 ' + (S.rep?.xp || 0); $('cCoin').textContent = Math.floor(S.coins).toLocaleString(); const h = hourOf(); $('cClock').textContent = `DAY ${dayOf()} ${String(h).padStart(2, '0')}:${String(Math.floor((S.gh % 1) * 60)).padStart(2, '0')} ${isNight() ? '☾' : '☀'}`; }
