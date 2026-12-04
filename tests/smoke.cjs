@@ -27,7 +27,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(await pg.locator('[data-col]').count()>0, '정류장에서 해외 원정 선택');
     console.log('2. 알바'); await E(`show('vJob'); renderAll()`);
     // 동네 지도에서 건물을 누르고 '알바'를 고르긔 (공방=조립, 물방울=뜰채, 파충류점=상담)
-    for (const pl of ['work', 'aq0', 'pet1']){ await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(200); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(200); await pg.click('[data-po="1"]'); await pg.waitForTimeout(500); await E(`(() => { if (CJ) CJ.t = .05; if (AJ) AJ.t = .05; if (MG) MG.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }
+    for (const pl of ['work', 'aq0', 'pet1']){ await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(200); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(200); await pg.click('[data-po="1"]'); await pg.waitForTimeout(500); await E(`(() => { if (AJ) AJ.t = .05; if (MG) MG.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }
     ok(await E('(S.stat.job_build || 0) >= 1 && (S.job3 && S.job3.n) >= 1'), '조립·수족관 알바 완료');
     // 가게별 새 알바 4종: 지도에서 건물 → 알바, 몇 번 눌러보고 시간을 줄여 끝내기
     for (const [pl, k] of [['pet0', 'mist'], ['pet2', 'larva'], ['aq1', 'water'], ['rival', 'judge']]){ await E(`S.stam = {v:300, t:Date.now()}; if (JOB) endJob(); closeModal()`); await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(150); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(150); await pg.click('[data-po="1"]'); await pg.waitForTimeout(300);

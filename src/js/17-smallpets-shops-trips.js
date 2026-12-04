@@ -379,7 +379,7 @@ function doMate(a, b, chance){
 }
 function modal(html){ $('mbox').innerHTML = html; $('modal').hidden = false; const c = $('mClose'); if (c) c.onclick = closeModal; }
 function closeModal(){ $('modal').hidden = true; BUILD_E = null; if (typeof FIELD !== 'undefined' && FIELD){ cancelAnimationFrame(FIELD.raf); FIELD = null; } }
-$('modal').addEventListener('click', e => { if (e.target === $('modal') && S.started && !JOB && !BAT && !COL && !CJ && !AJ){ if($('placedItems')||$('qCv')) $('mClose').click();else closeModal(); } });
+$('modal').addEventListener('click', e => { if (e.target === $('modal') && S.started && !JOB && !BAT && !COL && !AJ){ if($('placedItems')||$('qCv')) $('mClose').click();else closeModal(); } });
 
 /* 시작 */
 const STARTER_DECOR = {

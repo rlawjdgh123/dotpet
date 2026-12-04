@@ -225,7 +225,7 @@ lcd.addEventListener('click', e => { if (swiped){ swiped = false; return; } if (
 { const _b = bump; bump = function(k, n){ _b(k, n); const m = {cup:'cup', wcabr:'abr', order:'order', job2:'job', job3:'job', combo:'job', photo:'photo'}[k]; if (m) vnNews(m); };
   const _r = rainbow; rainbow = function(p){ vnNews('rainbow'); return _r(p); };
   const _c = colEnd; colEnd = function(){ const C = COL && COL.C; const r = _c.apply(this, arguments); vnEnc(C && C.area === 'abr' ? 'expo' : 'trip'); return r; };
-  const wj = f => function(){ const r = f.apply(this, arguments); vnEnc('job'); return r; }; endJob = wj(endJob); endJob2 = wj(endJob2); endAqJob = wj(endAqJob);
+  const wj = f => function(){ const r = f.apply(this, arguments); vnEnc('job'); return r; }; endJob = wj(endJob); endAqJob = wj(endAqJob);
   const _ra = renderAqua; renderAqua = function(){ const r = _ra.apply(this, arguments); aqContestRender(); return r; };
   const _t = tripReport; tripReport = function(){ const r = _t.apply(this, arguments); vnEnc('expo'); return r; }; }
 

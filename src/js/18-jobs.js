@@ -3,7 +3,7 @@ let JOB = null, jobTimer = null;
 const RANKS = [['알바생', 1], ['시니어 알바', 1.2], ['매니저', 1.45], ['점장 대리', 1.7]];
 function jobRank(){ const j = S.job; return j.trust >= 95 && j.shifts >= 15 ? 3 : j.trust >= 85 ? 2 : j.trust >= 70 ? 1 : 0; }
 // 하루 체력: 알바·채집이 같은 체력을 나눠 쓰고, 다음 날 아침에 회복하긔 (방이 쾌적할수록 더 많이)
-const COST = {job:40, job2:25, job3:25};
+const COST = {job:40, job3:25};
 const JGEAR = {
   shoes:{n:'편한 운동화', price:240, d:'모든 알바 체력 소모 −10'},
   cert:{n:'반려파충류 상담 자격증', price:480, d:'상담 알바 급여 +30%, 오답 때 신뢰 감소 −6'},
@@ -45,7 +45,7 @@ function activityIcon(k){
 function paintActivity(){
   const gear=$('activityGear');gear.innerHTML=activityIcon('tool')+'알바 장비';
   for(const [key,ico,label] of [['jobs','case','알바'],['travel','map','채집·출장'],['orders','note','의뢰']])document.querySelector('[data-job="'+key+'"]').innerHTML=activityIcon(ico)+label;
-  for(const [id,shop,tool,label] of [['bJob2','pet0','broom','사육장 청소'],['bJob3','aq0','net','뜰채잡이'],['bJob','pet1','chat','사육 상담']]){
+  for(const [id,shop,tool,label] of [['bJob3','aq0','net','뜰채잡이'],['bJob','pet1','chat','사육 상담']]){
     const card=$(id).closest('.panel');card.classList.add('illustrated-job');
     if(card.querySelector('.job-picture'))continue;
     const picture=document.createElement('div');picture.className='job-picture';picture.innerHTML=storePicture(shop)+activityIcon(tool);card.prepend(picture);
@@ -57,57 +57,12 @@ function paintActivity(){
 let jobPane='jobs';
 function selectJobPane(key){
   jobPane=key;
-  for(const [id,kind] of Object.entries({colL:'travel',orderL:'orders',bJob2:'jobs',bJob3:'jobs',bJob:'jobs',jobRec:'jobs'})) $(id).closest('.panel').hidden=kind!==key;
+  for(const [id,kind] of Object.entries({colL:'travel',orderL:'orders',bJob3:'jobs',bJob:'jobs',jobRec:'jobs'})) $(id).closest('.panel').hidden=kind!==key;
   document.querySelectorAll('#activityTabs button').forEach(b=>{b.classList.toggle('sel',b.dataset.job===key);b.setAttribute('aria-pressed',String(b.dataset.job===key));b.onclick=()=>selectJobPane(b.dataset.job);});
 }
-function renderJob(){ paintActivity(); selectJobPane(jobPane); renderStam(); renderOrders(); renderJob2(); renderJob3(); renderCollect(); const l = jobLeft(), banned = S.gh < (S.job.ban || 0); $('jobLeft').textContent = banned ? '출근 금지 중' : `${isExpo() ? '🎪 오늘은 주말 박람회 부스! 손님 8명 · 급여 ×1.4 · ' : ''}체력 −${jobCost('job')}`; $('bJob').disabled = l <= 0; $('bJob').textContent = banned ? `잘렸긔… ${Math.ceil((S.job.ban - S.gh) / 24)}일 뒤 재입사 가능` : l > 0 ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`;
+function renderJob(){ paintActivity(); selectJobPane(jobPane); renderStam(); renderOrders(); renderJob3(); renderCollect(); const l = jobLeft(), banned = S.gh < (S.job.ban || 0); $('jobLeft').textContent = banned ? '출근 금지 중' : `${isExpo() ? '🎪 오늘은 주말 박람회 부스! 손님 8명 · 급여 ×1.4 · ' : ''}체력 −${jobCost('job')}`; $('bJob').disabled = l <= 0; $('bJob').textContent = banned ? `잘렸긔… ${Math.ceil((S.job.ban - S.gh) / 24)}일 뒤 재입사 가능` : l > 0 ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`;
   const r = jobRank(); $('jobRank').textContent = RANKS[r][0]; $('jobPay').textContent = `시급 ×${RANKS[r][1]} · 신뢰도 ${Math.round(S.job.trust)}/100`; $('jobTrust').style.width = S.job.trust + '%'; $('jobTrust').style.background = S.job.trust < 25 ? 'var(--bad)' : S.job.trust < 50 ? 'var(--warn)' : 'var(--good)'; $('jobRec').textContent = S.job.total ? `지금까지 ${S.job.total}코인 벌었긔 · 최고 일당 ${S.job.best}코인` : '아직 출근한 적이 없긔'; }
 $('bJob').onclick = () => startJob();
-/* 청소 알바 (쉬움) */
-let CJ = null;
-function job2(){ S.job2 = S.job2 || {day:0, n:0, best:0, total:0}; if (S.job2.day !== dayOf()){ S.job2.day = dayOf(); S.job2.n = 0; } return S.job2; }
-function job2Left(){ return stam().v >= jobCost('job2') ? 1 : 0; }
-function renderJob2(){ const l = job2Left(); $('job2Left').textContent = `체력 −${jobCost('job2')}`; $('bJob2').disabled = l <= 0; $('bJob2').textContent = l > 0 ? `출근하기${fatigue() < 1 ? ` (피곤 ${Math.round(fatigue() * 100)}%)` : ''}` : `체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`; }
-$('bJob2').onclick = () => {
-  if (job2Left() <= 0 || CJ) return;
-  const j = job2(); const fat = useStam(jobCost('job2')); if (!fat) return; j.n++;
-  CJ = {t:20, score:0, miss:0, cells:Array(16).fill(null), fat};
-  CJ.ani = shuffle(SP.filter(s => !s.aq && s.spr && s.spr.k !== 'iso' && !s.colony).slice()).slice(0, 6).map(s => bufFit(thumbSprite(s.id), 32, 32)); CJ.poo = [bufFit(poopBuf(0), 32, 32), bufFit(poopBuf(1), 32, 32)];
-  modal(`<div class="job"><div class="jobst"><span>남은 시간 <b id="cjT">20</b>초</span><span>치운 똥 <b id="cjS">0</b></span></div><div class="tbar"><i id="cjBar" style="width:100%"></i></div><div class="cgrid" id="cjG"></div><div class="sub" id="cjFb">똥만 누르시긔! 애들은 누르면 안 되긔</div></div>`);
-  const G2 = $('cjG');
-  for (let i = 0; i < 16; i++){ const b = document.createElement('button'); b.dataset.i = i; b.onclick = () => {
-    const c = CJ && CJ.cells[i]; if (!c) return;
-    if (c.k === 'p'){ CJ.score++; b.className = 'hit'; $('cjFb').textContent = pick(['깔끔!', '슥슥', '반짝반짝', '좋긔!']); }
-    else { const pn = hasJG('gloves') ? 0 : 2; CJ.score = Math.max(0, CJ.score - pn); CJ.miss++; b.className = 'oops'; $('cjFb').textContent = `애들을 누르면 깜짝 놀라긔! −${pn}`; }
-    CJ.cells[i] = null; cjPaint(b, null); setTimeout(() => { if (CJ && !CJ.cells[i]) b.className = ''; }, 200); $('cjS').textContent = CJ.score; };
-    G2.appendChild(b); }
-  let tick = 0;
-  CJ.timer = setInterval(() => {
-    if (!CJ) return; tick++; CJ.t -= .1;
-    CJ.cells.forEach((c, i) => { if (c && (c.until -= .1) <= 0){ CJ.cells[i] = null; const b = G2.children[i]; cjPaint(b, null); b.className = ''; } });
-    if (tick % 5 === 0){ const free = CJ.cells.map((c, i) => c ? -1 : i).filter(i => i >= 0); for (let k = 0; k < (CJ.t < 8 ? 2 : 1); k++){ if (!free.length) break; const i = free.splice(Math.floor(rnd() * free.length), 1)[0]; const an = rnd() < .2; CJ.cells[i] = {k:an ? 'a' : 'p', until:an ? 1.6 : 2.6}; const b = G2.children[i]; cjPaint(b, an ? pick(CJ.ani) : pick(CJ.poo)); b.className = an ? 'an' : 'pp'; } }
-    $('cjT').textContent = Math.ceil(CJ.t); $('cjBar').style.width = Math.max(0, CJ.t / 20 * 100) + '%';
-    if (CJ.t <= 0) endJob2();
-  }, 100);
-};
-function bufFit(b, W, H){ let x0 = b.w, y0 = b.h, x1 = -1, y1 = -1; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.c[y * b.w + x]){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; if (x1 < 0) return cv;
-  const bw = x1 - x0 + 1, bh = y1 - y0 + 1; let k = Math.min(W / bw, H / bh); if (k >= 1) k = Math.floor(k);
-  const t = document.createElement('canvas'); t.width = b.w; t.height = b.h; b.draw(t.getContext('2d'), 0, 0);
-  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const dw = Math.round(bw * k), dh = Math.round(bh * k); g.drawImage(t, x0, y0, bw, bh, Math.floor((W - dw) / 2), Math.floor((H - dh) / 2), dw, dh); return cv; }
-function poopBuf(kind){ const b = new Buf(16, 12);
-  if (kind){ b.ell(5.5, 8.5, 4.2, 2.4, '#5A3A22'); b.ell(4.8, 7.6, 2.6, 1.4, '#7A5232'); b.set(3, 7, '#9A6E44'); b.ell(11.5, 8.5, 2.8, 2.2, '#EDE8D8'); b.ell(11, 7.8, 1.3, 1, '#FFFFFF'); }
-  else { b.ell(8, 9.5, 5.5, 2, '#5A3A22'); b.ell(8, 7.2, 4.2, 1.8, '#6E4A2A'); b.ell(8, 5, 2.8, 1.5, '#7E5632'); b.set(8, 3, '#7E5632'); b.set(9, 2, '#7E5632'); b.set(6, 4, '#A0744A'); b.set(5, 6, '#A0744A'); b.set(4, 8, '#8A6038'); }
-  b.outline(OUT); return b; }
-function cjPaint(btn, src){ let c = btn.querySelector('canvas'); if (!c){ c = document.createElement('canvas'); c.width = 32; c.height = 32; btn.appendChild(c); } const g = c.getContext('2d'); g.clearRect(0, 0, 32, 32); if (src){ g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0); } }
-function endJob2(){
-  clearInterval(CJ.timer);
-  const j = job2(), CJf = CJ.fat, pay = Math.round((12 + CJ.score * (hasJG('gloves') ? 3 : 1.5)) * CJ.fat), sc = CJ.score, miss = CJ.miss; CJ = null;
-  addCoins(pay, 'job_clean'); j.total += pay; j.best = Math.max(j.best, pay); bump('job2'); quest('job');
-  addLog(`사육장 청소 알바 끝! 똥 ${sc}개 치우고 ${pay}코인 받았긔`);
-  save(); renderTop(); renderJob();
-  modal(`<h2>청소 끝!</h2><p style="margin:0">똥 ${sc}개를 치웠긔${miss ? ` (애들 ${miss}번 놀래킴)` : ''}.</p><p style="margin:0">기본급 12 + 똥당 ${hasJG('gloves') ? 3 : 1.5}${CJf < 1 ? ` · 피곤 ${Math.round(CJf * 100)}%` : ''} = <b>${pay}코인</b></p><p class="sub" style="margin:0">남은 체력 ${stam().v}</p><button id="mClose" class="hi">퇴근하기</button>`);
-}
 /* 수족관 뜰채 알바 */
 var AJ = null;
 function job3Left(){ return stam().v >= jobCost('job3') ? 1 : 0; }
@@ -118,7 +73,7 @@ function ajOrder(){ const live = AJ.fish.filter(o => !o.gone); const sp = pick(l
   const cv = $('ajO'); if (cv){ const g = cv.getContext('2d'); g.clearRect(0, 0, 48, 30); fishSprite(sp, 0, 1, 1).draw(g, 0, 0); } ajQ(); }
 $('bJob3').onclick = () => startAqJob();
 function startAqJob(){
-  if (AJ || CJ || !job3Left()) return; const fat = useStam(jobCost('job3')); if (!fat) return;
+  if (AJ || !job3Left()) return; const fat = useStam(jobCost('job3')); if (!fat) return;
   const pool = shuffle(FISH.filter(f => f.spr && f.spr.k !== 'snail' && f.sz <= 16)).slice(0, 5), T = hasJG('net') ? 40 : 30;
   AJ = {t:T, T, done:0, got:0, miss:0, fat, fish:[], fx:[], fr:0};
   pool.forEach(f => { for (let i = 0, n = 3 + Math.floor(rnd() * 2); i < n; i++) AJ.fish.push(ajSpawn(f)); });
