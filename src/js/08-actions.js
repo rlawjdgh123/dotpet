@@ -42,13 +42,13 @@ function actCore(kind, arg){
   }
   else if (kind === 'mist'){
     if (sp.g === 'rod'){ p.clean = clamp(p.clean - 15); say('소동물한테 분무하면 안 되긔! 베딩이 젖으면 피부병·감기 걸리긔', p); save(); renderAll(); return; }
-    p.hum = clamp(p.hum + 25);
+    const room = sp.hum[1] - p.hum; p.hum = clamp(p.hum + (room > 20 ? 25 : Math.max(5, room + 3)));   // 적정 위쪽에 가까우면 살짝만 오르긔
     if (sp.mist) p.water = clamp(p.water + 22);
     mistT = 12; actor.mist = frame;
     if (p.hum > sp.hum[1] + 10) say(`습도 ${p.hum.toFixed(0)}%… ${sp.n}에겐 너무 습하긔`, p);
     else say(sp.mist ? '벽에 맺힌 물방울을 핥아 먹긔' : '촉촉해졌긔', p);
   }
-  else if (kind === 'dish'){ p.water = 100; say(sp.g === 'rod' ? '급수기에 새 물을 채웠긔' : sp.mist ? '물그릇보다 물방울을 더 좋아하긴 하긔' : '물그릇을 새 물로 채웠긔', p); }
+  else if (kind === 'dish'){ if (sp.id === 'veiled'){ p.water = clamp(Math.max(p.water, 35)); say('카멜레온은 고인 물을 잘 못 알아보긔. 물그릇으로는 조금만 마셨긔. 분무해주시긔', p); save(); renderAll(); return; } p.water = 100; say(sp.g === 'rod' ? '급수기에 새 물을 채웠긔' : sp.mist ? '물그릇보다 물방울을 더 좋아하긴 하긔' : '물그릇을 새 물로 채웠긔', p); }
   else if (kind === 'change'){ p.clean = 100; p.poop = 0; p.water = 100; say('환수 완료! 물이 맑아졌긔', p); sparkT = 10; }
   else if (kind === 'clean'){ quest('clean'); p.clean = 100; p.poop = 0; sparkT = 10; say(sp.colony ? '청소 완료. 등각류는 배설물도 분해해서 너무 자주 안 해도 되긔' : '깨끗해졌긔', p); }
   else if (kind === 'lamp'){
