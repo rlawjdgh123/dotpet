@@ -19,7 +19,7 @@ function careCard(sp){
     act,
     ['<i aria-hidden="true" class="ic guide-pixel ic-a-feed"></i> 먹이', `${fav || '여러 가지'}를 제일 잘 먹긔. 「포만」 막대가 절반 아래로 내려가면 주시긔${ban.length ? ` · ${ban.join('·')}는 절대 안 되긔` : ''}`],
     ['<i aria-hidden="true" class="ic guide-pixel ic-thermo"></i> 온도·습도', `${sp.temp[0]}~${sp.temp[1]}°C${sp.aq ? ' · 물속에 사는 친구' : ` · 습도 ${sp.hum[0]}~${sp.hum[1]}%`}. 「환경」 칸이 빨개지면 바로 맞춰주시긔${sp.temp[0] > 23 ? ' (히팅 램프 필요)' : ''}${needUV ? ' · UVB 조명 필요' : ''}`]];
-  if (sp.calc) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-calc"></i> 칼슘', '곤충을 줄 때 칼슘 파우더를 묻혀야 뼈가 튼튼하긔 (먹이 칸 아래 「더스팅」 켜두기)']);
+  if (sp.calc) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-calc"></i> 칼슘', sp.g === 'turt' ? '채소에 칼슘 파우더를 뿌려 주거나 칼슘이 든 거북 펠렛을 주시긔 (먹이 칸 아래 칼슘 파우더 켜두기). 낮에 활동하면 UVB 조명도 필수긔' : '곤충·채소를 줄 때 칼슘 파우더를 묻혀야 뼈가 튼튼하긔 (먹이 칸 아래 「더스팅」 켜두기)']);
   if (sp.mist) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-a-mist"></i> 분무', '하루에 한두 번 분무해서 습도를 올려주시긔']);
   return `<div class="care-card">${rows.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
 }

@@ -293,7 +293,7 @@ function careOne(p, th = 60){
       const diet = sp.beetle ? (p.stage === 0 ? LARVA_DIET : {jelly:1, fruit:.7}) : sp.diet, eff = diet[k], need = BIG.includes(sp.id) && p.stage === 2 ? 2 : 1, fd = FOODS[k], pr = p.pers || {};
       if ((S.inv[k] || 0) >= need){
         S.inv[k] -= need; if (sp.beetle && p.stage === 0) larvaEat(p, sp, k); if (ROD[sp.id]) rodAte(p, k); p.food = clamp(p.food + fd.v * eff); p.mood = clamp(p.mood + 4 * eff + (k === pr.fav ? 6 : 0) - (k === pr.hate ? 6 : 0)); p.poopT = 6 + Math.floor(rnd() * 6);
-        if (sp.calc){ if (fd.ins && (S.inv.calc || 0) > 0 && p.calc < 80){ S.inv.calc--; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
+        if (sp.calc){ if ((fd.ins || fd.dust) && (S.inv.calc || 0) > 0 && p.calc < 80){ S.inv.calc--; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
         done.push('밥');
       } else warn.push(`${p.name} ${fd.n} 부족`);
     }

@@ -1119,11 +1119,11 @@ const FOODS = {
   meal:{n:'밀웜', ins:true, v:30, col:'#D9A54A'},
   cgd:{n:'슈퍼푸드(CGD)', v:40, col:'#E99B5A', calc:14},
   fruit:{n:'과일 퓨레', v:28, col:'#F06A7A'},
-  veg:{n:'채소', v:30, col:'#6FBF4A'},
+  veg:{n:'채소', v:30, col:'#6FBF4A', dust:1},
   leaf:{n:'낙엽·발효목', v:34, col:'#A8652E'},
   jelly:{n:'곤충젤리', v:36, col:'#F2C14E'},
   mouse:{n:'냉동 마우스', v:70, col:'#E8B8B0'},
-  pellet:{n:'거북 펠렛', v:34, col:'#5A8A3A'},
+  pellet:{n:'거북 펠렛', v:34, col:'#5A8A3A', calc:10},
   seed:{n:'씨앗·펠렛', v:34, col:'#D7B98A'},
   worm:{n:'냉동 블러드웜', v:36, col:'#B8283A'},
   ff:{n:'초파리', ins:true, v:24, col:'#3A3020'},
@@ -2761,7 +2761,7 @@ function hourTick(p){
   if (sub && sub.risk && ['axo', 'newt', 'budgett'].includes(sp.id) && rnd() < .03){ p.health = clamp(p.health - 15); say('자갈을 삼킨 것 같긔! 장폐색 위험이 있으니 바닥재를 바꿔주시긔', p); }
   if (p.poopT > 0){ p.poopT--; if (p.poopT === 0){ p.poop = Math.min(5, p.poop + 1); p.poopT = -1; } }
   const needUV = (sp.g === 'liz' || sp.g === 'turt' || sp.g === 'amph') && sp.act === 'd';
-  if (sp.calc) p.calc = clamp(p.calc - 1.1 * (eq.uvb ? .6 : needUV ? 2 : 1));
+  if (sp.calc) p.calc = clamp(p.calc - 1.1 * (eq.uvb ? .6 : needUV ? 2 : 1) * (sp.g === 'turt' ? .5 : 1));   // 거북은 칼슘이 천천히 빠지긔
   // 적정 범위
   p.bt = bodyT(p); const tOff = p.bt < sp.temp[0] ? sp.temp[0] - p.bt : p.bt > sp.temp[1] ? p.bt - sp.temp[1] : 0;
   // 소동물은 실내 습도면 충분해서 습도 영향이 작긔 (너무 축축할 때만 문제)
@@ -2790,7 +2790,7 @@ function hourTick(p){
   if (p.stuck){ p.stuckH = (p.stuckH || 0) + 1; if (p.stuckH === 48 && !p.toeLoss){ p.toeLoss = true; p.health = clamp(p.health - 10); say('탈피 껍질을 너무 오래 뒀긔… 발가락 끝이 상해버렸긔. 되돌릴 수 없긔', p); } } else p.stuckH = 0;
   // 경고 (가끔)
   if (tOff > 3 && rnd() < .25) say(p.bt > sp.temp[1] ? `쿨존까지 가도 덥긔 (${zoneT(p).cool.toFixed(0)}°C). 적정 ${sp.temp[0]}~${sp.temp[1]}°C이긔` : `핫존에 붙어 있어도 춥긔 (${p.temp.toFixed(0)}°C). 히터를 올려주시긔`, p);
-  if (sp.calc && p.calc < 20 && rnd() < .15) say('칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 더스팅 먹이 주시긔', p);
+  if (sp.calc && p.calc < 20 && rnd() < .15) say('칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 칼슘 파우더 뿌린 먹이를 주시긔', p);
   if (sp.g === 'rod' && ROD[sp.id]) rodHour(p);
   // 성장
   const avg = (p.food + (sp.aq ? 100 : p.water) + p.clean + p.mood + p.health) / 5;
@@ -2986,7 +2986,7 @@ function actCore(kind, arg){
     bondAdd(p, e2 > 0 ? .6 : 0);
     p.mood = clamp(p.mood + 6 * e2 + (arg === pr.fav ? 10 : 0) - (arg === pr.hate ? 8 : 0) + (pr.trait === '먹보' ? 5 : 0));
     let dusted = false;
-    if (sp.calc){ if (fd.ins && $('dust').checked && (S.inv.calc || 0) > 0){ S.inv.calc--; dusted = true; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
+    if (sp.calc){ if ((fd.ins || fd.dust) && $('dust').checked && (S.inv.calc || 0) > 0){ S.inv.calc--; dusted = true; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
     if (arg === pr.fav){ spawnFood(arg, sp); p.poopT = 6 + Math.floor(rnd() * 6); const first = !p.known.fav; p.known.fav = 1; say(first ? `엄청 허겁지겁 먹긔! 이 친구는 ${fd.n}을(를) 제일 좋아하는 것 같긔 (취향 발견)` : `${fd.n}! 이 친구가 제일 좋아하는 먹이긔${dusted ? ' (칼슘 더스팅)' : ''}`, p); save(); renderAll(); return; }
     if (arg === pr.hate){ spawnFood(arg, sp); p.poopT = 6 + Math.floor(rnd() * 6); p.known.hate = 1; say(`먹긴 했는데… 이 친구는 ${fd.n}을(를) 별로 안 좋아하는 것 같긔`, p); save(); renderAll(); return; }
     if (sp.g === 'rod' && sp.id !== 'hedge') cheekT = 30;
@@ -2996,7 +2996,7 @@ function actCore(kind, arg){
     if (sp.id === 'pacman') lines.push('한입에 꿀꺽했긔');
     if (sp.colony) lines.push('우르르 몰려들긔');
     if (!aw && sp.act === 'n') lines.push('밤에 먹으려고 남겨두긔');
-    say(pick(lines) + (dusted ? ' (칼슘 더스팅 완료)' : (fd.ins && sp.calc && $('dust').checked ? ' (칼슘 파우더가 떨어졌긔)' : '')), p);
+    say(pick(lines) + (dusted ? ' (칼슘 더스팅 완료)' : ((fd.ins || fd.dust) && sp.calc && $('dust').checked ? ' (칼슘 파우더가 떨어졌긔)' : '')), p);
   }
   else if (kind === 'mist'){
     if (sp.g === 'rod'){ p.clean = clamp(p.clean - 15); say('소동물한테 분무하면 안 되긔! 베딩이 젖으면 피부병·감기 걸리긔', p); save(); renderAll(); return; }
@@ -4977,7 +4977,7 @@ function renderFoods(){
   $('foods').innerHTML = Object.entries(FOODS).filter(([k]) => diet[k] || (S.inv[k] || 0) > 0).map(([k, f]) => { const e = diet[k]; const cls = e >= 1 ? 'fav' : e > 0 ? '' : 'no'; return `<button data-f="${k}" class="${cls}">${k === pf ? '♥ ' : e >= 1 ? '★ ' : ''}${f.n} ×${S.inv[k] || 0}</button>`; }).join('') || '<span class="sub">먹일 수 있는 먹이 재고가 없긔</span>';
   $('foods').querySelectorAll('button').forEach(b => b.onclick = () => act('feed', b.dataset.f));
   $('dustRow').hidden = !sp.calc;
-  $('dustRow').lastChild.textContent = ` 곤충에 칼슘 더스팅하기 (파우더 ${S.inv.calc || 0}회분)`;
+  $('dustRow').lastChild.textContent = ` ${sp.g === 'turt' || !Object.keys(sp.diet).some(k => FOODS[k] && FOODS[k].ins) ? '먹이(채소)에 칼슘 파우더 뿌리기' : '곤충·채소에 칼슘 더스팅하기'} (파우더 ${S.inv.calc || 0}회분)`;
 }
 function renderLog(){ $('log').innerHTML = S.log.slice(0, 30).map(l => `<div><time>${l.t}</time><span>${l.m.replace(/</g, '&lt;')}</span></div>`).join('') || '<div class="sub">아직 기록이 없긔</div>'; }
 function renderTop(){ $('bRep').textContent = '평판 ' + (S.rep?.xp || 0); $('cCoin').textContent = Math.floor(S.coins).toLocaleString(); const h = hourOf(); $('cClock').textContent = `DAY ${dayOf()} ${String(h).padStart(2, '0')}:${String(Math.floor((S.gh % 1) * 60)).padStart(2, '0')} ${isNight() ? '☾' : '☀'}`; }
@@ -6328,17 +6328,37 @@ const JEV = [
   {t:'유통기한 임박 귀뚜라미를 직원가로 정리한대요 (20코인에 20회분)', o:[
     ['사가기', J => { if (S.coins < 20) return '코인이 부족해서 못 샀긔'; spendCoins(20, 'food'); S.inv.cricket = (S.inv.cricket || 0) + 20; return '귀뚜라미 20회분을 챙겼긔'; }],
     ['괜찮아요', J => '지나갔긔']]},
-  {t:'가게 앞에 누가 상자에 거북이를 두고 갔긔…', o:[
+  {turt:1, t:'가게 앞에 누가 상자에 거북이를 두고 갔긔…', o:[
     ['구조 단체에 연락하기', J => { S.rep = S.rep || {xp:0}; S.rep.xp += 4; return '구조 단체가 데려갔긔. 사장님이 잘했다며 칭찬했긔 (평판 +4)'; }],
-    ['내가 데려가서 키우기', J => { let n = S.nursery.find(x => x.rescue); if (!n){ n = {sp:'russian', ready:true, rescue:1, wc:1, from:'가게 앞 구조', label:'구조', babies:[]}; S.nursery.push(n); } n.babies.push({morph:0, sex:rnd() < .5 ? 'M' : 'F', stage:2, sale:false}); return '러시안 육지거북을 보관함으로 데려왔긔. 사육장이 있어야 데려올 수 있긔'; }]]},
+    ['내가 데려가서 키우기', J => { if (rescuedTurts() >= 2) return '이미 구조한 거북이 둘이나 있긔… 이번엔 사장님이 구조 단체에 연락했긔'; let n = S.nursery.find(x => x.rescue); if (!n){ n = {sp:'russian', ready:true, rescue:1, wc:1, from:'가게 앞 구조', label:'구조', babies:[]}; S.nursery.push(n); } n.babies.push({morph:0, sex:rnd() < .5 ? 'M' : 'F', stage:2, sale:false}); return '러시안 육지거북을 보관함으로 데려왔긔. 사육장이 있어야 데려올 수 있긔'; }]]},
+  {t:'택배로 온 사육장 유리가 금이 가 있긔. 반품 서류를 써야 하긔', o:[
+    ['사진 찍고 꼼꼼히 반품 처리하기', J => { S.job.trust = clamp(S.job.trust + 4); return '업체에서 새 유리를 바로 보내준대요. 사장님이 든든해했긔 (신뢰 +4)'; }],
+    ['테이프로 붙여서 진열하기', J => { S.job.trust = clamp(S.job.trust - 6); return '손님이 금 간 걸 발견했긔… (신뢰 −6)'; }]]},
+  {t:'처음 키워본다는 손님이 "제일 싸고 안 죽는 애로 주세요" 하긔', o:[
+    ['사육 환경부터 물어보고 맞는 종 추천하기', J => { const g = Math.round(14 * J.mult); J.earn += g; S.job.trust = clamp(S.job.trust + 3); return `레오파드 게코랑 사육장 세트를 사갔긔 (매출 ${g}, 신뢰 +3)`; }],
+    ['제일 싼 애 바로 꺼내주기', J => { const g = Math.round(5 * J.mult); J.earn += g; return `싸게 팔았긔. 뭔가 찜찜하긔 (매출 ${g})`; }]]},
+  {t:'정전이 됐긔! 매장 히터가 다 꺼졌긔', o:[
+    ['핫팩이랑 담요로 사육장 감싸기', J => { S.job.trust = clamp(S.job.trust + 6); return '전기가 들어올 때까지 다 무사했긔. 사장님이 핫팩값을 줬긔 (신뢰 +6)'; }],
+    ['곧 들어오겠지 하고 기다리기', J => { S.job.trust = clamp(S.job.trust - 3); return '한 시간 뒤에 들어왔긔. 몇몇 친구가 추워서 웅크려 있었긔 (신뢰 −3)'; }]]},
+  {t:'손님이 키우던 크레스티드 꼬리가 떨어졌다며 울먹이긔', o:[
+    ['크레는 꼬리가 다시 안 나지만 건강엔 괜찮다고 안심시키기', J => { S.job.trust = clamp(S.job.trust + 5); const tip = Math.round(5 * J.mult); J.earn += tip; return `손님이 한결 편해졌다며 먹이를 잔뜩 사갔긔 (신뢰 +5, 매출 ${tip})`; }],
+    ['병원 가보시라고만 하기', J => '손님이 걱정 가득한 얼굴로 나갔긔']]},
+  {t:'근처 학교 선생님이 교실에서 키울 생물을 추천해달래요', o:[
+    ['손이 덜 가는 등각류·대벌레 세트 추천하기', J => { const g = Math.round(16 * J.mult); J.earn += g; S.rep = S.rep || {xp:0}; S.rep.xp += 3; return `아이들 관찰용으로 딱이라며 세트로 사갔긔 (매출 ${g}, 평판 +3)`; }],
+    ['비싼 카멜레온 추천하기', J => { S.job.trust = clamp(S.job.trust - 4); return '방학 땐 누가 돌보냐며 그냥 가셨긔 (신뢰 −4)'; }]]},
+  {t:'사장님이 진열대 정리를 맡겼긔. 마감 전에 끝내야 하긔', o:[
+    ['종류별·가격별로 싹 정리하기', J => { S.job.trust = clamp(S.job.trust + 3); J.total = Math.max(J.i, J.total - 1); const g = Math.round(10 * J.mult); J.earn += g; return `깔끔해졌긔! 정리 수당 ${g}코인 (남은 손님 −1, 신뢰 +3)`; }],
+    ['손님 받으면서 틈틈이 하기', J => '반쯤 정리했긔. 내일 마저 하기로 했긔']]},
   {reg:1, t:J => `단골 ${J.reg}님이 또 왔긔! 지난번에 데려간 친구가 잘 크고 있대요`, o:[
     ['사진 보여달라고 하며 수다 떨기', J => { S.job.trust = clamp(S.job.trust + 4); const tip = Math.round(6 * J.mult); J.earn += tip; return `한참 자랑을 들었긔. 기분 좋다며 팁 ${tip}코인 (신뢰 +4)`; }],
     ['새 용품 추천하기', J => { const g = Math.round(12 * J.mult); J.earn += g; return `바스킹 램프를 업그레이드해갔긔 (매출 ${g})`; }]]},
 ];
+function rescuedTurts(){ return S.pets.filter(p => p.wc && p.sp === 'russian').length + S.nursery.filter(n => n.rescue).reduce((t, n) => t + n.babies.length, 0); }
 function jobEvent(){
   const J = JOB; S.job.regs = S.job.regs || [];
-  let pool = JEV.filter(e => !e.reg || S.job.regs.length);
-  const E = pick(pool); if (E.reg) J.reg = pick(S.job.regs);
+  const turtOK = dayOf() - (S.job.turtDay ?? -99) >= 5 && rnd() < .5;   // 거북 상자는 5일에 한 번, 그것도 반반
+  let pool = JEV.filter(e => (!e.reg || S.job.regs.length) && (!e.turt || turtOK) && e !== J.lastEv);
+  const E = pick(pool); J.lastEv = E; if (E.turt) S.job.turtDay = dayOf(); if (E.reg) J.reg = pick(S.job.regs);
   const title = typeof E.t === 'function' ? E.t(J) : E.t;
   modal(`<div class="job"><div class="jobst"><span>${J.expo ? '🎪 주말 박람회 · ' : ''}잠깐!</span><span>번 돈 ${J.earn}</span></div><p style="margin:10px 0;font-size:17px;line-height:1.5">${title}</p><div class="opts" style="display:flex;flex-direction:column;gap:6px">${E.o.map((o, i) => `<button data-jo="${i}">${o[0]}</button>`).join('')}</div><div class="sub" id="jeFb" style="margin-top:8px"></div></div>`);
   document.querySelectorAll('[data-jo]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-jo]').forEach(x => x.disabled = true); $('jeFb').textContent = E.o[+b.dataset.jo][1](J); renderTop();
@@ -7274,7 +7294,7 @@ function careOne(p, th = 60){
       const diet = sp.beetle ? (p.stage === 0 ? LARVA_DIET : {jelly:1, fruit:.7}) : sp.diet, eff = diet[k], need = BIG.includes(sp.id) && p.stage === 2 ? 2 : 1, fd = FOODS[k], pr = p.pers || {};
       if ((S.inv[k] || 0) >= need){
         S.inv[k] -= need; if (sp.beetle && p.stage === 0) larvaEat(p, sp, k); if (ROD[sp.id]) rodAte(p, k); p.food = clamp(p.food + fd.v * eff); p.mood = clamp(p.mood + 4 * eff + (k === pr.fav ? 6 : 0) - (k === pr.hate ? 6 : 0)); p.poopT = 6 + Math.floor(rnd() * 6);
-        if (sp.calc){ if (fd.ins && (S.inv.calc || 0) > 0 && p.calc < 80){ S.inv.calc--; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
+        if (sp.calc){ if ((fd.ins || fd.dust) && (S.inv.calc || 0) > 0 && p.calc < 80){ S.inv.calc--; p.calc = clamp(p.calc + 18); } else if (fd.calc) p.calc = clamp(p.calc + fd.calc); }
         done.push('밥');
       } else warn.push(`${p.name} ${fd.n} 부족`);
     }
@@ -8918,7 +8938,7 @@ function careCard(sp){
     act,
     ['<i aria-hidden="true" class="ic guide-pixel ic-a-feed"></i> 먹이', `${fav || '여러 가지'}를 제일 잘 먹긔. 「포만」 막대가 절반 아래로 내려가면 주시긔${ban.length ? ` · ${ban.join('·')}는 절대 안 되긔` : ''}`],
     ['<i aria-hidden="true" class="ic guide-pixel ic-thermo"></i> 온도·습도', `${sp.temp[0]}~${sp.temp[1]}°C${sp.aq ? ' · 물속에 사는 친구' : ` · 습도 ${sp.hum[0]}~${sp.hum[1]}%`}. 「환경」 칸이 빨개지면 바로 맞춰주시긔${sp.temp[0] > 23 ? ' (히팅 램프 필요)' : ''}${needUV ? ' · UVB 조명 필요' : ''}`]];
-  if (sp.calc) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-calc"></i> 칼슘', '곤충을 줄 때 칼슘 파우더를 묻혀야 뼈가 튼튼하긔 (먹이 칸 아래 「더스팅」 켜두기)']);
+  if (sp.calc) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-calc"></i> 칼슘', sp.g === 'turt' ? '채소에 칼슘 파우더를 뿌려 주거나 칼슘이 든 거북 펠렛을 주시긔 (먹이 칸 아래 칼슘 파우더 켜두기). 낮에 활동하면 UVB 조명도 필수긔' : '곤충·채소를 줄 때 칼슘 파우더를 묻혀야 뼈가 튼튼하긔 (먹이 칸 아래 「더스팅」 켜두기)']);
   if (sp.mist) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-a-mist"></i> 분무', '하루에 한두 번 분무해서 습도를 올려주시긔']);
   return `<div class="care-card">${rows.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
 }

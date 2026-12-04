@@ -237,7 +237,7 @@ function hourTick(p){
   if (sub && sub.risk && ['axo', 'newt', 'budgett'].includes(sp.id) && rnd() < .03){ p.health = clamp(p.health - 15); say('자갈을 삼킨 것 같긔! 장폐색 위험이 있으니 바닥재를 바꿔주시긔', p); }
   if (p.poopT > 0){ p.poopT--; if (p.poopT === 0){ p.poop = Math.min(5, p.poop + 1); p.poopT = -1; } }
   const needUV = (sp.g === 'liz' || sp.g === 'turt' || sp.g === 'amph') && sp.act === 'd';
-  if (sp.calc) p.calc = clamp(p.calc - 1.1 * (eq.uvb ? .6 : needUV ? 2 : 1));
+  if (sp.calc) p.calc = clamp(p.calc - 1.1 * (eq.uvb ? .6 : needUV ? 2 : 1) * (sp.g === 'turt' ? .5 : 1));   // 거북은 칼슘이 천천히 빠지긔
   // 적정 범위
   p.bt = bodyT(p); const tOff = p.bt < sp.temp[0] ? sp.temp[0] - p.bt : p.bt > sp.temp[1] ? p.bt - sp.temp[1] : 0;
   // 소동물은 실내 습도면 충분해서 습도 영향이 작긔 (너무 축축할 때만 문제)
@@ -266,7 +266,7 @@ function hourTick(p){
   if (p.stuck){ p.stuckH = (p.stuckH || 0) + 1; if (p.stuckH === 48 && !p.toeLoss){ p.toeLoss = true; p.health = clamp(p.health - 10); say('탈피 껍질을 너무 오래 뒀긔… 발가락 끝이 상해버렸긔. 되돌릴 수 없긔', p); } } else p.stuckH = 0;
   // 경고 (가끔)
   if (tOff > 3 && rnd() < .25) say(p.bt > sp.temp[1] ? `쿨존까지 가도 덥긔 (${zoneT(p).cool.toFixed(0)}°C). 적정 ${sp.temp[0]}~${sp.temp[1]}°C이긔` : `핫존에 붙어 있어도 춥긔 (${p.temp.toFixed(0)}°C). 히터를 올려주시긔`, p);
-  if (sp.calc && p.calc < 20 && rnd() < .15) say('칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 더스팅 먹이 주시긔', p);
+  if (sp.calc && p.calc < 20 && rnd() < .15) say('칼슘이 부족하긔. 뼈 약해지는 병(MBD) 오기 전에 칼슘 파우더 뿌린 먹이를 주시긔', p);
   if (sp.g === 'rod' && ROD[sp.id]) rodHour(p);
   // 성장
   const avg = (p.food + (sp.aq ? 100 : p.water) + p.clean + p.mood + p.health) / 5;
