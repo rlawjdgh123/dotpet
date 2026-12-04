@@ -316,6 +316,15 @@ function morphOdds(sp, a, b){
 function oddsHTML(sp, a, b){
   return '<div class="d">새끼 모프 예상: ' + morphOdds(sp, a, b).filter(x => x[1] >= .005).slice(0, 5).map(([k, v]) => `<span style="white-space:nowrap;${k < 0 ? 'color:var(--bad)' : sp.morphs[k] && sp.morphs[k].w === 0 ? 'color:var(--coin)' : ''}">${k < 0 ? '치사(부화 실패)' : sp.morphs[k].n} ${Math.round(v * 100)}%</span>`).join(' · ') + '</div>';
 }
+/* 메이팅 버튼: 배틀 곤충이면 「내 개체끼리」와 「짝 구하기 의뢰(빌려주기)」 중에 고르긔 */
+function mateChoice(p){
+  if (typeof openMateRent !== 'function' || typeof FIGHT === 'undefined' || !FIGHT[p.sp]) return openMate(p);
+  modal(`<h2>${p.name} 메이팅</h2><p class="sub" style="margin:0">어떻게 짝을 지어줄지 고르시긔</p>
+    <div class="ib"><div class="t"><b>내 개체끼리 메이팅</b></div><div class="d">내가 키우는 같은 종 반대 성별 성체와 짝을 지어 알·새끼를 받긔</div><div class="bt"><button class="hi" id="mcOwn">내 개체랑 하기</button></div></div>
+    <div class="ib"><div class="t"><b>짝 구하기 의뢰</b></div><div class="d">다른 브리더에게 며칠 빌려주고 사례를 받긔 (그동안 배틀·돌봄에서 빠지긔)</div><div class="bt"><button id="mcRent">의뢰 보기</button></div></div>
+    <button id="mClose">닫기</button>`);
+  $('mcOwn').onclick = () => openMate(p); $('mcRent').onclick = () => openMateRent(p, 'mate');
+}
 function openMate(p){
   const sp = SPI[p.sp];
   const cands = S.pets.filter(q => q !== p && q.sp === p.sp && q.sex && q.sex !== p.sex && q.stage === 2);

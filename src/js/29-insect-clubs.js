@@ -58,7 +58,7 @@ function clubBox(p){
   const bt = document.createElement('div'); bt.className = 'bt';
   const b = document.createElement('button'); b.className = 'hi'; b.textContent = done ? '연습 경기 (8번 동호회)' : `${K.leader}에게 도전`; b.onclick = () => clubEnter(p, i, done); bt.appendChild(b);
   const sl = document.createElement('button'); sl.textContent = '기술 슬롯'; sl.onclick = () => openSlots(p); bt.appendChild(sl);
-  const mt = document.createElement('button'); mt.textContent = '짝 구하기 의뢰'; mt.onclick = () => openMate(p); bt.appendChild(mt);
+  const mt = document.createElement('button'); mt.textContent = '짝 구하기 의뢰'; mt.onclick = () => openMateRent(p); bt.appendChild(mt);
   box.appendChild(bt); return box;
 }
 const oOpenArena = openArena;
@@ -124,16 +124,16 @@ function mateReqs(){ const slot = stockSlot(), ids = Object.keys(FIGHT).filter(i
   return [0, 1, 2].map(j => { const sp = ids[Math.floor(hash(slot, j, 91) * ids.length)], need = 18 + Math.floor(hash(slot, j, 92) * 10);
     return {id:slot + '-' + j, sp, sex:hash(slot, j, 93) < .6 ? 'M' : 'F', need, days:2 + Math.floor(hash(slot, j, 94) * 3), reward:30 + need * 3, client:MATE_CLIENTS[Math.floor(hash(slot, j, 95) * MATE_CLIENTS.length)]}; }); }
 function geneSum(p){ const g = battleGenes(p); return BATTLE_GENES.reduce((t, k) => t + g[k], 0); }
-function openMate(p0){
+function openMateRent(p0, from){
   const done = S.mateDone || [];
   modal(`<h2>짝 구하기 의뢰</h2><p class="sub" style="margin:0">다른 브리더가 짝짓기용으로 개체를 빌려 가긔. 빌려준 동안은 배틀·돌봄에서 빠지고, 돌아오면 사례를 받긔. 배틀 DNA 합이 높을수록 좋은 의뢰를 받을 수 있긔. 의뢰는 현실 6시간마다 바뀌긔.</p>
     ${mateReqs().map(r => { const own = S.pets.filter(q => q.sp === r.sp && q.sex === r.sex && q.stage === 2 && !boarded(q) && geneSum(q) >= r.need), took = done.includes(r.id);
       return `<div class="ib"><div class="t"><b>${r.client}</b><span class="sub">${r.reward}코인 · ${r.days}일</span></div><div class="d">${SPI[r.sp].n} ${r.sex === 'M' ? '수컷' : '암컷'} · 배틀 DNA 합 ${r.need} 이상</div><div class="bt">${took ? '<span class="sub">이미 맡겼긔</span>' : own.length ? own.map(q => `<button data-mt="${r.id}" data-q="${q.id}">${q.name} (DNA ${geneSum(q)}) 빌려주기</button>`).join('') : '<span class="sub">조건에 맞는 개체가 없긔</span>'}</div></div>`; }).join('')}
-    <button id="mateBack">아레나로</button>`);
+    <button id="mateBack">${from === 'mate' ? '뒤로' : '아레나로'}</button>`);
   document.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const r = mateReqs().find(x => x.id === b.dataset.mt), q = S.pets.find(x => x.id === b.dataset.q); if (!r || !q || boarded(q)) return;
     q.hotel = {shop:'mate', name:`${r.client} 댁(짝짓기 대여)`, special:false, nextService:S.gh + 6, until:S.gh + 24 * r.days, mate:{reward:r.reward, client:r.client}};
-    S.mateDone = [...(S.mateDone || []), r.id].slice(-12); addLog(`${q.name}을(를) ${r.client}에게 ${r.days}일 빌려줬긔`); save(); toast('빌려줬긔! 며칠 뒤 돌아오긔'); openMate(p0); });
-  $('mateBack').onclick = () => openArena(p0);
+    S.mateDone = [...(S.mateDone || []), r.id].slice(-12); addLog(`${q.name}을(를) ${r.client}에게 ${r.days}일 빌려줬긔`); save(); toast('빌려줬긔! 며칠 뒤 돌아오긔'); openMateRent(p0, from); });
+  $('mateBack').onclick = () => from === 'mate' ? mateChoice(p0) : openArena(p0);
 }
 const oCheckout = checkoutHotel;
 checkoutHotel = function(t){ const m = t.hotel && t.hotel.mate; oCheckout(t);

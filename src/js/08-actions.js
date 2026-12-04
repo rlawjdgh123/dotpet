@@ -116,7 +116,7 @@ function actCore(kind, arg){
   else if (kind === 'uv'){ uvOn = !uvOn; if (uvOn) say(sp.id === 'scorp' ? '블랙라이트를 켜니 형광 청록색으로 빛나긔!' : (sp.morphs[p.morph].c.gfp ? 'GFP라서 초록 형광으로 빛나긔!' : '블랙라이트를 켰긔… 별 변화는 없긔'), p); }
   else if (kind === 'help'){ p.stuck = false; p.stuckH = 0; p.health = clamp(p.health + 5); say('미지근한 물에 불려서 남은 허물을 살살 떼어줬긔', p); }
   else if (kind === 'vet'){ const vc = vetCost(sp); if (S.coins < vc){ say(`병원비 ${vc}코인이 부족하긔`, p); return; } spendCoins(vc, 'vet'); p.sick = false; p.crit = 0; p.health = 72; if (ROD[sp.id]){ p.teeth = Math.min(p.teeth || 30, 35); p.vitc = Math.max(p.vitc || 0, 60); } p.mood = clamp(p.mood + 10); say('병원 다녀왔긔. 이제 괜찮긔! 환경을 다시 점검해주시긔', p); }
-  else if (kind === 'mate'){ openMate(p); return; }
+  else if (kind === 'mate'){ mateChoice(p); return; }
   else if (kind === 'parth'){
     if (p.stage < 2 || p.gravid || p.breedCD > 0){ say('아직 알을 낳을 준비가 안 됐긔', p); return; }
     p.gravid = {t:24, dad:p.morph}; say('수컷 없이도 알을 품기 시작했긔 (단위생식)', p);
