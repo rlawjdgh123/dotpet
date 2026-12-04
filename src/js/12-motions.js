@@ -155,6 +155,14 @@ function gait(sp, M, walking){
   else if (sp.spr.k === 'frog'){ const u = frame % 8; M.dy -= Math.round(Math.sin(Math.PI * u / 8) * 3); }
   else if (sp.g === 'turt' && !sp.aq) M.dy -= Math.floor(frame / 4) % 2;
 }
+/* 전설 모프: 몸 위에서 별빛이 반짝반짝 (위치는 1초마다 바뀌고 하나씩 피었다 지긔) */
+function legendSparkle(g, h){
+  const W = h.x1 - h.x0 - 6, H = h.y1 - h.y0 - 6; if (W < 2 || H < 2) return;
+  for (let i = 0; i < 5; i++){ const t = (frame + i * 5) % 22, k = Math.floor((frame + i * 5) / 22);
+    if (t > 16) continue; const x = Math.round(h.x0 + 3 + hash(k, i, 71) * W), y = Math.round(h.y0 + 3 + hash(k, i, 72) * H), r = t < 4 || t > 12 ? 0 : 1;
+    g.fillStyle = '#FFFFFF'; g.fillRect(x, y, 1, 1); g.fillStyle = 'rgba(255,240,170,.9)';
+    if (r){ g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1); if (t > 6 && t < 10){ g.fillRect(x - 2, y, 1, 1); g.fillRect(x + 2, y, 1, 1); g.fillRect(x, y - 2, 1, 1); g.fillRect(x, y + 2, 1, 1); } } }
+}
 function drawPetM(b, x, oy, flip, M, alpha = 1){
   const foot = oy + (M.top ? 38 : 46);
   if (M.sx === 1 && M.sy === 1 && !M.rot){ b.draw(L, x - 42, oy, flip, alpha); return; }
@@ -222,7 +230,8 @@ function actorScene(p, sp, pose, extra, aw, gy){
     else { L.fillStyle = 'rgba(30,20,10,.22)'; L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1); }
   }
   drawPetM(b, px, oy, flip, M);
-  actor.hit = petHitBox(b, px, oy, flip, M);   // 터치 판정용: 생물 그림이 있는 자리
+  actor.hit = petHitBox(b, px, oy, flip, M);
+  { const mo = sp.morphs[p.morph]; if (mo && (mo.c.shine || /전설/.test(mo.n)) && actor.hit) legendSparkle(L, actor.hit); }   // 터치 판정용: 생물 그림이 있는 자리
   // 물그릇·낙엽 속에 들어가 있으면 앞쪽을 다시 그려서 몸이 잠긴 것처럼
   if (M.under){ const o = M.under, A2 = decoArt(o.k, o.sz, frame), y = decoYo(o, sp), ox = Math.round(o.x - (o.fl ? A2.W - 1 - A2.cx : A2.cx)), oy2 = Math.round(y - A2.by), cut = o.k === 'bowl' ? A2.by - 3 * dScale(o.k, o.sz) : A2.by - 3;
     L.save(); L.beginPath(); L.rect(ox, oy2 + cut, A2.W, A2.H); L.clip(); A2.b.draw(L, ox, oy2, !!o.fl); L.restore(); }

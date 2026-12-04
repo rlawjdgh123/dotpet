@@ -720,5 +720,6 @@ function drawThumb(cv, spId, locked, morph = 0, stage = 2){
     const b = petSprite({sp:spId, morph, stage}, 1, 'idle');
     [[20, 22], [40, 30], [56, 18], [30, 36]].forEach(([x, y], i) => b.draw(ctx, x, y, i % 2));
   } else thumbSprite(spId, morph, stage).draw(ctx, 0, 0, false);
+  const mo0 = sp.morphs[morph]; if (!locked && mo0 && (mo0.c.shine || /전설/.test(mo0.n))){ [[30, 20], [52, 26], [44, 36]].forEach(([x, y], i) => { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, 1, 1); ctx.fillStyle = 'rgba(255,240,170,.9)'; ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1); ctx.fillRect(x, y + 1, 1, 1); if (!i){ ctx.fillRect(x - 2, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1); ctx.fillRect(x, y - 2, 1, 1); ctx.fillRect(x, y + 2, 1, 1); } }); }
   if (locked){ ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#0E0C1A'; ctx.fillRect(0, 0, 84, 52); ctx.globalCompositeOperation = 'source-over'; }   // 미발견은 실루엣
 }
