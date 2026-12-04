@@ -21,7 +21,7 @@ const HEADC = new WeakMap();
 function headOf(b){ let h = HEADC.get(b); if (h) return h; let mx = -1, my = 0, ex = 0, ey = 0, en = 0, ty = 99;
   b.each((x, y, i, t) => { if (t === 2 || t === 5 || t === 6){ if (x > mx){ mx = x; my = y; } else if (x === mx) my = Math.max(my, y); ty = Math.min(ty, y); } if (t === 5){ ex += x; ey += y; en++; } });
   if (mx < 0){ b.each((x, y) => { if (x > mx){ mx = x; my = y; } ty = Math.min(ty, y); }); }
-  h = {x:mx, y:my, ex:en ? ex / en : mx - 2, ey:en ? ey / en : my - 2, top:ty}; HEADC.set(b, h); return h; }
+  const R = b.res || 1; h = {x:mx / R, y:my / R, ex:(en ? ex / en : mx - 2) / R, ey:(en ? ey / en : my - 2) / R, top:ty / R}; HEADC.set(b, h); return h; }
 // 작은 픽셀 기호
 const GLY = {'!':['1', '1', '1', '0', '1'], '?':['111', '001', '010', '000', '010'], n:['0011', '0101', '0100', '1100', '1100'], z:['111', '001', '010', '100', '111'], '*':['101', '010', '101']};
 function glyph(g, x, y, k, c){ g.fillStyle = 'rgba(16,14,30,.6)'; const G = GLY[k]; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, G[0].length + 2, G.length + 2); g.fillStyle = c; G.forEach((r, j) => [...r].forEach((v, i) => { if (v === '1') g.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1); })); }

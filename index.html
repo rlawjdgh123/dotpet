@@ -912,6 +912,8 @@ body.proto #socialActs button :is(.ic-a-handle,.ic-a-observe){width:32px;height:
 </div>
 
 <script>
+/* 사육장 화면 해상도 배율. 사육장 캔버스는 논리 128폭 × RES로 그리고, RES배 그림(res:2)만 정밀하게 그려지긔 */
+var RES = 2;
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -928,7 +930,7 @@ function hash(x, y, s = 0){ let h = (x * 374761393 + y * 668265263 + s * 2147483
 
 /* ================= 픽셀 버퍼 ================= */
 class Buf {
-  constructor(w, h){ this.w = w; this.h = h; this.c = new Array(w * h).fill(null); this.t = new Uint8Array(w * h); }
+  constructor(w, h, res = 1){ this.w = w; this.h = h; this.res = res; this.c = new Array(w * h).fill(null); this.t = new Uint8Array(w * h); }
   set(x, y, col, tag = 1){ x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; this.c[i] = col; this.t[i] = tag; this._cv = null; }
   get(x, y){ if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null; return this.c[y * this.w + x]; }
   tag(x, y){ if (x < 0 || y < 0 || x >= this.w || y >= this.h) return 0; return this.t[y * this.w + x]; }
@@ -977,7 +979,9 @@ class Buf {
     const k = flip ? 1 : 0; if (!this._cv[k]) this._cv[k] = this.bake()(flip);
     ctx.imageSmoothingEnabled = false;
     if (alpha !== 1) ctx.globalAlpha = alpha;
-    ctx.drawImage(this._cv[flip ? 1 : 0], Math.round(ox), Math.round(oy));
+    const R = this.res || 1;   // 2배 해상도 그림은 논리 크기(w/2)로 그려서, 2배 캔버스에서 1:1 픽셀이 되게
+    if (R === 1) ctx.drawImage(this._cv[flip ? 1 : 0], Math.round(ox), Math.round(oy));
+    else ctx.drawImage(this._cv[flip ? 1 : 0], Math.round(ox * R) / R, Math.round(oy * R) / R, this.w / R, this.h / R);
     if (alpha !== 1) ctx.globalAlpha = 1;
   }
 }
@@ -1511,8 +1515,9 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const pixels = atob(encoded), colony = sp.g === 'iso';
   const scale = beetle ? 1 : [.72,.87,1][stage];
   const w = Math.max(1,Math.round(width * scale)), h = Math.max(1,Math.round(height * scale * (pose === 'sleep' && !form.sleep && !beetle ? .88 : 1)));
-  const b = new Buf(colony ? 16 : 84,colony ? 12 : 52);
-  const left = Math.floor((b.w-w)/2), ground = colony ? 10 : sp.spr.k === 'tara' ? 38 : 46;
+  const R = atlas.res || 1;   // res:2 그림은 2배 버퍼에 그려서 2배 캔버스에서 1:1로 보이게
+  const b = new Buf((colony ? 16 : 84) * R,(colony ? 12 : 52) * R, R);
+  const left = Math.floor((b.w-w)/2), ground = (colony ? 10 : sp.spr.k === 'tara' ? 38 : 46) * R;
   const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && shade(col,-.06*fire)) : pal0;
   for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
     const i = pixels.charCodeAt(Math.floor(y*height/h)*width+Math.floor(x*width/w));
@@ -2332,7 +2337,7 @@ function makeBG(hab){
 function bg(hab){ return BG[hab] || (BG[hab] = makeBG(hab)); }
 const SUBY = {desert:87, trop:85, forest:85, cage:89, aqua:88};
 function enclosureExtra(e){const t=e?.type;return ENC[t]?.vert ? 74 : t==='rack' ? -30 : ['glass3','big'].includes(t) ? -32 : 0;}
-function fitEnclosure(cv,e){const h=96+enclosureExtra(e);if(cv.height!==h)cv.height=h;}
+function fitEnclosure(cv,e){const R=cv.id==='lcd'?RES:1,h=(96+enclosureExtra(e))*R,w=128*R;if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;if(R!==1){const g=cv.getContext('2d');g.setTransform(R,0,0,R,0,0);g.imageSmoothingEnabled=false;}}
 function bg2(hab, sub, screen, extra=0){
   const key = [hab, sub, screen, extra].join('|'); if (BG[key]) return BG[key];
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96+extra; const g = cv.getContext('2d');
@@ -4246,7 +4251,7 @@ const HEADC = new WeakMap();
 function headOf(b){ let h = HEADC.get(b); if (h) return h; let mx = -1, my = 0, ex = 0, ey = 0, en = 0, ty = 99;
   b.each((x, y, i, t) => { if (t === 2 || t === 5 || t === 6){ if (x > mx){ mx = x; my = y; } else if (x === mx) my = Math.max(my, y); ty = Math.min(ty, y); } if (t === 5){ ex += x; ey += y; en++; } });
   if (mx < 0){ b.each((x, y) => { if (x > mx){ mx = x; my = y; } ty = Math.min(ty, y); }); }
-  h = {x:mx, y:my, ex:en ? ex / en : mx - 2, ey:en ? ey / en : my - 2, top:ty}; HEADC.set(b, h); return h; }
+  const R = b.res || 1; h = {x:mx / R, y:my / R, ex:(en ? ex / en : mx - 2) / R, ey:(en ? ey / en : my - 2) / R, top:ty / R}; HEADC.set(b, h); return h; }
 // 작은 픽셀 기호
 const GLY = {'!':['1', '1', '1', '0', '1'], '?':['111', '001', '010', '000', '010'], n:['0011', '0101', '0100', '1100', '1100'], z:['111', '001', '010', '100', '111'], '*':['101', '010', '101']};
 function glyph(g, x, y, k, c){ g.fillStyle = 'rgba(16,14,30,.6)'; const G = GLY[k]; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, G[0].length + 2, G.length + 2); g.fillStyle = c; G.forEach((r, j) => [...r].forEach((v, i) => { if (v === '1') g.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1); })); }
@@ -9103,7 +9108,7 @@ function fitLcd(){
   const c = $('lcd'); if (!c || !c.parentElement) return;
   const dpr = window.devicePixelRatio || 1, W = c.width, H = c.height;
   const boxW = c.parentElement.clientWidth || 360, tall = c.classList.contains('tall-enclosure');
-  const maxH = tall ? Math.max(Math.min(innerHeight * .46, 380), 2 * H / dpr) : 1e9;
+  const maxH = tall ? Math.max(Math.min(innerHeight * .46, 380), H / dpr) : 1e9;
   const k = Math.max(1, Math.floor(Math.min(boxW * dpr / W, maxH * dpr / H)));
   const w = k * W / dpr + 'px', h = k * H / dpr + 'px';
   if (c.style.width !== w) c.style.width = w;
