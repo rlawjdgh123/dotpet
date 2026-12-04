@@ -66,7 +66,7 @@ function paintEquipment(g,e,height=g.canvas.height){
   for(const key of Object.keys(e?.eq || {})){
     if(!e.eq[key] || !equipmentPatterns[key]) continue;
     const art=key==='heat' && e.type==='tank'?'submergedHeat':key;
-    const [ox,oy]=mounts[key], rows=dotRows[art], scale=key==='wheel'?2:1;
+    const [ox0,oy]=mounts[key], ox=ox0>64?ox0+(encW(e)-128):ox0, rows=dotRows[art], scale=key==='wheel'?2:1;   // 오른쪽 장비는 넓은 사육장에서도 오른쪽 끝에
     stampHabitat(art,rows[0].length*scale,rows.length*scale,0,(x,y,color)=>{g.fillStyle=color;g.fillRect(ox+x,oy+y+(art==='submergedHeat'?8:0),1,1);});
   }
 }

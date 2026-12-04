@@ -59,9 +59,17 @@ function makeBG(hab){
 }
 function bg(hab){ return BG[hab] || (BG[hab] = makeBG(hab)); }
 const SUBY = {desert:87, trop:85, forest:85, cage:89, aqua:88};
-function enclosureExtra(e){const t=e?.type;return ENC[t]?.vert ? 74 : t==='rack' ? -30 : ['glass3','big'].includes(t) ? -32 : 0;}
-function fitEnclosure(cv,e){const R=cv.id==='lcd'?RES:1,h=(96+enclosureExtra(e))*R,w=128*R;if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;if(R!==1){const g=cv.getContext('2d');g.setTransform(R,0,0,R,0,0);g.imageSmoothingEnabled=false;}}
-function bg2(hab, sub, screen, extra=0){
+/* 사육장 세계 크기: 3자·대형은 진짜로 넓긔(가로:세로 = 2:1). 기본 화면은 전체를 한눈에, 확대하면 카메라가 생물을 따라가긔 */
+function encW(e){ const t = e?.type; return t === 'big' ? 256 : t === 'glass3' ? 192 : 128; }
+function enclosureExtra(e){const t=e?.type;return ENC[t]?.vert ? 74 : t==='rack' ? -30 : t==='big' ? 32 : 0;}
+/* 예전 기록(128칸 기준)의 소품 위치를 넓어진 폭에 맞춰 한 번 옮기긔. 사육장을 바꿔도 비율대로 따라가긔 */
+function syncEncW(e){ if (!e) return; const W = encW(e), W0 = e.dw || 128; if (W0 === W) { e.dw = W; return; } const k = W / W0; (e.decor || []).forEach(o => { if (typeof o.x === 'number') o.x = Math.round(o.x * k); }); e.dw = W; }
+/* 128칸 그림을 넓은 폭으로: 왼쪽 반·오른쪽 반은 그대로, 가운데는 32~96칸 띠를 반복 */
+function widenCanvas(src, W){ if (W <= src.width) return src; const cv = document.createElement('canvas'); cv.width = W; cv.height = src.height; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const h = src.height;
+  g.drawImage(src, 0, 0, 64, h, 0, 0, 64, h); for (let x = 64; x < W - 64; x += 64) g.drawImage(src, 32, 0, Math.min(64, W - 64 - x), h, x, 0, Math.min(64, W - 64 - x), h); g.drawImage(src, 64, 0, 64, h, W - 64, 0, 64, h); return cv; }
+function fitEnclosure(cv,e){const R=cv.id==='lcd'?RES:1,h=(96+enclosureExtra(e))*R,w=encW(e)*R;if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;if(R!==1){const g=cv.getContext('2d');g.setTransform(R,0,0,R,0,0);g.imageSmoothingEnabled=false;}}
+function bg2(hab, sub, screen, extra=0, W=128){
+  if (W > 128){ const kw = [hab, sub, screen, extra, W].join('|'); return BG[kw] || (BG[kw] = widenCanvas(bg2(hab, sub, screen, extra), W)); }
   const key = [hab, sub, screen, extra].join('|'); if (BG[key]) return BG[key];
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96+extra; const g = cv.getContext('2d');
   const wk = screen && ENC_ART.walls[screen] ? screen : hab === 'aqua' ? 'aqua' : hab === 'cage' ? 'cage' : 'glass', WI = encImg('walls', wk);

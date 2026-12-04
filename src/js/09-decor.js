@@ -393,11 +393,11 @@ function vivCheck(p){
   const add = (t, w, ok, tip) => { if (w > 0) L.push({t, w, ok, tip}); };
   const noct = sp.act !== 'd', rep = REP(sp.g), shy = noct || (p.pers || {}).trait === '겁쟁이';
   if (!sp.aq){
-    add('쿨존 은신처', shy ? 3 : sp.arb && !noct ? 1 : 2, fit.some(o => o.x < 52), '왼쪽(쿨존)에 몸에 맞는 은신처를 놓으면 더울 때 숨을 곳이 생기긔');
-    if (sp.temp[0] > 22) add('핫존 은신처', shy ? 3 : 1, fit.some(o => o.x > 76), '오른쪽(히터 아래)에도 은신처가 있으면 숨은 채로 몸을 데울 수 있긔');
+    add('쿨존 은신처', shy ? 3 : sp.arb && !noct ? 1 : 2, fit.some(o => o.x < encW(e) * .4), '왼쪽(쿨존)에 몸에 맞는 은신처를 놓으면 더울 때 숨을 곳이 생기긔');
+    if (sp.temp[0] > 22) add('핫존 은신처', shy ? 3 : 1, fit.some(o => o.x > encW(e) * .6), '오른쪽(히터 아래)에도 은신처가 있으면 숨은 채로 몸을 데울 수 있긔');
     if (hides.length) add(`은신처 크기 (${HSZN[idealHide(sp, p.stage)]} 사이즈가 딱)`, shy ? 2 : 1, hides.some(o => hideFits(o, p) === 'ok'), `이 친구 몸집엔 ${HSZN[idealHide(sp, p.stage)]} 사이즈 은신처가 제일 안정되긔. 너무 크면 불안하고 작으면 못 들어가긔`);
     if (sp.shed && sp.g !== 'turt' && !sp.colony) add('습식 은신처', sp.g === 'liz' && noct ? 3 : 2, dec.some(o => fx(o).wet) || dec.some(o => o.k === 'moss' && hides.some(h => Math.abs(h.x - o.x) < 14)), '습식 은신처나 은신처 옆 이끼가 있으면 탈피가 깔끔해지긔');
-    if (sp.act === 'd' && rep) add('바스킹 자리', 3, dec.some(o => fx(o).bask && o.x > 76), '오른쪽 히터 아래에 돌을 놓아주면 올라가서 일광욕하긔');
+    if (sp.act === 'd' && rep) add('바스킹 자리', 3, dec.some(o => fx(o).bask && o.x > encW(e) * .6), '오른쪽 히터 아래에 돌을 놓아주면 올라가서 일광욕하긔');
     if (sp.arb) add('오를 곳', 3, dec.filter(o => fx(o).climb).length >= 2 || (e.bgw === 'cork' && dec.some(o => fx(o).climb)), '나뭇가지·선반·덩굴을 2개 이상 (코르크 배경판이면 1개)');
     if (!sp.colony && !E2.rack) add('식물·은폐물', sp.hab === 'trop' || sp.hab === 'forest' ? 2 : sp.hab === 'desert' ? 1 : 0, dec.filter(o => fx(o).plant).length >= 2, sp.hab === 'desert' ? '선인장 같은 식물 2개면 충분하긔' : '식물이 2개 이상이면 숨을 곳이 많아 안정감이 생기긔');
     if (sp.hab !== 'cage' && !E2.rack){ const want = sp.arb ? 'cork' : sp.hab === 'desert' ? 'rock' : sp.hab === 'trop' ? 'moss' : 'cork'; add(`배경판 (${BGW[want].n.replace(' 배경판', '')} 선호)`, sp.arb ? 2 : 1, e.bgw === want || (!!e.bgw && !sp.arb), `${BGW[want].n}이 이 친구 서식지랑 제일 비슷하긔`); }
@@ -478,8 +478,8 @@ function openBuild(e0){
   $('bGrid').addEventListener('click',()=>{if(bSel>=0 || e._psub || e._pv)$('bSel').scrollIntoView({block:'nearest'});});
   const wasE = BUILD_E;
   $('mClose').onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; bSel = -1; save(); closeModal(); renderAll(); if (wasE) openEncSetup(wasE, 'eq');else if(curPet())actor.spot=null; };
-  const cv = $('decorCanvas'), extraH=enclosureExtra(e);fitEnclosure(cv,e);cv.style.setProperty('--scene-ratio',String(cv.width/cv.height));
-  const pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 128, (ev.clientY - r.top) / r.height * cv.height-extraH]; };
+  const cv = $('decorCanvas'), extraH=enclosureExtra(e);syncEncW(e);fitEnclosure(cv,e);cv.style.setProperty('--scene-ratio',String(cv.width/cv.height));
+  const pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * cv.width, (ev.clientY - r.top) / r.height * cv.height-extraH]; };
   cv.onpointerdown = ev => {
     const [x, y] = pos(ev), sp = SPI[p.sp]; let hit = -1;
     // 앞줄·천장 소품부터 (위에 그려진 것 먼저)
@@ -498,23 +498,23 @@ function openBuild(e0){
   renderBuild();
 }
 function placeDecor(o,sp,x,y,extraH){
-  const d=DECOR[o.k];o.x=Math.round(Math.max(4,Math.min(124,x)));
+  const d=DECOR[o.k],W=$('decorCanvas')?$('decorCanvas').width:SW;o.x=Math.round(Math.max(4,Math.min(W-4,x)));
   if(d.wall)o.y=Math.round(Math.max(14-extraH,Math.min(decoY(sp)-2,y)));
   else if(!d.top&&!sp.aq)o.z=Number(y>decoY(sp)+4);
 }
 function drawBuild(){
   const p = buildPet(), e = encOf(p), sp = SPI[p.sp], cv = $('decorCanvas'); if (!cv) return; const g = cv.getContext('2d');
-  const extraH=enclosureExtra(e);g.drawImage(bg2(sp.hab,e._psub||e.sub,e._pv||e.bgw,extraH),0,0);paintEquipment(g,e);g.save();g.translate(0,extraH);
+  const extraH=enclosureExtra(e),W=encW(e);g.drawImage(bg2(sp.hab,e._psub||e.sub,e._pv||e.bgw,extraH,W),0,0);paintEquipment(g,e);g.save();g.translate(0,extraH);
   const lay = front => e.decor.forEach(o => { const D = DECOR[o.k]; if (!D || (!!D.top || !!o.z) !== front) return; if (o.pend) g.globalAlpha = .65; decoDraw(g, o, decoYo(o, sp,extraH), frame); g.globalAlpha = 1; });
   lay(false);
-  if (!p._ghost){ const b = petSprite(p, 1, 'idle', {}); const gy = sp.aq ? 66 : GROUND[sp.hab]; g.globalAlpha = .5; b.draw(g, 64 - 42, (TOPV.has(sp.spr.k) ? gy - 38 : gy - 46)); g.globalAlpha = 1; }
+  if (!p._ghost){ const b = petSprite(p, 1, 'idle', {}); const gy = sp.aq ? 66 : GROUND[sp.hab]; g.globalAlpha = .5; b.draw(g, W / 2 - 42, (TOPV.has(sp.spr.k) ? gy - 38 : gy - 46)); g.globalAlpha = 1; }
   lay(true);
   if (!sp.aq){
-    g.fillStyle = 'rgba(120,180,255,.10)'; g.fillRect(0,-extraH,48,96+extraH); g.fillStyle = 'rgba(255,150,70,.12)'; g.fillRect(80,-extraH,48,96+extraH);
-    g.fillStyle = '#FFE8A0'; g.fillRect(112,-extraH,12,2);
+    g.fillStyle = 'rgba(120,180,255,.10)'; g.fillRect(0,-extraH,W*.375,96+extraH); g.fillStyle = 'rgba(255,150,70,.12)'; g.fillRect(W*.625,-extraH,W*.375,96+extraH);
+    g.fillStyle = '#FFE8A0'; g.fillRect(W-16,-extraH,12,2);
     const t = (x, y, txt, c) => { g.fillStyle = 'rgba(16,14,30,.75)'; g.fillRect(x - 1, y - 1, txt.length * 4 + 2, 7); g.fillStyle = c; pixText(g, x, y, txt); };
-    t(4, 5-extraH, 'COOL', '#8AC8FF'); t(104, 5-extraH, 'HOT', '#FFB070');
-    g.fillStyle = 'rgba(255,255,255,.18)'; for (let x = 0; x < 128; x += 4) g.fillRect(x, GROUND[sp.hab] + 5, 2, 1);
+    t(4, 5-extraH, 'COOL', '#8AC8FF'); t(W - 24, 5-extraH, 'HOT', '#FFB070');
+    g.fillStyle = 'rgba(255,255,255,.18)'; for (let x = 0; x < W; x += 4) g.fillRect(x, GROUND[sp.hab] + 5, 2, 1);
   }
   if (bSel >= 0 && e.decor[bSel]){ const bx = decoBox(e.decor[bSel], sp,extraH); g.fillStyle = '#FFD447'; for (let x = bx.x0 - 1; x <= bx.x1; x += 2){ g.fillRect(x, bx.y0 - 2, 1, 1); g.fillRect(x, bx.y1 + 1, 1, 1); } for (let y = bx.y0 - 2; y <= bx.y1 + 1; y += 2){ g.fillRect(bx.x0 - 2, y, 1, 1); g.fillRect(bx.x1 + 1, y, 1, 1); } }
   g.restore();drawEnclosureFrame(g,e);
@@ -590,7 +590,7 @@ function renderBuild(){
       const b = document.createElement('div'); b.className = 'dc';
       b.appendChild(decoThumb(k, sz));
       b.insertAdjacentHTML('beforeend', `${D.n} (${DSZN[sz || 'M']}) ×${S.dinv[key]}<span class="bb"><button data-put="1">놓기</button><button data-sell="1">팔기 +${refund}</button></span>`);
-      b.querySelector('[data-put]').onclick = () => { if (e.decor.filter(o => !o.pend).length >= lim) return; S.dinv[key]--; e.decor.push({k, x:40 + Math.round(rnd() * 48), y:D.wall ? decoY(sp) - 22 : null, sz:sz || 'M'}); bSel = e.decor.length - 1; save(); renderBuild(); };
+      b.querySelector('[data-put]').onclick = () => { if (e.decor.filter(o => !o.pend).length >= lim) return; S.dinv[key]--; e.decor.push({k, x:Math.round((40 + rnd() * 48) * encW(e) / 128), y:D.wall ? decoY(sp) - 22 : null, sz:sz || 'M'}); bSel = e.decor.length - 1; save(); renderBuild(); };
       b.querySelector('[data-sell]').onclick = () => { S.dinv[key]--; addCoins(refund, 'refund'); save(); renderBuild(); renderTop(); };
       grid.appendChild(b);
     });
@@ -603,7 +603,7 @@ function renderBuild(){
     const own = Object.keys(S.dinv).filter(x => x.split(':')[0] === k).reduce((t, x) => t + S.dinv[x], 0);
     b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">${(DFX[k] || {}).t || ''}</small><span>${own ? `보관 ${own} · ` : ''}<i class="coin"></i>${D.price}~</span>`);
     b.disabled = e.decor.filter(o => !o.pend).length >= lim;
-    b.onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; if (e.decor.length >= lim) return; const gy = decoY(sp); e.decor.push({k, x:40 + Math.round(rnd() * 48), y:D.wall ? gy - 22 : null, pend:1, sz:DFX[k] && DFX[k].hide ? idealHide(sp, p.stage) : 'M'}); bSel = e.decor.length - 1; renderBuild(); };
+    b.onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; if (e.decor.length >= lim) return; const gy = decoY(sp); e.decor.push({k, x:Math.round((40 + rnd() * 48) * encW(e) / 128), y:D.wall ? gy - 22 : null, pend:1, sz:DFX[k] && DFX[k].hide ? idealHide(sp, p.stage) : 'M'}); bSel = e.decor.length - 1; renderBuild(); };
     grid.appendChild(b);
   });
 }

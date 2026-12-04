@@ -46,7 +46,7 @@ const ACTS = {
   wave:{n:'손 흔들기', T:30, w:(sp) => sp.id === 'beardie' ? 3 : 0, run(t, a, M){ M.mod = t % 8 < 4 ? 'lu+hu' : 'hu'; }},
   tailwag:{n:'꼬리 살랑', T:20, w:(sp) => sp.g === 'liz' ? 2 : sp.g === 'rod' && sp.id !== 'hedge' ? 1 : 0, run(t, a, M){ M.mod = t % 4 < 2 ? 'tu' : 'td'; }},
   tailup:{n:'꼬리 치켜들기', T:30, w:(sp) => sp.spr.k === 'scorp' || sp.id === 'pristurus' ? 4 : 0, run(t, a, M){ if (t > 4 && t < 26) M.mod = 'tu+hu'; }},
-  hop:{n:'폴짝', T:10, w:(sp) => sp.spr.k === 'frog' ? 4 : sp.spr.jump ? 5 : ['robo', 'dwarf', 'mouse', 'gerbil'].includes(sp.id) ? 1.5 : 0, run(t, a, M, C){ M.dy = -Math.round(Math.sin(Math.PI * t / 10) * (C.sp.spr.jump ? 9 : 6)); actor.x = Math.max(14, Math.min(114, actor.x + actor.dir * (t < 9 ? 1 : 0))); }},
+  hop:{n:'폴짝', T:10, w:(sp) => sp.spr.k === 'frog' ? 4 : sp.spr.jump ? 5 : ['robo', 'dwarf', 'mouse', 'gerbil'].includes(sp.id) ? 1.5 : 0, run(t, a, M, C){ M.dy = -Math.round(Math.sin(Math.PI * t / 10) * (C.sp.spr.jump ? 9 : 6)); actor.x = Math.max(14, Math.min(SW - 14, actor.x + actor.dir * (t < 9 ? 1 : 0))); }},
   popcorn:{n:'팝콘 점프', T:16, w:(sp) => sp.id === 'guinea' || sp.id === 'chin' || sp.id === 'degu' ? 3 : 0, run(t, a, M){ const u = t % 8; M.dy = -Math.round(Math.sin(Math.PI * u / 8) * 7); if (t === 8) actor.dir *= -1; }},
   spin:{n:'빙글빙글', T:16, w:(sp) => sp.g === 'rod' ? 1.5 : 0, run(t, a, M){ M.flipT = Math.floor(t / 4) % 2; }},
   shake:{n:'부르르', T:10, w:(sp) => sp.g === 'rod' ? 2 : sp.g === 'turt' && sp.aq ? 1 : 0, run(t, a, M){ M.dx = t % 2 ? 1 : -1; if (t > 3) M.fx.push((g, H) => { g.fillStyle = 'rgba(200,230,255,.8)'; g.fillRect(H.cx - 8 + (t * 3) % 16, H.top - 2, 1, 1); g.fillRect(H.cx + 6 - (t * 5) % 12, H.top, 1, 1); }); }},
@@ -63,9 +63,9 @@ const ACTS = {
   paddle:{n:'헤엄', T:24, w:(sp) => sp.aq ? 5 : 0, run(t, a, M){ M.mod = t % 4 < 2 ? 'lu' : 'ls'; M.dy = Math.round(Math.sin(t / 4) * 2); }},
   glass:{n:'유리벽 타기', T:70, wall:1, w:(sp) => (sp.arb && sp.g !== 'rod') || sp.g === 'snake' || ['whites', 'redeye'].includes(sp.id) ? 2.5 : 0, run(t, a, M, C){
     const wx = a.wx; actor.wait = 0; if (Math.abs(actor.x - wx) > 2){ actor.tx = wx; a.t--; if (a.t < -200) a.t = 99; return; }
-    actor.dir = wx > 64 ? 1 : -1; const u = Math.min(1, (t - 2) / 8), cl = t < 50 ? Math.min(t - 10, 22) : Math.max(0, 22 - (t - 50) * 1.4);
+    actor.dir = wx > SW / 2 ? 1 : -1; const u = Math.min(1, (t - 2) / 8), cl = t < 50 ? Math.min(t - 10, 22) : Math.max(0, 22 - (t - 50) * 1.4);
     M.rot = -Math.PI / 2 * u * actor.dir; M.dy = -Math.max(0, cl); M.dx = actor.dir * -2 * u; if (t > 20 && t < 46 && t % 12 < 6) M.mod = 'hu'; }},
-  zoom:{n:'우다다', T:44, w:(sp) => sp.g === 'rod' ? 2 : 0, run(t, a, M){ if (t % 11 === 1) actor.tx = actor.x < 64 ? 96 + rnd() * 16 : 16 + rnd() * 16; actor.wait = 0; M.dy = -(Math.floor(t / 2) % 2); }},
+  zoom:{n:'우다다', T:44, w:(sp) => sp.g === 'rod' ? 2 : 0, run(t, a, M){ if (t % 11 === 1) actor.tx = actor.x < SW / 2 ? SW - 32 + rnd() * 16 : 16 + rnd() * 16; actor.wait = 0; M.dy = -(Math.floor(t / 2) % 2); }},
   anoint:{n:'셀프 안팅', T:40, w:(sp) => sp.id === 'hedge' ? 3 : 0, run(t, a, M){ M.dx = Math.floor(t / 3) % 2; M.fx.push((g, H) => { g.fillStyle = '#F8F8F0'; for (let i = 0; i < Math.min(8, t / 4); i++) g.fillRect(Math.round(H.cx - 6 + hash(i, 3) * 12), Math.round(H.top + hash(i, 4) * 4), 1, 1); }); }},
   huff:{n:'후욱', T:12, w:(sp) => sp.id === 'hedge' ? 2 : 0, run(t, a, M){ M.dx = t % 2; M.mod = 'hd'; }},
   threat:{n:'위협 자세', T:30, w:(sp) => sp.spr.k === 'tara' && !sp.spr.jump ? 1.5 : sp.spr.k === 'scorp' ? 1.5 : 0, run(t, a, M){ const up = t > 3 && t < 27; M.mod = up ? 'lu+hu2' : ''; M.dy = up ? -1 : 0; }},
@@ -94,14 +94,14 @@ const ACTS = {
   swallow:{n:'눈 꾹 (삼키기)', T:12, w:(sp) => sp.spr.k === 'frog' ? 1 : 0, run(t, a, M){ if (t > 2 && t < 10) M.mod = 'bl+hd'; }},
   cheeks:{n:'볼주머니 정리', T:28, w:(sp) => ['syrian', 'dwarf', 'robo'].includes(sp.id) ? 2 : 0, run(t, a, M){ M.mod = t % 6 < 3 ? 'lu+hd' : 'lu'; if (t > 6 && t < 22) M.fx.push((g, H) => { g.fillStyle = '#F2C8A0'; g.fillRect(H.mx - 2 * H.d, H.my + 1, 2, 2); }); }},
   leggroom:{n:'다리 손질', T:30, w:(sp) => sp.g === 'arth' && !sp.beetle ? 2 : 0, run(t, a, M){ M.mod = t % 6 < 3 ? 'lu' : 'hd'; }},
-  stalk:{n:'살금살금', T:40, w:(sp) => ['mantis', 'tara', 'scorp', 'centi'].includes(sp.spr.k) || sp.g === 'snake' ? 1.5 : 0, run(t, a, M){ M.mod = 'hd'; if (t % 6 === 0) actor.x = Math.max(14, Math.min(114, actor.x + actor.dir)); }},
+  stalk:{n:'살금살금', T:40, w:(sp) => ['mantis', 'tara', 'scorp', 'centi'].includes(sp.spr.k) || sp.g === 'snake' ? 1.5 : 0, run(t, a, M){ M.mod = 'hd'; if (t % 6 === 0) actor.x = Math.max(14, Math.min(SW - 14, actor.x + actor.dir)); }},
   curlup:{n:'꼬리 말고 자기', T:60, sleep:1, w:(sp) => GECKO.has(sp.id) || sp.g === 'rod' ? 1.5 : 0, run(t, a, M){ M.mod = t > 6 ? 'td+hd' : 'td'; }},
   lookup:{n:'천장 쳐다보기', T:30, w:(sp) => !sp.aq && sp.g !== 'snake' ? 1 : 0, run(t, a, M){ if (t > 3 && t < 27) M.mod = 'hu2'; if (t === 15 && rnd() < .5) M.flipT = 1; }},
   peekout:{n:'빼꼼', T:40, w:(sp) => !sp.aq ? 2 : 0, run(t, a, M){ if (t > 6 && t < 34) M.mod = 'hu'; }},
   wingflick:{n:'날개 펴기', T:18, w:(sp) => sp.beetle ? 1.5 : 0, run(t, a, M){ if (t > 3 && t < 15) M.fx.push((g, H) => { g.fillStyle = 'rgba(220,200,160,.55)'; const w = Math.min(5, t - 3); g.fillRect(Math.round(H.cx - w), H.top + 1, w, 3); g.fillRect(Math.round(H.cx), H.top + 1, w, 3); }); }},
   snakestretch:{n:'몸 쭉 펴기', T:30, w:(sp) => sp.g === 'snake' ? 1.5 : 0, run(t, a, M){ if (t > 4 && t < 26){ M.mod = 'hu'; M.dx = actor.dir * Math.min(3, (t - 4) >> 2); } }},
   bellyflat:{n:'배 깔고 납작', T:50, w:(sp) => sp.g === 'liz' || sp.g === 'turt' ? 1 : 0, run(t, a, M){ if (t > 4) { M.mod = 'hd'; M.dy = 1; } }},
-  zoomies2:{n:'신나서 뛰어다니기', T:30, w:(sp) => ['guinea', 'degu', 'gerbil', 'chin'].includes(sp.id) ? 2 : 0, run(t, a, M){ actor.x = Math.max(14, Math.min(114, actor.x + actor.dir * 2)); if (actor.x <= 14 || actor.x >= 114) actor.dir *= -1; if (t % 6 < 2) M.dy = -2; }},
+  zoomies2:{n:'신나서 뛰어다니기', T:30, w:(sp) => ['guinea', 'degu', 'gerbil', 'chin'].includes(sp.id) ? 2 : 0, run(t, a, M){ actor.x = Math.max(14, Math.min(SW - 14, actor.x + actor.dir * 2)); if (actor.x <= 14 || actor.x >= SW - 14) actor.dir *= -1; if (t % 6 < 2) M.dy = -2; }},
   shellbask:{n:'등껍질 데우기', T:60, w:(sp) => sp.g === 'turt' ? 1.5 : 0, run(t, a, M){ M.mod = t > 8 ? 'hu' : ''; }}
 };
 /* 상황 판단: 지금 어디 있는지(은신처 안·높은 곳·바닥) + 상태(배고픔·목마름·탈피·막 먹음·막 깸)로 할 행동을 고르긔.
@@ -144,7 +144,7 @@ function startAct(p, sp, aw, spot, C){
   const list = Object.keys(ACTS).filter(k => !ACTS[k].spot && !!ACTS[k].sleep === !aw && frame - (actor.cd[k] || -1e9) > (k === 'blink' ? 40 : 480)).map(k => [k, ctxW(k, sp, p, C)]).filter(x => x[1] > 0);
   if (!list.length) return null;
   let r = rnd() * list.reduce((t, x) => t + x[1], 0), id = list[0][0]; for (const [k, w] of list){ r -= w; if (r <= 0){ id = k; break; } }
-  const a = {id, t:0}; if (ACTS[id].wall) a.wx = actor.x < 64 ? 12 : 116;
+  const a = {id, t:0}; if (ACTS[id].wall) a.wx = actor.x < SW / 2 ? 12 : SW - 12;
   actor.cd[id] = frame; actor.nextAct = frame + (id === 'blink' ? 16 : 48 + Math.floor(rnd() * 80));
   return actor.act = a;
 }
@@ -182,11 +182,11 @@ function actorScene(p, sp, pose, extra, aw, gy){
     if (actor.wait > 0) actor.wait--;
     else if (Math.abs(actor.x - actor.tx) > 1){ const spd = (sp.id === 'robo' ? 1.2 : sp.g === 'rod' ? .8 : .5) * (actor.act && actor.act.id === 'zoom' ? 2.4 : 1); actor.dir = actor.tx > actor.x ? 1 : -1; actor.x += actor.dir * spd; }
     else if (!actor.act && sp0 && atSpot && !sp0.stay){ sp0.stay = 1; actor.wait = 70 + Math.floor(rnd() * 90); }   // 목적지에 왔으면 한동안 머물긔
-    else if (!actor.act){ actor.wait = 30 + Math.floor(rnd() * 50); actor.spot = rnd() < .6 ? pickSpot(p, sp, dec, aw) : null; if (!actor.spot){ const zz = sp.aq ? 'mid' : zoneOf(p); actor.tx = zz === 'hot' ? 82 + rnd() * 24 : zz === 'cool' ? 22 + rnd() * 26 : 34 + rnd() * 60; } }
+    else if (!actor.act){ actor.wait = 30 + Math.floor(rnd() * 50); actor.spot = rnd() < .6 ? pickSpot(p, sp, dec, aw) : null; if (!actor.spot){ const zz = sp.aq ? 'mid' : zoneOf(p); actor.tx = zz === 'hot' ? SW - 46 + rnd() * 24 : zz === 'cool' ? 22 + rnd() * 26 : 34 + rnd() * (SW - 68); } }
   }
   if (aw && target && Math.abs(actor.x + actor.dir * 10 - target.x) < 6){ target.t = 0; actor.ate = frame; actor.act = null; }
   const runningWheel=aw && pose==='idle' && wheelT>0 && sp.hab==='cage';
-  if (runningWheel){ actor.x = 100; gyy = 72; }
+  if (runningWheel){ actor.x = SW - 28; gyy = 72; }
   if (aw) actor.lastY=gyy;
   else gyy=actor.lastY ?? (sp.aq ? 66 : gy);
   const walking = moving && actor.x !== previousX;
@@ -256,18 +256,18 @@ function drawEnclosureFrame(g, enc){
   g.save();
   if (type.vert){
     const h=96+enclosureExtra(enc);
-    g.strokeStyle='#42594e';g.lineWidth=2;g.strokeRect(1,1,126,h-2);
-    g.fillStyle='#62766d';g.fillRect(0,0,128,3);g.fillRect(0,h-3,128,3);g.fillRect(122,h>>1,3,8);
-    for(let x=5;x<124;x+=4)g.fillRect(x,3,2,1);
+    const W=encW(enc);g.strokeStyle='#42594e';g.lineWidth=2;g.strokeRect(1,1,W-2,h-2);
+    g.fillStyle='#62766d';g.fillRect(0,0,W,3);g.fillRect(0,h-3,W,3);g.fillRect(W-6,h>>1,3,8);
+    for(let x=5;x<W-4;x+=4)g.fillRect(x,3,2,1);
   } else if (type.rack){
-    g.fillStyle = '#534F56'; g.fillRect(0,0,128,5); g.fillRect(0,g.canvas.height-5,128,5);
+    const W = encW(enc); g.fillStyle = '#534F56'; g.fillRect(0,0,W,5); g.fillRect(0,g.canvas.height-5,W,5);
     g.fillStyle = '#B0A6A5'; g.fillRect(49,g.canvas.height-4,30,2);
   } else {
     g.strokeStyle = '#384A43'; g.lineWidth = type.cap >= 3 ? 4 : 2;
-    g.strokeRect(2,2,124,92+enclosureExtra(enc));
+    const W = encW(enc); g.strokeRect(2,2,W-4,92+enclosureExtra(enc));
     if (type.fam === 'cage'){
       g.fillStyle = 'rgba(32,42,41,.28)';
-      for (let x = 9; x < 127; x += 10) g.fillRect(x,3,1,89);
+      for (let x = 9; x < W - 1; x += 10) g.fillRect(x,3,1,89);
     }
   }
   g.restore();
@@ -276,20 +276,21 @@ var displayedEvent=null;
 const portraitMoments=new WeakMap();
 function drawScene(){
   const p = curPet(), enc0=encOf(p), extraH=enclosureExtra(enc0);
+  SW = encW(enc0); syncEncW(enc0);
   fitEnclosure(L.canvas,enc0); actor.extraH = extraH; applyZoom(extraH, !!p);
-  if (!p){ L.fillStyle = '#C9DDB4'; L.fillRect(0, 0, 128, 96); L.fillStyle = '#1D2B1A'; for (let i = 0; i < 6; i++) L.fillRect(40 + i * 8, 46, 4, 4); return; }
+  if (!p){ L.fillStyle = '#C9DDB4'; L.fillRect(0, 0, SW, 96); L.fillStyle = '#1D2B1A'; for (let i = 0; i < 6; i++) L.fillRect(40 + i * 8, 46, 4, 4); return; }
   if (actor.pid !== p.id) resetActor();
   const sp = SPI[p.sp];
-  L.save();L.drawImage(bg2(sp.hab,enc0?.sub,enc0?.bgw,extraH),0,0);paintEquipment(L,enc0);L.translate(0,extraH);
+  L.save();L.drawImage(bg2(sp.hab,enc0?.sub,enc0?.bgw,extraH,SW),0,0);paintEquipment(L,enc0);L.translate(0,extraH);
   drawDecor(L, p, sp, false);
   const gy = GROUND[sp.hab];
   const aw = awake(sp) && p.fastK !== 'brum';
   // 똥
-  for (let i = 0; i < p.poop; i++){ const x = 30 + ((i * 37) % 60), y = (sp.aq ? 88 : gy + 2) + (i % 2); L.fillStyle = '#4A3020'; L.fillRect(x, y, 2, 1); L.fillRect(x + 1, y - 1, 1, 1); }
-  if (sp.aq && p.clean < 50){ L.fillStyle = `rgba(90,110,40,${(50 - p.clean) / 50 * .35})`; L.fillRect(0, 0, 128, 96); }
+  for (let i = 0; i < p.poop; i++){ const x = 30 + ((i * 37) % (SW - 68)), y = (sp.aq ? 88 : gy + 2) + (i % 2); L.fillStyle = '#4A3020'; L.fillRect(x, y, 2, 1); L.fillRect(x + 1, y - 1, 1, 1); }
+  if (sp.aq && p.clean < 50){ L.fillStyle = `rgba(90,110,40,${(50 - p.clean) / 50 * .35})`; L.fillRect(0, 0, SW, 96); }
   // 먹이
   foodItems.forEach(fi => {
-    if (fi.k === 'bug'){ fi.x += fi.vx; if (fi.x < 12 || fi.x > 116) fi.vx *= -1; L.fillStyle = fi.col; L.fillRect(Math.round(fi.x), Math.round(fi.y) - 1, 3, 2); L.fillStyle = '#1A1410'; L.fillRect(Math.round(fi.x) + (fi.vx > 0 ? 3 : -1), Math.round(fi.y) - 2, 1, 1); }
+    if (fi.k === 'bug'){ fi.x += fi.vx; if (fi.x < 12 || fi.x > SW - 12) fi.vx *= -1; L.fillStyle = fi.col; L.fillRect(Math.round(fi.x), Math.round(fi.y) - 1, 3, 2); L.fillStyle = '#1A1410'; L.fillRect(Math.round(fi.x) + (fi.vx > 0 ? 3 : -1), Math.round(fi.y) - 2, 1, 1); }
     else if (fi.k === 'worm'){ fi.y = Math.min(fi.y + .6, sp.aq ? 86 : gy); L.fillStyle = fi.col; L.fillRect(Math.round(fi.x), Math.round(fi.y), 4, 1); L.fillRect(Math.round(fi.x) + 1, Math.round(fi.y) + 1, 2, 1); }
     else { L.fillStyle = '#E8E4DC'; L.fillRect(fi.x - 5, fi.y - 2, 10, 3); L.fillStyle = fi.col; L.fillRect(fi.x - 4, fi.y - 3, 8, 2); L.fillStyle = '#1A1410'; L.fillRect(fi.x - 5, fi.y + 1, 10, 1); }
     fi.t--;
@@ -310,7 +311,7 @@ function drawScene(){
       if (!rolled && aw){
         const sp2 = runT > 0 ? 1.4 : .35;
         const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
-        if (d < 1){ a.tx = 14 + rnd() * 100; a.ty = 68 + rnd() * 22; } else { a.x += dx / d * sp2; a.y += dy / d * sp2 * .6; }
+        if (d < 1){ a.tx = 14 + rnd() * (SW - 28); a.ty = 68 + rnd() * 22; } else { a.x += dx / d * sp2; a.y += dy / d * sp2 * .6; }
         if (frame % 2 === 0) a.f++;
       }
       const b = petSprite(p, aw ? a.f : 0, aw ? 'idle' : 'sleep', {rolled,artAction:aw && !rolled ? 'walk' : 'idle'});
@@ -318,23 +319,23 @@ function drawScene(){
     }
   } else { drawMates(p, sp, aw, gy); actorScene(p, sp, pose, extra, aw, gy); }
   // 분무
-  if (mistT > 0){ L.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 24; i++) L.fillRect(Math.floor(hash(i, frame) * 128), Math.floor(hash(i + 5, frame) * (80+extraH))-extraH, 1, 2); }
-  if (p.hum > 75 && !sp.aq){ L.fillStyle = 'rgba(230,245,255,.55)'; for (let i = 0; i < 18; i++) L.fillRect(Math.floor(hash(i, 9) * 128), Math.floor(hash(i, 10) * (70+extraH))-extraH, 1, 1); }
-  if (sparkT > 0){ L.fillStyle = '#FFFFFF'; for (let i = 0; i < 8; i++){ const x = Math.floor(hash(i, sparkT) * 120) + 4, y = 60 + Math.floor(hash(i + 3, sparkT) * 30); L.fillRect(x, y - 1, 1, 3); L.fillRect(x - 1, y, 3, 1); } }
+  if (mistT > 0){ L.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 24; i++) L.fillRect(Math.floor(hash(i, frame) * SW), Math.floor(hash(i + 5, frame) * (80+extraH))-extraH, 1, 2); }
+  if (p.hum > 75 && !sp.aq){ L.fillStyle = 'rgba(230,245,255,.55)'; for (let i = 0; i < 18; i++) L.fillRect(Math.floor(hash(i, 9) * SW), Math.floor(hash(i, 10) * (70+extraH))-extraH, 1, 1); }
+  if (sparkT > 0){ L.fillStyle = '#FFFFFF'; for (let i = 0; i < 8; i++){ const x = Math.floor(hash(i, sparkT) * (SW - 8)) + 4, y = 60 + Math.floor(hash(i + 3, sparkT) * 30); L.fillRect(x, y - 1, 1, 3); L.fillRect(x - 1, y, 3, 1); } }
   drawDecor(L, p, sp, true);
   // 히터
-  if (p.lamp > 0){ const a = .07 * p.lamp; L.fillStyle = `rgba(255,170,80,${a})`; for (let r = 30; r > 0; r -= 6) L.fillRect(118 - r, -extraH, r * 2, r); L.fillStyle = '#FFE8A0'; L.fillRect(112, -extraH, 12, 2); }
-  if (p.lamp < 0){ L.fillStyle = 'rgba(120,180,255,.12)'; L.fillRect(0, -extraH, 128, 96+extraH); }
+  if (p.lamp > 0){ const a = .07 * p.lamp; L.fillStyle = `rgba(255,170,80,${a})`; for (let r = 30; r > 0; r -= 6) L.fillRect(SW - 10 - r, -extraH, r * 2, r); L.fillStyle = '#FFE8A0'; L.fillRect(SW - 16, -extraH, 12, 2); }
+  if (p.lamp < 0){ L.fillStyle = 'rgba(120,180,255,.12)'; L.fillRect(0, -extraH, SW, 96+extraH); }
   // 밤
-  if (isNight()){ L.fillStyle = uvOn ? 'rgba(40,10,80,.5)' : 'rgba(18,20,60,.36)'; L.fillRect(0, -extraH, 128, 96+extraH); }
-  else if (uvOn){ L.fillStyle = 'rgba(80,20,140,.35)'; L.fillRect(0, -extraH, 128, 96+extraH); }
+  if (isNight()){ L.fillStyle = uvOn ? 'rgba(40,10,80,.5)' : 'rgba(18,20,60,.36)'; L.fillRect(0, -extraH, SW, 96+extraH); }
+  else if (uvOn){ L.fillStyle = 'rgba(80,20,140,.35)'; L.fillRect(0, -extraH, SW, 96+extraH); }
   // 형광체는 어둠 위에 다시 그리기
   if (uvOn && extra.glow && !sp.colony){ const b = petSprite(p, Math.floor(frame / 12) % 4, pose, extra); const oy = (sp.aq ? 66 : gy) - 46; b.draw(L, actor.x - 42, oy, actor.dir < 0, .85); }
   L.restore();
   drawEnclosureFrame(L, enc0);
   // 상태 아이콘
   if (p.sick){ L.fillStyle = '#FF3B4A'; L.fillRect(4, 4, 7, 2); L.fillRect(6, 2, 3, 6); }
-  if (p.molt && p.molt.ph !== 'done'){ L.fillStyle = '#FFE070'; L.fillRect(118, 86, 6, 6); L.fillStyle = '#1A1410'; L.fillRect(120, 87, 2, 3); L.fillRect(120, 91, 2, 1); }
+  if (p.molt && p.molt.ph !== 'done'){ L.fillStyle = '#FFE070'; L.fillRect(SW - 10, 86, 6, 6); L.fillStyle = '#1A1410'; L.fillRect(SW - 8, 87, 2, 3); L.fillRect(SW - 8, 91, 2, 1); }
   displayedEvent=p.ev ? {pet:p,event:p.ev} : null;
   if(p.ev && ['yawn','lick'].includes(p.ev.k) && !portraitMoments.has(p.ev))portraitMoments.set(p.ev,{frame,image:lcdShot()});
 }
