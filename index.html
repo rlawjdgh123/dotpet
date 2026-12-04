@@ -1582,15 +1582,19 @@ function fireArt(col, fire, id){
 }
 function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const atlas = referencePets[sp.id];
-  if (!atlas || extra.glow || extra.rolled || extra.cheek ||
-      (extra.noTail && sp.spr.k === 'liz') || !['idle','sleep'].includes(pose)) return null;
+  if (!atlas || extra.rolled) return null;
+  const NA = atlas.newArt && atlas.blk;   // 새 도트는 탈피·꼬리 끊김·뒤집힘도 같은 그림으로 처리하긔
+  if (NA ? !['idle','sleep','shed','molt','curl'].includes(pose)
+         : extra.glow || extra.cheek || (extra.noTail && sp.spr.k === 'liz') || !['idle','sleep'].includes(pose)) return null;
+  const flip = NA && (pose === 'molt' || (pose === 'curl' && sp.handle === 'dead'));   // 탈피하는 거미·죽은 척은 배를 위로
   const beetle = sp.spr.k === 'beetle';
   if (beetle && stage === 2 && extra.female) return null;
   const form = atlas.forms[morph.n] || (morph === sp.morphs[0] && Object.values(atlas.forms)[0]);
   if (!form) return null;
   let action = extra.artAction || 'idle';
   if (beetle && stage < 2) action = stage === 0 ? 'larva' : 'pupa';
-  else if (pose === 'sleep') action = 'sleep';
+  else if (pose === 'sleep' || (pose === 'curl' && !flip)) action = 'sleep';
+  else if (flip) action = 'idle';
   else if (action === 'idle' && frame % 4 === 3 && form.breathe) action = 'breathe';
   const frames = form[action] || (action === 'larva' || action === 'pupa' ? null : form.idle);
   if (!frames) return null;
@@ -1599,8 +1603,19 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   if (atlas.blk){   // 정수 칸 수로만 키워서 그리긔: 어른 blk칸, 청소년은 한 칸 작게, 새끼는 절반(최소 1칸)
     const px = atob(encoded), B = beetle || stage === 2 ? atlas.blk : stage === 1 ? Math.max(1, atlas.blk - 1) : Math.max(1, Math.floor(atlas.blk / 2));
     const R = 2, bb = new Buf(84 * R, 52 * R, R), w = width * B, h = height * B, left = Math.floor((bb.w - w) / 2), ground = (sp.spr.k === 'tara' ? 38 : 46) * R;
-    const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && fireArt(col, fire, sp.id)) : pal0;
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.rect(left + x * B, ground - h + y * B, B, B, colors[i]); }
+    const pal0 = form.palette || atlas.palette;
+    let colors = fire ? pal0.map(col => col && fireArt(col, fire, sp.id)) : pal0;
+    const dark = col => { const [r, g, b] = hex2rgb(col); return (Math.max(r, g, b) + Math.min(r, g, b)) / 510 < .28; };
+    if (pose === 'shed') colors = colors.map(col => col && !dark(col) ? mix(satur(col, -.25), '#EAE4D8', .32) : col);   // 탈피 중: 허옇고 뿌옇게
+    if (pose === 'molt') colors = colors.map(col => col && !dark(col) ? satur(shade(col, .08), -.3) : col);
+    if (extra.glow) colors = colors.map(col => col && (dark(col) ? '#1E8A4A' : mix(col, '#7CFF9A', .55)));
+    let cut = 0;   // 꼬리 끊김: 왼쪽(꼬리 쪽) 가는 기둥을 잘라내고 짧은 꼬리만 남기긔
+    if (extra.noTail && sp.spr.k === 'liz'){
+      const cnt = []; for (let x = 0; x < width; x++){ let n = 0; for (let y = 0; y < height; y++) if (px.charCodeAt(y * width + x)) n++; cnt.push(n); }
+      const M = Math.max(...cnt); cut = Math.max(0, cnt.findIndex(n => n >= Math.max(4, M * .45)) - 2);
+    }
+    let top = 0; if (flip) while (top < height - 1 && ![...Array(width).keys()].some(x => px.charCodeAt(top * width + x))) top++;   // 뒤집을 때 위쪽 빈칸만큼 내려서 바닥에 붙이긔
+    for (let y = 0; y < height; y++) for (let x = cut; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.rect(left + x * B, ground - h + (flip ? height - 1 - y + top : y) * B, B, B, colors[i]); }
     bb.referenceArt = true; return bb;
   }
   const pixels = atob(encoded), colony = sp.g === 'iso';
