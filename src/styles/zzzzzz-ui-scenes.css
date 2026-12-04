@@ -1,0 +1,30 @@
+/* ===== 가게 진열대: 나무 선반 위 유리 사육장 ===== */
+#shopG.pshelf{display:grid!important;grid-template-columns:repeat(3,1fr);gap:20px 0;padding:10px 0 14px;background:#4a3320;border:3px solid #2e2014;box-shadow:inset 0 0 0 2px #6a4a2c}
+#shopG.pshelf .card.ptank{padding:0 4px 10px!important}
+#shopG.pshelf .card.ptank::after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;background:#8a6038;border-top:2px solid #b07c4a;border-bottom:2px solid #2e2014}
+#shopG.pshelf .card.ptank{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;margin:0;background:transparent;border:0;box-shadow:none;cursor:pointer;min-width:0}
+#shopG.pshelf .tank-glass{position:relative;width:100%;aspect-ratio:84/60;background:linear-gradient(180deg,#cfe0d6 0 70%,#8a6a46 70% 100%);border:3px solid #26352a;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 3px 0 #2e2014;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+#shopG.pshelf .tank-glass::after{content:'';position:absolute;left:8%;top:6%;width:10%;height:60%;background:rgba(255,255,255,.28);transform:skewX(-14deg)}
+#shopG.pshelf .tank-glass canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+#shopG.pshelf .tank-tag{display:flex;flex-direction:column;align-items:center;width:100%;padding:2px 3px;background:#fff3cf;border:1px solid #8a6a3a;box-shadow:1px 2px 0 rgba(0,0,0,.35);font-size:11px;line-height:1.25;color:#4a3420}
+#shopG.pshelf .tank-tag b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+#shopG.pshelf .tank-tag span{font-weight:bold;color:#7a4e1e}
+#shopG.pshelf .tank-left{position:absolute;right:3px;top:3px;padding:0 4px;background:#2b3a27;color:#ffe9a8;font-size:10px;border:1px solid #111}
+#shopG.pshelf .tank-rar{position:absolute;left:4px;top:4px;width:8px;height:8px;border:1px solid #111}
+#shopG.pshelf .tank-rar.r1{background:#bfc8b8}#shopG.pshelf .tank-rar.r2{background:#6fb3e8}#shopG.pshelf .tank-rar.r3{background:#c78ae8}#shopG.pshelf .tank-rar.r4{background:#ffc94a}
+#shopG.pshelf .card.sold{opacity:.5;filter:grayscale(.7)}
+#shopG.pshelf > :not(.card){grid-column:1/-1}
+.sheet-adopt{text-align:center}
+.sheet-adopt canvas{width:min(70vw,252px);height:auto;image-rendering:pixelated;background:linear-gradient(180deg,#cfe0d6 0 70%,#8a6a46 70%);border:3px solid #26352a}
+.sheet-adopt .owner-say{margin:8px 0;padding:8px 10px;text-align:left;background:#fff6dc;color:#3e2c18;border:2px solid #8a6a3a}
+.sheet-adopt .owner-say b{display:block;color:#a3522a;font-size:12px;margin-bottom:2px}
+.sheet-adopt .row{justify-content:center;flex-wrap:wrap;gap:6px}
+/* ===== 도감: 책 펼침면 ===== */
+#dexG.pbook{position:relative;padding:14px 10px 16px;background:#f2e4bf;background-image:linear-gradient(90deg,transparent calc(50% - 2px),rgba(120,80,40,.35) calc(50% - 2px),rgba(120,80,40,.35) calc(50% + 2px),transparent calc(50% + 2px)),repeating-linear-gradient(180deg,transparent 0 21px,rgba(160,120,70,.12) 21px 22px);border:4px solid #6b4a2e;box-shadow:inset 0 0 0 2px #c9a86a,0 4px 0 #3c2a1a}
+#dexG.pbook .dx{background:#fffaf0!important;border:1px solid #c9b58a!important;box-shadow:1px 2px 0 rgba(80,50,20,.25)!important;color:#4a3420!important}
+#dexG.pbook .dx span{color:#4a3420!important}
+#dexG.pbook .dx:nth-child(3n+1){transform:rotate(-1.2deg)}#dexG.pbook .dx:nth-child(3n+2){transform:rotate(.8deg)}
+#dexG.pbook .dx:not(.got){background:#efe4c8;color:#9a8a68}
+#dexG.pbook .dx:not(.got) canvas{opacity:.45}
+.pbookmarks button{border-radius:6px 6px 0 0!important;border-bottom:0!important;background:#c9a86a!important;color:#3e2c18!important}
+.pbookmarks button.sel,.pbookmarks button.on{background:#a3522a!important;color:#fff3cf!important}

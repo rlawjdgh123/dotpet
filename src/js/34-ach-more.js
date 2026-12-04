@@ -7,7 +7,7 @@ const dexIn = g => SP.filter(sp => sp.g === g && S.dex[sp.id]).length;
 const petsW = f => S.pets.filter(p => SPI[p.sp] && f(p, SPI[p.sp])).length;
 const jobSum = () => (S.job && S.job.shifts || 0) + ST('job2') + ST('job3') + ['mist', 'larva', 'water', 'judge'].reduce((t, k) => t + ST('job_' + k), 0);
 const bwSum = () => S.pets.reduce((t, p) => t + (p.bw || 0), 0);
-const placed = () => ((S.room && S.room.items) || []).filter(o => !o.pend).length;
+const placed = () => ((S.room && S.room.items) || []).filter(o => !o.pend && !o.st).length;   // 처음 받은 기본 가구(st)는 빼고 세긔
 const ACH_CAT = {};
 function achAdd(cat, list){ list.forEach(a => { ACH.push(a); ACH_CAT[a[0]] = cat; }); }
 const step = (key, name, desc, c, fn, ns) => ns.map(([n, cc, nm]) => [`${key}${n}`, nm || `${name} ${n}`, desc.replace('#', n), cc || c, () => fn() >= n]);
