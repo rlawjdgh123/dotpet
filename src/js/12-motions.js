@@ -220,6 +220,7 @@ function actorScene(p, sp, pose, extra, aw, gy){
     else { L.fillStyle = 'rgba(30,20,10,.22)'; L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1); }
   }
   drawPetM(b, px, oy, flip, M);
+  actor.hit = petHitBox(b, px, oy, flip, M);   // 터치 판정용: 생물 그림이 있는 자리
   // 물그릇·낙엽 속에 들어가 있으면 앞쪽을 다시 그려서 몸이 잠긴 것처럼
   if (M.under){ const o = M.under, A2 = decoArt(o.k, o.sz, frame), y = decoYo(o, sp), ox = Math.round(o.x - (o.fl ? A2.W - 1 - A2.cx : A2.cx)), oy2 = Math.round(y - A2.by), cut = o.k === 'bowl' ? A2.by - 3 * dScale(o.k, o.sz) : A2.by - 3;
     L.save(); L.beginPath(); L.rect(ox, oy2 + cut, A2.W, A2.H); L.clip(); A2.b.draw(L, ox, oy2, !!o.fl); L.restore(); }
@@ -275,7 +276,7 @@ var displayedEvent=null;
 const portraitMoments=new WeakMap();
 function drawScene(){
   const p = curPet(), enc0=encOf(p), extraH=enclosureExtra(enc0);
-  fitEnclosure(L.canvas,enc0);
+  fitEnclosure(L.canvas,enc0); actor.extraH = extraH; applyZoom(extraH, !!p);
   if (!p){ L.fillStyle = '#C9DDB4'; L.fillRect(0, 0, 128, 96); L.fillStyle = '#1D2B1A'; for (let i = 0; i < 6; i++) L.fillRect(40 + i * 8, 46, 4, 4); return; }
   if (actor.pid !== p.id) resetActor();
   const sp = SPI[p.sp];

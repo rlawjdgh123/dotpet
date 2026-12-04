@@ -217,9 +217,9 @@ function renderPetLight(){
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.addEventListener('pagehide', save);
 let swX = null, swiped = false;
-lcd.addEventListener('pointerdown', e => { swX = e.clientX; swiped = false; });
-lcd.addEventListener('pointerup', e => { if (swX == null) return; const dx = e.clientX - swX; swX = null; if (Math.abs(dx) > 45 && S.pets.length > 1){ swiped = true; stepPet(dx < 0 ? 1 : -1); } });
-lcd.addEventListener('click', e => { if (swiped){ swiped = false; return; } if (!curPet()) return; act('handle'); });
+lcd.addEventListener('pointerdown', e => { swX = pinchOn() ? null : e.clientX; swiped = false; });
+lcd.addEventListener('pointerup', e => { if (swX == null || pinchOn()) return; const dx = e.clientX - swX; swX = null; if (Math.abs(dx) > 45 && S.pets.length > 1){ swiped = true; stepPet(dx < 0 ? 1 : -1); } });
+lcd.addEventListener('click', e => { if (swiped){ swiped = false; return; } if (!curPet()) return; if (lcdHitsPet(e)) act('handle'); });   // 생물을 눌렀을 때만 만지긔
 
 /* 인연 훅: 소식·우연한 만남 */
 { const _b = bump; bump = function(k, n){ _b(k, n); const m = {cup:'cup', wcabr:'abr', order:'order', job2:'job', job3:'job', combo:'job', photo:'photo'}[k]; if (m) vnNews(m); };
