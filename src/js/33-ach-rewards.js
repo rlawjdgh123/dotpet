@@ -8,7 +8,7 @@ var LIM_MORPH = {
   syrian_galaxy:{sp:'syrian', n:'은하수 (한정)', c:{base:'#3A3A6A', dark:'#1E1E3A', belly:'#E8E8FF'}},
   axo_copper:{sp:'axo', n:'코퍼 골드 (한정)', c:{base:'#D8904A', dark:'#A8602A', light:'#F8C88A', belly:'#FFE0B0', gill:'#FF6A3A'}},
   beardie_zero:{sp:'beardie', n:'제로 (전설 한정)', c:{base:'#F4F4F0', dark:'#C8C8C4', light:'#FFFFFF', belly:'#FFFFFF', eye:'#1A1A1A'}},
-  crested_legend:{sp:'crested', n:'골든 레전드 (전설 한정)', c:{base:'#E8B830', dark:'#A87810', light:'#FFF0A0', belly:'#FFE890', eye:'#FFFFFF', pat:'pin'}},
+  crested_legend:{sp:'crested', n:'골든 레전드 (전설 한정)', c:{base:'#F0B820', dark:'#7A4808', light:'#FFF8C8', belly:'#FFE878', eye:'#FFFFFF', pat:'pin', shine:1}},
 };
 for (const [key, L] of Object.entries(LIM_MORPH)){ const sp = SPI[L.sp]; if (!sp) continue; const m = M(L.n, 0, Object.assign({}, sp.morphs[0].c, L.c)); m.lim = 1; m.limKey = key; sp.morphs.push(m); }
 function limMorphIdx(key){ const L = LIM_MORPH[key], sp = L && SPI[L.sp]; return sp ? sp.morphs.findIndex(m => m.limKey === key) : -1; }

@@ -78,7 +78,7 @@ const VN_LIM = {
   rival:{n:'한카이', near:['한카이 사인 유니폼', 'furn', 'hankai_jersey'], end:['한카이와의 우승 깃발', 'furn', 'hankai_flag']},
 };
 Object.assign(LIM_MORPH, {
-  crested_sakura:{sp:'crested', n:'유리의 벚꽃 (한정)', c:{base:'#F2B8C8', dark:'#C87890', light:'#FFE8F0', belly:'#FFF0F4', eye:'#8A5A6A', pat:'dalma'}},
+  crested_sakura:{sp:'crested', n:'유리의 벚꽃 (한정)', c:{base:'#F7C8D6', dark:'#E8789C', light:'#FFFFFF', belly:'#FFFFFF', eye:'#8A5A6A', pat:'dalma', mix2:{lo:'#EE86A8', hi:'#FFFFFF'}}},
   hog_moon:{sp:'hognose', n:'문라이트 (한정)', c:{base:'#C8C8E8', dark:'#6A6A9A', light:'#F0F0FF', belly:'#2A2A3A', eye:'#8A8AC8'}},
   axo_silver:{sp:'axo', n:'민재의 은빛 (한정)', c:{base:'#C8D0D8', dark:'#8A98A8', light:'#F0F4F8', belly:'#FFFFFF', gill:'#7AB8E8'}},
 });
