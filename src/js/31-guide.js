@@ -35,7 +35,7 @@ const TUT = [
   {t:'「환경」 칸에서 온도를 적정 범위로 맞춰보시긔 (＋/− 버튼)', go:() => show('vHome'), ok:() => S.q && S.q.temp},
   {t:'똥이 보이면 「청소」를 눌러주시긔. 더러우면 아프긔', go:() => show('vHome'), ok:() => S.q && S.q.clean},
   {t:'아래 「동네」 탭에서 마을 지도를 보시긔', go:() => show('vTown'), ok:() => G_FLAG('town')},
-  {t:'지도에서 파충류점에 들어가 「상담 알바」로 코인을 벌어보시긔', go:() => show('vTown'), ok:() => jobsDone() > 0},
+  {t:'지도에서 파충류점에 들어가 「상담 알바」로 코인을 벌어보시긔. 처음 3번은 쉬운 질문만 나오고 틀려도 괜찮긔', go:() => show('vTown'), ok:() => jobsDone() > 0},
   {t:'가게에 들어가 사장님 그림을 누르면 이야기를 나눌 수 있긔. 생물상회에 가보시긔', go:() => { show('vTown'); enterStore('pet2'); }, ok:() => G_FLAG('owner')},
   {t:'위쪽 날짜를 누르면 달력이 나오긔. 축제·박람회 날을 확인해보시긔', go:() => openCalendar(0), ok:() => G_FLAG('cal')},
   {t:'아래 「도감」 탭의 목표 수첩에서 앞으로 할 일들을 한눈에 보시긔', go:() => show('vDex'), ok:() => G_FLAG('dex')},
