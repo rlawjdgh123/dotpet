@@ -293,7 +293,7 @@ function openInfo(id, p){
     if ($('mCohX')) $('mCohX').onclick = () => { if (!cohSplit(p)){ toast('따로 지낼 빈 사육장이 필요하긔 (샵 → 사육장)'); return; } save(); closeModal(); resetActor(); renderAll(); say('혼자 쓰는 사육장으로 옮겼긔', p); };
     if ($('mGive')) $('mGive').onclick = () => { $('mGive2').hidden = false; };
     $('mGiveN').onclick = () => { $('mGive2').hidden = true; };
-    $('mGiveY').onclick = () => { const i = S.pets.indexOf(p); if (i >= 0 && canSell(p)){ const e0 = encOf(p); if (e0 && e0.pid === p.id) encFree(e0); S.pets.splice(i, 1); addCoins(givePrice(p), 'pet_sale'); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); addLog(`${p.name}을(를) 좋은 집사에게 보냈긔`); save(); closeModal(); resetActor(); renderAll(); } };
+    $('mGiveY').onclick = () => { const i = S.pets.indexOf(p); if (i >= 0 && canSell(p)){ const e0 = encOf(p); if (e0 && e0.pid === p.id) encFree(e0); S.pets.splice(i, 1); addCoins(givePrice(p), 'pet_sale'); if (!SPI[p.sp].colony) mktSell(p.sp, 2); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); addLog(`${p.name}을(를) 좋은 집사에게 보냈긔`); save(); closeModal(); resetActor(); renderAll(); } };
   }
 }
 function parentIds(p){ return [p.par?.m?.id,p.par?.d?.id].filter(Boolean); }

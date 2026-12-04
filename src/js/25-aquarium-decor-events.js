@@ -142,7 +142,7 @@ var CUR_H = 0;
 function advance(hours){
   let lastH = Math.floor(S.gh);
   S.gh += hours;
-  while (lastH < Math.floor(S.gh)){ lastH++; CUR_H = lastH; vnHour(lastH); if (S.isoMarket) for (const k in S.isoMarket) S.isoMarket[k] = Math.min(1, S.isoMarket[k] + .025); S.pets.slice().forEach(hourTick); nurseryTick(); farmTick(); hotelTick(); helperTick(); aqTick(); cohabTick(); if (lastH % 24 === 0) dayTick(); }
+  while (lastH < Math.floor(S.gh)){ lastH++; CUR_H = lastH; vnHour(lastH); if (S.isoMarket) for (const k in S.isoMarket) S.isoMarket[k] = Math.min(1, S.isoMarket[k] + .025); mktHour(); S.pets.slice().forEach(hourTick); nurseryTick(); farmTick(); hotelTick(); helperTick(); aqTick(); cohabTick(); if (lastH % 24 === 0) dayTick(); }
 }
 // 자리 비운 시간 반영
 (function offline(){
