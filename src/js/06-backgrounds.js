@@ -64,6 +64,17 @@ function fitEnclosure(cv,e){const R=cv.id==='lcd'?RES:1,h=(96+enclosureExtra(e))
 function bg2(hab, sub, screen, extra=0){
   const key = [hab, sub, screen, extra].join('|'); if (BG[key]) return BG[key];
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96+extra; const g = cv.getContext('2d');
+  const wk = screen && ENC_ART.walls[screen] ? screen : hab === 'aqua' ? 'aqua' : hab === 'cage' ? 'cage' : 'glass', WI = encImg('walls', wk);
+  if (WI){   // 새 벽·바닥재 그림
+    const y0 = SUBY[hab], RIM = 20;   // 위 20줄은 테두리, 20~60줄을 세로로 반복하는 무늬로 쓰긔
+    g.drawImage(WI, 0, RIM, 128, 84 - RIM, 0, extra + RIM, 128, 84 - RIM);
+    for (let y = extra + RIM; y > RIM; y -= 40){ const hh = Math.min(40, y - RIM); g.drawImage(WI, 0, 60 - hh, 128, hh, 0, y - hh, 128, hh); }
+    g.drawImage(WI, 0, 0, 128, RIM, 0, Math.min(0, extra), 128, RIM);
+    for (let y = 84; y < y0; y++) g.drawImage(WI, 0, 83, 128, 1, 0, y + extra, 128, 1);
+    const sk = SUBS[sub] && SUBS[sub].col && ENC_ART.subs[sub] ? sub : 'glassf', SI = encImg('subs', sk);
+    g.drawImage(SI, 0, y0 - 2 + extra);
+    return (BG[key] = cv);
+  }
   g.fillStyle = hab === 'aqua' ? '#abcacb' : '#c2ceca'; g.fillRect(0,0,128,cv.height);
   if(!screen){
     const water=hab==='aqua';
