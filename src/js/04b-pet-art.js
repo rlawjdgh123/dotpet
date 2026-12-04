@@ -14,6 +14,13 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const frames = form[action] || (action === 'larva' || action === 'pupa' ? null : form.idle);
   if (!frames) return null;
   const [width,height,encoded] = frames[frame % frames.length];
+  if (atlas.blk){   // 정수 칸 수로만 키워서 그리긔: 어른 blk칸, 청소년은 한 칸 작게, 새끼는 절반(최소 1칸)
+    const px = atob(encoded), B = beetle || stage === 2 ? atlas.blk : stage === 1 ? Math.max(1, atlas.blk - 1) : Math.max(1, Math.floor(atlas.blk / 2));
+    const R = 2, bb = new Buf(84 * R, 52 * R, R), w = width * B, h = height * B, left = Math.floor((bb.w - w) / 2), ground = (sp.spr.k === 'tara' ? 38 : 46) * R;
+    const pal0 = form.palette || atlas.palette, colors = fire ? pal0.map(col => col && shade(col,-.06*fire)) : pal0;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.rect(left + x * B, ground - h + y * B, B, B, colors[i]); }
+    bb.referenceArt = true; return bb;
+  }
   const pixels = atob(encoded), colony = sp.g === 'iso';
   const scale = beetle ? 1 : [.72,.87,1][stage];
   const w = Math.max(1,Math.round(width * scale)), h = Math.max(1,Math.round(height * scale * (pose === 'sleep' && !form.sleep && !beetle ? .88 : 1)));
