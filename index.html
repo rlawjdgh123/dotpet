@@ -4004,9 +4004,16 @@ function roomObjs(){
   const r = S.room; r.cg = r.cg || {}; const out = [];
   S.encs.forEach(e => out.push({key:'e:' + e.id, e, sz:CAGE_SZ[e.type] || [30, 18], def:e.type === 'rack' || e.type === 'big' ? 'floor' : e.type === 'bin' ? 'shelf' : 'metal'}));
   (S.aq ? S.aq.tanks : []).forEach(t => out.push({key:'a:' + t.id, t, sz:[(AQ_SZ[t.size]||[30,18])[0],Math.round((AQ_SZ[t.size]||[30,18])[0]*AQH/tankWidth(t))], def:'cabinet'}));
-  // 자리 없는 건 뒷벽을 따라 차례로
-  let cx = 8;
-  out.forEach(o => { if (!r.cg[o.key]){ const w = o.sz[0] + 6; if (cx + w > RW - 6) cx = 8; r.cg[o.key] = {x:cx + w / 2, y:RFL + 10 + (out.indexOf(o) >= 7 ? 22 : 0), st:o.def}; cx += w + 4; } Object.assign(o, r.cg[o.key]); o.st = o.st || o.def; o.lv = 0; o.root = o; });
+  // 자리 없는 건 뒷벽을 따라 빈 곳에 (이미 놓인 것과 안 겹치게)
+  const span = o => [r.cg[o.key].x - (o.sz[0] + 6) / 2, r.cg[o.key].x + (o.sz[0] + 6) / 2];
+  const freeX = (o, y) => { const w = o.sz[0] + 6, taken = out.filter(q => q !== o && r.cg[q.key] && !r.cg[q.key].on && r.cg[q.key].y === y).map(span);
+    for (let x = 8; x + w <= RW - 6; x += 2) if (!taken.some(([a, b]) => x < b + 2 && x + w > a - 2)) return x + w / 2; return null; };
+  out.forEach((o, i) => { if (r.cg[o.key]) return; let y = RFL + 10, x = freeX(o, y); if (x == null){ y = RFL + 32; x = freeX(o, y); } r.cg[o.key] = {x:x == null ? 8 + o.sz[0] / 2 : x, y, st:o.def}; });
+  // 예전 기록: 같은 자리에 겹쳐 놓여 안 보이던 것 한 번만 비켜 놓기
+  if (!r.cgFix){ r.cgFix = 1; out.forEach((o, i) => { const c = r.cg[o.key]; if (c.on) return; const [a, b] = span(o);
+    if (out.slice(0, i).some(q => { const d = r.cg[q.key]; if (d.on || d.y !== c.y) return false; const [qa, qb] = span(q); return Math.min(b, qb) - Math.max(a, qa) > Math.min(b - a, qb - qa) * .5; })){
+      const keep = {...c}; delete r.cg[o.key]; let y = RFL + 10, x = freeX(o, y); if (x == null){ y = RFL + 32; x = freeX(o, y); } r.cg[o.key] = x == null ? keep : {...keep, x, y}; } }); }
+  out.forEach(o => { Object.assign(o, r.cg[o.key]); o.st = o.st || o.def; o.lv = 0; o.root = o; });
   Object.keys(r.cg).forEach(k => { if (!out.some(o => o.key === k)) delete r.cg[k]; });
   // 쌓기: 아래 사육장 뚜껑 위에 올려놓긔 (아래가 움직이면 같이 움직임)
   const byKey = Object.fromEntries(out.map(o => [o.key, o]));
