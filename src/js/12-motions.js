@@ -209,7 +209,9 @@ function actorScene(p, sp, pose, extra, aw, gy){
   gait(sp, M, walking);
   // 뱀·모니터는 걸어다니며 혀로 냄새를 맡긔 (가만히 있을 땐 이유가 있을 때만)
   if (!portrait && walking && (sp.g === 'snake' || TONGUE.has(sp.id)) && frame % 30 < 4 && !actor.act) ACTS.tongue.run(1, {}, M, C);
-  const f = !aw ? 0 : walking || runningWheel ? Math.floor(frame / 2) : (frame % 48 < 2 ? 0 : 1 + Math.floor(frame / 12) % 3);
+  let f = !aw ? 0 : walking || runningWheel ? Math.floor(frame / 2) : (frame % 48 < 2 ? 0 : 1 + Math.floor(frame / 12) % 3);
+  /* 동작을 처음부터 끝까지 이어서 그린 그림(seq)은 행동 진행도에 맞춰 한 장씩 넘기긔 */
+  if (aw && !walking && actor.act && ACTS[actor.act.id] && referencePets[p.sp] && referencePets[p.sp].seq) f = Math.min(47, Math.floor(actor.act.t / ACTS[actor.act.id].T * 48));
   const activity = portrait ? moment : actor.act?.id;
   extra.artAction = walking || runningWheel ? 'walk' : activity === 'lick' ? 'tongue' : activity === 'hunt' ? 'eat' : activity || 'idle';
   const b0 = petSprite(p, f, pose, extra), b = b0.referenceArt ? b0 : petVar(b0, portrait || aw || (actor.act && ACTS[actor.act.id] && ACTS[actor.act.id].sleep) ? M.mod : '');
