@@ -178,7 +178,7 @@ function tick(now){
     uiAcc = 0; frame++;
     [mistT, sparkT, heartT, angryT, reactT, rollT, runT, curlT, hissT, wheelT, cheekT] = [mistT, sparkT, heartT, angryT, reactT, rollT, runT, curlT, hissT, wheelT, cheekT].map(v => Math.max(0, v - 1));
     drawScene(); roomTick();
-    if (!$('vAqua').hidden){ const tk = curTank(); if (tk) aqDraw($('aqCv'), tk, true); if (frame % 40 === 0) renderAqua(); }
+    if (!$('vAqua').hidden){ const tk = curTank(); if (tk) aqShow(tk, true); if (frame % 40 === 0) renderAqua(); }
     if (frame % 8 === 0){ renderTop(); if (!$('vHome').hidden && frame % 16 === 0) renderHud(); if (!$('vHome').hidden && frame % 16 === 0) renderPetLight(); if (XL && frame % 16 === 0) renderXL(); if (frame % 40 === 0 && !$('vHome').hidden) renderNursery(); }
     if (!$('vShop').hidden && lastShopSlot !== stockSlot() && $('modal').hidden) renderShop();
     if (bubT && now > bubT){ $('bubble').classList.add('off'); bubT = 0; }

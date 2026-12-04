@@ -51,7 +51,7 @@ function evDo(p, k){
   if(k==='photo'){
     if(curPet()!==p)return;
     if(displayedEvent?.pet!==p || displayedEvent.event!==p.ev)drawScene();
-    shot=portraitMoments.get(p.ev)?.image || $('lcd').toDataURL('image/png');
+    shot=portraitMoments.get(p.ev)?.image || lcdShot();
   }
   p.ev=null;
   if (k === 'photo'){ S.album = S.album || []; S.album.unshift({id:gid(),image:shot,event:kn,pid:p.id, name:p.name, sp:p.sp, morph:p.morph, stage:p.stage, d:dayOf(), cap:EVT[kn] ? EVT[kn].t(p) : ''}); if (S.album.length > 40) S.album.length = 40; diaryAdd(p, `📷 사진을 찍었긔 — ${kn === 'yawn' ? '하품하는 희귀 컷!' : kn === 'lick' ? '혀를 날름!' : kn === 'bask' ? '일광욕하는 모습' : kn === 'explore' ? '소품 탐험' : '눈 맞춤'}`); bondAdd(p, 1); p.mood = clamp(p.mood + 3); say('찰칵! 앨범에 저장했긔 (일기 탭)', p); bump('photo'); projectProgress('photo'); }

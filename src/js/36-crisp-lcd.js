@@ -1,17 +1,36 @@
 /* ================= 사육장 화면 또렷하게 =================
    사육장 캔버스(128×96·128×170)를 화면에 1.76배처럼 딱 안 떨어지는 배율로 늘리면 픽셀마다 크기가 달라져서 도트가 깨져 보이긔.
    기기 픽셀 기준으로 정수 배율(2·3·4…배)이 되도록 화면 크기를 맞추긔. 남는 폭은 가운데 정렬. */
+/* 도트 화면 표시 방식 (샤프 스케일링)
+   그림을 정수배로 또렷하게 크게 그린 다음, 화면 폭에 딱 맞게 살짝만 부드럽게 줄이긔.
+   칸 두께가 고르고(정수배), 화면을 100% 채우긔(남는 폭 버리지 않음). */
 function fitLcd(){
   const c = $('lcd'); if (!c || !c.parentElement) return;
-  const dpr = window.devicePixelRatio || 1, W = c.width, H = c.height;
-  const boxW = c.parentElement.clientWidth || 360, tall = c.classList.contains('tall-enclosure');
-  const maxH = tall ? Math.max(Math.min(innerHeight * .46, 380), H / dpr) : 1e9;
-  const k = Math.max(1, Math.floor(Math.min(boxW * dpr / W, maxH * dpr / H)));
-  const w = k * W / dpr + 'px', h = k * H / dpr + 'px';
+  const dpr = window.devicePixelRatio || 1, W = 128, H = c.height / RES;
+  const par = c.parentElement, ps = getComputedStyle(par), boxW = (par.clientWidth - parseFloat(ps.paddingLeft || 0) - parseFloat(ps.paddingRight || 0)) || 360, tall = c.classList.contains('tall-enclosure');
+  const cssW = tall ? Math.min(boxW, Math.min(innerHeight * .46, 380) * W / H) : boxW;
+  const R = Math.max(4, 4 * Math.ceil(cssW * dpr / (W * 4)));   // 4의 배수: 1.5배 확대에서도 정수 칸
+  if (R !== RES){ RES = R; if (typeof drawScene === 'function') try { drawScene(); } catch (e){} }
+  const w = cssW + 'px', h = cssW * (c.height / RES) / W + 'px';
   if (c.style.width !== w) c.style.width = w;
   if (c.style.height !== h) c.style.height = h;
   c.style.marginLeft = c.style.marginRight = 'auto';
 }
+/* 작은 그림 캔버스(src)를 보이는 캔버스(dst)에 같은 방식으로 옮기긔: 정수배 확대 → 화면 크기로 부드럽게 맞춤 */
+var PRES_TMP;   // 위쪽 파일에서 먼저 불려도 되게 var + 지연 생성
+function presentPixels(src, dst){
+  if (!src || !dst || !src.width || !src.height) return;
+  const dpr = window.devicePixelRatio || 1, cw = dst.clientWidth, ch = dst.clientHeight; if (!cw || !ch) return;
+  const D = Math.round(cw * dpr), Dh = Math.round(ch * dpr); if (dst.width !== D) dst.width = D; if (dst.height !== Dh) dst.height = Dh;
+  const k = Math.max(1, Math.ceil(Math.max(D / src.width, Dh / src.height)));
+  PRES_TMP = PRES_TMP || new WeakMap(); let t = PRES_TMP.get(dst); if (!t){ t = document.createElement('canvas'); PRES_TMP.set(dst, t); }
+  if (t.width !== src.width * k) t.width = src.width * k; if (t.height !== src.height * k) t.height = src.height * k;
+  const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false; tg.clearRect(0, 0, t.width, t.height); tg.drawImage(src, 0, 0, t.width, t.height);
+  const g = dst.getContext('2d'); g.imageSmoothingEnabled = true; g.clearRect(0, 0, D, Dh); g.drawImage(t, 0, 0, D, Dh);
+}
+/* 사진(일기·포즈)은 예전 크기(2배)로 줄여서 저장하긔: 저장 용량이 커지지 않게 */
+function lcdShot(){ const c = $('lcd'), k = RES / 2, t = document.createElement('canvas'); t.width = Math.round(c.width / k); t.height = Math.round(c.height / k);
+  const g = t.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/png'); }
 (function(){
   const c = $('lcd'); if (!c) return;
   new MutationObserver(fitLcd).observe(c, {attributes:true, attributeFilter:['width', 'height', 'class']});
@@ -21,7 +40,7 @@ function fitLcd(){
 })();
 
 /* ================= 사육장 확대·축소 + 생물 터치 판정 =================
-   배율은 1·1.5·2배만(2배 캔버스에서 그림 1픽셀이 2·3·4칸으로 딱 떨어져서 안 뭉개지긔). 확대하면 화면이 생물을 따라가긔.
+   배율은 1·1.5·2배만(RES가 4의 배수라 그림 1픽셀이 늘 정수 칸으로 떨어져서 안 뭉개지긔). 확대하면 화면이 생물을 따라가긔.
    +/− 버튼, 두 손가락 벌리기·좁히기로 바꾸긔. 사육장을 눌렀을 때는 생물 그림 위를 눌렀을 때만 만지는 걸로 치긔. */
 const ZOOMS = [1, 1.5, 2];
 const cam = {x:0, y:0, z:1};
