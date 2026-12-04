@@ -13,7 +13,8 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   else if (action === 'idle' && frame % 4 === 3 && form.breathe) action = 'breathe';
   const frames = form[action] || (action === 'larva' || action === 'pupa' ? null : form.idle);
   if (!frames) return null;
-  const [width,height,encoded] = frames[frame % frames.length];
+  const seqI = atlas.seq && !['walk','idle','breathe','sleep'].includes(action) ? Math.min(frames.length - 1, Math.floor((frame % 48) / 48 * frames.length)) : frame % frames.length;   // 동작 시퀀스는 진행도대로
+  const [width,height,encoded] = frames[seqI];
   if (atlas.blk){   // 정수 칸 수로만 키워서 그리긔: 어른 blk칸, 청소년은 한 칸 작게, 새끼는 절반(최소 1칸)
     const px = atob(encoded), B = beetle || stage === 2 ? atlas.blk : stage === 1 ? Math.max(1, atlas.blk - 1) : Math.max(1, Math.floor(atlas.blk / 2));
     const R = 2, bb = new Buf(84 * R, 52 * R, R), w = width * B, h = height * B, left = Math.floor((bb.w - w) / 2), ground = (sp.spr.k === 'tara' ? 38 : 46) * R;
