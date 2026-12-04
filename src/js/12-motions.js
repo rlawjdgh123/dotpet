@@ -336,5 +336,5 @@ function drawScene(){
   if (p.sick){ L.fillStyle = '#FF3B4A'; L.fillRect(4, 4, 7, 2); L.fillRect(6, 2, 3, 6); }
   if (p.molt && p.molt.ph !== 'done'){ L.fillStyle = '#FFE070'; L.fillRect(118, 86, 6, 6); L.fillStyle = '#1A1410'; L.fillRect(120, 87, 2, 3); L.fillRect(120, 91, 2, 1); }
   displayedEvent=p.ev ? {pet:p,event:p.ev} : null;
-  if(p.ev && ['yawn','lick'].includes(p.ev.k) && !portraitMoments.has(p.ev))portraitMoments.set(p.ev,{frame,image:L.canvas.toDataURL('image/png')});
+  if(p.ev && ['yawn','lick'].includes(p.ev.k) && !portraitMoments.has(p.ev))portraitMoments.set(p.ev,{frame,image:lcdShot()});
 }

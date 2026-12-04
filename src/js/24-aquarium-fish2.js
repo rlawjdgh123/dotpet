@@ -229,6 +229,8 @@ function fishSprite(spId, mi, s, fr){ const k = [spId, mi, s, fr % 4].join('|');
 function fishScale(f, tk, width){ if (!tk) return f.inv ? .9 : Math.max(.55, Math.min(2.4, .45 + f.sz * .11)); const T = TANKS[tk.size] || {w:60}, px = f.sz * ((width || 160) / T.w) * 1.45; return Math.max(f.inv ? .36 : .4, Math.min(3, px / 21)); }
 /* ---------- 수조 그리기 ---------- */
 const SWIM = new Map(); // 물고기 위치 (화면용)
+const AQSRC = document.createElement('canvas'); AQSRC.width = AQW; AQSRC.height = AQH;
+function aqShow(tk, live){ const dst = $('aqCv'); if (!dst) return; aqDraw(AQSRC, tk, live); const ar = AQSRC.width + ' / ' + AQSRC.height; if (dst.style.aspectRatio !== ar) dst.style.aspectRatio = ar; presentPixels(AQSRC, dst); }
 function aqDraw(cv, tk, live){
   const width=tankWidth(tk);if(cv.width!==width)cv.width=width;
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -296,7 +298,7 @@ function aqDraw(cv, tk, live){
 let aqTab = 'fish';
 function renderAqua(){
   const A = aqInit(), tk = curTank();
-  if(tk)aqDraw($('aqCv'),tk,false);
+  if(tk)aqShow(tk,false);
   // 수조 목록
   $('aqStrip').innerHTML = A.tanks.map((t, i) => `<button class="sc${i === A.cur ? ' on' : ''}" data-t="${i}"><canvas width="160" height="100"></canvas><span>${t.name.replace(/</g, '&lt;')}</span>${aqAlert(t) ? '<i class="al"></i>' : ''}</button>`).join('') + `<button class="sc add" id="aqAdd">＋</button>`;
   $('aqStrip').querySelectorAll('[data-t]').forEach(b => { aqDraw(b.querySelector('canvas'), A.tanks[+b.dataset.t], false); b.onclick = () => { A.cur = +b.dataset.t; renderAqua(); }; });

@@ -20,7 +20,7 @@
 html,body{background:var(--night);color:var(--ink)}
 body{font-family:var(--ui);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--night)}
-.app{max-width:560px;margin:0 auto;padding-block:10px 96px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
+.app{max-width:430px;margin:0 auto;padding-block:10px 96px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .top h1{font-family:var(--ui);font-weight:400;font-size:24px;margin:0;letter-spacing:-.5px}
 .top h1 small{font-family:var(--pix);font-size:8px;color:var(--muted);margin-left:6px;letter-spacing:0}
@@ -36,7 +36,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tab span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .device{background:var(--shell);border-radius:26px;padding:14px 14px 16px;box-shadow:inset -6px -6px 0 var(--shell-dk),0 6px 0 #0D0B19}
 .bezel{background:#2B3A27;border-radius:14px;padding:8px;position:relative}
-#lcd{display:block;width:100%;aspect-ratio:auto;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;background:var(--lcd);touch-action:manipulation}
+#lcd{display:block;width:100%;aspect-ratio:auto;image-rendering:auto;border-radius:6px;background:var(--lcd);touch-action:manipulation}
 .bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#FFFDF3;color:#2A1E12;font-size:16px;padding:6px 12px;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.25);max-width:88%;text-align:center;transition:opacity .25s}
 .bubble.off{opacity:0;pointer-events:none}
 .nameplate{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;color:#173B2E;flex-wrap:wrap}
@@ -93,7 +93,7 @@ button.sel{outline:2px solid var(--shell)}
 .log div{display:grid;grid-template-columns:62px 1fr;gap:6px}
 .log time{font-family:var(--pix);font-size:8px;color:var(--muted);padding-top:4px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#100E1E;border-top:2px solid #2A2546;padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
-.nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .nav button{background:none;box-shadow:none;font-size:14px;padding:8px 0;white-space:nowrap;color:var(--muted)}
 .nav button.on{color:var(--ink);background:var(--panel)}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
@@ -203,7 +203,7 @@ body.xl .app,body.xl .nav{display:none!important}
 .szb{display:inline-flex;gap:3px;flex-wrap:wrap}.szb button{padding:4px 7px;font-size:12px}.szb button.sel{background:var(--accent,#FFD447);color:#1A1630}
 /* 어항 */
 #vAqua .tank{background:#1A1A22;border:3px solid var(--bd);padding:4px 4px 0;position:relative;box-shadow:4px 4px 0 var(--bd)}
-#aqCv{display:block;width:100%;aspect-ratio:160/100;image-rendering:pixelated;background:#4A90B4}
+#aqCv{display:block;width:100%;aspect-ratio:160/100;background:#4A90B4}
 #vAqua .stand{height:10px;background:#6A4428;margin:0 -4px;border-top:2px solid #8A5A34}
 #vAqua .bubble{top:10px}
 #aqMeters{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
@@ -378,40 +378,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .en{display:flex;flex-direction:column;min-width:0;gap:1px}.en b{font-weight:400;font-size:15px}.en span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.en .d{font-size:12px;color:var(--muted);white-space:normal}
 .enc button,.eb button{padding:7px 9px;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:4px}
 
-/* ================= 넓은 화면 (태블릿·컴퓨터) ================= */
-@media (min-width:760px){
-  .app{max-width:1000px}
-  .nav .in{max-width:760px}
-  #vHome:not([hidden]){display:grid;grid-template-columns:minmax(0,min(1.15fr,calc((100vh - 330px) * 1.33))) minmax(0,1fr);column-gap:14px;row-gap:10px;align-items:start;
-    grid-template-areas:"fil fil" "strip strip" "info seg" "dev pane" "dock pane" "ev pane" "x pane"}
-  #vHome>.pfbar{grid-area:fil}#vHome>.strip{grid-area:strip}#vHome>.pinfo{grid-area:info}#vHome>.device{grid-area:dev}#vHome>.dock{grid-area:dock}#vHome>#evCard{grid-area:ev}#vHome>.hseg{grid-area:seg}#vHome>.hpane{grid-area:pane;max-height:calc(100vh - 230px);overflow:auto;position:sticky;top:10px}
-  .grid{grid-template-columns:repeat(3,1fr)}
-  .dexgrid{grid-template-columns:repeat(6,1fr)}
-  .mbox{max-width:560px}
-  #vJob:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}#vJob>.panel{margin:0!important}
-  #vRoom:not([hidden]){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:start}
-  #vRoom .decoGrid{grid-template-columns:repeat(3,1fr)}
-  #vAqua:not([hidden]){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:start;grid-template-areas:"strip strip" "main side"}
-  #vAqua>#aqStrip{grid-area:strip}#vAqua>#aqEmpty{grid-area:main}#vAqua>#aqMain{grid-area:main;display:contents}
-  #aqMain>.aqL{grid-area:main}#aqMain>.aqR{grid-area:side;max-height:calc(100vh - 200px);overflow:auto;position:sticky;top:10px}
-  #fishDex{grid-template-columns:repeat(6,1fr)}
-  .zoneBar{max-width:560px;margin-bottom:6px}.zoneBar button{flex-direction:row;align-items:center;gap:10px;padding:5px 12px}.zoneBar button b{font-size:15px}
-}
-@media (min-width:1100px){
-  .app{max-width:1360px}
-  .nav .in{max-width:900px}
-  #vHome:not([hidden]){grid-template-columns:250px minmax(0,min(540px,calc((100vh - 330px) * 1.33))) minmax(0,1fr);
-    grid-template-areas:"fil info seg" "strip dev pane" "strip dock pane" "strip ev pane" "strip x pane"}
-  #vHome .pfil{scrollbar-width:thin}
-  #vHome>.strip{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;overflow-y:auto;overflow-x:hidden;max-height:calc(100vh - 170px);position:sticky;top:10px}
-  #vHome .sc{width:auto}
-  #vHome .sc span{max-width:100%}
-  #vHome>.hpane{max-height:calc(100vh - 170px)}
-  .grid{grid-template-columns:repeat(5,1fr)}
-  .dexgrid{grid-template-columns:repeat(10,1fr)}
-  #vShop .panel .encl,#vShop .panel .encbuy{display:grid;grid-template-columns:1fr 1fr}
-  #vJob:not([hidden]){grid-template-columns:1fr 1fr 1fr}
-}
+/* 화면은 폰 기준(최대 430px)으로 고정: 컴퓨터에서 창을 넓혀도 UI가 늘어나지 않고 가운데에 폰 화면처럼 보이긔 */
 /* 전체 도트 UI */
 *{border-radius:0!important}
 .job .q{border:2px solid var(--bd);box-shadow:inset -2px -2px 0 #D8CCA8,3px 3px 0 var(--bd);font-size:15px}
@@ -425,7 +392,6 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .store-card{text-align:left;padding:14px;display:grid;gap:6px;min-height:92px}.store-card small,.store-card span{color:var(--dim);font-size:13px}.store-card b{font-size:17px}.hotel{grid-column:1/-1}.hotel .bt{flex-wrap:wrap}
 #vJob:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#vJob>h2,#shopDirectory>h2{margin:4px 0}#activityTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 #vJob>.panel{margin:0!important;min-width:0}#vJob .panel h3{gap:6px;flex-wrap:wrap}#vJob>.panel:has(#jobRec){order:3}
-@media(min-width:820px){#vJob:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#vJob>*{grid-column:1/-1}#vJob>.panel:has(#bJob),#vJob>.panel:has(#bJob3){grid-column:auto}}
 .aqWater{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:6px}.aqWater summary{cursor:pointer}.aqhd button,#aqPane button{min-height:32px}#aqCycle{margin:4px 0}.journal-tabs button.sel{font-weight:bold}.bmoves button{white-space:normal}.bmoves button small{display:block;font-size:11px}.blog{max-height:7em;overflow:auto}
 .bmoves button small{line-height:1.45;word-break:keep-all}.store-card span,.store-card small{color:#c6c2db}
 :root{--venue-atlas:url(venues.jpg)}
@@ -435,7 +401,6 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .vn{max-width:740px;margin:0 auto}.vn>.store-art{max-height:370px;aspect-ratio:3/2;margin:auto}.vn-box{position:relative;background:#262139;border:2px solid #a98b77;padding:10px 14px;color:#fff0ce;box-shadow:inset 0 0 0 2px #3d3244}.vn-line{margin:8px 0;line-height:1.6}.vn-name,.activity-heading{display:flex;justify-content:space-between;align-items:center}.vn-name b{color:#ffe39e}.vn-name span{color:#f4a9b4}.vn-choices,.field-species{display:flex;gap:6px;flex-wrap:wrap}.vn-choices button{min-height:32px}.vn>small{display:block;text-align:right;color:#c0b6cf;margin:5px}
 .activity-heading h2{margin:0}.activity-heading button,#activityTabs button{display:flex;align-items:center;justify-content:center;gap:5px}.action-icon{width:25px;height:25px;image-rendering:pixelated;object-fit:contain}
 #vJob .illustrated-job{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;column-gap:12px;row-gap:4px}.illustrated-job h3,.illustrated-job .row{margin:0!important}.job-picture{grid-column:1;grid-row:1/4;position:relative;align-self:stretch;min-height:80px;overflow:hidden;border:2px solid #171426;background:#302f45}.job-picture .store-art{height:100%;width:150%;max-height:110px}.job-picture .action-icon{position:absolute;width:40px;height:40px;bottom:0;right:0;background:#302a45;border:2px solid #62556c}.illustrated-job>details{grid-column:2;font-size:12px;color:#ddd2df}.illustrated-job .row{grid-column:2}.illustrated-job details summary,#colL details summary{cursor:pointer}.order-pet{float:left;margin-right:8px;width:64px;image-rendering:pixelated}.field-species{background:#34374a;padding:2px 8px;border-bottom:2px solid #777966}.field-species{position:relative;isolation:isolate;min-height:60px;align-items:flex-end;padding:0 10%;overflow:hidden}.field-species canvas{width:78px;height:58px;image-rendering:pixelated}.field-species .field-land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#colL details{margin-block:6px}
-@media(min-width:820px){#vJob .illustrated-job{display:flex;flex-flow:column;align-items:stretch}.job-picture{height:105px}.job-picture .store-art{width:100%;max-height:none}}
 .mbox:has(.duel){max-width:500px;max-height:94dvh;padding:12px}.duel{gap:7px;color:#f8f0dd}.duel-heading,.duel-strip,.fighter-card header,.arena-entry{display:flex;align-items:center;justify-content:space-between;gap:8px}.duel-heading strong{font-size:19px}.duel-heading span,.duel-strip span{color:#e5cf9d}.duel-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fighter-card{padding:7px 9px;background:#253a3b;border-top:3px solid #89dabe;min-width:0}.fighter-card.En{background:#42313e;border-color:#eaa7a0}.fighter-card header{font-size:12px;color:#cff4df}.fighter-card.En header{color:#ffd0c5}.fighter-card strong{display:block;font-size:16px;overflow-wrap:anywhere;margin:3px 0}.fighter-hp,.charge{font-size:12px}.charge{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.charge b{color:#f6cf76;letter-spacing:1px}.charge em{font-style:normal;color:#ffceaa}.fighter-card .hpb{height:6px}.fighter-card.En .hpb i{background:#ed9998}
 .duel-stage{position:relative;overflow:hidden}.duel-stage #bCv{display:block;width:100%;height:clamp(90px,19dvh,164px);object-fit:cover;object-position:center bottom}.duel-stage span{position:absolute;top:5px;right:6px;padding:2px 6px;background:#173328;color:#d5eaca;font-size:12px}
 .duel-strip{font-size:14px}.duel .bmoves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.duel .bmoves button:not(.sk){position:relative;display:block;text-align:left;border-left:4px solid #e5a265;padding:7px 6px 7px 9px;line-height:1.3;color:#faf1e0}.duel .bmoves button[data-kind=brace],.duel .bmoves button[data-kind=mend]{border-left-color:#87cfbb}.duel .bmoves button[data-kind=skill]{border-left-color:#ebcb72}.duel button:disabled{opacity:1;color:#bdb3cb!important;background:#302b40}.duel .bmoves small{color:#d1c7dd;margin-top:3px}.move-count{float:right;font:12px monospace;color:#e5d6bc}.duel #bLatest,.battle-history{font-size:13px;line-height:1.45}.duel #bLatest{border-left:3px solid #b49abb;padding:5px 8px;background:#332e46}.battle-history summary,.arena-details summary{cursor:pointer;padding:4px 0}.arena-entry{background:#303148;padding:5px 10px}.arena-entry div{flex:1}.arena-entry span{font-size:13px;color:#ead6a5}.mbox .arena-entry canvas{width:64px;height:48px;background:transparent}.arena-details{font-size:13px}
@@ -487,7 +452,7 @@ body.proto .proomP{padding:0;background:none;border:0;box-shadow:none;margin:0}
 body.proto .pstage{height:calc(100dvh - 200px);min-height:320px;overflow:hidden;border:3px solid #2A2546;border-radius:6px;scrollbar-width:none}
 body.proto .pstage::-webkit-scrollbar{display:none}
 body.proto .pinner{position:relative;width:100%;height:100%}
-body.proto #pHouse{width:100%;height:100%;image-rendering:pixelated;display:block}
+body.proto #pHouse{width:100%;height:100%;display:block}
 body.proto .pinner #roomCv{display:none;width:100%;height:auto;image-rendering:pixelated}
 body.proto.pdeco-open .pinner #roomCv{display:block}
 body.proto.pdeco-open #pHouse{display:none}
@@ -644,7 +609,7 @@ body.proto .mbox button:focus-visible,body.proto .app button:focus-visible,body.
 
 /* Object controls: the sprite is the visible control; the hit area includes its caption. */
 body.proto .nav {background:#372737;border-top:3px solid #b88650;box-shadow:inset 0 2px #574153}
-body.proto .nav .in {display:flex;align-items:flex-end;justify-content:space-evenly;max-width:490px}
+body.proto .nav .in {display:flex;align-items:flex-end;justify-content:space-evenly;max-width:430px}
 body.proto .nav button,body.proto .nav button.on {position:relative;min-width:72px;min-height:56px;padding:3px 8px;gap:0;background:transparent;box-shadow:none;border:0}
 body.proto .nav button .pi {width:34px;height:34px;filter:drop-shadow(0 2px #211921)}
 body.proto .nav button span {font-size:12px;color:#e6d7bb}
@@ -819,6 +784,8 @@ body.proto .top .chips #cClock{flex:0 1 auto;overflow:hidden;text-overflow:ellip
 #dexG.pbook .dx:not(.got) canvas{opacity:.45}
 .pbookmarks button{border-radius:6px 6px 0 0!important;border-bottom:0!important;background:#c9a86a!important;color:#3e2c18!important}
 .pbookmarks button.sel,.pbookmarks button.on{background:#a3522a!important;color:#fff3cf!important}
+/* 폰 화면 고정: 넓은 창에서도 아래 안내·알림이 폰 폭 안에 머물게 */
+#tutBar{max-width:414px;margin:0 auto}
 </style>
 
 <div class="app">
@@ -1020,8 +987,8 @@ body.proto .top .chips #cClock{flex:0 1 auto;overflow:hidden;text-overflow:ellip
 </div>
 
 <script>
-/* 사육장 화면 해상도 배율. 사육장 캔버스는 논리 128폭 × RES로 그리고, RES배 그림(res:2)만 정밀하게 그려지긔 */
-var RES = 2;
+/* 사육장 화면 해상도 배율. 사육장 캔버스는 논리 128폭 × RES로 그리고(36번 fitLcd가 화면 폭에 맞춰 정함), 2배 그림(res:2)은 칸 그대로 그려지긔 */
+var RES = 4;   // 화면 크기에 맞춰 fitLcd가 4의 배수로 바꾸긔
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -4722,7 +4689,7 @@ function drawScene(){
   if (p.sick){ L.fillStyle = '#FF3B4A'; L.fillRect(4, 4, 7, 2); L.fillRect(6, 2, 3, 6); }
   if (p.molt && p.molt.ph !== 'done'){ L.fillStyle = '#FFE070'; L.fillRect(118, 86, 6, 6); L.fillStyle = '#1A1410'; L.fillRect(120, 87, 2, 3); L.fillRect(120, 91, 2, 1); }
   displayedEvent=p.ev ? {pet:p,event:p.ev} : null;
-  if(p.ev && ['yawn','lick'].includes(p.ev.k) && !portraitMoments.has(p.ev))portraitMoments.set(p.ev,{frame,image:L.canvas.toDataURL('image/png')});
+  if(p.ev && ['yawn','lick'].includes(p.ev.k) && !portraitMoments.has(p.ev))portraitMoments.set(p.ev,{frame,image:lcdShot()});
 }
 
 /* ================= 렌더 ================= */
@@ -6875,7 +6842,7 @@ function evDo(p, k){
   if(k==='photo'){
     if(curPet()!==p)return;
     if(displayedEvent?.pet!==p || displayedEvent.event!==p.ev)drawScene();
-    shot=portraitMoments.get(p.ev)?.image || $('lcd').toDataURL('image/png');
+    shot=portraitMoments.get(p.ev)?.image || lcdShot();
   }
   p.ev=null;
   if (k === 'photo'){ S.album = S.album || []; S.album.unshift({id:gid(),image:shot,event:kn,pid:p.id, name:p.name, sp:p.sp, morph:p.morph, stage:p.stage, d:dayOf(), cap:EVT[kn] ? EVT[kn].t(p) : ''}); if (S.album.length > 40) S.album.length = 40; diaryAdd(p, `📷 사진을 찍었긔 — ${kn === 'yawn' ? '하품하는 희귀 컷!' : kn === 'lick' ? '혀를 날름!' : kn === 'bask' ? '일광욕하는 모습' : kn === 'explore' ? '소품 탐험' : '눈 맞춤'}`); bondAdd(p, 1); p.mood = clamp(p.mood + 3); say('찰칵! 앨범에 저장했긔 (일기 탭)', p); bump('photo'); projectProgress('photo'); }
@@ -7663,6 +7630,8 @@ function fishSprite(spId, mi, s, fr){ const k = [spId, mi, s, fr % 4].join('|');
 function fishScale(f, tk, width){ if (!tk) return f.inv ? .9 : Math.max(.55, Math.min(2.4, .45 + f.sz * .11)); const T = TANKS[tk.size] || {w:60}, px = f.sz * ((width || 160) / T.w) * 1.45; return Math.max(f.inv ? .36 : .4, Math.min(3, px / 21)); }
 /* ---------- 수조 그리기 ---------- */
 const SWIM = new Map(); // 물고기 위치 (화면용)
+const AQSRC = document.createElement('canvas'); AQSRC.width = AQW; AQSRC.height = AQH;
+function aqShow(tk, live){ const dst = $('aqCv'); if (!dst) return; aqDraw(AQSRC, tk, live); const ar = AQSRC.width + ' / ' + AQSRC.height; if (dst.style.aspectRatio !== ar) dst.style.aspectRatio = ar; presentPixels(AQSRC, dst); }
 function aqDraw(cv, tk, live){
   const width=tankWidth(tk);if(cv.width!==width)cv.width=width;
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -7730,7 +7699,7 @@ function aqDraw(cv, tk, live){
 let aqTab = 'fish';
 function renderAqua(){
   const A = aqInit(), tk = curTank();
-  if(tk)aqDraw($('aqCv'),tk,false);
+  if(tk)aqShow(tk,false);
   // 수조 목록
   $('aqStrip').innerHTML = A.tanks.map((t, i) => `<button class="sc${i === A.cur ? ' on' : ''}" data-t="${i}"><canvas width="160" height="100"></canvas><span>${t.name.replace(/</g, '&lt;')}</span>${aqAlert(t) ? '<i class="al"></i>' : ''}</button>`).join('') + `<button class="sc add" id="aqAdd">＋</button>`;
   $('aqStrip').querySelectorAll('[data-t]').forEach(b => { aqDraw(b.querySelector('canvas'), A.tanks[+b.dataset.t], false); b.onclick = () => { A.cur = +b.dataset.t; renderAqua(); }; });
@@ -8077,7 +8046,7 @@ function tick(now){
     uiAcc = 0; frame++;
     [mistT, sparkT, heartT, angryT, reactT, rollT, runT, curlT, hissT, wheelT, cheekT] = [mistT, sparkT, heartT, angryT, reactT, rollT, runT, curlT, hissT, wheelT, cheekT].map(v => Math.max(0, v - 1));
     drawScene(); roomTick();
-    if (!$('vAqua').hidden){ const tk = curTank(); if (tk) aqDraw($('aqCv'), tk, true); if (frame % 40 === 0) renderAqua(); }
+    if (!$('vAqua').hidden){ const tk = curTank(); if (tk) aqShow(tk, true); if (frame % 40 === 0) renderAqua(); }
     if (frame % 8 === 0){ renderTop(); if (!$('vHome').hidden && frame % 16 === 0) renderHud(); if (!$('vHome').hidden && frame % 16 === 0) renderPetLight(); if (XL && frame % 16 === 0) renderXL(); if (frame % 40 === 0 && !$('vHome').hidden) renderNursery(); }
     if (!$('vShop').hidden && lastShopSlot !== stockSlot() && $('modal').hidden) renderShop();
     if (bubT && now > bubT){ $('bubble').classList.add('off'); bubT = 0; }
@@ -8395,16 +8364,16 @@ requestAnimationFrame(tick);
   rwrap.before(stage); stage.appendChild(inner); inner.appendChild($('roomCv')); rwrap.remove();
   /* 집 화면은 폰 화면 비율에 맞춘 세로 캔버스(pHouse)에 방을 그리긔: 방 전체 너비를 맞추고 위는 벽, 아래는 바닥으로 늘리긔.
      꾸미기 모드에서는 원래 방 캔버스(roomCv)를 보여주긔 */
-  const hcv = document.createElement('canvas'); hcv.id = 'pHouse'; hcv.width = RW; hcv.height = RH; inner.insertBefore(hcv, inner.firstChild);
+  const hcv = document.createElement('canvas'); hcv.id = 'pHouse'; inner.insertBefore(hcv, inner.firstChild); const hsrc = document.createElement('canvas'); hsrc.width = RW; hsrc.height = RH;   // hsrc에 방을 그리고 hcv에 또렷하게 옮기긔
   const HS = {H:RH, y0:0, key:'', bare:null};
   function houseSize(){ const w = inner.clientWidth, h = inner.clientHeight; if (!w || !h) return false; const H = Math.max(RH, Math.round(RW * h / w));
-    if (H !== HS.H){ HS.H = H; hcv.height = H; } HS.y0 = Math.round((H - RH) * .4); return true; }
-  function paintHouse(){ const src = $('roomCv'); if (!src || $('vRoom').hidden || !houseSize()) return; const g = hcv.getContext('2d'), {H, y0} = HS, r = S.room;
+    if (H !== HS.H || hsrc.height !== H){ HS.H = H; hsrc.height = H; } HS.y0 = Math.round((H - RH) * .4); return true; }
+  function paintHouse(){ const src = $('roomCv'); if (!src || $('vRoom').hidden || !houseSize()) return; const g = hsrc.getContext('2d'), {H, y0} = HS, r = S.room;
     const key = r.wall + '|' + r.floor; if (HS.key !== key || !HS.bare){ const off = HS.bare || document.createElement('canvas'); off.width = RW; off.height = RH; const it = r.items; r.items = []; try { oDrawRoom(off, true); } catch (e){} r.items = it; HS.bare = off; HS.key = key; }
     g.imageSmoothingEnabled = false;
     for (let y = 0; y < y0; y++) g.drawImage(HS.bare, 0, 0, RW, 1, 0, y, RW, 1);
     for (let y = y0 + RH; y < H; y += 14) g.drawImage(HS.bare, 0, RH - 14, RW, 14, 0, y, RW, 14);
-    g.drawImage(src, 0, y0); }
+    g.drawImage(src, 0, y0); presentPixels(hsrc, hcv); }
   const oDrawRoom = drawRoom;
   drawRoom = function(cv){ const r = oDrawRoom.apply(this, arguments); if (!cv || cv === $('roomCv')) paintHouse(); return r; };
   addEventListener('resize', () => { if (!$('vRoom').hidden){ paintHouse(); paintShelf(); } });
@@ -9291,17 +9260,36 @@ referenceSprite = function(sp, morph, stage, frame, pose, extra, fire){
 /* ================= 사육장 화면 또렷하게 =================
    사육장 캔버스(128×96·128×170)를 화면에 1.76배처럼 딱 안 떨어지는 배율로 늘리면 픽셀마다 크기가 달라져서 도트가 깨져 보이긔.
    기기 픽셀 기준으로 정수 배율(2·3·4…배)이 되도록 화면 크기를 맞추긔. 남는 폭은 가운데 정렬. */
+/* 도트 화면 표시 방식 (샤프 스케일링)
+   그림을 정수배로 또렷하게 크게 그린 다음, 화면 폭에 딱 맞게 살짝만 부드럽게 줄이긔.
+   칸 두께가 고르고(정수배), 화면을 100% 채우긔(남는 폭 버리지 않음). */
 function fitLcd(){
   const c = $('lcd'); if (!c || !c.parentElement) return;
-  const dpr = window.devicePixelRatio || 1, W = c.width, H = c.height;
-  const boxW = c.parentElement.clientWidth || 360, tall = c.classList.contains('tall-enclosure');
-  const maxH = tall ? Math.max(Math.min(innerHeight * .46, 380), H / dpr) : 1e9;
-  const k = Math.max(1, Math.floor(Math.min(boxW * dpr / W, maxH * dpr / H)));
-  const w = k * W / dpr + 'px', h = k * H / dpr + 'px';
+  const dpr = window.devicePixelRatio || 1, W = 128, H = c.height / RES;
+  const par = c.parentElement, ps = getComputedStyle(par), boxW = (par.clientWidth - parseFloat(ps.paddingLeft || 0) - parseFloat(ps.paddingRight || 0)) || 360, tall = c.classList.contains('tall-enclosure');
+  const cssW = tall ? Math.min(boxW, Math.min(innerHeight * .46, 380) * W / H) : boxW;
+  const R = Math.max(4, 4 * Math.ceil(cssW * dpr / (W * 4)));   // 4의 배수: 1.5배 확대에서도 정수 칸
+  if (R !== RES){ RES = R; if (typeof drawScene === 'function') try { drawScene(); } catch (e){} }
+  const w = cssW + 'px', h = cssW * (c.height / RES) / W + 'px';
   if (c.style.width !== w) c.style.width = w;
   if (c.style.height !== h) c.style.height = h;
   c.style.marginLeft = c.style.marginRight = 'auto';
 }
+/* 작은 그림 캔버스(src)를 보이는 캔버스(dst)에 같은 방식으로 옮기긔: 정수배 확대 → 화면 크기로 부드럽게 맞춤 */
+var PRES_TMP;   // 위쪽 파일에서 먼저 불려도 되게 var + 지연 생성
+function presentPixels(src, dst){
+  if (!src || !dst || !src.width || !src.height) return;
+  const dpr = window.devicePixelRatio || 1, cw = dst.clientWidth, ch = dst.clientHeight; if (!cw || !ch) return;
+  const D = Math.round(cw * dpr), Dh = Math.round(ch * dpr); if (dst.width !== D) dst.width = D; if (dst.height !== Dh) dst.height = Dh;
+  const k = Math.max(1, Math.ceil(Math.max(D / src.width, Dh / src.height)));
+  PRES_TMP = PRES_TMP || new WeakMap(); let t = PRES_TMP.get(dst); if (!t){ t = document.createElement('canvas'); PRES_TMP.set(dst, t); }
+  if (t.width !== src.width * k) t.width = src.width * k; if (t.height !== src.height * k) t.height = src.height * k;
+  const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false; tg.clearRect(0, 0, t.width, t.height); tg.drawImage(src, 0, 0, t.width, t.height);
+  const g = dst.getContext('2d'); g.imageSmoothingEnabled = true; g.clearRect(0, 0, D, Dh); g.drawImage(t, 0, 0, D, Dh);
+}
+/* 사진(일기·포즈)은 예전 크기(2배)로 줄여서 저장하긔: 저장 용량이 커지지 않게 */
+function lcdShot(){ const c = $('lcd'), k = RES / 2, t = document.createElement('canvas'); t.width = Math.round(c.width / k); t.height = Math.round(c.height / k);
+  const g = t.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/png'); }
 (function(){
   const c = $('lcd'); if (!c) return;
   new MutationObserver(fitLcd).observe(c, {attributes:true, attributeFilter:['width', 'height', 'class']});
@@ -9311,7 +9299,7 @@ function fitLcd(){
 })();
 
 /* ================= 사육장 확대·축소 + 생물 터치 판정 =================
-   배율은 1·1.5·2배만(2배 캔버스에서 그림 1픽셀이 2·3·4칸으로 딱 떨어져서 안 뭉개지긔). 확대하면 화면이 생물을 따라가긔.
+   배율은 1·1.5·2배만(RES가 4의 배수라 그림 1픽셀이 늘 정수 칸으로 떨어져서 안 뭉개지긔). 확대하면 화면이 생물을 따라가긔.
    +/− 버튼, 두 손가락 벌리기·좁히기로 바꾸긔. 사육장을 눌렀을 때는 생물 그림 위를 눌렀을 때만 만지는 걸로 치긔. */
 const ZOOMS = [1, 1.5, 2];
 const cam = {x:0, y:0, z:1};

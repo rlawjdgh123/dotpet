@@ -144,16 +144,16 @@
   rwrap.before(stage); stage.appendChild(inner); inner.appendChild($('roomCv')); rwrap.remove();
   /* 집 화면은 폰 화면 비율에 맞춘 세로 캔버스(pHouse)에 방을 그리긔: 방 전체 너비를 맞추고 위는 벽, 아래는 바닥으로 늘리긔.
      꾸미기 모드에서는 원래 방 캔버스(roomCv)를 보여주긔 */
-  const hcv = document.createElement('canvas'); hcv.id = 'pHouse'; hcv.width = RW; hcv.height = RH; inner.insertBefore(hcv, inner.firstChild);
+  const hcv = document.createElement('canvas'); hcv.id = 'pHouse'; inner.insertBefore(hcv, inner.firstChild); const hsrc = document.createElement('canvas'); hsrc.width = RW; hsrc.height = RH;   // hsrc에 방을 그리고 hcv에 또렷하게 옮기긔
   const HS = {H:RH, y0:0, key:'', bare:null};
   function houseSize(){ const w = inner.clientWidth, h = inner.clientHeight; if (!w || !h) return false; const H = Math.max(RH, Math.round(RW * h / w));
-    if (H !== HS.H){ HS.H = H; hcv.height = H; } HS.y0 = Math.round((H - RH) * .4); return true; }
-  function paintHouse(){ const src = $('roomCv'); if (!src || $('vRoom').hidden || !houseSize()) return; const g = hcv.getContext('2d'), {H, y0} = HS, r = S.room;
+    if (H !== HS.H || hsrc.height !== H){ HS.H = H; hsrc.height = H; } HS.y0 = Math.round((H - RH) * .4); return true; }
+  function paintHouse(){ const src = $('roomCv'); if (!src || $('vRoom').hidden || !houseSize()) return; const g = hsrc.getContext('2d'), {H, y0} = HS, r = S.room;
     const key = r.wall + '|' + r.floor; if (HS.key !== key || !HS.bare){ const off = HS.bare || document.createElement('canvas'); off.width = RW; off.height = RH; const it = r.items; r.items = []; try { oDrawRoom(off, true); } catch (e){} r.items = it; HS.bare = off; HS.key = key; }
     g.imageSmoothingEnabled = false;
     for (let y = 0; y < y0; y++) g.drawImage(HS.bare, 0, 0, RW, 1, 0, y, RW, 1);
     for (let y = y0 + RH; y < H; y += 14) g.drawImage(HS.bare, 0, RH - 14, RW, 14, 0, y, RW, 14);
-    g.drawImage(src, 0, y0); }
+    g.drawImage(src, 0, y0); presentPixels(hsrc, hcv); }
   const oDrawRoom = drawRoom;
   drawRoom = function(cv){ const r = oDrawRoom.apply(this, arguments); if (!cv || cv === $('roomCv')) paintHouse(); return r; };
   addEventListener('resize', () => { if (!$('vRoom').hidden){ paintHouse(); paintShelf(); } });
