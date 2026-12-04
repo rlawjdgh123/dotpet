@@ -368,7 +368,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .vl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px}
 /* 내 방 */
 .rwrap{background:#1A1630;border:2px solid var(--bd);padding:4px}
-#roomCv{display:block;width:100%;aspect-ratio:240/150;image-rendering:pixelated;touch-action:none}
+#roomCv{display:block;width:100%;aspect-ratio:240/150;touch-action:none}
 #vRoom{display:flex;flex-direction:column;gap:10px}
 #vRoom[hidden]{display:none!important}
 .encl,.encbuy{display:flex;flex-direction:column;gap:6px}
@@ -453,7 +453,7 @@ body.proto .pstage{height:calc(100dvh - 200px);min-height:320px;overflow:hidden;
 body.proto .pstage::-webkit-scrollbar{display:none}
 body.proto .pinner{position:relative;width:100%;height:100%}
 body.proto #pHouse{width:100%;height:100%;display:block}
-body.proto .pinner #roomCv{display:none;width:100%;height:auto;image-rendering:pixelated}
+body.proto .pinner #roomCv{display:none;width:100%;height:auto}
 body.proto.pdeco-open .pinner #roomCv{display:block}
 body.proto.pdeco-open #pHouse{display:none}
 body.proto.pdeco-open .pstage{height:auto;min-height:0}
@@ -3859,6 +3859,7 @@ function thumbCache(p){ const k = [p.sp, p.morph, p.stage].join('|'); let c = TC
    사육장·어항을 방 어디든 끌어다 놓고 받침(서랍장·철제 스탠드·선반·바닥)을 고르긔.
    사육장 안에는 실제 배경·바닥재와 움직이는 친구가 보이고, 어항은 실시간으로 헤엄치긔. 밤엔 조명이 은은하게 빛나긔 */
 const RW = 240, RH = 150, RFL = 84;
+const RK = 4;   // 방 캔버스는 RK배 크기로 그리긔: 방 안 생물(반 크기)·2배 그림도 픽셀이 안 빠지게
 // 새 가구 (기존 FURN에 추가)
 Object.assign(FURN, {
   cwin:{n:'커튼 창문', price:130, cf:7, wall:1, w:17, h:24, d(g, x, y){ R(g, x - 13, y - 22, 26, 20, '#F2EEDC'); R(g, x - 11, y - 20, 22, 16, isNight() ? '#1E2450' : '#9AD0F2'); if (!isNight()){ R(g, x - 9, y - 18, 6, 2, '#FFFFFF'); R(g, x + 3, y - 15, 4, 1, '#FFFFFF'); } else { R(g, x + 5, y - 17, 2, 2, '#FFF2B0'); R(g, x - 6, y - 12, 1, 1, '#FFF2B0'); } R(g, x - 1, y - 20, 2, 16, '#F2EEDC'); R(g, x - 17, y - 24, 34, 2, '#7A5232'); for (const s of [-1, 1]){ for (let i = 0; i < 6; i++) R(g, x + s * (12 + i % 2) - (s < 0 ? 4 : 0), y - 22 + i * 4, 4, 4, i % 2 ? '#C85A5A' : '#D86A6A'); R(g, x + s * 13 - 1, y - 2, 3, 3, '#B84A4A'); } }},
@@ -4055,7 +4056,8 @@ function drawCage(g, o, idx){
 /* ---------- 방 그리기 ---------- */
 let rCSel = null;
 function drawRoom(cv = $('roomCv'), preview = false){
-   if (!cv) return; const g = cv.getContext('2d'), r = S.room, W2 = WALLS[r.wall] || WALLS.cream, F2 = FLOORS[r.floor] || FLOORS.wood; g.imageSmoothingEnabled = false;
+   if (!cv) return; if (cv.width !== RW * RK) cv.width = RW * RK; if (cv.height !== RH * RK) cv.height = RH * RK;
+  const g = cv.getContext('2d'), r = S.room, W2 = WALLS[r.wall] || WALLS.cream, F2 = FLOORS[r.floor] || FLOORS.wood; g.setTransform(RK, 0, 0, RK, 0, 0); g.imageSmoothingEnabled = false;
   // 벽
   g.fillStyle = W2.c[0]; g.fillRect(0, 0, RW, RFL);
   if (r.wall === 'brick'){ for (let y = 0; y < RFL; y += 6){ g.fillStyle = W2.c[1]; g.fillRect(0, y, RW, 1); for (let x = (y / 6) % 2 * 6; x < RW; x += 12) g.fillRect(x, y, 1, 6); } }
@@ -8364,16 +8366,17 @@ requestAnimationFrame(tick);
   rwrap.before(stage); stage.appendChild(inner); inner.appendChild($('roomCv')); rwrap.remove();
   /* 집 화면은 폰 화면 비율에 맞춘 세로 캔버스(pHouse)에 방을 그리긔: 방 전체 너비를 맞추고 위는 벽, 아래는 바닥으로 늘리긔.
      꾸미기 모드에서는 원래 방 캔버스(roomCv)를 보여주긔 */
-  const hcv = document.createElement('canvas'); hcv.id = 'pHouse'; inner.insertBefore(hcv, inner.firstChild); const hsrc = document.createElement('canvas'); hsrc.width = RW; hsrc.height = RH;   // hsrc에 방을 그리고 hcv에 또렷하게 옮기긔
+  const hcv = document.createElement('canvas'); hcv.id = 'pHouse'; inner.insertBefore(hcv, inner.firstChild); const hsrc = document.createElement('canvas'); hsrc.width = RW * RK; hsrc.height = RH * RK;   // hsrc에 방을 그리고 hcv에 또렷하게 옮기긔
   const HS = {H:RH, y0:0, key:'', bare:null};
   function houseSize(){ const w = inner.clientWidth, h = inner.clientHeight; if (!w || !h) return false; const H = Math.max(RH, Math.round(RW * h / w));
-    if (H !== HS.H || hsrc.height !== H){ HS.H = H; hsrc.height = H; } HS.y0 = Math.round((H - RH) * .4); return true; }
+    if (H !== HS.H || hsrc.height !== H * RK){ HS.H = H; hsrc.height = H * RK; } HS.y0 = Math.round((H - RH) * .4); return true; }
   function paintHouse(){ const src = $('roomCv'); if (!src || $('vRoom').hidden || !houseSize()) return; const g = hsrc.getContext('2d'), {H, y0} = HS, r = S.room;
-    const key = r.wall + '|' + r.floor; if (HS.key !== key || !HS.bare){ const off = HS.bare || document.createElement('canvas'); off.width = RW; off.height = RH; const it = r.items; r.items = []; try { oDrawRoom(off, true); } catch (e){} r.items = it; HS.bare = off; HS.key = key; }
+    const key = r.wall + '|' + r.floor; if (HS.key !== key || !HS.bare){ const off = HS.bare || document.createElement('canvas'); const it = r.items; r.items = []; try { oDrawRoom(off, true); } catch (e){} r.items = it; HS.bare = off; HS.key = key; }
     g.imageSmoothingEnabled = false;
-    for (let y = 0; y < y0; y++) g.drawImage(HS.bare, 0, 0, RW, 1, 0, y, RW, 1);
-    for (let y = y0 + RH; y < H; y += 14) g.drawImage(HS.bare, 0, RH - 14, RW, 14, 0, y, RW, 14);
-    g.drawImage(src, 0, y0); presentPixels(hsrc, hcv); }
+    const K = RK, B = HS.bare;   // 위는 벽 맨 윗줄, 아래는 바닥 마지막 14줄을 이어 붙이긔 (모두 RK배 좌표)
+    for (let y = 0; y < y0; y++) g.drawImage(B, 0, 0, RW * K, K, 0, y * K, RW * K, K);
+    for (let y = y0 + RH; y < H; y += 14) g.drawImage(B, 0, (RH - 14) * K, RW * K, 14 * K, 0, y * K, RW * K, 14 * K);
+    g.drawImage(src, 0, y0 * K); presentPixels(hsrc, hcv); }
   const oDrawRoom = drawRoom;
   drawRoom = function(cv){ const r = oDrawRoom.apply(this, arguments); if (!cv || cv === $('roomCv')) paintHouse(); return r; };
   addEventListener('resize', () => { if (!$('vRoom').hidden){ paintHouse(); paintShelf(); } });

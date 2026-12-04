@@ -360,7 +360,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .vl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px}
 /* 내 방 */
 .rwrap{background:#1A1630;border:2px solid var(--bd);padding:4px}
-#roomCv{display:block;width:100%;aspect-ratio:240/150;image-rendering:pixelated;touch-action:none}
+#roomCv{display:block;width:100%;aspect-ratio:240/150;touch-action:none}
 #vRoom{display:flex;flex-direction:column;gap:10px}
 #vRoom[hidden]{display:none!important}
 .encl,.encbuy{display:flex;flex-direction:column;gap:6px}

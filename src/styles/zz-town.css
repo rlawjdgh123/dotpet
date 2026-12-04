@@ -34,7 +34,7 @@ body.proto .pstage{height:calc(100dvh - 200px);min-height:320px;overflow:hidden;
 body.proto .pstage::-webkit-scrollbar{display:none}
 body.proto .pinner{position:relative;width:100%;height:100%}
 body.proto #pHouse{width:100%;height:100%;display:block}
-body.proto .pinner #roomCv{display:none;width:100%;height:auto;image-rendering:pixelated}
+body.proto .pinner #roomCv{display:none;width:100%;height:auto}
 body.proto.pdeco-open .pinner #roomCv{display:block}
 body.proto.pdeco-open #pHouse{display:none}
 body.proto.pdeco-open .pstage{height:auto;min-height:0}
