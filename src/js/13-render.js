@@ -78,7 +78,7 @@ function renderTabs(){
     return [pet, index, group];
   });
   el.innerHTML = L.map(([q, i, group]) => `<button class="sc${i === S.cur ? ' on' : ''}" data-i="${i}"><canvas width="84" height="52"></canvas><span>${q.fav ? '★' : ''}${q.name.replace(/</g, '&lt;')}${q.gravid ? '🥚' : ''}</span>${group.length > 1 ? `<small class="sc-count">${group.length}마리</small>` : ''}${group.some(([pet]) => petAlert(pet)) ? '<i class="al"></i>' : ''}</button>`).join('') + (pFil === 'all' ? `<button class="sc add" id="scAdd" aria-label="데려오기">＋</button>` : (L.length ? '' : '<span class="sub" style="padding:14px 6px">해당하는 친구가 없긔</span>'));
-  el.querySelectorAll('.sc[data-i]').forEach(b => { const q = S.pets[+b.dataset.i]; b.querySelector('canvas').getContext('2d').drawImage(thumbCache(q), 0, 0,84,52); b.onclick = () => {
+  el.querySelectorAll('.sc[data-i]').forEach(b => { const q = S.pets[+b.dataset.i]; thumbInto(b.querySelector('canvas'), q); b.onclick = () => {
     const i = +b.dataset.i, group = L.find(([, index]) => index === i)[2];
     if (group.length < 2){ goPet(i); return; }
     modal(`<h2>합사 개체 선택</h2><div id="cohabList" class="all"></div><button id="mClose">닫기</button>`);
@@ -107,7 +107,7 @@ function openAllList(){
     const groups = alSort === 'sp' || alSort === 'name' ? [['', L]] : Object.keys(G).map(g => [G[g], L.filter(([p]) => SPI[p.sp].g === g)]).filter(x => x[1].length);
     const mb = (v, aq) => aq ? '' : `<i class="${v < 25 ? 'b' : v < 50 ? 'w' : ''}" style="--v:${Math.max(4, v)}%"></i>`;
     $('alL').innerHTML = groups.map(([gn, arr]) => `${gn ? `<div class="alg">${gn} <span class="sub">${arr.length}</span></div>` : ''}${arr.map(([p, i]) => { const sp = SPI[p.sp]; return `<button class="ar${i === S.cur ? ' on' : ''}" data-i="${i}"><canvas width="84" height="52"></canvas><span class="an"><b>${p.fav ? '★' : ''}${p.name.replace(/</g, '&lt;')}${p.sex === 'M' ? '♂' : p.sex === 'F' ? '♀' : ''}</b><span>${sp.n} · ${stageName(sp, p.stage)}</span></span><span class="amb">${mb(p.food)}${mb(p.water, sp.aq)}${mb(p.clean)}</span>${petAlert(p) ? '<em>⚠</em>' : ''}</button>`; }).join('')}`).join('') || '<div class="sub">찾는 친구가 없긔</div>';
-    document.querySelectorAll('#alL .ar').forEach(b => { const p = S.pets[+b.dataset.i]; b.querySelector('canvas').getContext('2d').drawImage(thumbCache(p), 0, 0,84,52); b.onclick = () => { closeModal(); goPet(+b.dataset.i); }; });
+    document.querySelectorAll('#alL .ar').forEach(b => { const p = S.pets[+b.dataset.i]; thumbInto(b.querySelector('canvas'), p); b.onclick = () => { closeModal(); goPet(+b.dataset.i); }; });
   };
   $('alQ').oninput = e => { alQ = e.target.value; draw(); };
   $('alS').onchange = e => { alSort = e.target.value; draw(); };
