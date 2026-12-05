@@ -8,7 +8,20 @@
 const KST = () => new Date(Date.now() + 9 * 3600e3);
 const kstDayN = () => Math.floor((Date.now() + 9 * 3600e3) / 864e5);
 function seedRng(n){ let a = (n * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const nextDayReady = (day, t, h = 4) => realDay() > day && Date.now() - (t || 0) >= h * 3600e3;   // 다음날이 되고, 적어도 몇 시간은 지나야
+function readyAt(day, t, hours = 4){
+  return Math.max(Date.parse(day + 'T00:00:00+09:00') + 864e5, (t || 0) + hours * 3600e3);
+}
+const nextDayReady = (day, t, hours = 4) => Date.now() >= readyAt(day, t, hours);
+function readyLabel(day, t, hours = 4){
+  const date = new Date(readyAt(day, t, hours) + 9 * 3600e3).toISOString();
+  const today = realDay(), tomorrow = new Date(Date.parse(today + 'T00:00:00Z') + 864e5).toISOString().slice(0,10);
+  return (date.startsWith(today) ? '오늘' : date.startsWith(tomorrow) ? '내일' : date.slice(5,10)) + ' ' + date.slice(11,16) + ' (한국 시간)';
+}
+function tripHome(T){
+  const original = S.encs.find(e => e.id === T.enc), sp = SPI[T.pet.sp];
+  if (original && encOK(sp, original.type) && (!original.pid || T.shared && encPets(original).every(p => p.sp === sp.id) && encPets(original).length < cohLimit(original, sp))) return original;
+  return freeEncFor(sp);
+}
 
 /* ---------- 요일 장날 ---------- */
 const MARKET_DAY = [
@@ -37,21 +50,21 @@ function openResv(store){
   const r = resvOf(store), shop = PET_SHOPS[store];
   if (r) return openResvPick(store);
   const list = SP.filter(sp => shop.groups.includes(sp.g) && !EXPEDITION_ONLY.has(sp.id) && !speciesLocked(sp) && !sp.colony).sort((a, b) => a.rar - b.rar || basePrice(a) - basePrice(b));
-  modal(`<h2>입고 예약</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${shop.owner}: 원하는 친구를 말해주면 다음 입고 때 따로 빼둘게요. 계약금 20%만 먼저 받고, 성별도 골라드려요. <b>내일 가게로 찾으러 오세요.</b></p>
+  modal(`<h2>입고 예약</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${shop.owner}: 원하는 친구를 말해주면 다음 입고 때 따로 빼둘게요. 계약금 20%만 먼저 받고, 성별도 골라드려요. <b>${readyLabel(realDay(), Date.now(), 0)}부터 찾으러 오세요.</b></p>
     <div class="resv-list">${list.map(sp => `<button class="resv-it" data-rv="${sp.id}"><canvas width="84" height="52"></canvas><b>${sp.n}</b><span>${RAR[sp.rar]} · <i class="coin"></i>${basePrice(sp)}</span></button>`).join('')}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-rv]').forEach(b => { drawThumb(b.querySelector('canvas'), b.dataset.rv, false); b.onclick = () => resvSex(store, SPI[b.dataset.rv]); });
 }
 function resvSex(store, sp){
   const dep = Math.round(basePrice(sp) * RESV_DEP);
-  modal(`<h2>${sp.n} 예약</h2><p class="sub" style="margin:0;line-height:1.6">계약금 ${dep}코인 · 찾을 때 잔금 ${basePrice(sp) - dep}코인. 내일 이후 아무 때나 찾으러 오면 되긔.</p>
+  modal(`<h2>${sp.n} 예약</h2><p class="sub" style="margin:0;line-height:1.6">계약금 ${dep}코인 · 찾을 때 잔금 ${basePrice(sp) - dep}코인. ${readyLabel(realDay(), Date.now(), 0)}부터 아무 때나 찾으러 오면 되긔.</p>
     <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0">${(sexable(sp) ? [['', '상관없음'], ['M', '♂ 수컷'], ['F', '♀ 암컷']] : [['', '예약하기']]).map(([k, t]) => `<button class="hi" data-rs="${k}" ${S.coins < dep ? 'disabled' : ''}>${t} · 계약금 ${dep}코인</button>`).join('')}</div><button id="mClose">취소</button>`);
   document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { if (S.coins < dep) return; spendCoins(dep, 'shop'); S.resv ||= {};
     S.resv['pet' + store] = {sp:sp.id, sex:b.dataset.rs || null, day:realDay(), t:Date.now(), dep, price:basePrice(sp)};
-    closeModal(); addLog(`${PET_SHOPS[store].n}에 ${sp.n}을(를) 예약했긔. 내일 찾으러 가시긔`); toast('예약 완료! 내일 찾으러 오시긔'); save(); renderShop(); renderTop(); });
+    closeModal(); addLog(`${PET_SHOPS[store].n}에 ${sp.n}을(를) 예약했긔. 내일 찾으러 가시긔`); toast('예약 완료 · ' + readyLabel(realDay(), Date.now(), 0) + '부터 수령'); save(); renderShop(); renderTop(); });
 }
 function openResvPick(store){
   const r = resvOf(store), sp = SPI[r.sp], shop = PET_SHOPS[store], left = r.price - r.dep;
-  if (!resvReady(r)){ modal(`<h2>예약 확인</h2><div class="owner-say"><b>${shop.owner}</b>${sp.n}${r.sex ? (r.sex === 'M' ? ' 수컷' : ' 암컷') : ''}, 내일 들어와요. 조금만 기다려 주세요!</div><div class="row"><button id="rvX">예약 취소 (계약금 반만 돌려받기)</button><button id="mClose">닫기</button></div>`);
+  if (!resvReady(r)){ modal(`<h2>예약 확인</h2><div class="owner-say"><b>${shop.owner}</b>${sp.n}${r.sex ? (r.sex === 'M' ? ' 수컷' : ' 암컷') : ''}, ${readyLabel(r.day, r.t, 0)}에 들어와요.</div><div class="row"><button id="rvX">예약 취소 (계약금 반만 돌려받기)</button><button id="mClose">닫기</button></div>`);
     $('rvX').onclick = () => { addCoins(Math.round(r.dep / 2), 'refund'); delete S.resv['pet' + store]; closeModal(); save(); renderShop(); renderTop(); }; return; }
   const enc = freeEncFor(sp);
   modal(`<div class="sheet-adopt"><canvas id="rvCv" width="84" height="52"></canvas><h2>예약한 ${sp.n} 도착!</h2><div class="owner-say"><b>${shop.owner}</b>${enc ? `따로 빼뒀어요. 잔금 ${left}코인이에요.` : '데려가려면 빈 사육장이 하나 있어야 해요.'}</div>
@@ -112,11 +125,11 @@ const TRIP_FEE = 30;   // 도시락값
 function tripOK(p){ const sp = SPI[p.sp]; return sp && !sp.colony && !sp.aq && !p.cohab && !p.gravid && !(p.molt && p.molt.ph === 'molt') && !p.sick && (p.health || 0) >= 50 && (p.stage || 0) >= 1; }
 function tripState(){ const T = S.trip; return !T ? 'none' : nextDayReady(T.day, T.t) ? 'back' : 'away'; }
 function openTripSend(){
-  if (S.trip) return tripState() === 'back' ? openTripBack() : toast(`${S.trip.pet.name}은(는) 나들이 중이긔. 내일 돌아오긔`);
+  if (S.trip) return tripState() === 'back' ? openTripBack() : toast(`${S.trip.pet.name}은(는) 나들이 중이긔. ${readyLabel(S.trip.day, S.trip.t)} 귀가`);
   const P = S.pets.filter(tripOK);
   if (S.pets.length <= 1){ toast('혼자 남은 친구는 나들이를 못 보내긔. 친구가 둘 이상일 때 보내시긔'); return; }
   if (!P.length){ toast('나들이 갈 수 있는 친구가 없긔 (건강하고, 새끼가 아닌 친구만)'); return; }
-  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">도시락(${TRIP_FEE}코인)을 싸서 하루 동안 보내면, <b>내일</b> 엽서랑 기념품을 들고 돌아오긔. 나가 있는 동안은 돌봄이 필요 없긔.</p>
+  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">도시락(${TRIP_FEE}코인)을 싸서 하루 동안 보내면, <b>${readyLabel(realDay(), Date.now())}</b>부터 엽서랑 기념품을 들고 돌아오긔. 나가 있는 동안은 돌봄이 필요 없긔.</p>
     <div class="trip-pets">${P.map(p => `<button class="trip-pet" data-tp="${p.id}"><canvas width="84" height="52"></canvas><b>${p.name}</b><span>${SPI[p.sp].n}</span></button>`).join('')}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-tp]').forEach(b => { const p = S.pets.find(x => x.id === b.dataset.tp); drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); b.onclick = () => tripDest(p); });
 }
@@ -128,10 +141,10 @@ function tripDest(p){
 }
 function tripGo(p, k){
   const i = S.pets.indexOf(p); if (i < 0 || S.trip || S.coins < TRIP_FEE) return; spendCoins(TRIP_FEE, 'trip');
-  const e = encOf(p); if (e && e.pid === p.id) encFree(e);
+  const e = encOf(p), shared = e && encPets(e).length > 1; if (e && e.pid === p.id) encFree(e);
   S.pets.splice(i, 1); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1));
-  S.trip = {pet:p, dest:k, day:realDay(), t:Date.now(), enc:e && e.id};
-  closeModal(); addLog(`${p.name}이(가) 도시락 들고 「${TRIPS[k].n}」 나들이를 떠났긔. 내일 돌아오긔`); toast(`${p.name} 출발! 내일 돌아오긔`);
+  S.trip = {pet:p, dest:k, day:realDay(), t:Date.now(), enc:e && e.id, shared};
+  closeModal(); addLog(`${p.name}이(가) 도시락 들고 「${TRIPS[k].n}」 나들이를 떠났긔. 내일 돌아오긔`); toast(`${p.name} 출발! ${readyLabel(S.trip.day, S.trip.t)} 귀가`);
   save(); resetActor(); renderAll(); renderTownNews();
 }
 function tripRoll(T){
@@ -160,18 +173,18 @@ function drawPostcard(cv, T){
 function openTripBack(){
   const T = S.trip; if (!T || tripState() !== 'back') return;
   const r = T.res || (T.res = tripRoll(T)), D = TRIPS[T.dest], p = T.pet, sp = SPI[p.sp];
-  const home = (T.enc && S.encs.find(e => e.id === T.enc && !e.pid && encOK(sp, e.type))) || freeEncFor(sp);
+  const home = tripHome(T);
   modal(`<h2>${p.name}이(가) 돌아왔긔!</h2><canvas id="pcCv" class="postcard" width="168" height="104"></canvas>
     <p style="margin:8px 0;line-height:1.6">📮 「${D.n}」에서 온 엽서<br>${r.ep}</p>
     <div class="trip-loot"><span><i class="coin"></i>+${r.coin}</span><span>기념품: ${r.sv[1]}${S.souv && S.souv[r.sv[0]] ? ' (또 받았긔)' : ' ✨새로!'}</span>${r.food.map(([k, n]) => `<span>${FOODS[k].n} ${n}회분</span>`).join('')}</div>
     ${home ? '' : '<p class="sub">빈 사육장이 없어서 아직 들여보낼 데가 없긔. 사육장을 하나 비우거나 사 오시긔.</p>'}
     <div class="row"><button id="tbGo" class="hi" ${home ? '' : 'disabled'}>집으로 들이기</button><button id="mClose">나중에</button></div>`);
   drawPostcard($('pcCv'), T);
-  $('tbGo').onclick = () => { const e = (T.enc && S.encs.find(x => x.id === T.enc && !x.pid && encOK(sp, x.type))) || freeEncFor(sp); if (!e) return;
+  $('tbGo').onclick = () => { const e = tripHome(T); if (!e) return;
     addCoins(r.coin, 'trip'); S.souv ||= {}; const isNew = !S.souv[r.sv[0]]; S.souv[r.sv[0]] = (S.souv[r.sv[0]] || 0) + 1;
     r.food.forEach(([k, n]) => S.inv[k] = (S.inv[k] || 0) + n);
     p.mood = 100; p.food = Math.max(p.food, 60); p.water = Math.max(p.water, 60); p.bond = Math.min(100, (p.bond || 0) + 4);
-    S.pets.push(p); e.pid = p.id; S.cur = S.pets.length - 1;
+    S.pets.push(p); if (e.pid) p.cohab = e.id; else e.pid = p.id; S.cur = S.pets.length - 1;
     S.cards ||= []; S.cards.unshift({dest:T.dest, sp:p.sp, morph:p.morph, stage:p.stage, name:p.name, ep:r.ep, t:T.t}); if (S.cards.length > 60) S.cards.length = 60;
     diaryAdd(p, `「${D.n}」 나들이: ${r.ep}`); bump('trip');
     S.trip = null; closeModal();
@@ -193,12 +206,12 @@ const TRAP_BAIT = 20;
 function trapState(){ const T = S.trap; return !T ? 'none' : nextDayReady(T.day, T.t) ? 'ready' : 'set'; }
 function openTrap(){
   const st = trapState();
-  if (st === 'set'){ toast(`${COLLECT[S.trap.k].n}에 덫을 놓아뒀긔. 내일 확인하러 가시긔`); return; }
+  if (st === 'set'){ toast(`${COLLECT[S.trap.k].n}에 덫을 놓아뒀긔. ${readyLabel(S.trap.day, S.trap.t)}부터 확인하시긔`); return; }
   if (st === 'ready') return trapHarvest();
-  modal(`<h2>채집 덫 놓기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">미끼(${TRAP_BAIT}코인)를 넣은 덫을 놓아두면, <b>내일</b> 걸린 먹이랑 생물을 거둘 수 있긔. 밤새 무엇이 걸릴지는 아무도 모르긔.</p>
+  modal(`<h2>채집 덫 놓기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">미끼(${TRAP_BAIT}코인)를 넣은 덫을 놓아두면, <b>${readyLabel(realDay(), Date.now())}</b>부터 걸린 먹이랑 생물을 거둘 수 있긔. 밤새 무엇이 걸릴지는 아무도 모르긔.</p>
     <div style="display:flex;flex-direction:column;gap:6px">${TRAP_SPOTS.map(k => `<button class="hi" data-trp="${k}" ${S.coins < TRAP_BAIT ? 'disabled' : ''}>${COLLECT[k].ic} ${COLLECT[k].n}</button>`).join('')}</div><button id="mClose" style="margin-top:8px">닫기</button>`);
   document.querySelectorAll('[data-trp]').forEach(b => b.onclick = () => { if (S.coins < TRAP_BAIT) return; spendCoins(TRAP_BAIT, 'trip');
-    S.trap = {k:b.dataset.trp, day:realDay(), t:Date.now()}; closeModal(); addLog(`${COLLECT[b.dataset.trp].n}에 덫을 놓았긔. 내일 확인하시긔`); toast('덫을 놓았긔! 내일 확인하시긔'); save(); renderTop(); renderTownNews(); });
+    S.trap = {k:b.dataset.trp, day:realDay(), t:Date.now()}; closeModal(); addLog(`${COLLECT[b.dataset.trp].n}에 덫을 놓았긔. 내일 확인하시긔`); toast('덫 설치 완료 · ' + readyLabel(S.trap.day, S.trap.t) + '부터 수확'); save(); renderTop(); renderTownNews(); });
 }
 function trapHarvest(){
   const T = S.trap, C = Object.assign({id:T.k}, COLLECT[T.k]), R = seedRng(Math.floor(T.t / 1000) + 3), got = [];
@@ -220,16 +233,17 @@ function trapHarvest(){
 function renderTownNews(){
   const town = $('vTown'); if (!town) return; let box = $('townNews');
   if (!box){ box = document.createElement('div'); box.id = 'townNews'; box.className = 'tnews'; const map = town.querySelector('.pmap'); (map || town).after(box); }
+  refreshHomeNote();
   const m = marketToday(), here = wmHere(), ts = tripState(), tr = trapState();
   const rows = [
     [`<b>${m.n}</b><span>${m.t}</span>`, ''],
     here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 자정에 떠나긔. 귀한 친구가 하나씩만 있긔</span>`, '<button class="hi" data-tn="wm">천막 가기</button>']
          : [`<b>떠돌이 상인</b><span>언제 올지 모르긔… 천막 자리가 비어 있긔</span>`, ''],
     ts === 'none' ? [`<b>생물 나들이</b><span>하루 보내면 내일 엽서·기념품을 들고 오긔</span>`, '<button data-tn="trip">보내기</button>']
-      : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · 내일 돌아오긔</span>`, '']
+      : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · ${readyLabel(S.trip.day, S.trip.t)} 귀가</span>`, '']
       : [`<b>${S.trip.pet.name}이(가) 돌아왔긔!</b><span>엽서가 도착했긔</span>`, '<button class="hi" data-tn="trip">맞이하기</button>'],
     tr === 'none' ? [`<b>채집 덫</b><span>놓아두면 내일 뭐가 걸려 있긔</span>`, '<button data-tn="trap">덫 놓기</button>']
-      : tr === 'set' ? [`<b>덫 설치 중</b><span>${COLLECT[S.trap.k].n} · 내일 확인</span>`, '']
+      : tr === 'set' ? [`<b>덫 설치 중</b><span>${COLLECT[S.trap.k].n} · ${readyLabel(S.trap.day, S.trap.t)} 수확</span>`, '']
       : [`<b>덫에 뭔가 걸렸긔!</b><span>${COLLECT[S.trap.k].n}</span>`, '<button class="hi" data-tn="trap">확인하기</button>'],
   ];
   const rv = Object.entries(S.resv || {}).filter(([k, r]) => resvReady(r));
@@ -264,3 +278,21 @@ setTimeout(() => {
   if (trapState() === 'ready') msg.push('덫에 뭔가 걸렸긔!');
   if (msg.length){ toast(msg.join(' · ')); addLog(msg.join(' · ')); }
 }, 2500);
+
+function refreshHomeNote(){
+  const note = $('pNote'); if (!note) return;
+  const todo = () => $('bTodo').click();
+  if (dayOf() <= 2 && !S.tut?.done && QUESTS.some(([key]) => !S.q[key])){ note.onclick = todo; return; }
+  let title = '오늘의 동네', message = marketToday().t, action = () => show('vTown');
+  const order = Object.entries(S.resv || {}).find(([, r]) => resvReady(r));
+  if (tripState() === 'back'){ title = '엽서가 왔긔'; message = S.trip.pet.name + ' 맞이하기'; action = openTripBack; }
+  else if (trapState() === 'ready'){ title = '덫에 뭔가 걸렸긔'; message = '수확하러 가기'; action = openTrap; }
+  else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가기'; action = () => openResv(+order[0].slice(3)); }
+  else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '오늘의 천막 구경하기'; action = openMerchant; }
+  const heading = document.createElement('b'), line = document.createElement('span');
+  heading.textContent = title; line.textContent = message; note.replaceChildren(heading, line); note.onclick = action;
+}
+const renderDailyQuests = renderQuests;
+renderQuests = function(){ renderDailyQuests(); refreshHomeNote(); };
+refreshHomeNote();
+setInterval(() => { if (!document.hidden){ renderQuests(); if (!$('vTown').hidden) renderTownNews(); } }, 60000);

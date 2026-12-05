@@ -27,7 +27,7 @@ function paintTownLocks(){
   if (nav) nav.addEventListener('click', () => setTimeout(paintTownLocks, 0));
   // 오늘 할 일 쪽지 (집 화면)
   const stage = document.querySelector('#vRoom .pstage');
-  if (stage){ const n = document.createElement('div'); n.id = 'pNote'; n.className = 'pnote'; stage.appendChild(n); n.onclick = () => $('bTodo') && $('bTodo').click(); }
+  if (stage){ const n = document.createElement('button'); n.type = 'button'; n.id = 'pNote'; n.className = 'pnote'; stage.appendChild(n); n.onclick = () => $('bTodo') && $('bTodo').click(); }
 })();
 const _renderQuests0 = renderQuests;
 renderQuests = function(){

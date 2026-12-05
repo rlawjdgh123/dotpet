@@ -300,7 +300,7 @@ function renderRoom(){
   document.querySelectorAll('#rSeg button').forEach(b => b.classList.toggle('sel', b.dataset.r === rTab));
   const sel = $('rSel');
   if (rCSel){ const o = roomObjs().find(q => q.key === rCSel);
-    if (o){ const p = o.e ? S.pets.find(pp => pp.id === o.e.pid) : null, name = o.t ? o.t.name : p ? `${p.name} · ${ENC[o.e.type].n}` : `${ENC[o.e.type].n} (비어 있음)`;
+    if (o){ const p = o.e ? S.pets.find(pp => pp.id === o.e.pid) : null, name = o.t ? o.t.name : p ? `${p.name} · ${ENC[o.e.type].n}` : `${ENC[o.e.type].n} (${enclosureStatus(o.e)})`;
       const up = objs => objs.filter(q => r.cg[q.key] && r.cg[q.key].on === o.key);
       sel.innerHTML = rStackPick ? `<b>어디 위에 올릴까긔?</b><span class="sub">초록색으로 빛나는 사육장을 누르시긔</span><span class="bb"><button id="rPickX">취소</button></span>` : `<b>${name.replace(/</g, '&lt;')}</b>${o.lv ? `<span class="sub">위에 쌓여 있음</span><span class="bb"><button id="rDown">↓ 내려놓기</button>` : `<span class="sub">받침</span><span class="szb">${Object.entries(STANDS).map(([k, s]) => `<button data-st="${k}" class="${o.st === k ? 'sel' : ''}">${s.n}</button>`).join('')}</span><span class="bb">`}<button id="rUp">↑ 위에 쌓기</button><button class="hi" id="rGo">보러 가기</button></span>`;
       if ($('rPickX')) $('rPickX').onclick = () => { rStackPick = null; renderRoom(); };
@@ -379,7 +379,7 @@ document.querySelectorAll('#rSeg button').forEach(b => b.onclick = () => { rTab 
 function swapCost(e, t){ return Math.max(0, ENC[t].price - Math.floor(ENC[e.type].price * .8)); }
 function storedEnclosures(){return S.storedEncs ||= [];}
 function storeEnclosure(e){
-  if(!e || !S.encs.includes(e) || e.pid || encPets(e).length)return false;
+  if(!e || !S.encs.includes(e) || !encAvailable(e) || encPets(e).length)return false;
   clearDecorPreview(e);S.encs.splice(S.encs.indexOf(e),1);storedEnclosures().push(e);
   const positions=S.room?.cg,key='e:'+e.id;
   if(positions){delete positions[key];for(const c of Object.values(positions))if(c.on===key)delete c.on;}
@@ -401,18 +401,18 @@ function renderStoredEnclosures(){
 }
 function openSwap(mode){
   const p=curPet(),e=encOf(p);if(!e)return;
-  const sp=SPI[p.sp],empty=[...S.encs,...storedEnclosures()].filter(h=>h!==e&&!h.pid&&encOK(sp,h.type));
+  const sp=SPI[p.sp],empty=[...S.encs,...storedEnclosures()].filter(h=>h!==e&&encAvailable(h)&&encOK(sp,h.type));
   mode=mode || (empty.length?'owned':'new');
   const types=encChoices(sp).filter(t=>mode==='new'||t!==e.type);
   modal('<h2>사육장 변경</h2><div id="movingPet"></div><div class="move-tabs"><button data-mode="owned">보유 빈집 ('+empty.length+')</button><button data-mode="new">새 집 구매</button><button data-mode="trade">보상 판매</button></div><div id="moveList"></div><button id="mClose">닫기</button>');
   $('movingPet').textContent=p.name+' · 현재 '+ENC[e.type].n;
   document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('sel',b.dataset.mode===mode);b.onclick=()=>openSwap(b.dataset.mode);});
-  const list=$('moveList'),owned=mode==='owned',trade=mode==='trade',alone=encPets(e).length===1;
+  const list=$('moveList'),owned=mode==='owned',trade=mode==='trade',alone=encPets(e).length===1&&!tripReserves(e);
   if(owned&&!empty.length)list.textContent='이 개체가 들어갈 수 있는 빈 사육장이 없긔.';
   if(!owned&&!types.length)list.textContent='교체할 수 있는 다른 모델이 없긔.';
   for(const item of owned?empty:types){
     const type=owned?item.type:item,q=ENC[type],cost=owned?0:trade?swapCost(e,type):q.price;
-    const crowded=trade&&encPets(e).length>1&&encPets(e).length>cohLimit({type},sp);
+    const crowded=trade&&(tripReserves(e)||encPets(e).length>1&&encPets(e).length>cohLimit({type},sp));
     const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+q.n+'</b><span>'+q.dim+'</span><small>'+(owned?(storedEnclosures().includes(item)?'보관함':'방 '+(S.encs.indexOf(item)+1)+'번')+' · 소품 '+(item.decor||[]).length+'개':crowded?'합사 공간 부족':cost+'코인')+'</small></div><button>선택</button>';
     list.append(row);drawEncIcon(row.querySelector('canvas'),type,owned?item:e);
     const pick=row.querySelector('button');pick.disabled=crowded||S.coins<cost||(!trade&&!alone&&S.encs.length>=encCap()&&!S.encs.includes(item));
@@ -428,7 +428,7 @@ function openSwap(mode){
         if(!trade){
           const pack=$('oldHome')?.value==='store'&&encPets(e).length===1;
           const active=owned&&S.encs.includes(item);
-          if(owned&&(!active&&!storedEnclosures().includes(item)||item.pid))return openSwap(mode);
+          if(owned&&(!active&&!storedEnclosures().includes(item)||!encAvailable(item)))return openSwap(mode);
           if(!active && S.encs.length>=encCap() && !pack || !owned&&S.coins<cost)return openSwap(mode);
           if(e.pid===p.id)encFree(e);delete p.cohab;
           if(pack)storeEnclosure(e);

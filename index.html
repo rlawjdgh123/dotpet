@@ -829,6 +829,9 @@ body.proto #storeTop .resv-btn.ready{background:#ffe08a}
 .wm-it,.trip-dest,.resv-it,.trip-pet{color:#3e2c18}
 .wm-it .sub,.trip-dest span{color:#6a5236}
 .trip-dest:disabled{opacity:.55}
+
+.top #bAll { min-height:44px; }
+button.pnote { align-items:flex-start;text-align:left;height:auto; }
 </style>
 
 <div class="app">
@@ -991,6 +994,8 @@ body.proto #storeTop .resv-btn.ready{background:#ffe08a}
       <div class="sub" id="cloudInfo" style="margin-bottom:6px">계정 확인 중…</div>
       <div class="row"><button class="hi" id="bLogin" hidden>구글로 로그인</button><button id="bLogout" hidden>로그아웃</button></div>
       <div class="row"><button id="bCloudUp">지금 계정에 저장</button><button id="bCloudDown">계정 기록 불러오기</button></div>
+      <div id="saveChoice" hidden><p id="saveCompare"></p><div class="row"><button id="useDevice">기기 기록 사용</button><button id="useAccount">계정 기록 사용</button></div></div>
+      <button id="recoverSave" hidden>직전 계정 저장본 복구</button><button id="recoverDevice" hidden>기기에 보관한 복사본 복구</button>
       <div class="row" id="cloudConfirm" hidden><button class="hi" id="bCloudDown2">이 기기 기록 덮어쓰고 불러오기</button><button id="bCloudDown3">취소</button></div>
     </div>
     <div class="panel set" style="margin-top:10px">
@@ -2579,7 +2584,7 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 46;
+const SAVE_VER = 47;
 const MIGRATIONS = {
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
@@ -2587,6 +2592,7 @@ const MIGRATIONS = {
   43: st => { if (st.speed >= 5) st.speed = 5; else if (st.speed === 4) st.speed = 3; },
   44: st => { st.babyMkt = st.babyMkt || {}; },
   45: st => { (st.encs || []).forEach(e => syncEncW(e)); },   // 3자·대형 사육장이 넓어져서 소품 위치를 폭에 맞춰 옮기긔
+  47: st => { st.syncOwner ??= null; st.syncRevision ??= null; },
   46: st => { st.trip ??= null; st.trap ??= null; st.resv ??= {}; st.souv ??= {}; st.cards ??= []; },   // 다음날 장치: 나들이·덫·입고 예약·기념품·엽서
   42: st => { if (st.arena && !st.club) st.club = {bands:Math.min(8, [0, 2, 4, 8, 8][st.arena.tier || 0] || 0), win:{}}; },
 };
@@ -2627,9 +2633,8 @@ function serializeSave(state){
   });
 }
 function load(){ try { const r = localStorage.getItem(KEY); if (r) return migrate(Object.assign(fresh(), JSON.parse(r))); } catch(e){} return fresh(); }
-function save(){ S.saved = Date.now(); S.ver = SAVE_VER; try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
+function save(){ S.saved = Math.max(Date.now(), (S.saved || 0) + 1); S.ver = SAVE_VER; try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
 S = load();
-const BOOT_SAVED = (() => { try { return localStorage.getItem(KEY) ? (S.saved || 0) : 0; } catch(e){ return 0; } })();
 
 function hourOf(){ return Math.floor(S.gh) % 24; }
 function dayOf(){ return Math.floor(S.gh / 24) + 1; }
@@ -2739,9 +2744,9 @@ const COH = {frogeye:'무리 생활을 하긔. 수컷 1 + 암컷 여럿이 기�
 function encPets(e){ return e ? S.pets.filter(m => encOf(m) === e) : []; }
 function cohLimit(e, sp){ return Math.max(2, Math.floor(((ENC[e.type] || {}).cap || 2) * 1.5 / sizeOf(sp))); }
 function encFree(e){ if (!e) return; const mate = S.pets.find(m => m.cohab === e.id); if (mate){ delete mate.cohab; e.pid = mate.id; } else e.pid = null; }
-function cohTargets(p){ const sp = SPI[p.sp], mine = encOf(p); return S.encs.filter(e => e !== mine && e.pid && encOK(sp, e.type) && encPets(e).length < cohLimit(e, sp) && encPets(e).every(m => m.sp === p.sp)); }
+function cohTargets(p){ const sp = SPI[p.sp], mine = encOf(p); return S.encs.filter(e => e !== mine && !tripReserves(e) && e.pid && encOK(sp, e.type) && encPets(e).length < cohLimit(e, sp) && encPets(e).every(m => m.sp === p.sp)); }
 function cohJoin(p, e){ const old = encOf(p); if (old && old.pid === p.id) encFree(old); p.cohab = e.id; diaryAdd(p, `${encPets(e).filter(m => m !== p).map(m => m.name).join(', ')}와(과) 같은 사육장에서 살게 됐긔`); }
-function cohSplit(p){ const sp = SPI[p.sp], e = encOf(p), e2 = S.encs.find(x => !x.pid && encOK(sp, x.type)); if (!e2) return false; if (p.cohab) delete p.cohab; else if (e && e.pid === p.id) encFree(e); e2.pid = p.id; return true; }
+function cohSplit(p){ const sp = SPI[p.sp], e = encOf(p), e2 = S.encs.find(x => encAvailable(x) && encOK(sp, x.type)); if (!e2) return false; if (p.cohab) delete p.cohab; else if (e && e.pid === p.id) encFree(e); e2.pid = p.id; return true; }
 function cohabTick(){ const d = realDay();
   S.encs.forEach(e => { const ms = encPets(e); if (ms.length < 2) return; const sp = SPI[ms[0].sp], males = ms.filter(m => m.sex === 'M' && m.stage === 2);
     if (males.length > 1){ males.forEach(m => { m.mood = clamp(m.mood - 6); if (rnd() < .05){ m.health = clamp(m.health - 8); } }); if (e.fightD !== d){ e.fightD = d; addLog(`${males.map(m => m.name).join('·')} 수컷끼리 싸우긔! 따로 분리해주시긔`); } }
@@ -2760,7 +2765,10 @@ function drawMates(p, sp, aw, gy){
     drawPetM(b, st.x, top ? yy - 38 : yy - 46, st.dir < 0, {sx:1, sy:1, rot:0, top}); });
 }
 
-function freeEncFor(sp){ const ok = S.encs.filter(e => !e.pid && encOK(sp, e.type)); const pref = encTypeFor(sp); return ok.find(e => e.type === pref) || ok[0]; }
+function tripReserves(e){ return !!(e && S.trip && e.id === S.trip.enc); }
+function encAvailable(e){ return !e.pid && !tripReserves(e); }
+function enclosureStatus(e){ return tripReserves(e) ? '나들이 중 · ' + S.trip.pet.name + '의 자리' : '비어 있음'; }
+function freeEncFor(sp){ const ok = S.encs.filter(e => encAvailable(e) && encOK(sp, e.type)); const pref = encTypeFor(sp); return ok.find(e => e.type === pref) || ok[0]; }
 function EQ(p){ const e = encOf(p); return (e && e.eq) || {}; }
 function SUBOF(p){ const e = encOf(p); return e && e.sub ? SUBS[e.sub] : null; }
 function sexMark(p){ return p.sex === 'M' ? '<span class="sexm">♂</span>' : p.sex === 'F' ? '<span class="sexf">♀</span>' : ''; }
@@ -4230,7 +4238,7 @@ function renderRoom(){
   document.querySelectorAll('#rSeg button').forEach(b => b.classList.toggle('sel', b.dataset.r === rTab));
   const sel = $('rSel');
   if (rCSel){ const o = roomObjs().find(q => q.key === rCSel);
-    if (o){ const p = o.e ? S.pets.find(pp => pp.id === o.e.pid) : null, name = o.t ? o.t.name : p ? `${p.name} · ${ENC[o.e.type].n}` : `${ENC[o.e.type].n} (비어 있음)`;
+    if (o){ const p = o.e ? S.pets.find(pp => pp.id === o.e.pid) : null, name = o.t ? o.t.name : p ? `${p.name} · ${ENC[o.e.type].n}` : `${ENC[o.e.type].n} (${enclosureStatus(o.e)})`;
       const up = objs => objs.filter(q => r.cg[q.key] && r.cg[q.key].on === o.key);
       sel.innerHTML = rStackPick ? `<b>어디 위에 올릴까긔?</b><span class="sub">초록색으로 빛나는 사육장을 누르시긔</span><span class="bb"><button id="rPickX">취소</button></span>` : `<b>${name.replace(/</g, '&lt;')}</b>${o.lv ? `<span class="sub">위에 쌓여 있음</span><span class="bb"><button id="rDown">↓ 내려놓기</button>` : `<span class="sub">받침</span><span class="szb">${Object.entries(STANDS).map(([k, s]) => `<button data-st="${k}" class="${o.st === k ? 'sel' : ''}">${s.n}</button>`).join('')}</span><span class="bb">`}<button id="rUp">↑ 위에 쌓기</button><button class="hi" id="rGo">보러 가기</button></span>`;
       if ($('rPickX')) $('rPickX').onclick = () => { rStackPick = null; renderRoom(); };
@@ -4309,7 +4317,7 @@ document.querySelectorAll('#rSeg button').forEach(b => b.onclick = () => { rTab 
 function swapCost(e, t){ return Math.max(0, ENC[t].price - Math.floor(ENC[e.type].price * .8)); }
 function storedEnclosures(){return S.storedEncs ||= [];}
 function storeEnclosure(e){
-  if(!e || !S.encs.includes(e) || e.pid || encPets(e).length)return false;
+  if(!e || !S.encs.includes(e) || !encAvailable(e) || encPets(e).length)return false;
   clearDecorPreview(e);S.encs.splice(S.encs.indexOf(e),1);storedEnclosures().push(e);
   const positions=S.room?.cg,key='e:'+e.id;
   if(positions){delete positions[key];for(const c of Object.values(positions))if(c.on===key)delete c.on;}
@@ -4331,18 +4339,18 @@ function renderStoredEnclosures(){
 }
 function openSwap(mode){
   const p=curPet(),e=encOf(p);if(!e)return;
-  const sp=SPI[p.sp],empty=[...S.encs,...storedEnclosures()].filter(h=>h!==e&&!h.pid&&encOK(sp,h.type));
+  const sp=SPI[p.sp],empty=[...S.encs,...storedEnclosures()].filter(h=>h!==e&&encAvailable(h)&&encOK(sp,h.type));
   mode=mode || (empty.length?'owned':'new');
   const types=encChoices(sp).filter(t=>mode==='new'||t!==e.type);
   modal('<h2>사육장 변경</h2><div id="movingPet"></div><div class="move-tabs"><button data-mode="owned">보유 빈집 ('+empty.length+')</button><button data-mode="new">새 집 구매</button><button data-mode="trade">보상 판매</button></div><div id="moveList"></div><button id="mClose">닫기</button>');
   $('movingPet').textContent=p.name+' · 현재 '+ENC[e.type].n;
   document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('sel',b.dataset.mode===mode);b.onclick=()=>openSwap(b.dataset.mode);});
-  const list=$('moveList'),owned=mode==='owned',trade=mode==='trade',alone=encPets(e).length===1;
+  const list=$('moveList'),owned=mode==='owned',trade=mode==='trade',alone=encPets(e).length===1&&!tripReserves(e);
   if(owned&&!empty.length)list.textContent='이 개체가 들어갈 수 있는 빈 사육장이 없긔.';
   if(!owned&&!types.length)list.textContent='교체할 수 있는 다른 모델이 없긔.';
   for(const item of owned?empty:types){
     const type=owned?item.type:item,q=ENC[type],cost=owned?0:trade?swapCost(e,type):q.price;
-    const crowded=trade&&encPets(e).length>1&&encPets(e).length>cohLimit({type},sp);
+    const crowded=trade&&(tripReserves(e)||encPets(e).length>1&&encPets(e).length>cohLimit({type},sp));
     const row=document.createElement('div');row.className='eb';row.innerHTML='<canvas width="48" height="36"></canvas><div class="en"><b>'+q.n+'</b><span>'+q.dim+'</span><small>'+(owned?(storedEnclosures().includes(item)?'보관함':'방 '+(S.encs.indexOf(item)+1)+'번')+' · 소품 '+(item.decor||[]).length+'개':crowded?'합사 공간 부족':cost+'코인')+'</small></div><button>선택</button>';
     list.append(row);drawEncIcon(row.querySelector('canvas'),type,owned?item:e);
     const pick=row.querySelector('button');pick.disabled=crowded||S.coins<cost||(!trade&&!alone&&S.encs.length>=encCap()&&!S.encs.includes(item));
@@ -4358,7 +4366,7 @@ function openSwap(mode){
         if(!trade){
           const pack=$('oldHome')?.value==='store'&&encPets(e).length===1;
           const active=owned&&S.encs.includes(item);
-          if(owned&&(!active&&!storedEnclosures().includes(item)||item.pid))return openSwap(mode);
+          if(owned&&(!active&&!storedEnclosures().includes(item)||!encAvailable(item)))return openSwap(mode);
           if(!active && S.encs.length>=encCap() && !pack || !owned&&S.coins<cost)return openSwap(mode);
           if(e.pid===p.id)encFree(e);delete p.cohab;
           if(pack)storeEnclosure(e);
@@ -5866,12 +5874,12 @@ function renderShop(){
   const el = $('shopG'); el.innerHTML = '';
   if (shopSeg === 'gear'){
     const head = document.createElement('div'); head.className = 'panel'; head.style.gridColumn = '1/-1';
-    head.innerHTML = `<h3><span>내 사육장</span><span class="sub">${S.encs.length}/${encCap()} · 빈 곳 ${S.encs.filter(e => !e.pid).length}</span></h3><div class="encl">${S.encs.map(e => { const p = S.pets.find(q => q.id === e.pid); return `<div class="enc${p ? '' : ' empty'}"><canvas width="48" height="36" data-ei="${e.id}"></canvas><div class="en"><b>${ENC[e.type].n}</b><span>${p ? p.name.replace(/</g, '&lt;') + ' · ' + SPI[p.sp].n : '비어 있음'}</span><span class="sub">${e.sub ? SUBS[e.sub].n : '바닥재 없음'} · 장비 ${Object.keys(EQUIP).filter(k => e.eq[k]).length}개</span></div>${p ? `<button data-go="${p.id}">보기</button>` : `<span class="bt"><button data-setup="${e.id}">세팅</button><button data-store-empty="${e.id}">보관</button><button data-sell="${e.id}">팔기 +${Math.floor(ENC[e.type].price * .8)}</button></span>`}</div>`; }).join('') || '<div class="sub">아직 사육장이 없긔</div>'}</div>`;
+    head.innerHTML = `<h3><span>내 사육장</span><span class="sub">${S.encs.length}/${encCap()} · 빈 곳 ${S.encs.filter(encAvailable).length}</span></h3><div class="encl">${S.encs.map(e => { const p = S.pets.find(q => q.id === e.pid); return `<div class="enc${p ? '' : ' empty'}"><canvas width="48" height="36" data-ei="${e.id}"></canvas><div class="en"><b>${ENC[e.type].n}</b><span>${p ? p.name.replace(/</g, '&lt;') + ' · ' + SPI[p.sp].n : enclosureStatus(e).replace(/</g, '&lt;')}</span><span class="sub">${e.sub ? SUBS[e.sub].n : '바닥재 없음'} · 장비 ${Object.keys(EQUIP).filter(k => e.eq[k]).length}개</span></div>${p ? `<button data-go="${p.id}">보기</button>` : tripReserves(e) ? '' : `<span class="bt"><button data-setup="${e.id}">세팅</button><button data-store-empty="${e.id}">보관</button><button data-sell="${e.id}">팔기 +${Math.floor(ENC[e.type].price * .8)}</button></span>`}</div>`; }).join('') || '<div class="sub">아직 사육장이 없긔</div>'}</div>`;
     el.appendChild(head);
     head.querySelectorAll('canvas[data-ei]').forEach(cv => { const e = S.encs.find(x => x.id === cv.dataset.ei); drawEncIcon(cv, e.type, e); });
     head.querySelectorAll('[data-store-empty]').forEach(b=>b.onclick=()=>{if(storeEnclosure(S.encs.find(e=>e.id===b.dataset.storeEmpty))){save();renderShop();toast('사육장 보관함에 넣었긔.');}});
     head.querySelectorAll('[data-setup]').forEach(b => b.onclick = () => openEncSetup(S.encs.find(x => x.id === b.dataset.setup)));
-    head.querySelectorAll('button[data-sell]').forEach(b => b.onclick = () => { const i = S.encs.findIndex(e => e.id === b.dataset.sell); if (i < 0) return; addCoins(Math.floor(ENC[S.encs[i].type].price * .8), 'refund'); storeBackscreen(S.encs[i]); S.encs.splice(i, 1); save(); renderShop(); renderTop(); });
+    head.querySelectorAll('button[data-sell]').forEach(b => b.onclick = () => { const i = S.encs.findIndex(e => e.id === b.dataset.sell); if (i < 0 || !encAvailable(S.encs[i])) return; addCoins(Math.floor(ENC[S.encs[i].type].price * .8), 'refund'); storeBackscreen(S.encs[i]); S.encs.splice(i, 1); save(); renderShop(); renderTop(); });
     head.querySelectorAll('button[data-go]').forEach(b => b.onclick = () => { S.cur = S.pets.findIndex(q => q.id === b.dataset.go); show('vHome'); renderAll(); });
     const buy = document.createElement('div'); buy.className = 'panel'; buy.style.gridColumn = '1/-1';
     buy.innerHTML = `<h3><span>사육장 사기</span><span class="sub">빈 통으로 구매 · 바닥재와 백스크린 별도</span></h3><div class="encbuy">${Object.entries(ENC).map(([k, E2]) => { const n = SP.filter(sp => encOK(sp, k)).length, own = S.encs.filter(e => e.type === k).length; return `<div class="eb"><canvas width="48" height="36" data-et="${k}"></canvas><div class="en"><b>${E2.n}</b><span class="sub">${E2.dim} · ${n}종 사용 가능${own ? ` · 보유 ${own}` : ''}</span><span class="d">${E2.d}</span></div><button class="${S.coins >= E2.price && S.encs.length < 12 ? 'hi' : ''}" data-buy="${k}" ${S.coins < E2.price || S.encs.length >= 12 ? 'disabled' : ''}><i class="coin"></i> ${E2.price}</button></div>`; }).join('')}</div>`;
@@ -5914,7 +5922,7 @@ function renderShop(){
     return;
   }
   filters($('shopF'), shopG, g => { shopG = g; renderShop(); });
-  $('slotInfo').textContent = `빈 사육장 ${S.encs.filter(e => !e.pid).length}개`;
+  $('slotInfo').textContent = `빈 사육장 ${S.encs.filter(encAvailable).length}개`;
 
   const stock = specialStock(petStock(petStore), SP, petStore, 'pet' + petStore), skey = 'pet' + petStore;
   $('slotInfo').textContent += ` · 다음 입고 ${stockNextTxt()} 뒤`;
@@ -8233,36 +8241,118 @@ const CHUNK = 50000;
 function cloudInfo(){ const el = $('cloudInfo'); if (!el) return; const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
   const who = CL.who ? ` (${CL.who})` : '';
   el.textContent = !CL.ready ? (CL.err || '계정 확인 중…') : !CL.be ? (CL.err || '로그인하면 기록이 계정에 저장되긔') : CL.busy ? '☁ 저장 중…' : CL.err ? `☁ ${CL.err}` : CL.cloudSaved ? `☁ 계정에 저장됨${who} · ${ago(CL.cloudSaved)}` : `☁ 계정 연결됨${who}`;
-  ['bCloudUp', 'bCloudDown'].forEach(k => { if ($(k)) $(k).disabled = !CL.be; });
-  const li = $('bLogin'), lo = $('bLogout'); if (li) li.hidden = !(CL.kind === 'sb' && SB && CL.ready && !CL.be); if (lo) lo.hidden = !(CL.kind === 'sb' && CL.be); }
-// --- 백엔드 1: claude.ai 아티팩트 db (본인만 보는 data/users/<id>/) ---
-function claudeBE(col){ return {
-  async read(){ const m = await col.doc('dotpet').get(); if (!m.exists) return null; const M = m.data(); if (!M || !Number.isInteger(M.n) || M.n<1) throw Error('저장 목록 누락');
-    const parts = await Promise.all(Array.from({length:M.n}, (_, i) => col.doc('dotpet_' + i).get()));
-    let str = ''; for (const p of parts){ const d = p.exists && p.data(); if (!d || d.gen !== M.gen) throw Error('저장 조각 불일치'); str += d.s; } return {saved:M.saved, obj:JSON.parse(str)}; },
-  async write(snapshot){ const str = JSON.stringify(snapshot), gen = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n = Math.ceil(str.length / CHUNK) || 1;
-    for (let i = 0; i < n; i++) await col.doc('dotpet_' + i).set({gen, s:str.slice(i * CHUNK, (i + 1) * CHUNK)});
-    await col.doc('dotpet').set({gen, n, saved:snapshot.saved, ver:snapshot.ver || 2}); } }; }
-// --- 백엔드 2: 수파베이스 saves 표 (RLS로 본인 줄만) ---
-function sbBE(sb, uid){ return {
-  async read(){ const {data, error} = await sb.from('saves').select('data,client_saved').eq('user_id', uid).maybeSingle(); if (error) throw error; return data ? {saved:Number(data.client_saved) || 0, obj:data.data} : null; },
-  async write(snapshot){ const {error} = await sb.from('saves').upsert({user_id:uid, data:snapshot, client_saved:snapshot.saved, updated_at:new Date().toISOString()}); if (error) throw error; } }; }
-async function cloudPush(){
-  const backend=CL.be;
-  if (!backend) return;
-  if (CL.verified!==backend){await cloudSync();return;}
-  if (CL.busy){ CL.again = true; return; }
-  CL.busy = true; cloudInfo();
-  try {
-    const snapshot=JSON.parse(serializeSave(S));
-    await backend.write(snapshot);
-    if(CL.be===backend){CL.cloudSaved=snapshot.saved;CL.last=Date.now();CL.err='';}
+  $('saveChoice').hidden = !CL.choice;
+  $('recoverSave').hidden = !CL.be || !CL.previous || !!CL.choice || CL.busy;
+  $('recoverDevice').hidden = !CL.be || !getArchive(CL.owner,'backup') || !!CL.choice || CL.busy;
+  if (CL.choice){
+    const c = CL.choice;
+    const summary = obj => obj ? new Date(obj.saved).toLocaleString('ko-KR') + ' · 생물 ' + ((obj.pets?.length || 0) + (obj.trip ? 1 : 0)) + '마리 · 어항 ' + (obj.aq?.tanks?.length || 0) + '개' : '빈 기록';
+    $('saveCompare').textContent = (c.guest ? '이 기기의 친구들을 이 계정으로 옮길까긔?' : '두 기록이 달라 자동 저장을 멈췄긔.') + ' 기기 ' + summary(S) + ' / 계정 ' + summary(c.remote?.obj);
+    $('useAccount').textContent = c.remote ? '계정 기록 사용' : '이 계정으로 새로 시작';
   }
-  catch(e){ if(CL.be===backend) CL.err = (e && (e.code === 'rate_limited' || e.status === 429)) ? '잠깐 뒤에 다시 저장하긔' : '계정 저장 실패 · 이 기기엔 저장돼 있긔'; }
-  CL.busy = false; cloudInfo();
-  if (CL.again){ CL.again = false; cloudSoon(); }
+  ['bCloudUp', 'bCloudDown'].forEach(k => { if ($(k)) $(k).disabled = !CL.be || !!CL.choice || CL.busy; });
+  const li = $('bLogin'), lo = $('bLogout'); if (li) li.hidden = !(CL.kind === 'sb' && SB && CL.ready && !CL.be); if (lo) lo.hidden = !(CL.kind === 'sb' && CL.be); }
+function archiveKey(owner, kind){ return KEY + ':' + (owner || 'guest') + ':' + kind; }
+function getArchive(owner, kind){ try { return JSON.parse(localStorage.getItem(archiveKey(owner,kind))); } catch { return null; } }
+function archiveRecord(owner, kind, obj){ localStorage.setItem(archiveKey(owner,kind), serializeSave(obj)); }
+function cloudConflict(){ return Object.assign(new Error('계정 기록이 변경됐긔'), {conflict:true}); }
+function cleanSnapshot(state){
+  const obj = JSON.parse(serializeSave(state));
+  delete obj.syncOwner; delete obj.syncRevision; delete obj.syncSaved; delete obj._previous;
+  return obj;
 }
-function cloudSoon(){ if (!CL || !CL.be || CL.t) return; const wait = Math.max(3000, 20000 - (Date.now() - CL.last)); CL.t = setTimeout(() => { CL.t = null; cloudPush(); }, wait); }
+// --- 백엔드 1: claude.ai 아티팩트 db (본인만 보는 data/users/<id>/) ---
+function claudeBE(col, db){
+  const head = col.doc('dotpet');
+  async function readParts(m){
+    if (!Number.isInteger(m.n) || m.n < 1) throw Error('저장 목록 누락');
+    const parts = await Promise.all(Array.from({length:m.n}, (_, i) => col.doc((m.prefix || 'dotpet_') + i).get()));
+    return JSON.parse(parts.map(p => { const d = p.exists && p.data(); if (!d || d.gen !== m.gen) throw Error('저장 조각 불일치'); return d.s; }).join(''));
+  }
+  return {
+    async read(){
+      const doc = await head.get(); if (!doc.exists) return null;
+      const m = doc.data(); return {saved:m.saved, obj:await readParts(m), previous:m.previous ? await readParts(m.previous) : null};
+    },
+    async write(snapshot, expected){
+      const doc = await head.get(), before = doc.exists ? doc.data() : null;
+      if ((before?.saved ?? null) !== expected) throw cloudConflict();
+      const gen = crypto.randomUUID(), prefix = 'dotpet_' + gen + '_', str = JSON.stringify(snapshot), n = Math.ceil(str.length / CHUNK);
+      for (let i = 0; i < n; i++) await col.doc(prefix + i).set({gen,s:str.slice(i * CHUNK,(i + 1) * CHUNK)});
+      const next = {gen,prefix,n,saved:snapshot.saved,ver:snapshot.ver};
+      if (before){ const {previous, ...prior} = before; next.previous = prior; }
+      if (typeof db.runTransaction === 'function'){
+        await db.runTransaction(async tx => {
+          const latest = await tx.get(head); if ((latest.exists ? latest.data().saved : null) !== expected) throw cloudConflict();
+          tx.set(head,next);
+        });
+      } else {
+        const latest = await head.get(); if ((latest.exists ? latest.data().saved : null) !== expected) throw cloudConflict();
+        await head.set(next);
+      }
+      const obsolete = before?.previous;
+      if (obsolete?.prefix) for (let i = 0; i < obsolete.n; i++){
+        const part = col.doc(obsolete.prefix + i);
+        if (typeof part.delete === 'function') await part.delete().catch(() => {});
+      }
+    }
+  };
+}
+function sbBE(sb, uid){ return {
+  async read(){
+    const {data,error} = await sb.from('saves').select('data,client_saved').eq('user_id',uid).maybeSingle();
+    if (error) throw error; if (!data) return null;
+    const {_previous:previous, ...obj} = data.data;
+    return {saved:Number(data.client_saved), obj, previous};
+  },
+  async write(snapshot, expected, prior){
+    const row = {data:{...snapshot, _previous:prior || null},client_saved:snapshot.saved,updated_at:new Date().toISOString()};
+    const q = expected == null ? sb.from('saves').insert({...row,user_id:uid})
+      : sb.from('saves').update(row).eq('user_id',uid).eq('client_saved',expected);
+    const {data,error} = await q.select('client_saved').maybeSingle();
+    if (error?.code === '23505' || (!error && !data)) throw cloudConflict();
+    if (error) throw error;
+  }
+}; }
+function rememberCloud(record){
+  CL.record = record; CL.cloudSaved = record?.saved || 0; CL.previous = record?.previous || null;
+}
+function bindLocal(){
+  S.syncOwner = CL.owner; S.syncRevision = CL.record?.saved ?? null;
+  localStorage.setItem(KEY, serializeSave(S));
+}
+function useCloudRecord(c){
+  const obj = {...(c?.obj || fresh()), syncOwner:CL.owner, syncRevision:c?.saved ?? null, syncSaved:Date.now()};
+  adoptCloud(obj); S.syncSaved = S.saved; bindLocal();
+}
+function chooseSave(backend, remote, guest){
+  CL.choice = {backend,remote,guest}; CL.err = '저장할 기록을 골라주시긔';
+  closeModal(); show('vSet'); cloudInfo();
+}
+async function cloudPush(){
+  const backend = CL.be;
+  if (!backend || CL.choice) return;
+  if (CL.verified !== backend){ await cloudSync(); return; }
+  if (CL.busy){ CL.again = true; return; }
+  if (S.syncOwner !== CL.owner || (CL.record && S.syncSaved === S.saved)) return;
+  CL.busy = true; cloudInfo();
+  const base = CL.record, state = S;
+  try {
+    const snapshot = cleanSnapshot(state), localSaved = state.saved;
+    snapshot.saved = Math.max(Date.now(), (base?.saved || 0) + 1);
+    await backend.write(snapshot, base?.saved ?? null, base?.obj);
+    if (CL.be === backend && state === S){
+      rememberCloud({saved:snapshot.saved,obj:snapshot,previous:base?.obj});
+      S.syncSaved = localSaved; bindLocal(); CL.last = Date.now(); CL.err = '';
+    }
+  } catch(e){
+    if (CL.be === backend){
+      CL.err = '계정 저장 실패 · 기기 기록 유지'; CL.last = Date.now();
+      if (e.conflict){ CL.verified = null; await cloudSync(true); }
+    }
+  } finally { CL.busy = false; cloudInfo(); if (CL.again){ CL.again = false; cloudSoon(); } }
+}
+function cloudSoon(){ if (!CL || !CL.be || CL.t || CL.choice) return; const wait = Math.max(3000, 20000 - (Date.now() - CL.last)); CL.t = setTimeout(() => { CL.t = null; cloudPush(); }, wait); }
 function cloudNow(){ if (!CL) return; if (CL.t){ clearTimeout(CL.t); CL.t = null; } cloudPush(); }
 function adoptCloud(obj){
   S = migrate(Object.assign(fresh(), obj));
@@ -8273,24 +8363,47 @@ function adoptCloud(obj){
   closeModal(); resetActor(); show('vHome'); renderAll(); if (!S.pets.length && !(S.aq && S.aq.tanks.length)) starter();
 }
 // 로그인 직후: 계정 기록과 이 기기 기록 중 최신 걸로 맞추기
-async function cloudSync(){
-  const backend=CL.be;
-  if(!backend||CL.reading===backend)return;
-  CL.reading=backend;
-  let c;
-  try {c=await backend.read();}
-  catch(e){
-    if(CL.be===backend){CL.verified=null;CL.last=Date.now();CL.err='계정 기록 확인 실패 · 업로드 대기';cloudInfo();}
-    return;
-  }finally{if(CL.reading===backend)CL.reading=null;}
-  if(CL.be!==backend)return;
-  CL.verified=backend;CL.err='';
-  const localReal = BOOT_SAVED > 0 && (S.pets.length || (S.aq && S.aq.tanks.length) || S.started);
-  if (c){ CL.cloudSaved = c.saved;
-    if (!localReal || c.saved > BOOT_SAVED + 5000){ adoptCloud(c.obj); say('계정에 저장된 기록을 불러왔긔!'); }
-    else cloudNow(); }
-  else if (localReal || S.pets.length) cloudNow();
-  cloudInfo();
+async function cloudSync(forceChoice = false){
+  const backend = CL.be;
+  if (!backend || CL.reading === backend || CL.choice) return;
+  CL.reading = backend;
+  try {
+    const c = await backend.read();
+    if (CL.be !== backend) return;
+    rememberCloud(c);
+    if (S.syncOwner && S.syncOwner !== CL.owner){
+      archiveRecord(S.syncOwner, 'device', S);
+      const prior = getArchive(CL.owner, 'device');
+      if (prior){ adoptCloud(prior); }
+      else { useCloudRecord(c); CL.verified = backend; return; }
+    }
+    const played = !!(S.started || S.pets.length || S.aq?.tanks?.length);
+    if (forceChoice || (!S.syncOwner && played)){
+      chooseSave(backend,c,!S.syncOwner); return;
+    }
+    if (!played && !S.syncOwner){ useCloudRecord(c); }
+    else if (S.syncRevision !== (c?.saved ?? null)){
+      if (c && S.syncSaved && S.saved <= S.syncSaved){ useCloudRecord(c); }
+      else { chooseSave(backend,c,false); return; }
+    } else bindLocal();
+    CL.verified = backend; CL.err = '';
+    if (played && S.saved !== S.syncSaved) cloudSoon();
+  } catch(e){ if (CL.be === backend){ CL.verified = null; CL.err = '계정 기록 확인 실패 · 업로드 대기'; CL.last = Date.now(); } }
+  finally { if (CL.reading === backend) CL.reading = null; cloudInfo(); }
+}
+function resolveSave(device){
+  const c = CL.choice;
+  if (!c || CL.be !== c.backend) return;
+  try {
+    if (device){ if (c.remote) archiveRecord(CL.owner,'backup',c.remote.obj); S.syncSaved = null; bindLocal(); }
+    else { archiveRecord(S.syncOwner,'backup',S); if (!S.syncOwner) archiveRecord(CL.owner,'backup',S); useCloudRecord(c.remote); }
+    CL.choice = null; CL.verified = c.backend; CL.err = ''; cloudInfo();
+    if (device) cloudNow(); else say('계정 기록을 불러왔긔!');
+  } catch { CL.err = '기기에 복사본을 저장할 공간이 필요하긔'; cloudInfo(); }
+}
+function resetCloudSession(owner){
+  CL.owner = owner; CL.choice = null; CL.verified = null; rememberCloud(null);
+  if (CL.t) clearTimeout(CL.t); CL.t = null; CL.last = 0; CL.err = '';
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) cloudNow(); });
 window.addEventListener('pagehide', () => cloudNow());
@@ -8302,16 +8415,25 @@ async function sbStart(){
   catch(e){ CL.ready = true; CL.err = '로그인 서버에 연결 못 했긔 · 이 기기에만 저장되긔'; cloudInfo(); return; }
   SB = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'pkce'}});
   const use = async sess => {
-    if (sess && sess.user){ const fresh = !CL.be || CL.uid !== sess.user.id; CL.uid = sess.user.id; CL.who = sess.user.email || ''; if(fresh){CL.be=sbBE(SB,sess.user.id);CL.cloudSaved=0;CL.verified=null;} CL.ready = true; CL.err = ''; if (fresh) await cloudSync(); }
-    else { CL.be = null;CL.verified=null;CL.cloudSaved=0;CL.err=''; CL.uid = null; CL.who = ''; CL.ready = true; }
+    if (sess && sess.user){ const fresh = !CL.be || CL.uid !== sess.user.id; CL.uid = sess.user.id; CL.who = sess.user.email || ''; if(fresh){resetCloudSession('sb:'+sess.user.id);CL.be=sbBE(SB,sess.user.id);} CL.ready = true; CL.err = ''; if (fresh) await cloudSync(); }
+    else { resetCloudSession(null); CL.be = null; CL.uid = null; CL.who = ''; CL.ready = true; }
     cloudInfo(); renderLoginHint();
   };
   const {data} = await SB.auth.getSession(); await use(data && data.session);
-  SB.auth.onAuthStateChange((ev, sess) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') use(sess); });
+  SB.auth.onAuthStateChange((ev, sess) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(() => use(sess), 0); });
   if (location.search.includes('code=') || location.hash.includes('access_token')) history.replaceState(null, '', location.pathname);
 }
 function sbLogin(){ if (!SB) return; cloudNow(); SB.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname}}); }
-async function sbLogout(){ if (!SB) return; await cloudPush(); await SB.auth.signOut(); say('로그아웃했긔. 이 기기 기록은 그대로 있긔'); }
+async function sbLogout(){
+  if (!SB) return;
+  const backend = CL.be;
+  while (CL.busy && CL.be === backend) await new Promise(done => setTimeout(done,50));
+  if (CL.be !== backend) return;
+  await cloudPush();
+  if (CL.be !== backend) return;
+  const {error} = await SB.auth.signOut();
+  say(error ? '로그아웃하지 못했긔. 다시 시도해주시긔' : '로그아웃했긔. 이 기기 기록은 그대로 있긔');
+}
 // 첫 화면(친구 고르기)에 "이미 하던 기록 불러오기" 버튼
 function renderLoginHint(){ const st = $('stG'); if (!st || $('stLogin')) { if ($('stLogin') && CL.be) $('stLogin').remove(); return; }
   if (CL.kind !== 'sb' || !SB || CL.be) return; const d = document.createElement('div'); d.id = 'stLogin'; d.style.cssText = 'margin-top:10px;text-align:center';
@@ -8325,14 +8447,31 @@ function renderLoginHint(){ const st = $('stG'); if (!st || $('stLogin')) { if (
       const [db, user] = await Promise.all([cl.use('db'), cl.use('user')]);
       const id = user && await user.id();
       if (!db || !id){ CL.ready = true; CL.err = 'claude.ai 로그인이 안 돼 있어서 이 기기에만 저장되긔'; cloudInfo(); return; }
-      CL.be = claudeBE(db.collection('data/users/' + id)); CL.ready = true; await cloudSync();
+      resetCloudSession('claude:'+id); CL.be = claudeBE(db.collection('data/users/' + id), db); CL.ready = true; await cloudSync();
     } catch(e){ CL.ready = true; CL.be = null; CL.err = '계정 연결 실패 · 이 기기에만 저장되긔'; cloudInfo(); }
   } else sbStart();
 })();
 $('bCloudUp').onclick = () => { save(); cloudNow(); };
 $('bCloudDown').onclick = () => { $('cloudConfirm').hidden = false; };
 $('bCloudDown3').onclick = () => { $('cloudConfirm').hidden = true; };
-$('bCloudDown2').onclick = async () => { $('cloudConfirm').hidden = true; try { const c = await CL.be.read(); if (!c){ $('cloudInfo').textContent = '☁ 계정에 저장된 기록이 아직 없긔'; return; } adoptCloud(c.obj); say('계정 기록을 불러왔긔!'); } catch(e){ $('cloudInfo').textContent = '☁ 불러오기 실패했긔'; } };
+$('bCloudDown2').onclick = async () => {
+  $('cloudConfirm').hidden = true; const backend = CL.be; if (!backend || CL.busy || CL.choice) return;
+  CL.busy = true; cloudInfo();
+  try { const c = await backend.read(); if (CL.be !== backend) return;
+    if (!c){ toast('계정에 저장된 기록이 아직 없긔'); return; }
+    rememberCloud(c); chooseSave(backend,c,false);
+  } catch { toast('불러오기 실패했긔'); } finally { CL.busy = false; cloudInfo(); }
+};
+$('useDevice').onclick = () => resolveSave(true);
+$('useAccount').onclick = () => resolveSave(false);
+function restorePrior(prior){
+  if (!prior || CL.busy || CL.choice || !CL.be) return;
+  if (!confirm(new Date(prior.saved).toLocaleString('ko-KR') + ' 저장본으로 복구할까긔?')) return;
+  try { archiveRecord(CL.owner,'backup',S); useCloudRecord({obj:prior,saved:CL.record?.saved}); S.syncSaved = null; bindLocal(); cloudNow(); }
+  catch { toast('복구할 기록을 보관하지 못했긔'); }
+}
+$('recoverSave').onclick = () => restorePrior(CL.previous);
+$('recoverDevice').onclick = () => restorePrior(getArchive(CL.owner,'backup'));
 $('bLogin').onclick = sbLogin; $('bLogout').onclick = sbLogout;
 setInterval(cloudInfo, 30000);
 
@@ -9503,7 +9642,7 @@ function paintTownLocks(){
   if (nav) nav.addEventListener('click', () => setTimeout(paintTownLocks, 0));
   // 오늘 할 일 쪽지 (집 화면)
   const stage = document.querySelector('#vRoom .pstage');
-  if (stage){ const n = document.createElement('div'); n.id = 'pNote'; n.className = 'pnote'; stage.appendChild(n); n.onclick = () => $('bTodo') && $('bTodo').click(); }
+  if (stage){ const n = document.createElement('button'); n.type = 'button'; n.id = 'pNote'; n.className = 'pnote'; stage.appendChild(n); n.onclick = () => $('bTodo') && $('bTodo').click(); }
 })();
 const _renderQuests0 = renderQuests;
 renderQuests = function(){
@@ -9567,7 +9706,20 @@ renderDex = function(){ _renderDex38(); const d = $('dexG'); if (d) d.classList.
 const KST = () => new Date(Date.now() + 9 * 3600e3);
 const kstDayN = () => Math.floor((Date.now() + 9 * 3600e3) / 864e5);
 function seedRng(n){ let a = (n * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const nextDayReady = (day, t, h = 4) => realDay() > day && Date.now() - (t || 0) >= h * 3600e3;   // 다음날이 되고, 적어도 몇 시간은 지나야
+function readyAt(day, t, hours = 4){
+  return Math.max(Date.parse(day + 'T00:00:00+09:00') + 864e5, (t || 0) + hours * 3600e3);
+}
+const nextDayReady = (day, t, hours = 4) => Date.now() >= readyAt(day, t, hours);
+function readyLabel(day, t, hours = 4){
+  const date = new Date(readyAt(day, t, hours) + 9 * 3600e3).toISOString();
+  const today = realDay(), tomorrow = new Date(Date.parse(today + 'T00:00:00Z') + 864e5).toISOString().slice(0,10);
+  return (date.startsWith(today) ? '오늘' : date.startsWith(tomorrow) ? '내일' : date.slice(5,10)) + ' ' + date.slice(11,16) + ' (한국 시간)';
+}
+function tripHome(T){
+  const original = S.encs.find(e => e.id === T.enc), sp = SPI[T.pet.sp];
+  if (original && encOK(sp, original.type) && (!original.pid || T.shared && encPets(original).every(p => p.sp === sp.id) && encPets(original).length < cohLimit(original, sp))) return original;
+  return freeEncFor(sp);
+}
 
 /* ---------- 요일 장날 ---------- */
 const MARKET_DAY = [
@@ -9596,21 +9748,21 @@ function openResv(store){
   const r = resvOf(store), shop = PET_SHOPS[store];
   if (r) return openResvPick(store);
   const list = SP.filter(sp => shop.groups.includes(sp.g) && !EXPEDITION_ONLY.has(sp.id) && !speciesLocked(sp) && !sp.colony).sort((a, b) => a.rar - b.rar || basePrice(a) - basePrice(b));
-  modal(`<h2>입고 예약</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${shop.owner}: 원하는 친구를 말해주면 다음 입고 때 따로 빼둘게요. 계약금 20%만 먼저 받고, 성별도 골라드려요. <b>내일 가게로 찾으러 오세요.</b></p>
+  modal(`<h2>입고 예약</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${shop.owner}: 원하는 친구를 말해주면 다음 입고 때 따로 빼둘게요. 계약금 20%만 먼저 받고, 성별도 골라드려요. <b>${readyLabel(realDay(), Date.now(), 0)}부터 찾으러 오세요.</b></p>
     <div class="resv-list">${list.map(sp => `<button class="resv-it" data-rv="${sp.id}"><canvas width="84" height="52"></canvas><b>${sp.n}</b><span>${RAR[sp.rar]} · <i class="coin"></i>${basePrice(sp)}</span></button>`).join('')}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-rv]').forEach(b => { drawThumb(b.querySelector('canvas'), b.dataset.rv, false); b.onclick = () => resvSex(store, SPI[b.dataset.rv]); });
 }
 function resvSex(store, sp){
   const dep = Math.round(basePrice(sp) * RESV_DEP);
-  modal(`<h2>${sp.n} 예약</h2><p class="sub" style="margin:0;line-height:1.6">계약금 ${dep}코인 · 찾을 때 잔금 ${basePrice(sp) - dep}코인. 내일 이후 아무 때나 찾으러 오면 되긔.</p>
+  modal(`<h2>${sp.n} 예약</h2><p class="sub" style="margin:0;line-height:1.6">계약금 ${dep}코인 · 찾을 때 잔금 ${basePrice(sp) - dep}코인. ${readyLabel(realDay(), Date.now(), 0)}부터 아무 때나 찾으러 오면 되긔.</p>
     <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0">${(sexable(sp) ? [['', '상관없음'], ['M', '♂ 수컷'], ['F', '♀ 암컷']] : [['', '예약하기']]).map(([k, t]) => `<button class="hi" data-rs="${k}" ${S.coins < dep ? 'disabled' : ''}>${t} · 계약금 ${dep}코인</button>`).join('')}</div><button id="mClose">취소</button>`);
   document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { if (S.coins < dep) return; spendCoins(dep, 'shop'); S.resv ||= {};
     S.resv['pet' + store] = {sp:sp.id, sex:b.dataset.rs || null, day:realDay(), t:Date.now(), dep, price:basePrice(sp)};
-    closeModal(); addLog(`${PET_SHOPS[store].n}에 ${sp.n}을(를) 예약했긔. 내일 찾으러 가시긔`); toast('예약 완료! 내일 찾으러 오시긔'); save(); renderShop(); renderTop(); });
+    closeModal(); addLog(`${PET_SHOPS[store].n}에 ${sp.n}을(를) 예약했긔. 내일 찾으러 가시긔`); toast('예약 완료 · ' + readyLabel(realDay(), Date.now(), 0) + '부터 수령'); save(); renderShop(); renderTop(); });
 }
 function openResvPick(store){
   const r = resvOf(store), sp = SPI[r.sp], shop = PET_SHOPS[store], left = r.price - r.dep;
-  if (!resvReady(r)){ modal(`<h2>예약 확인</h2><div class="owner-say"><b>${shop.owner}</b>${sp.n}${r.sex ? (r.sex === 'M' ? ' 수컷' : ' 암컷') : ''}, 내일 들어와요. 조금만 기다려 주세요!</div><div class="row"><button id="rvX">예약 취소 (계약금 반만 돌려받기)</button><button id="mClose">닫기</button></div>`);
+  if (!resvReady(r)){ modal(`<h2>예약 확인</h2><div class="owner-say"><b>${shop.owner}</b>${sp.n}${r.sex ? (r.sex === 'M' ? ' 수컷' : ' 암컷') : ''}, ${readyLabel(r.day, r.t, 0)}에 들어와요.</div><div class="row"><button id="rvX">예약 취소 (계약금 반만 돌려받기)</button><button id="mClose">닫기</button></div>`);
     $('rvX').onclick = () => { addCoins(Math.round(r.dep / 2), 'refund'); delete S.resv['pet' + store]; closeModal(); save(); renderShop(); renderTop(); }; return; }
   const enc = freeEncFor(sp);
   modal(`<div class="sheet-adopt"><canvas id="rvCv" width="84" height="52"></canvas><h2>예약한 ${sp.n} 도착!</h2><div class="owner-say"><b>${shop.owner}</b>${enc ? `따로 빼뒀어요. 잔금 ${left}코인이에요.` : '데려가려면 빈 사육장이 하나 있어야 해요.'}</div>
@@ -9671,11 +9823,11 @@ const TRIP_FEE = 30;   // 도시락값
 function tripOK(p){ const sp = SPI[p.sp]; return sp && !sp.colony && !sp.aq && !p.cohab && !p.gravid && !(p.molt && p.molt.ph === 'molt') && !p.sick && (p.health || 0) >= 50 && (p.stage || 0) >= 1; }
 function tripState(){ const T = S.trip; return !T ? 'none' : nextDayReady(T.day, T.t) ? 'back' : 'away'; }
 function openTripSend(){
-  if (S.trip) return tripState() === 'back' ? openTripBack() : toast(`${S.trip.pet.name}은(는) 나들이 중이긔. 내일 돌아오긔`);
+  if (S.trip) return tripState() === 'back' ? openTripBack() : toast(`${S.trip.pet.name}은(는) 나들이 중이긔. ${readyLabel(S.trip.day, S.trip.t)} 귀가`);
   const P = S.pets.filter(tripOK);
   if (S.pets.length <= 1){ toast('혼자 남은 친구는 나들이를 못 보내긔. 친구가 둘 이상일 때 보내시긔'); return; }
   if (!P.length){ toast('나들이 갈 수 있는 친구가 없긔 (건강하고, 새끼가 아닌 친구만)'); return; }
-  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">도시락(${TRIP_FEE}코인)을 싸서 하루 동안 보내면, <b>내일</b> 엽서랑 기념품을 들고 돌아오긔. 나가 있는 동안은 돌봄이 필요 없긔.</p>
+  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">도시락(${TRIP_FEE}코인)을 싸서 하루 동안 보내면, <b>${readyLabel(realDay(), Date.now())}</b>부터 엽서랑 기념품을 들고 돌아오긔. 나가 있는 동안은 돌봄이 필요 없긔.</p>
     <div class="trip-pets">${P.map(p => `<button class="trip-pet" data-tp="${p.id}"><canvas width="84" height="52"></canvas><b>${p.name}</b><span>${SPI[p.sp].n}</span></button>`).join('')}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-tp]').forEach(b => { const p = S.pets.find(x => x.id === b.dataset.tp); drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); b.onclick = () => tripDest(p); });
 }
@@ -9687,10 +9839,10 @@ function tripDest(p){
 }
 function tripGo(p, k){
   const i = S.pets.indexOf(p); if (i < 0 || S.trip || S.coins < TRIP_FEE) return; spendCoins(TRIP_FEE, 'trip');
-  const e = encOf(p); if (e && e.pid === p.id) encFree(e);
+  const e = encOf(p), shared = e && encPets(e).length > 1; if (e && e.pid === p.id) encFree(e);
   S.pets.splice(i, 1); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1));
-  S.trip = {pet:p, dest:k, day:realDay(), t:Date.now(), enc:e && e.id};
-  closeModal(); addLog(`${p.name}이(가) 도시락 들고 「${TRIPS[k].n}」 나들이를 떠났긔. 내일 돌아오긔`); toast(`${p.name} 출발! 내일 돌아오긔`);
+  S.trip = {pet:p, dest:k, day:realDay(), t:Date.now(), enc:e && e.id, shared};
+  closeModal(); addLog(`${p.name}이(가) 도시락 들고 「${TRIPS[k].n}」 나들이를 떠났긔. 내일 돌아오긔`); toast(`${p.name} 출발! ${readyLabel(S.trip.day, S.trip.t)} 귀가`);
   save(); resetActor(); renderAll(); renderTownNews();
 }
 function tripRoll(T){
@@ -9719,18 +9871,18 @@ function drawPostcard(cv, T){
 function openTripBack(){
   const T = S.trip; if (!T || tripState() !== 'back') return;
   const r = T.res || (T.res = tripRoll(T)), D = TRIPS[T.dest], p = T.pet, sp = SPI[p.sp];
-  const home = (T.enc && S.encs.find(e => e.id === T.enc && !e.pid && encOK(sp, e.type))) || freeEncFor(sp);
+  const home = tripHome(T);
   modal(`<h2>${p.name}이(가) 돌아왔긔!</h2><canvas id="pcCv" class="postcard" width="168" height="104"></canvas>
     <p style="margin:8px 0;line-height:1.6">📮 「${D.n}」에서 온 엽서<br>${r.ep}</p>
     <div class="trip-loot"><span><i class="coin"></i>+${r.coin}</span><span>기념품: ${r.sv[1]}${S.souv && S.souv[r.sv[0]] ? ' (또 받았긔)' : ' ✨새로!'}</span>${r.food.map(([k, n]) => `<span>${FOODS[k].n} ${n}회분</span>`).join('')}</div>
     ${home ? '' : '<p class="sub">빈 사육장이 없어서 아직 들여보낼 데가 없긔. 사육장을 하나 비우거나 사 오시긔.</p>'}
     <div class="row"><button id="tbGo" class="hi" ${home ? '' : 'disabled'}>집으로 들이기</button><button id="mClose">나중에</button></div>`);
   drawPostcard($('pcCv'), T);
-  $('tbGo').onclick = () => { const e = (T.enc && S.encs.find(x => x.id === T.enc && !x.pid && encOK(sp, x.type))) || freeEncFor(sp); if (!e) return;
+  $('tbGo').onclick = () => { const e = tripHome(T); if (!e) return;
     addCoins(r.coin, 'trip'); S.souv ||= {}; const isNew = !S.souv[r.sv[0]]; S.souv[r.sv[0]] = (S.souv[r.sv[0]] || 0) + 1;
     r.food.forEach(([k, n]) => S.inv[k] = (S.inv[k] || 0) + n);
     p.mood = 100; p.food = Math.max(p.food, 60); p.water = Math.max(p.water, 60); p.bond = Math.min(100, (p.bond || 0) + 4);
-    S.pets.push(p); e.pid = p.id; S.cur = S.pets.length - 1;
+    S.pets.push(p); if (e.pid) p.cohab = e.id; else e.pid = p.id; S.cur = S.pets.length - 1;
     S.cards ||= []; S.cards.unshift({dest:T.dest, sp:p.sp, morph:p.morph, stage:p.stage, name:p.name, ep:r.ep, t:T.t}); if (S.cards.length > 60) S.cards.length = 60;
     diaryAdd(p, `「${D.n}」 나들이: ${r.ep}`); bump('trip');
     S.trip = null; closeModal();
@@ -9752,12 +9904,12 @@ const TRAP_BAIT = 20;
 function trapState(){ const T = S.trap; return !T ? 'none' : nextDayReady(T.day, T.t) ? 'ready' : 'set'; }
 function openTrap(){
   const st = trapState();
-  if (st === 'set'){ toast(`${COLLECT[S.trap.k].n}에 덫을 놓아뒀긔. 내일 확인하러 가시긔`); return; }
+  if (st === 'set'){ toast(`${COLLECT[S.trap.k].n}에 덫을 놓아뒀긔. ${readyLabel(S.trap.day, S.trap.t)}부터 확인하시긔`); return; }
   if (st === 'ready') return trapHarvest();
-  modal(`<h2>채집 덫 놓기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">미끼(${TRAP_BAIT}코인)를 넣은 덫을 놓아두면, <b>내일</b> 걸린 먹이랑 생물을 거둘 수 있긔. 밤새 무엇이 걸릴지는 아무도 모르긔.</p>
+  modal(`<h2>채집 덫 놓기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">미끼(${TRAP_BAIT}코인)를 넣은 덫을 놓아두면, <b>${readyLabel(realDay(), Date.now())}</b>부터 걸린 먹이랑 생물을 거둘 수 있긔. 밤새 무엇이 걸릴지는 아무도 모르긔.</p>
     <div style="display:flex;flex-direction:column;gap:6px">${TRAP_SPOTS.map(k => `<button class="hi" data-trp="${k}" ${S.coins < TRAP_BAIT ? 'disabled' : ''}>${COLLECT[k].ic} ${COLLECT[k].n}</button>`).join('')}</div><button id="mClose" style="margin-top:8px">닫기</button>`);
   document.querySelectorAll('[data-trp]').forEach(b => b.onclick = () => { if (S.coins < TRAP_BAIT) return; spendCoins(TRAP_BAIT, 'trip');
-    S.trap = {k:b.dataset.trp, day:realDay(), t:Date.now()}; closeModal(); addLog(`${COLLECT[b.dataset.trp].n}에 덫을 놓았긔. 내일 확인하시긔`); toast('덫을 놓았긔! 내일 확인하시긔'); save(); renderTop(); renderTownNews(); });
+    S.trap = {k:b.dataset.trp, day:realDay(), t:Date.now()}; closeModal(); addLog(`${COLLECT[b.dataset.trp].n}에 덫을 놓았긔. 내일 확인하시긔`); toast('덫 설치 완료 · ' + readyLabel(S.trap.day, S.trap.t) + '부터 수확'); save(); renderTop(); renderTownNews(); });
 }
 function trapHarvest(){
   const T = S.trap, C = Object.assign({id:T.k}, COLLECT[T.k]), R = seedRng(Math.floor(T.t / 1000) + 3), got = [];
@@ -9779,16 +9931,17 @@ function trapHarvest(){
 function renderTownNews(){
   const town = $('vTown'); if (!town) return; let box = $('townNews');
   if (!box){ box = document.createElement('div'); box.id = 'townNews'; box.className = 'tnews'; const map = town.querySelector('.pmap'); (map || town).after(box); }
+  refreshHomeNote();
   const m = marketToday(), here = wmHere(), ts = tripState(), tr = trapState();
   const rows = [
     [`<b>${m.n}</b><span>${m.t}</span>`, ''],
     here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 자정에 떠나긔. 귀한 친구가 하나씩만 있긔</span>`, '<button class="hi" data-tn="wm">천막 가기</button>']
          : [`<b>떠돌이 상인</b><span>언제 올지 모르긔… 천막 자리가 비어 있긔</span>`, ''],
     ts === 'none' ? [`<b>생물 나들이</b><span>하루 보내면 내일 엽서·기념품을 들고 오긔</span>`, '<button data-tn="trip">보내기</button>']
-      : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · 내일 돌아오긔</span>`, '']
+      : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · ${readyLabel(S.trip.day, S.trip.t)} 귀가</span>`, '']
       : [`<b>${S.trip.pet.name}이(가) 돌아왔긔!</b><span>엽서가 도착했긔</span>`, '<button class="hi" data-tn="trip">맞이하기</button>'],
     tr === 'none' ? [`<b>채집 덫</b><span>놓아두면 내일 뭐가 걸려 있긔</span>`, '<button data-tn="trap">덫 놓기</button>']
-      : tr === 'set' ? [`<b>덫 설치 중</b><span>${COLLECT[S.trap.k].n} · 내일 확인</span>`, '']
+      : tr === 'set' ? [`<b>덫 설치 중</b><span>${COLLECT[S.trap.k].n} · ${readyLabel(S.trap.day, S.trap.t)} 수확</span>`, '']
       : [`<b>덫에 뭔가 걸렸긔!</b><span>${COLLECT[S.trap.k].n}</span>`, '<button class="hi" data-tn="trap">확인하기</button>'],
   ];
   const rv = Object.entries(S.resv || {}).filter(([k, r]) => resvReady(r));
@@ -9823,6 +9976,24 @@ setTimeout(() => {
   if (trapState() === 'ready') msg.push('덫에 뭔가 걸렸긔!');
   if (msg.length){ toast(msg.join(' · ')); addLog(msg.join(' · ')); }
 }, 2500);
+
+function refreshHomeNote(){
+  const note = $('pNote'); if (!note) return;
+  const todo = () => $('bTodo').click();
+  if (dayOf() <= 2 && !S.tut?.done && QUESTS.some(([key]) => !S.q[key])){ note.onclick = todo; return; }
+  let title = '오늘의 동네', message = marketToday().t, action = () => show('vTown');
+  const order = Object.entries(S.resv || {}).find(([, r]) => resvReady(r));
+  if (tripState() === 'back'){ title = '엽서가 왔긔'; message = S.trip.pet.name + ' 맞이하기'; action = openTripBack; }
+  else if (trapState() === 'ready'){ title = '덫에 뭔가 걸렸긔'; message = '수확하러 가기'; action = openTrap; }
+  else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가기'; action = () => openResv(+order[0].slice(3)); }
+  else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '오늘의 천막 구경하기'; action = openMerchant; }
+  const heading = document.createElement('b'), line = document.createElement('span');
+  heading.textContent = title; line.textContent = message; note.replaceChildren(heading, line); note.onclick = action;
+}
+const renderDailyQuests = renderQuests;
+renderQuests = function(){ renderDailyQuests(); refreshHomeNote(); };
+refreshHomeNote();
+setInterval(() => { if (!document.hidden){ renderQuests(); if (!$('vTown').hidden) renderTownNews(); } }, 60000);
 
 })();
 </script>

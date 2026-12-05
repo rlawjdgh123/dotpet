@@ -40,3 +40,6 @@ body.proto #storeTop .resv-btn.ready{background:#ffe08a}
 .wm-it,.trip-dest,.resv-it,.trip-pet{color:#3e2c18}
 .wm-it .sub,.trip-dest span{color:#6a5236}
 .trip-dest:disabled{opacity:.55}
+
+.top #bAll { min-height:44px; }
+button.pnote { align-items:flex-start;text-align:left;height:auto; }
