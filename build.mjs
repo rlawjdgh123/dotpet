@@ -17,6 +17,12 @@ const packArt = t => t.replace(/^const NEW_ART2 = (\{.*\});$/m, (m, j) => 'const
 const js = list('./src/js/').filter(f => f.endsWith('.js')).map(f => packArt(rd('./src/js/' + f))).join('\n');
 let out = rd('./src/shell-head.html') + '<style>' + css + '</style>' + rd('./src/shell-body.html') + '<script>' + js + '</script>' + rd('./src/shell-tail.html');
 const arg = process.argv[2];
+/* 앱(PWA) 오프라인용 서비스워커: 게임 파일이 바뀌면 버전이 바뀌어서 새로 받긔 */
+import {createHash} from 'node:crypto';
+const assets = readdirSync(new URL('./', import.meta.url)).filter(f => /\.(jpg|png|webp)$/.test(f)).sort();
+const icons = readdirSync(new URL('./icons/', import.meta.url)).filter(f => f.endsWith('.png')).sort().map(f => 'icons/' + f);
+const ver = createHash('sha1').update(out).update(assets.join()).digest('hex').slice(0, 10);
+const sw = rd('./src/sw-template.js').replace('__VER__', ver).replace('__ASSETS__', JSON.stringify(['./', 'manifest.webmanifest', ...icons, ...assets]));
 if (arg === '--debug'){
   const anchor = '\nrenderAll();\nif (!S.pets.length && !S.aq?.tanks.length) starter();';
   if (!out.includes(anchor)) throw new Error('debug anchor not found');
@@ -24,5 +30,5 @@ if (arg === '--debug'){
   mkdirSync(new URL('./dist/', import.meta.url), {recursive:true});
   writeFileSync(new URL('./dist/debug.html', import.meta.url), out); console.log('dist/debug.html', out.length);
 } else if (arg === '--check'){
-  const cur = rd('./index.html'); if (cur !== out){ console.error('index.html이 src와 다르긔. node build.mjs로 다시 빌드하시긔'); process.exit(1); } console.log('index.html 최신 상태');
-} else { writeFileSync(new URL('./index.html', import.meta.url), out); console.log('index.html', out.length); }
+  const cur = rd('./index.html'); if (cur !== out || rd('./sw.js') !== sw){ console.error('index.html·sw.js가 src와 다르긔. node build.mjs로 다시 빌드하시긔'); process.exit(1); } console.log('index.html 최신 상태');
+} else { writeFileSync(new URL('./index.html', import.meta.url), out); writeFileSync(new URL('./sw.js', import.meta.url), sw); console.log('index.html', out.length, 'sw', ver); }
