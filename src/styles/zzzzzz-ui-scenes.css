@@ -29,4 +29,4 @@
 .pbookmarks button{border-radius:6px 6px 0 0!important;border-bottom:0!important;background:#c9a86a!important;color:#3e2c18!important}
 .pbookmarks button.sel,.pbookmarks button.on{background:#a3522a!important;color:#fff3cf!important}
 /* 폰 화면 고정: 넓은 창에서도 아래 안내·알림이 폰 폭 안에 머물게 */
-#tutBar{max-width:414px;margin:0 auto}
+#tutBar{max-width:374px;margin:0 auto}

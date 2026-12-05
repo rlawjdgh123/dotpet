@@ -12,7 +12,7 @@
 html,body{background:var(--night);color:var(--ink)}
 body{font-family:var(--ui);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--night)}
-.app{max-width:430px;margin:0 auto;padding-block:10px 96px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
+.app{max-width:390px;margin:0 auto;padding-block:10px 96px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .top h1{font-family:var(--ui);font-weight:400;font-size:24px;margin:0;letter-spacing:-.5px}
 .top h1 small{font-family:var(--pix);font-size:8px;color:var(--muted);margin-left:6px;letter-spacing:0}
@@ -85,7 +85,7 @@ button.sel{outline:2px solid var(--shell)}
 .log div{display:grid;grid-template-columns:62px 1fr;gap:6px}
 .log time{font-family:var(--pix);font-size:8px;color:var(--muted);padding-top:4px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#100E1E;border-top:2px solid #2A2546;padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
-.nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.nav .in{max-width:390px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .nav button{background:none;box-shadow:none;font-size:14px;padding:8px 0;white-space:nowrap;color:var(--muted)}
 .nav button.on{color:var(--ink);background:var(--panel)}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
@@ -104,7 +104,7 @@ button.sel{outline:2px solid var(--shell)}
 .dx.got canvas{background:var(--lcd)}
 .dx.got{color:var(--ink)}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(10,8,20,.75);display:flex;align-items:center;justify-content:center;padding:16px}
-.mbox{background:var(--panel);border-radius:18px;padding:16px;max-width:440px;width:100%;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.mbox{background:var(--panel);border-radius:18px;padding:16px;max-width:358px;width:100%;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .mbox h2{margin:0;font-weight:400;font-size:24px}
 .mbox canvas{width:100%;aspect-ratio:80/50;image-rendering:pixelated;background:var(--lcd);border-radius:10px}
 .kv{display:grid;grid-template-columns:72px 1fr;gap:4px 10px;font-size:14px}
@@ -212,7 +212,7 @@ body.xl .app,body.xl .nav{display:none!important}
 #aqStrip .sc canvas{background:#4A90B4}
 #fishDex{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #fishDex .dx canvas{aspect-ratio:48/30;background:#3A6A8A}
-@media (max-width:420px){.bars{grid-template-columns:1fr}.acts{grid-template-columns:repeat(4,1fr)}.acts button{font-size:14px}.dexgrid{grid-template-columns:repeat(3,1fr)}}
+.bars{grid-template-columns:1fr}.acts{grid-template-columns:repeat(4,1fr)}.acts button{font-size:14px}.dexgrid{grid-template-columns:repeat(3,1fr)}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 
 /* ================= 픽셀 UI 테마 (각진 테두리 + 딱딱한 그림자) ================= */
@@ -370,7 +370,7 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .en{display:flex;flex-direction:column;min-width:0;gap:1px}.en b{font-weight:400;font-size:15px}.en span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.en .d{font-size:12px;color:var(--muted);white-space:normal}
 .enc button,.eb button{padding:7px 9px;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:4px}
 
-/* 화면은 폰 기준(최대 430px)으로 고정: 컴퓨터에서 창을 넓혀도 UI가 늘어나지 않고 가운데에 폰 화면처럼 보이긔 */
+/* 화면은 폰 기준(폭 390px)으로 고정: 컴퓨터에서 창을 넓혀도 UI가 늘어나지 않고 가운데에 폰 화면처럼 보이긔 */
 /* 전체 도트 UI */
 *{border-radius:0!important}
 .job .q{border:2px solid var(--bd);box-shadow:inset -2px -2px 0 #D8CCA8,3px 3px 0 var(--bd);font-size:15px}
@@ -390,10 +390,10 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 .store-art{background-image:var(--venue-atlas);background-size:200% 300%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;image-rendering:pixelated;aspect-ratio:3/2}
 .store-card{overflow:hidden;display:flex;flex-flow:column;gap:4px;padding:0 0 10px}.store-card>.store-art{width:100%}.store-card>b,.store-card>span,.store-card>small{padding-inline:9px}
 .store-list{grid-template-columns:repeat(auto-fill,minmax(min(145px,44%),1fr))}
-.vn{max-width:740px;margin:0 auto}.vn>.store-art{max-height:370px;aspect-ratio:3/2;margin:auto}.vn-box{position:relative;background:#262139;border:2px solid #a98b77;padding:10px 14px;color:#fff0ce;box-shadow:inset 0 0 0 2px #3d3244}.vn-line{margin:8px 0;line-height:1.6}.vn-name,.activity-heading{display:flex;justify-content:space-between;align-items:center}.vn-name b{color:#ffe39e}.vn-name span{color:#f4a9b4}.vn-choices,.field-species{display:flex;gap:6px;flex-wrap:wrap}.vn-choices button{min-height:32px}.vn>small{display:block;text-align:right;color:#c0b6cf;margin:5px}
+.vn{max-width:100%;margin:0 auto}.vn>.store-art{max-height:370px;aspect-ratio:3/2;margin:auto}.vn-box{position:relative;background:#262139;border:2px solid #a98b77;padding:10px 14px;color:#fff0ce;box-shadow:inset 0 0 0 2px #3d3244}.vn-line{margin:8px 0;line-height:1.6}.vn-name,.activity-heading{display:flex;justify-content:space-between;align-items:center}.vn-name b{color:#ffe39e}.vn-name span{color:#f4a9b4}.vn-choices,.field-species{display:flex;gap:6px;flex-wrap:wrap}.vn-choices button{min-height:32px}.vn>small{display:block;text-align:right;color:#c0b6cf;margin:5px}
 .activity-heading h2{margin:0}.activity-heading button,#activityTabs button{display:flex;align-items:center;justify-content:center;gap:5px}.action-icon{width:25px;height:25px;image-rendering:pixelated;object-fit:contain}
 #vJob .illustrated-job{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;column-gap:12px;row-gap:4px}.illustrated-job h3,.illustrated-job .row{margin:0!important}.job-picture{grid-column:1;grid-row:1/4;position:relative;align-self:stretch;min-height:80px;overflow:hidden;border:2px solid #171426;background:#302f45}.job-picture .store-art{height:100%;width:150%;max-height:110px}.job-picture .action-icon{position:absolute;width:40px;height:40px;bottom:0;right:0;background:#302a45;border:2px solid #62556c}.illustrated-job>details{grid-column:2;font-size:12px;color:#ddd2df}.illustrated-job .row{grid-column:2}.illustrated-job details summary,#colL details summary{cursor:pointer}.order-pet{float:left;margin-right:8px;width:64px;image-rendering:pixelated}.field-species{background:#34374a;padding:2px 8px;border-bottom:2px solid #777966}.field-species{position:relative;isolation:isolate;min-height:60px;align-items:flex-end;padding:0 10%;overflow:hidden}.field-species canvas{width:78px;height:58px;image-rendering:pixelated}.field-species .field-land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#colL details{margin-block:6px}
-.mbox:has(.duel){max-width:500px;max-height:94dvh;padding:12px}.duel{gap:7px;color:#f8f0dd}.duel-heading,.duel-strip,.fighter-card header,.arena-entry{display:flex;align-items:center;justify-content:space-between;gap:8px}.duel-heading strong{font-size:19px}.duel-heading span,.duel-strip span{color:#e5cf9d}.duel-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fighter-card{padding:7px 9px;background:#253a3b;border-top:3px solid #89dabe;min-width:0}.fighter-card.En{background:#42313e;border-color:#eaa7a0}.fighter-card header{font-size:12px;color:#cff4df}.fighter-card.En header{color:#ffd0c5}.fighter-card strong{display:block;font-size:16px;overflow-wrap:anywhere;margin:3px 0}.fighter-hp,.charge{font-size:12px}.charge{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.charge b{color:#f6cf76;letter-spacing:1px}.charge em{font-style:normal;color:#ffceaa}.fighter-card .hpb{height:6px}.fighter-card.En .hpb i{background:#ed9998}
+.mbox:has(.duel){max-width:358px;max-height:94dvh;padding:12px}.duel{gap:7px;color:#f8f0dd}.duel-heading,.duel-strip,.fighter-card header,.arena-entry{display:flex;align-items:center;justify-content:space-between;gap:8px}.duel-heading strong{font-size:19px}.duel-heading span,.duel-strip span{color:#e5cf9d}.duel-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fighter-card{padding:7px 9px;background:#253a3b;border-top:3px solid #89dabe;min-width:0}.fighter-card.En{background:#42313e;border-color:#eaa7a0}.fighter-card header{font-size:12px;color:#cff4df}.fighter-card.En header{color:#ffd0c5}.fighter-card strong{display:block;font-size:16px;overflow-wrap:anywhere;margin:3px 0}.fighter-hp,.charge{font-size:12px}.charge{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.charge b{color:#f6cf76;letter-spacing:1px}.charge em{font-style:normal;color:#ffceaa}.fighter-card .hpb{height:6px}.fighter-card.En .hpb i{background:#ed9998}
 .duel-stage{position:relative;overflow:hidden}.duel-stage #bCv{display:block;width:100%;height:clamp(90px,19dvh,164px);object-fit:cover;object-position:center bottom}.duel-stage span{position:absolute;top:5px;right:6px;padding:2px 6px;background:#173328;color:#d5eaca;font-size:12px}
 .duel-strip{font-size:14px}.duel .bmoves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.duel .bmoves button:not(.sk){position:relative;display:block;text-align:left;border-left:4px solid #e5a265;padding:7px 6px 7px 9px;line-height:1.3;color:#faf1e0}.duel .bmoves button[data-kind=brace],.duel .bmoves button[data-kind=mend]{border-left-color:#87cfbb}.duel .bmoves button[data-kind=skill]{border-left-color:#ebcb72}.duel button:disabled{opacity:1;color:#bdb3cb!important;background:#302b40}.duel .bmoves small{color:#d1c7dd;margin-top:3px}.move-count{float:right;font:12px monospace;color:#e5d6bc}.duel #bLatest,.battle-history{font-size:13px;line-height:1.45}.duel #bLatest{border-left:3px solid #b49abb;padding:5px 8px;background:#332e46}.battle-history summary,.arena-details summary{cursor:pointer;padding:4px 0}.arena-entry{background:#303148;padding:5px 10px}.arena-entry div{flex:1}.arena-entry span{font-size:13px;color:#ead6a5}.mbox .arena-entry canvas{width:64px;height:48px;background:transparent}.arena-details{font-size:13px}
 .mbox .bwrap #decorCanvas{width:min(100%,calc(38dvh * var(--scene-ratio)));height:auto;aspect-ratio:auto;margin:auto}.build-head,.placed-items,.move-tabs,.move-preview{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.build-head{justify-content:space-between}.placed-items button,.move-tabs button{min-height:32px}.placed-items button.sel,.move-tabs button.sel{outline:2px solid var(--good)}.mbox:has(.bwrap) .decoGrid{max-height:34dvh;overflow:auto}.mbox:has(.bwrap){gap:7px}.mbox .move-preview canvas{width:96px;height:72px;aspect-ratio:auto}.mbox #moveList .eb canvas{width:56px;height:42px}.care-tools button{min-width:0}
@@ -401,10 +401,12 @@ div.dc{background:var(--panel2);border:2px solid var(--bd)}
 /* 상단 칩 한 줄 고정 */
 .top .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;min-width:0;max-width:100%}
 html,body{overflow-x:clip;max-width:100%}
-@media(max-width:360px){.top h1 small{display:none}.top .chips .chip,.top .chips .mini{padding:5px 6px;font-size:11px}}
+
 .top .chips .chip,.top .chips .mini{white-space:nowrap;flex:none}
-@media(max-width:430px){.top .chips{gap:4px}.top .chips .chip,.top .chips .mini{padding:6px 7px;font-size:12px}}
+.top .chips{gap:4px}.top .chips .chip,.top .chips .mini{padding:6px 7px;font-size:12px}
 .rival-box{display:flex;gap:8px;align-items:center;background:#262139;border:2px solid #a98b77;padding:6px 8px;color:#fff0ce;margin:6px 0}.rival-box img{width:96px;aspect-ratio:3/2;object-fit:cover;flex:none}.rival-box p{margin:0;font-size:14px;line-height:1.45}.rival-box b{color:#F2C14E;margin-right:4px}
 #vnBar{display:flex;flex-direction:column;gap:4px;margin:6px 0}#vnBar[hidden]{display:none}#vnBar button{text-align:left;font-size:13px;padding:7px 10px;background:#3A2A4A;color:#FFE8C8;border:2px solid #A98B77}#vnBar button:disabled{opacity:.75}
 .vn-st{margin:2px 0 4px;color:#C6C2DB}.rival-art{position:relative;background:linear-gradient(135deg,#3A2A1A,#7A4A2A 60%,#C8783A);display:grid;place-items:center;overflow:hidden}.rival-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rival-art span{font-size:20px;color:#FFE8C8;font-weight:700}
 .vn-duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vn-duo .store-art{width:100%}
+/* 한글은 낱말 중간에서 끊지 않긔 (칸보다 긴 낱말만 어쩔 수 없이 끊음) */
+html{word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}

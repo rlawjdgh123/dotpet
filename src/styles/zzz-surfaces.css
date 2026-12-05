@@ -46,7 +46,7 @@ body.proto .mbox button:focus-visible,body.proto .app button:focus-visible,body.
 
 /* Object controls: the sprite is the visible control; the hit area includes its caption. */
 body.proto .nav {background:#372737;border-top:3px solid #b88650;box-shadow:inset 0 2px #574153}
-body.proto .nav .in {display:flex;align-items:flex-end;justify-content:space-evenly;max-width:430px}
+body.proto .nav .in {display:flex;align-items:flex-end;justify-content:space-evenly;max-width:390px}
 body.proto .nav button,body.proto .nav button.on {position:relative;min-width:72px;min-height:56px;padding:3px 8px;gap:0;background:transparent;box-shadow:none;border:0}
 body.proto .nav button .pi {width:34px;height:34px;filter:drop-shadow(0 2px #211921)}
 body.proto .nav button span {font-size:12px;color:#e6d7bb}
@@ -67,7 +67,7 @@ body.proto .tabseg button {background:transparent;box-shadow:none;border:0;paddi
 body.proto .tabseg button.sel {background:transparent;color:#ffd678;box-shadow:inset 0 -3px #e69b3f}
 body.proto .top .pbtn {background:transparent;border:0;padding:2px 4px;box-shadow:none;color:#fff1c3}
 body.proto #bAll .pi {width:18px;height:18px}
-@media(max-width:420px){body.proto .top .chips{flex-wrap:wrap}body.proto :is(#acts,#socialActs,#aqActs){gap:3px 4px}}
+body.proto .top .chips{flex-wrap:wrap}body.proto :is(#acts,#socialActs,#aqActs){gap:3px 4px}
 
 /* A two-rail wooden dock. Keep sprite edges on the native pixel grid. */
 body.proto .nav {background:linear-gradient(to bottom,#36252c 0 2px,#c18a54 2px 4px,#855235 4px 8px,#69412e 8px 10px,#54362d 10px calc(100% - 4px),#39272a calc(100% - 4px));border:0;box-shadow:none;padding-top:4px}
