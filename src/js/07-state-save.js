@@ -87,7 +87,7 @@ const PET_NAMES = ['콩이', '두부', '망고', '호떡', '깨비', '모찌', '
 const TAG = {keep:['❤️', '분양 보호'], breed:['🧬', '브리딩 참여'], sale:['🏷️', '분양 대기'], none:['·', '미분류']};
 function petTag(p){ return p.tag || (SPI[p.sp] && SPI[p.sp].colony ? 'breed' : 'keep'); }
 function canSell(p){ const t = petTag(p); return t === 'sale' || (SPI[p.sp].colony && t === 'breed'); }
-function tagRow(p){ return `<div class="row tagrow" style="display:flex;gap:4px;flex-wrap:wrap">${Object.entries(TAG).map(([k, [e, n]]) => `<button class="mini${petTag(p) === k ? ' on' : ''}" data-tag="${k}">${e} ${n}</button>`).join('')}</div>`; }
+function tagRow(p){ return `<div class="row tagrow" style="display:flex;gap:4px;flex-wrap:wrap">${Object.entries(TAG).filter(([k])=>k!=='none').map(([k, [e, n]]) => `<button class="mini${petTag(p) === k ? ' on' : ''}" aria-pressed="${petTag(p) === k}" data-tag="${k}">${e} ${n}</button>`).join('')}</div>`; }
 function newPet(spId, o = {}){
   const sp = SPI[spId];
   const extraP = {tag:SPI[spId].colony ? 'breed' : 'keep', bond:5, wk:.88 + rnd() * .24, bornDay:(() => { try { return dayOf(); } catch (e){ return 0; } })(), diary:[]};
