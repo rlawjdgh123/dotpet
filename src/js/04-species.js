@@ -396,7 +396,7 @@ function childMorph(sp, a, b){
   const pool = sp.morphs.map((m, i) => [i, m.w]).filter(x => x[1] > 0); const tot = pool.reduce((t, x) => t + x[1], 0); let q = rnd() * tot;
   for (const [i, w] of pool){ q -= w; if (q <= 0) return i; } return a;
 }
-function morphValue(sp, mi){ const w = sp.morphs[mi].w; return w === 0 ? (sp.morphs[mi].hi ? 5 : 3) : w >= 4 ? 1 : w >= 3 ? 1.2 : w >= 2 ? 1.5 : 2.2; }
+function morphValue(sp, mi){ const M0 = sp.morphs[mi]; if (M0 && M0.gen) return M0.mult || 1; const w = M0.w; return w === 0 ? (sp.morphs[mi].hi ? 5 : 3) : w >= 4 ? 1 : w >= 3 ? 1.2 : w >= 2 ? 1.5 : 2.2; }
 function mkPers(sp){
   const foods = Object.keys(sp.diet).filter(k => sp.diet[k] > 0); const fav = pick(foods); const others = foods.filter(f => f !== fav);
   return {t:Math.round((rnd() * 4 - 2) * 2) / 2, h:Math.round(rnd() * 20 - 10), fav, hate:others.length > 1 && rnd() < .5 ? pick(others) : null, trait:pick(Object.keys(TRAITS))};

@@ -351,7 +351,7 @@ function openMate(p){
     const box = document.createElement('div'); box.className = 'ib';
     const chance = Math.round(Math.min(.92, .5 + ((p.mood + q.mood) / 2 - 55) / 110 + ((p.health + q.health) / 2 - 70) / 200) * 100);
     const preview = COMBOS.filter(c => c.sp === p.sp && ((c.a === sp.morphs[p.morph].n && c.b === sp.morphs[q.morph].n) || (c.b === sp.morphs[p.morph].n && c.a === sp.morphs[q.morph].n)));
-    box.innerHTML = `<div class="t"><b>${q.name} ${sexMark(q)}</b><span class="sub">${sp.morphs[q.morph].n} · 성공률 약 ${Math.max(5, chance)}%</span></div>${preview.length ? `<div class="d">조합 효과: ${preview[0].why}</div>` : ''}${oddsHTML(sp, p.morph, q.morph)}`;
+    box.innerHTML = `<div class="t"><b>${q.name} ${sexMark(q)}</b><span class="sub">${sp.morphs[q.morph].n} · 성공률 약 ${Math.max(5, chance)}%</span></div>${preview.length ? `<div class="d">조합 효과: ${preview[0].why}</div>` : ''}${GEN_ON(p.sp) && p.gt && q.gt ? genOddsHTML(p.sp, p, q) : oddsHTML(sp, p.morph, q.morph)}`;
     const b = document.createElement('button'); b.className = 'hi'; b.textContent = '메이팅 시키기'; b.disabled = !mateOK(p) || !mateOK(q) || closeRelatives(p,q);
     if (closeRelatives(p,q)) box.insertAdjacentHTML('beforeend', '<div class="d tagno">가까운 혈연이라 페어링할 수 없긔.</div>');
     if (!mateOK(q)) box.insertAdjacentHTML('beforeend', `<div class="d tagno">${q.name}은(는) 지금 준비가 안 됐긔</div>`);
@@ -382,7 +382,7 @@ function doMate(a, b, chance){
   if (rnd() * 100 > chance){ logPair(false); a.mood = clamp(a.mood - 5); b.mood = clamp(b.mood - 5); say('서로 관심이 없긔… 다음에 다시 해보시긔', fem); save(); renderAll(); return; }
   logPair(true);
   const gt = REP(sp.g) ? 24 : sp.g === 'rod' ? 20 : sp.g === 'amph' ? 24 : 48;
-  fem.gravid = {t:gt, dad:mal.morph, dadP:{id:mal.id, parentIds:parentIds(mal), origins:mal.origins || [], n:mal.name, mo:mal.morph, gen:mal.gen || 0, genes:FIGHT[mal.sp] ? battleGenes(mal) : null, gp:mal.par ? [mal.par.m.n, mal.par.d.n] : null}}; mal.breedCD = 24;
+  fem.gravid = {t:gt, dad:mal.morph, dadP:{gt:mal.gt ? JSON.parse(JSON.stringify(mal.gt)) : null, id:mal.id, parentIds:parentIds(mal), origins:mal.origins || [], n:mal.name, mo:mal.morph, gen:mal.gen || 0, genes:FIGHT[mal.sp] ? battleGenes(mal) : null, gp:mal.par ? [mal.par.m.n, mal.par.d.n] : null}}; mal.breedCD = 24;
   if (sp.spr.k === 'tara' && rnd() < .2){
     const i = S.pets.indexOf(mal); const e = encOf(mal); if (e && e.pid === mal.id) encFree(e); S.pets.splice(i, 1);
     S.cur = Math.max(0, S.pets.indexOf(fem));

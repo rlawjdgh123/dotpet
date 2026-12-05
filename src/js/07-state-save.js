@@ -54,6 +54,7 @@ function serializeSave(state){
 function load(){ try { const r = localStorage.getItem(KEY); if (r) return migrate(Object.assign(fresh(), JSON.parse(r))); } catch(e){} return fresh(); }
 function save(){ S.saved = Math.max(Date.now(), (S.saved || 0) + 1); S.ver = SAVE_VER; try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
 S = load();
+genPre();   // 유전 모프 번호는 41번에서 다시 맞추긔 (04c)
 
 function hourOf(){ return Math.floor(S.gh) % 24; }
 function dayOf(){ return Math.floor(S.gh / 24) + 1; }
@@ -320,9 +321,12 @@ function lay(p){
   else if (sp.spr.k === 'scorp'){ kind = 'live'; n = 4 + Math.floor(rnd() * 4); t = 24; label = '새끼(엄마 등에 업힘)'; }
   else { n = 4 + Math.floor(rnd() * 4); t = 72; label = sp.spr.k === 'mantis' ? '알집(우테카)' : '알'; }
   const morphs = []; let dead = 0;
-  for (let i = 0; i < n; i++){ const m = childMorph(sp, p.morph, g.dad); if (m < 0) dead++; else morphs.push(m); }
+  const gts = [], useGen = typeof GEN_ON === 'function' && GEN_ON(sp.id) && p.gt;
+  for (let i = 0; i < n; i++){
+    if (useGen){ const dg = (g.dadP && g.dadP.gt) || genFromLegacy(sp.id, (sp.morphs[g.dad] || sp.morphs[0]).n), c = genBreed(sp.id, p.gt, dg); if (!c) dead++; else { morphs.push(genMorphIdx(sp.id, c)); gts.push(c); } continue; }
+    const m = childMorph(sp, p.morph, g.dad); if (m < 0) dead++; else morphs.push(m); }
   const need = kind === 'egg' && REP(sp.g);
-  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, t, need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
+  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, gts:useGen ? gts : null, t, need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
   if (p.pairs && p.pairs[0] && p.pairs[0].ok && p.pairs[0].n == null) p.pairs[0].n = morphs.length;
   let msg = `${label} ${n}${kind === 'sac' ? '개 분량' : '개'}를 낳았긔!`;
   if (kind === 'live') msg = `${label} ${n}마리가 태어났긔!`;
@@ -363,7 +367,7 @@ function nurseryTick(){
       const sp = SPI[n.sp];
       const ok = (n.need ? (n.inInc ? .92 : .4) : .9) * Math.min(1, Math.sqrt(10 / Math.max(1, n.morphs.length)));   // 알이 많을수록 다 부화하진 않긔
       const tsd = ['leo', 'fattail'].includes(n.sp) && n.inInc;
-      n.babies = n.morphs.filter(() => rnd() < ok).map(m => ({morph:m, sex:sp.colony ? null : ['stick', 'leafins'].includes(sp.id) ? 'F' : tsd ? (rnd() < .8 ? (S.inc.temp === 'low' ? 'F' : 'M') : (S.inc.temp === 'low' ? 'M' : 'F')) : (rnd() < .5 ? 'M' : 'F')})); bump('hatch', n.babies.length); if (n.babies.some(bb => sp.morphs[bb.morph] && sp.morphs[bb.morph].w === 0)) bump('combo');
+      n.babies = n.morphs.map((m, i) => [m, n.gts ? n.gts[i] : null]).filter(() => rnd() < ok).map(([m, gt]) => ({morph:m, gt, sex:sp.colony ? null : ['stick', 'leafins'].includes(sp.id) ? 'F' : tsd ? (rnd() < .8 ? (S.inc.temp === 'low' ? 'F' : 'M') : (S.inc.temp === 'low' ? 'M' : 'F')) : (rnd() < .5 ? 'M' : 'F')})); bump('hatch', n.babies.length); if (n.babies.some(bb => sp.morphs[bb.morph] && sp.morphs[bb.morph].w === 0)) bump('combo');
       n.ready = true; changed = true;
       addLog(`${sp.n} ${n.label}에서 ${n.babies.length}마리가 ${n.kind === 'live' ? '젖을 뗐긔' : '부화했긔'}!${n.need && !n.inInc ? ' (인큐베이터 없이 부화율이 낮았긔)' : ''}`);
     }
@@ -401,7 +405,7 @@ function renderNursery(){
         b.innerHTML = `${n.wc ? (bb.stage === 0 ? '유체' : bb.stage === 1 ? '아성체' : '성체') + (bb.origin ? ' · ' + sp.morphs[bb.morph].n : '') : sp.morphs[bb.morph].n}${bb.sex === 'M' ? ' ♂' : bb.sex === 'F' ? ' ♀' : ''} 데려오기`;
         const enc = freeEncFor(sp);
         b.disabled = !enc;
-        b.onclick = () => { const e2 = freeEncFor(sp); if (!e2) return; const np = newPet(n.sp, {morph:bb.morph, sex:bb.sex}); if (n.par && n.par.d){ if (n.par.m.genes && n.par.d.genes) np.bgenes = inheritBattleGenes(n.par.m.genes,n.par.d.genes); np.par = n.par; np.gen = Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1; } if (n.origins?.length){ np.origins = [...n.origins]; np.health = 100; } if (bb.origin){ np.origins = [bb.origin]; np.expeditionWC = bb.origin; } if (n.cb) np.cb = 1; if (n.wc){ np.wc = 1; if (n.abr && FIGHT[n.sp]) np.bgenes = Object.fromEntries(BATTLE_GENES.map(k => [k, 7 + Math.floor(rnd() * 4)])); np.stage = bb.stage || 0; np.xp = [0, 70, 200][np.stage]; np.mood = 40; np.bond = 0; if (rnd() < (n.kit ? .1 : .3)) np.sick = true; diaryAdd(np, `${n.from}에서 채집해 왔긔 (야생 개체)`); } else diaryAdd(np, '우리 집에서 태어났긔!'); S.pets.push(np); e2.pid = np.id; autoLamp(np); S.dex[n.sp] = 1; n.babies.splice(bi, 1); if (!n.babies.length) S.nursery.splice(ni, 1); S.cur = S.pets.length - 1; save(); resetActor(); renderAll(); renderNursery(); say(`${sp.morphs[bb.morph].n} 새끼를 데려왔긔! 이름을 지어주시긔`, np); };
+        b.onclick = () => { const e2 = freeEncFor(sp); if (!e2) return; const np = newPet(n.sp, {morph:bb.morph, sex:bb.sex, gt:bb.gt}); if (n.par && n.par.d){ if (n.par.m.genes && n.par.d.genes) np.bgenes = inheritBattleGenes(n.par.m.genes,n.par.d.genes); np.par = n.par; np.gen = Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1; } if (n.origins?.length){ np.origins = [...n.origins]; np.health = 100; } if (bb.origin){ np.origins = [bb.origin]; np.expeditionWC = bb.origin; } if (n.cb) np.cb = 1; if (n.wc){ np.wc = 1; if (n.abr && FIGHT[n.sp]) np.bgenes = Object.fromEntries(BATTLE_GENES.map(k => [k, 7 + Math.floor(rnd() * 4)])); np.stage = bb.stage || 0; np.xp = [0, 70, 200][np.stage]; np.mood = 40; np.bond = 0; if (rnd() < (n.kit ? .1 : .3)) np.sick = true; diaryAdd(np, `${n.from}에서 채집해 왔긔 (야생 개체)`); } else diaryAdd(np, '우리 집에서 태어났긔!'); S.pets.push(np); e2.pid = np.id; autoLamp(np); S.dex[n.sp] = 1; n.babies.splice(bi, 1); if (!n.babies.length) S.nursery.splice(ni, 1); S.cur = S.pets.length - 1; save(); resetActor(); renderAll(); renderNursery(); say(`${sp.morphs[bb.morph].n} 새끼를 데려왔긔! 이름을 지어주시긔`, np); };
         list.appendChild(b);
         if (!n.wc){ const tg = document.createElement('button'); tg.className = 'mini' + (bb.sale ? ' on' : ''); tg.title = '분양 대기'; tg.textContent = bb.sale ? '🏷️ 분양 대기' : '· 미분류'; tg.onclick = () => { bb.sale = !bb.sale; save(); renderNursery(); }; list.appendChild(tg); }
       });
