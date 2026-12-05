@@ -131,10 +131,10 @@ function vnBarRender(){ let bar = $('vnBar'); if (!bar){ const top = document.qu
   const it = S.started ? vnItems() : []; bar.hidden = !it.length; bar.replaceChildren();
   it.forEach(o => { const b = document.createElement('button'); b.textContent = o.t; if (o.f) b.onclick = o.f; else b.disabled = true; bar.append(b); }); }
 function vnFest(fi, fk){ const F = FESTS[fi], V = vnState(), ks = VN_KEYS.filter(k => vnRel(k).xp >= 30);
-  modal(`<h2>🎆 ${F.n}</h2><p>${F.line}</p>${ks.length ? `<div class="all">${ks.map(k => `<button data-fs="${k}">${NPC[k].name}와 가기 (♥${vnRel(k).xp})</button>`).join('')}</div>` : '<p class="sub">같이 갈 만큼 친한 사람이 아직 없긔 (친밀도 30 이상)</p>'}<button data-fs="">혼자 구경하기</button><button id="mClose">닫기</button>`);
+  modal(`<h2>🎆 ${F.n}</h2><p>${F.line}</p>${ks.length ? `<div class="all">${ks.map(k => `<button data-fs="${k}">${NPC[k].name}와 가긔 (♥${vnRel(k).xp})</button>`).join('')}</div>` : '<p class="sub">같이 갈 만큼 친한 사람이 아직 없긔 (친밀도 30 이상)</p>'}<button data-fs="">혼자 구경하기</button><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { if (V.fest[fk]) return; V.fest[fk] = 1; const k = b.dataset.fs; closeModal();
     if (!k){ addLog(`${F.n}을(를) 혼자 구경했긔`); S.rep ||= {xp:0}; S.rep.xp += 3; save(); renderAll(); return; }
-    const rel = vnRel(k), w = F.say[k]; vnGain(rel, 15); rel.lastLine = w; vnMem(rel, F.n, '같이 가기', w); save();
+    const rel = vnRel(k), w = F.say[k]; vnGain(rel, 15); rel.lastLine = w; vnMem(rel, F.n, '같이 가긔', w); save();
     modal(`<h2>${F.n} · ${NPC[k].name}</h2>${vnPic(k)}<p><b>${NPC[k].name}</b> ${w}</p><p class="sub">친밀도 +${vnLast}</p><button id="mClose">닫기</button>`); renderAll(); }); }
 function vnEncScene(p){ const N = NPC[p.key], E = N.enc[p.kind], rel = vnRel(p.key), V = vnState();
   modal(`<h2>✨ 우연한 만남</h2>${vnPic(p.key)}<p>${E[0]}</p><div class="all">${E[1].map((o, k) => `<button data-ec="${k}">${o}</button>`).join('')}</div>`);

@@ -231,9 +231,14 @@ $('useDevice').onclick = () => resolveSave(true);
 $('useAccount').onclick = () => resolveSave(false);
 function restorePrior(prior){
   if (!prior || CL.busy || CL.choice || !CL.be) return;
-  if (!confirm(new Date(prior.saved).toLocaleString('ko-KR') + ' 저장본으로 복구할까긔?')) return;
+  const backend = CL.be, revision = CL.record?.saved;
+  modal('<h2>저장본 복구</h2><p id="restoreWhen"></p><div class="row"><button id="restoreApply" class="hi">복구하기</button><button id="mClose">취소</button></div>');
+  $('restoreWhen').textContent = new Date(prior.saved).toLocaleString('ko-KR') + ' 저장본으로 복구할까긔?';
+  $('restoreApply').onclick = () => {
+    if (backend !== CL.be || revision !== CL.record?.saved || CL.busy || CL.choice){ closeModal(); toast('계정 상태가 바뀌었긔. 다시 확인해주시긔'); return; }
   try { archiveRecord(CL.owner,'backup',S); useCloudRecord({obj:prior,saved:CL.record?.saved}); S.syncSaved = null; bindLocal(); cloudNow(); }
   catch { toast('복구할 기록을 보관하지 못했긔'); }
+  };
 }
 $('recoverSave').onclick = () => restorePrior(CL.previous);
 $('recoverDevice').onclick = () => restorePrior(getArchive(CL.owner,'backup'));

@@ -16,7 +16,7 @@ let aqShopTk = 0;
 function renderAqShop(el){
   const A = aqInit();
   $('shopHead').hidden = true;
-  if (!A.tanks.length && shopSeg !== 'tank'){ el.innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>먼저 어항이 필요하긔</h3><div class="sub" style="line-height:1.7">「어항·장비」 탭에서 수조를 사고, 여과기를 달고 물잡이를 하면 물고기를 들일 수 있긔.</div><button class="hi" id="goTank" style="margin-top:8px">어항 사러 가기</button></div>`; $('goTank').onclick = () => { shopSeg = 'tank'; renderShop(); }; return; }
+  if (!A.tanks.length && shopSeg !== 'tank'){ el.innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>먼저 어항이 필요하긔</h3><div class="sub" style="line-height:1.7">「어항·장비」 탭에서 수조를 사고, 여과기를 달고 물잡이를 하면 물고기를 들일 수 있긔.</div><button class="hi" id="goTank" style="margin-top:8px">어항 사러 가긔</button></div>`; $('goTank').onclick = () => { shopSeg = 'tank'; renderShop(); }; return; }
   aqShopTk = Math.min(aqShopTk, Math.max(0, A.tanks.length - 1));
   const pickTk = () => A.tanks.length ? `<div class="sub" style="margin-bottom:6px">넣을 어항 <select id="aqTkSel">${A.tanks.map((t, i) => `<option value="${i}" ${i === aqShopTk ? 'selected' : ''}>${t.name.replace(/</g, '&lt;')} (${fishCount(t)}마리${t.cycled ? '' : ' · 물잡이 중'})</option>`).join('')}</select></div>` : '';
   if (shopSeg === 'fish'){
@@ -31,7 +31,7 @@ function renderAqShop(el){
   }
   else if (shopSeg === 'tank'){
     const own = document.createElement('div'); own.className = 'panel'; own.style.gridColumn = '1/-1';
-    own.innerHTML = `<h3><span>내 어항</span><span class="sub">${A.tanks.length}/${tankCap()}</span></h3><div class="encl">${A.tanks.map((t, i) => `<div class="enc"><canvas width="160" height="100" data-tk="${i}"></canvas><div class="en"><b>${t.name.replace(/</g, '&lt;')}</b><span>${TANKS[t.size].n} · ${fishCount(t)}마리</span><span class="sub">${Object.keys(t.eq).map(k => AQEQ[k].n).join(', ') || '장비 없음'}</span></div><span class="bt"><button data-go="${i}">보러 가기</button>${fishCount(t) ? '' : `<button data-sell="${i}">팔기 +${Math.floor(TANKS[t.size].price * .8)}</button>`}</span></div>`).join('') || '<span class="sub">아직 어항이 없긔</span>'}</div>`;
+    own.innerHTML = `<h3><span>내 어항</span><span class="sub">${A.tanks.length}/${tankCap()}</span></h3><div class="encl">${A.tanks.map((t, i) => `<div class="enc"><canvas width="160" height="100" data-tk="${i}"></canvas><div class="en"><b>${t.name.replace(/</g, '&lt;')}</b><span>${TANKS[t.size].n} · ${fishCount(t)}마리</span><span class="sub">${Object.keys(t.eq).map(k => AQEQ[k].n).join(', ') || '장비 없음'}</span></div><span class="bt"><button data-go="${i}">보러 가긔</button>${fishCount(t) ? '' : `<button data-sell="${i}">팔기 +${Math.floor(TANKS[t.size].price * .8)}</button>`}</span></div>`).join('') || '<span class="sub">아직 어항이 없긔</span>'}</div>`;
     el.appendChild(own);
     own.querySelectorAll('canvas[data-tk]').forEach(cv => aqDraw(cv, A.tanks[+cv.dataset.tk], false));
     own.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { A.cur = +b.dataset.go; S.zone = 'aq'; show('vAqua'); });
@@ -202,8 +202,8 @@ const AFTER_MORE={
   [95,['온실 열쇠','저… 이거 여분 열쇠예요. 제가 없을 때 애들 좀 봐 줄 수 있어요?','소중히 받기','"같이 있을 때 열게요"','열 번은 연습했는데, 막상 하니까 한 번에 말했어요.','…그 말이 더 좋네요. 그래도 열쇠는 가져가요.']]],
  pet1:[[45,['정전','가게 불이 다 나갔어요. 어둠은 익숙한데, 오늘은 혼자가 아니라서 신기해요.','손전등 켜기','어둠 속에서 같이 기다리기','불빛에 눈이 반짝이는 거 봤어요? 다들 당신 쪽을 보고 있었어요.','어둠 속에서도 누가 옆에 있는지는 알 수 있네요.']],
   [70,['진열하지 않는 아이','진열장에 안 두는 아이가 하나 있어요. 처음 이 가게를 열게 만든 아이요.','이름 물어보기','조용히 인사만 하기','"달"이에요. 이 이름을 말한 건 당신이 처음이에요.','이 아이도 당신을 처음부터 알았던 것 같네요.']],
-  [95,['새벽 첫 차','오늘은 불을 끄고 나서도 집에 가기 싫어요. 첫 차까지 같이 있어 줄래요?','끝까지 있어 주기','집까지 데려다 주기','해 뜨는 걸 이렇게 오래 본 건 처음이에요. 밤만 좋아했는데.','다음엔 제가 데려다 줄 차례예요. 약속해요.']]],
- pet2:[[45,['야간 채집 약속','오늘 밤 가로등 밑에 사슴벌레가 뜬대요! 같이 갈래요? 아니, 가요!','랜턴 챙겨서 따라가기','간식 챙겨서 따라가기','봤어요? 제 손바닥만 했어요! 다음에도 꼭 같이 가요!','채집보다 간식이 더 기억에 남는 건 비밀이에요.']],
+  [95,['새벽 첫 차','오늘은 불을 끄고 나서도 집에 가고 싶지 않아요. 첫 차까지 같이 있어 줄래요?','끝까지 있어 주기','집까지 데려다 주기','해 뜨는 걸 이렇게 오래 본 건 처음이에요. 밤만 좋아했는데.','다음엔 제가 데려다 줄 차례예요. 약속해요.']]],
+ pet2:[[45,['야간 채집 약속','오늘 밤 가로등 밑에 사슴벌레가 뜬대요! 같이 갈래요? 아니, 가요!','랜턴 챙겨서 따라가긔','간식 챙겨서 따라가긔','봤어요? 제 손바닥만 했어요! 다음에도 꼭 같이 가요!','채집보다 간식이 더 기억에 남는 건 비밀이에요.']],
   [70,['우승 트로피','드디어 지역 대회 우승했어요! …근데 제일 먼저 생각난 게 당신이었어요.','트로피 같이 들어 주기','축하 저녁 사 주기','트로피 반은 당신 거예요. 진짜로요.','다음 대회도 우승하면 이번엔 제가 살게요!']],
   [95,['첫 선수의 은퇴식','첫 선수가 은퇴해요. 같이 이름 불러 줄래요? 혼자 부르면 울 것 같아서요.','같이 이름 불러 주기','말없이 손 잡아 주기','…괜찮아요. 우는 건 이따 둘이 있을 때 할게요.','이 손, 다음 대회 때도 빌려줘요.']]],
  aq0:[[45,['수초 트리밍','자란 수초를 자르는 게 아까워요. 잘라낸 것도 다 살려 주고 싶은데.','작은 병에 옮겨 심기','엽서에 눌러 붙이기','병 속 수초가 뿌리를 내렸어요. 당신 덕분에 작은 어항이 하나 생겼네요.','초록색이 종이에 번진 게 꼭 물속 같아요.']],

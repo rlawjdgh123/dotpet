@@ -186,7 +186,7 @@ const JEV = [
     ['손님한테 솔직하게 상태 말하기', J => { S.job.trust = clamp(S.job.trust + 7); return '손님이 고맙다며 건강한 개체로 골랐긔. 사장님은 좀 언짢아했지만 손님 신뢰가 올랐긔 (신뢰 +7)'; }],
     ['모른 척 팔기', J => { const g = Math.round(15 * J.mult); J.earn += g; S.job.trust = clamp(S.job.trust - 12); return `매출 ${g}코인… 그런데 일주일 뒤 손님이 화나서 다시 왔긔 (신뢰 −12)`; }]]},
   {t:'유통기한 임박 귀뚜라미를 직원가로 정리한대요 (20코인에 20회분)', o:[
-    ['사가기', J => { if (S.coins < 20) return '코인이 부족해서 못 샀긔'; spendCoins(20, 'food'); S.inv.cricket = (S.inv.cricket || 0) + 20; return '귀뚜라미 20회분을 챙겼긔'; }],
+    ['사가긔', J => { if (S.coins < 20) return '코인이 부족해서 못 샀긔'; spendCoins(20, 'food'); S.inv.cricket = (S.inv.cricket || 0) + 20; return '귀뚜라미 20회분을 챙겼긔'; }],
     ['괜찮아요', J => '지나갔긔']]},
   {turt:1, t:'가게 앞에 누가 상자에 거북이를 두고 갔긔…', o:[
     ['구조 단체에 연락하기', J => { S.rep = S.rep || {xp:0}; S.rep.xp += 4; return '구조 단체가 데려갔긔. 사장님이 잘했다며 칭찬했긔 (평판 +4)'; }],

@@ -5,7 +5,12 @@
 import {readFileSync, writeFileSync, readdirSync, mkdirSync} from 'node:fs';
 const rd = p => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const list = d => readdirSync(new URL(d, import.meta.url)).filter(f => !f.startsWith('.')).sort();
-const css = list('./src/styles/').filter(f => f.endsWith('.css')).map(f => rd('./src/styles/' + f)).join('\n');
+// Embed the Korean pixel face and its redistribution notice in the standalone game.
+const fontData = readFileSync(new URL('./src/fonts/Galmuri11.woff2', import.meta.url)).toString('base64');
+const fontLicense = rd('./src/fonts/Galmuri-LICENSE.txt');
+const koreanFont = '/* Galmuri11\n' + fontLicense + '\n*/\n' +
+  "@font-face{font-family:Galmuri11;src:url(data:font/woff2;base64," + fontData + ") format('woff2');font-display:swap}\n";
+const css = koreanFont + list('./src/styles/').filter(f => f.endsWith('.css')).map(f => rd('./src/styles/' + f)).join('\n');
 import {deflateSync} from 'node:zlib';
 /* 큰 그림 데이터(NEW_ART2 한 줄)는 압축해서 넣고 실행할 때 inflateTxt로 풀긔 (index.html 크기를 1/3로) */
 const packArt = t => t.replace(/^const NEW_ART2 = (\{.*\});$/m, (m, j) => 'const NEW_ART2 = JSON.parse(inflateTxt("' + deflateSync(Buffer.from(j), {level:9}).toString('base64') + '"));');

@@ -55,7 +55,7 @@
   $('vSet').insertAdjacentHTML('beforeend', '<p class="sub">도트 아이콘 일부는 <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji · Twitter 및 기여자</a>의 그림을 재가공했어요. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>');
   $('vSet').prepend(setPanel); $('protoSetRow').append($('bRep'), $('bXL'));
 
-  /* 돌아가기 줄 */
+  /* 돌아가긔 줄 */
   const backBar = document.createElement('button'); backBar.id = 'pBack'; backBar.className = 'pback'; backBar.hidden = true;
   document.querySelector('.top-care').after(backBar);
 
