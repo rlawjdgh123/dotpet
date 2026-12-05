@@ -77,6 +77,9 @@ function renderTabs(){
     const [pet, index] = group.find(([, i]) => i === S.cur) || group[0];
     return [pet, index, group];
   });
+  /* 목록이 그대로면 다시 만들지 않긔 (생물이 많을 때 버튼 누를 때마다 썸네일 수십 개를 새로 그려서 느려졌긔) */
+  const sig = L.map(([q, i, group]) => [q.id, q.sp, q.morph, q.stage, q.name, q.fav ? 1 : 0, q.gravid ? 1 : 0, i, group.length, group.some(([pet]) => petAlert(pet)) ? 1 : 0].join(',')).join(';');
+  if (!(el._sig === sig && el.children.length)){ el._sig = sig;
   el.innerHTML = L.map(([q, i, group]) => `<button class="sc${i === S.cur ? ' on' : ''}" data-i="${i}"><canvas width="84" height="52"></canvas><span>${q.fav ? '★' : ''}${q.name.replace(/</g, '&lt;')}${q.gravid ? '🥚' : ''}</span>${group.length > 1 ? `<small class="sc-count">${group.length}마리</small>` : ''}${group.some(([pet]) => petAlert(pet)) ? '<i class="al"></i>' : ''}</button>`).join('') + (pFil === 'all' ? `<button class="sc add" id="scAdd" aria-label="데려오기">＋</button>` : (L.length ? '' : '<span class="sub" style="padding:14px 6px">해당하는 친구가 없긔</span>'));
   el.querySelectorAll('.sc[data-i]').forEach(b => { const q = S.pets[+b.dataset.i]; thumbInto(b.querySelector('canvas'), q); b.onclick = () => {
     const i = +b.dataset.i, group = L.find(([, index]) => index === i)[2];
@@ -89,7 +92,8 @@ function renderTabs(){
       $('cohabList').appendChild(button);
     });
   }; });
-  if ($('scAdd')) $('scAdd').onclick = () => { shopDirectory('pet'); };
+  if ($('scAdd')) $('scAdd').onclick = () => { shopDirectory('pet'); }; }
+  el.querySelectorAll('.sc[data-i]').forEach(b => b.classList.toggle('on', +b.dataset.i === S.cur || (L.find(([, i]) => i === +b.dataset.i) || [, , []])[2].some(([, j]) => j === S.cur)));
   const on = el.querySelector('.sc.on'); if (on && (on.offsetLeft < el.scrollLeft || on.offsetLeft + on.offsetWidth > el.scrollLeft + el.clientWidth)) el.scrollLeft = on.offsetLeft - 8;
   $('bStar').textContent = p && p.fav ? '★' : '☆'; $('bStar').classList.toggle('on', !!(p && p.fav)); $('bStar').hidden = !p;
 }
@@ -190,7 +194,10 @@ function renderPet(){
   if (!sp.aq) env += `<div class="ev"><div class="l">습도${eq.mist ? ' · 자동 미스팅' : ''}</div><div class="v ${gauge ? hc : ''}">${gauge ? p.hum.toFixed(0) + '%' : feelH}</div><div class="r">적정 ${sp.hum[0]}~${sp.hum[1]}%${sp.g === 'rod' ? ' · 실내 습도면 충분, 축축한 것만 조심' : ''}${gauge ? '' : ' · 온습도계가 없어 감으로 보이긔'}</div></div>`;
   else env += `<div class="ev"><div class="l">수질</div><div class="v ${p.clean < 30 ? 'bd' : p.clean < 55 ? 'wn' : 'ok'}">${p.clean < 30 ? '탁함' : p.clean < 55 ? '보통' : '맑음'}</div><div class="r">수중 생활이라 습도 걱정은 없긔</div></div>`;
   if (sp.colony) env += `<div class="ev"><div class="l">군체 수</div><div class="v">${Math.floor(p.colony)} / ${isoCap(p)}마리</div><div class="r">분양 시세 ${Math.round(SPI[p.sp].price * .12 * isoDemand(p.sp))}코인/10마리 · 수요 ${Math.round(isoDemand(p.sp) * 100)}%</div></div>`;
-  if (p.shed > 0) env += `<div class="ev"><div class="l">탈피</div><div class="v wn">진행 중</div><div class="r">습도 ${sp.hum[0]}% 이상 유지</div></div>`;
+  if (p.shed > 0) env += `<div class="ev"><div class="l">탈피</div><div class="v wn">탈피 중 · ${p.shed}시간 남음</div><div class="r">습도 ${sp.hum[0]}% 이상 유지 · 만지지 말기 (게임 시간)</div></div>`;
+  else if (sp.shed === 1 && p.stuck) env += `<div class="ev"><div class="l">탈피</div><div class="v bd">껍질 남음</div><div class="r">"탈피 도와주기"로 떼어주시긔</div></div>`;
+  else if (sp.shed === 1 && p.shedT != null){ const soon = p.shedT <= 12, d = p.shedT / 24;
+    env += `<div class="ev"><div class="l">탈피 주기</div><div class="v ${soon ? 'wn' : ''}">${soon ? '곧 탈피!' : '다음 탈피 약 ' + (d >= 1 ? Math.round(d) + '일' : Math.ceil(p.shedT) + '시간') + ' 뒤'}</div><div class="r">${soon ? `눈·몸이 뿌얘지면 시작 · 습도 ${sp.hum[0]}% 이상 미리 올리기` : '게임 시간 기준 (게임 하루 = 현실 24분)'}</div></div>`; }
   if (p.molt) env += `<div class="ev"><div class="l">${sp.id === 'mantis' ? '탈피' : '몰팅'}</div><div class="v wn">${{pre:'탈피 전', molt:'탈피 중', post:'탈피 후'}[p.molt.ph]}</div><div class="r">${p.molt.ph === 'pre' ? '먹이 거부는 정상이긔' : '먹이 금지, 만지기 금지'}</div></div>`;
   const kn = p.known || {};
   env += `<div class="ev pet-tastes">${uiChip('성격 '+(kn.trait?pr.trait:'???'))}${uiChip('선호 '+(kn.pref?prefT(p).toFixed(1)+'°C · '+(sp.aq?'수중':prefH(p)+'%'):'온습도 ???'))}${uiChip('최애 '+(kn.fav?FOODS[pr.fav].n:'???'))}${!kn.trait||!kn.pref||!kn.fav?'<small>온습도계로 관찰하고 먹이를 줘보시긔</small>':''}</div>`;
@@ -244,7 +251,7 @@ function renderFoods(){
   $('dustRow').lastChild.textContent = ` ${sp.g === 'turt' || !Object.keys(sp.diet).some(k => FOODS[k] && FOODS[k].ins) ? '먹이(채소)에 칼슘 파우더 뿌리기' : '곤충·채소에 칼슘 더스팅하기'} (파우더 ${S.inv.calc || 0}회분)`;
 }
 function renderLog(){ $('log').innerHTML = S.log.slice(0, 30).map(l => `<div><time>${l.t}</time><span>${l.m.replace(/</g, '&lt;')}</span></div>`).join('') || '<div class="sub">아직 기록이 없긔</div>'; }
-function renderTop(){ $('bRep').textContent = '평판 ' + (S.rep?.xp || 0); $('cCoin').textContent = Math.floor(S.coins).toLocaleString(); const h = hourOf(); $('cClock').textContent = `DAY ${dayOf()} ${String(h).padStart(2, '0')}:${String(Math.floor((S.gh % 1) * 60)).padStart(2, '0')} ${isNight() ? '☾' : '☀'}`; }
+function renderTop(){ $('bRep').textContent = '평판 ' + (S.rep?.xp || 0); $('cCoin').textContent = Math.floor(S.coins).toLocaleString(); const h = hourOf(); $('cClock').innerHTML = `<small class="gclk">게임</small>${dayOf()}일차 ${String(h).padStart(2, '0')}:${String(Math.floor((S.gh % 1) * 60)).padStart(2, '0')} ${isNight() ? '☾' : '☀'}`; }
 function renderAll(){ vnBarRender(); if (typeof renderZone === 'function') renderZone(); if (S.started && checkAch()) save(); renderTop(); renderTabs(); renderPet(); renderHud(); renderEvCard(); renderLog(); renderNursery(); renderQuests(); renderHomeTab(); if (!$('vShop').hidden) renderShop(); if (!$('vRoom').hidden) renderRoom(); }
 
 /* 상점 */

@@ -150,7 +150,7 @@
   function houseSize(){ const w = inner.clientWidth, h = inner.clientHeight; if (!w || !h) return false; const H = Math.max(RH, Math.round(RW * h / w));
     if (H !== HS.H || hsrc.height !== H * RK){ HS.H = H; hsrc.height = H * RK; } HS.y0 = Math.round((H - RH) * .4); return true; }
   function paintHouse(){ const src = $('roomCv'); if (!src || $('vRoom').hidden || !houseSize()) return; const g = hsrc.getContext('2d'), {H, y0} = HS, r = S.room;
-    const key = r.wall + '|' + r.floor; if (HS.key !== key || !HS.bare){ const off = HS.bare || document.createElement('canvas'); const it = r.items; r.items = []; try { oDrawRoom(off, true); } catch (e){} r.items = it; HS.bare = off; HS.key = key; }
+    /* 밤낮이 바뀌면 늘린 위·아래 벽·바닥도 다시 그리긔 (밤엔 방 전체가 어둡게) */ const key = r.wall + '|' + r.floor + '|' + (isNight() ? 'n' : 'd'); if (HS.key !== key || !HS.bare){ const off = HS.bare || document.createElement('canvas'); const it = r.items; r.items = []; try { oDrawRoom(off, true); } catch (e){} r.items = it; HS.bare = off; HS.key = key; }
     g.imageSmoothingEnabled = false;
     const K = RK, B = HS.bare;   // 위는 벽 맨 윗줄, 아래는 바닥 마지막 14줄을 이어 붙이긔 (모두 RK배 좌표)
     for (let y = 0; y < y0; y++) g.drawImage(B, 0, 0, RW * K, K, 0, y * K, RW * K, K);

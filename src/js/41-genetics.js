@@ -17,27 +17,37 @@ function genOddsHTML(id, a, b){
 }
 
 /* 가게: 진열된 개체마다 모프가 정해져 있긔(입고 때 랜덤). 고르는 게 아니라 이번 입고에 뭐가 왔는지 보는 재미 */
-function genShopIndiv(sp, store){
-  const left = stockLeft('pet' + store, sp), idx = Math.max(0, stockQty(sp) - left);
+/* 가게 개체: 입고마다 종별 마리 수만큼 개체(모프·성별)가 정해져 있고, 골라서 데려오긔. 따로 "랜덤 모프" 상품이 하나씩 있긔 */
+function genShopAt(sp, store, idx){
   const seed = Math.abs(((String(stockSlot()) + store + sp.id + idx).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)));
   const R = seedRng(seed), gt = genRandom(sp.id, 'shop', R), sex = R() < .5 ? 'M' : 'F';
-  return {gt, sex, idx, left};
+  return {gt, sex, idx};
 }
+function shopPicked(store, sp){ const L = S.shopPick; return L && L.slot === stockSlot() ? (L.ids['pet' + store + ':' + sp.id] || []) : []; }
+function shopPick(store, sp, key, v){ if (!S.shopPick || S.shopPick.slot !== stockSlot()) S.shopPick = {slot:stockSlot(), ids:{}}; const k = key + store + ':' + sp.id; (S.shopPick.ids[k] ||= []).push(v); }
+function genShopList(sp, store){   // 아직 남은 개체들 (골라서 산 개체는 빠지고, 예전 방식으로 산 수만큼은 앞에서부터 빠지긔)
+  const taken = shopPicked(store, sp), all = [...Array(stockQty(sp)).keys()].filter(i => !taken.includes(i)), left = stockLeft('pet' + store, sp);
+  return all.slice(all.length - Math.min(all.length, left)).map(i => genShopAt(sp, store, i));
+}
+function rndLeft(store, sp){ const L = S.shopPick; return !(L && L.slot === stockSlot() && (L.ids['rnd' + store + ':' + sp.id] || []).length); }
 const _adoptPick41 = adoptPick;
 adoptPick = function(sp, store){
   if (!GEN_ON(sp.id) || store == null) return _adoptPick41.apply(this, arguments);
   MKT_ON++; const base = sp.price; MKT_ON--;
-  const I = genShopIndiv(sp, store), P = genPheno(sp.id, I.gt), mi = genMorphIdx(sp.id, I.gt), price = Math.round(base * P.mult), mys = Math.round(base * .6);
-  const het = genHetLabel(sp.id, I.gt);
-  modal(`<div class="sheet-adopt"><canvas id="gaCv" width="84" height="52"></canvas><h2>${P.name} ${I.sex === 'M' ? '♂' : '♀'}</h2>
-    <div class="trip-loot" style="justify-content:center">${het ? `<span>${het}</span>` : ''}<span>남은 ${I.left}마리</span>${P.mult > 1 ? `<span>모프 ×${P.mult}</span>` : ''}</div>
-    <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0">
-      <button class="hi" id="gaGo" ${S.coins < price ? 'disabled' : ''}>이 친구 데려오기 · <i class="coin"></i>${price}</button>
-      <button id="gaMy" ${S.coins < mys ? 'disabled' : ''}>미확인 해츨링 · <i class="coin"></i>${mys}<br><span class="sub">성별·숨은 유전자 모름, 겉은 노멀</span></button>
-    </div><button id="mClose">취소</button></div>`);
-  drawThumb($('gaCv'), sp.id, false, mi, 2);
-  $('gaGo').onclick = () => { closeModal(); GEN_NEXT = {gt:I.gt}; adopt(sp.id, price, I.sex, store); GEN_NEXT = null; };
-  $('gaMy').onclick = () => { closeModal(); GEN_NEXT = {gt:genRandom(sp.id, 'mystery'), mystery:1}; adopt(sp.id, mys, null, store); GEN_NEXT = null; };
+  const list = genShopList(sp, store), rp = Math.round(base * 1.3), rOk = rndLeft(store, sp);
+  const rows = list.map((I, k) => { const P = genPheno(sp.id, I.gt), price = Math.round(base * P.mult), het = genHetLabel(sp.id, I.gt);
+    return `<div class="gen-row"><canvas id="gaCv${k}" width="84" height="52"></canvas><div class="gen-txt"><b>${P.name} ${I.sex === 'M' ? '♂' : '♀'}</b><span class="sub">${het || '숨은 유전자 없음'}</span></div><button class="hi" data-k="${k}" ${S.coins < price ? 'disabled' : ''}><i class="coin"></i>${price.toLocaleString()}</button></div>`; }).join('');
+  modal(`<div class="sheet-adopt"><h2>${sp.n} 고르기</h2><p class="sub">이번 입고 개체 ${list.length}마리 · 다음 입고 ${stockNextTxt()} 뒤 (현실 시간)</p>
+    <div class="gen-list">${rows || '<p class="sub">이번 입고는 다 데려갔긔</p>'}
+    <div class="gen-row gen-rnd"><div class="gen-q">?</div><div class="gen-txt"><b>랜덤 모프</b><span class="sub">어떤 모프가 나올지 몰라요 · 입고마다 1마리</span></div><button id="gaRnd" ${!rOk || S.coins < rp ? 'disabled' : ''}>${rOk ? `<i class="coin"></i>${rp.toLocaleString()}` : '품절'}</button></div></div>
+    <button id="mClose">닫기</button></div>`);
+  list.forEach((I, k) => drawThumb($('gaCv' + k), sp.id, false, genMorphIdx(sp.id, I.gt), 2));
+  document.querySelectorAll('.gen-row [data-k]').forEach(b => b.onclick = () => { const I = list[+b.dataset.k], price = Math.round(base * genPheno(sp.id, I.gt).mult);
+    if (!freeEncFor(sp)){ toast('빈 사육장이 없긔'); return; }
+    closeModal(); const n0 = S.pets.length; GEN_NEXT = {gt:I.gt}; adopt(sp.id, price, I.sex, store); GEN_NEXT = null; if (S.pets.length > n0) shopPick(store, sp, 'pet', I.idx); save(); });
+  $('gaRnd').onclick = () => { if (!freeEncFor(sp)){ toast('빈 사육장이 없긔'); return; }
+    closeModal(); const n0 = S.pets.length; GEN_NEXT = {gt:genRandom(sp.id, 'shop')}; adopt(sp.id, rp, null, null); GEN_NEXT = null;
+    if (S.pets.length > n0){ shopPick(store, sp, 'rnd', 1); shopTrade('pet' + store); const p = S.pets[S.pets.length - 1]; save(); setTimeout(() => toast(`랜덤 모프 결과: ${sp.morphs[p.morph].n} ${p.sex === 'M' ? '♂' : '♀'}!`), 400); } };
 };
 /* 개체 정보: 숨은 유전자 한 줄 */
 const _openInfo41 = openInfo;

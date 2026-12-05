@@ -90,9 +90,12 @@ function useCloudRecord(c){
   const obj = {...(c?.obj || fresh()), syncOwner:CL.owner, syncRevision:c?.saved ?? null, syncSaved:Date.now()};
   adoptCloud(obj); S.syncSaved = S.saved; bindLocal();
 }
+function devId(){ let d = localStorage.getItem(KEY + ':dev'); if (!d){ d = Math.random().toString(36).slice(2, 10); localStorage.setItem(KEY + ':dev', d); } return d; }
 function chooseSave(backend, remote, guest){
   CL.choice = {backend,remote,guest}; CL.err = '저장할 기록을 골라주시긔';
-  closeModal(); show('vSet'); cloudInfo();
+  cloudInfo();   // 설정 화면으로 넘기지 않고 지금 화면 위에 고르는 창만 띄우긔
+  modal(`<h2>어느 기록으로 이어할까긔?</h2><p class="sub">${$('saveCompare').textContent}</p><p class="sub">고르지 않은 기록은 백업에 남겨두긔 (설정 → 계정에서 되돌리기)</p><div class="row"><button id="mDev" class="hi">이 기기 기록</button><button id="mAcc">${remote ? '계정 기록' : '이 계정으로 새로 시작'}</button></div>`);
+  $('mDev').onclick = () => { closeModal(); resolveSave(true); }; $('mAcc').onclick = () => { closeModal(); resolveSave(false); };
 }
 async function cloudPush(){
   const backend = CL.be;
@@ -104,7 +107,7 @@ async function cloudPush(){
   const base = CL.record, state = S;
   try {
     const snapshot = cleanSnapshot(state), localSaved = state.saved;
-    snapshot.saved = Math.max(Date.now(), (base?.saved || 0) + 1);
+    snapshot.saved = Math.max(Date.now(), (base?.saved || 0) + 1); snapshot.dev = devId(); snapshot.localSaved = localSaved;   // 이 기기가 올린 기록인지 알아보게
     await backend.write(snapshot, base?.saved ?? null, base?.obj);
     if (CL.be === backend && state === S){
       rememberCloud({saved:snapshot.saved,obj:snapshot,previous:base?.obj});
@@ -147,6 +150,7 @@ async function cloudSync(forceChoice = false){
       chooseSave(backend,c,!S.syncOwner); return;
     }
     if (!played && !S.syncOwner){ useCloudRecord(c); }
+    else if (S.syncRevision !== (c?.saved ?? null) && c?.obj?.dev === devId() && S.saved >= (c.obj.localSaved || 0)){ bindLocal(); }   // 이 기기가 올리고 앱이 닫힌 경우: 고를 필요 없이 그대로 이어가긔
     else if (S.syncRevision !== (c?.saved ?? null)){
       if (c && S.syncSaved && S.saved <= S.syncSaved){ useCloudRecord(c); }
       else { chooseSave(backend,c,false); return; }

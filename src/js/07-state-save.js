@@ -155,7 +155,7 @@ function renderQuests(){
   $('questInfo').textContent = `${done}/${QUESTS.length}`;
   $('quests').innerHTML = QUESTS.map(([k, n, c]) => `<div class="qrow${S.q[k] ? ' done' : ''}"><span>${n}</span><b>+${c}</b></div>`).join('');
 }
-function autoLamp(p){ const sp = SPI[p.sp], e = EQ(p); const want = Math.round(((sp.temp[0] + sp.temp[1]) / 2 + (p.pers ? p.pers.t : 0) - 22) / 4); p.lamp = Math.max(e.cool ? -1 : 0, Math.min(e.heat ? 3 : 0, want)); }
+function autoLamp(p){ const sp = SPI[p.sp], e = EQ(p); const want = Math.round(((sp.temp[0] + sp.temp[1]) / 2 + (p.pers ? p.pers.t : 0) - (isNight() ? 20 : 23)) / 4); p.lamp = Math.max(e.cool ? -1 : 0, Math.min(e.heat ? 3 : 0, want)); }
 function encOf(p){ return p ? S.encs.find(e => e.pid === p.id || (p.cohab && e.id === p.cohab)) : null; }
 /* ===== 합사: 함께 살 수 있는 종만, 사육장 크기만큼, 수컷은 한 마리까지 ===== */
 const COH = {frogeye:'무리 생활을 하긔. 수컷 1 + 암컷 여럿이 기본', dune:'무리로 키우기 좋긔. 수컷은 한 마리만', viper:'수컷 1 + 암컷 여럿 그룹 사육이 기본', crested:'암컷끼리는 잘 지내긔. 수컷은 한 마리만', leo:'암컷끼리는 가능. 수컷끼리는 절대 안 되긔', fattail:'암컷끼리는 가능', russian:'암컷끼리 넓은 곳이면 가능', hermann:'암컷끼리 넓은 곳이면 가능',
@@ -220,6 +220,7 @@ function speciesEvent(p, sp){
 function hourTick(p){
   const sp = SPI[p.sp];
   // 환경
+  if (EQ(p).thermo) autoLamp(p);   // 자동 온도조절기: 밤낮이 바뀌어도 적정 온도로 히터·쿨러 단계를 맞추긔
   p.temp += (targetTemp(p) - p.temp) * .5;
   const eq = EQ(p), sub = SUBOF(p), enc = encOf(p), pr = p.pers || {};
   const baseHum = sp.aq ? 100 : sp.g === 'rod' ? 50 : 35, rate = (sp.colony || sp.hab === 'trop' || sp.hab === 'forest' ? .05 : .1) * (sub ? (sub.humK || 1) : 1.2);

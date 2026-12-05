@@ -87,7 +87,7 @@ const GEN = {
       cinnamon:{n:'시나몬', t:'inc', sup:'슈퍼 시나몬', op:'cinnamon', op2:'supercin', v:1.3, v2:2.4, f:.08},
       spider:{n:'스파이더', t:'dom', op:'spider', v:1.3, f:.12},
       pin:{n:'핀스트라이프', t:'dom', op:'bpPin', v:1.3, f:.08},
-      albino:{n:'알비노', t:'rec', op:'amel', v:2.2, f:.05, het:.12},
+      albino:{n:'알비노', t:'rec', op:'bpAlb', v:2.2, f:.05, het:.12},
       pied:{n:'파이볼드', t:'rec', op:'pied', v:3, f:.04, het:.1},
       clown:{n:'클라운', t:'rec', op:'clown', v:2.8, f:.03, het:.08},
       axan:{n:'아잔틱', t:'rec', op:'anery', v:2.2, f:.03, het:.08},
@@ -168,6 +168,7 @@ const GEN_OPS = {
   tremper:c => ({...c, base:mix(c.base, '#F2C27A', .45), dark:mix(c.dark, '#C8763A', .8), spot:'#9A643A', eye:'#E8506A'}),
   bell:c => ({...c, base:mix(c.base, '#F2C8A0', .5), dark:mix(c.dark, '#A8687A', .8), spot:'#A0687E', eye:'#F07A9A'}),
   rainwater:c => ({...c, base:mix(c.base, '#F6E2B8', .6), dark:mix(c.dark, '#D8A07A', .8), spot:'#C89C78', eye:'#E8506A'}),
+  bpAlb:c => ({...c, base:'#F6E7B0', dark:'#F2C24A', light:'#FFFBEA', belly:'#FFFFFF', spot:'#F0B830', eye:'#E8506A'}),   // 볼파이톤 알비노: 하얀 바탕 + 샛노란 무늬
   amel:c => ({...c, base:mix(c.base, '#F2B07A', .5), dark:mix(c.dark, '#E86A3A', .8), light:mix(c.light, '#FFFFFF', .6), spot:'#E0603A', eye:'#E8506A'}),
   eclipse:c => ({...c, dark:mix(c.dark, c.base, .2), base:shade(c.base, -.08), eye:'#101010', dots:c.spot || '#1A1410'}),
   blizzard:c => ({...c, base:'#D8D2C6', dark:'#B8B0A4', light:'#EEEAE2', belly:'#F4F2EE', spot:'#C4BCB0'}),
