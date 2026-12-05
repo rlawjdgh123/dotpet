@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2c3a2e"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="도트사육일기"></head><body>
 <title>도트 사육일기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>/* Galmuri11
@@ -1165,6 +1165,11 @@ body.proto .top .mini,body.proto .app button,body.proto .mbox button {border-rad
   </section>
 
   <section id="vSet" hidden>
+    <div class="panel set" id="pwaBox" style="margin-bottom:10px">
+      <h3><span><i class="ic guide-pixel pi-home" aria-hidden="true"></i> 앱으로 설치</span></h3>
+      <p class="sub" id="pwaTxt" style="margin:0 0 6px;line-height:1.6">홈 화면에 앱으로 깔면 주소창 없이 전체 화면으로 열리고, 인터넷이 없어도 켜지긔.</p>
+      <button class="hi" id="pwaBtn" hidden>홈 화면에 설치하기</button>
+    </div>
     <div class="panel set">
       <h3><span><i class="ic guide-pixel ic-sun" aria-hidden="true"></i> 시간 흐름</span></h3>
       <div class="speed" id="speed"></div>
@@ -10226,6 +10231,23 @@ const renderDailyQuests = renderQuests;
 renderQuests = function(){ renderDailyQuests(); refreshHomeNote(); };
 refreshHomeNote();
 setInterval(() => { if (!document.hidden){ renderQuests(); if (!$('vTown').hidden) renderTownNews(); } }, 60000);
+
+/* 앱(PWA): 서비스워커 등록 + 설정 화면 "앱으로 설치" */
+let PWA_EVT = null;
+const PWA_ON = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if ('serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EVT = e; pwaBox(); });
+addEventListener('appinstalled', () => { PWA_EVT = null; toast('앱으로 설치됐긔! 홈 화면에서 여시긔'); pwaBox(); });
+function pwaBox(){
+  const t = $('pwaTxt'), b = $('pwaBtn'); if (!t || !b) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (PWA_ON()){ t.textContent = '지금 앱으로 실행 중이긔. 인터넷이 없어도 켜지고, 게임이 업데이트되면 다음에 열 때 바로 반영되긔.'; b.hidden = true; return; }
+  if (PWA_EVT){ b.hidden = false; b.onclick = async () => { const e = PWA_EVT; PWA_EVT = null; b.hidden = true; e.prompt(); try { await e.userChoice; } catch (_) {} pwaBox(); }; return; }
+  b.hidden = true;
+  t.textContent = ios ? '사파리 아래쪽 공유 버튼(□↑)을 누르고 "홈 화면에 추가"를 고르면 앱으로 깔리긔.'
+    : '크롬 오른쪽 위 ⋮ 메뉴에서 "앱 설치" 또는 "홈 화면에 추가"를 누르면 앱으로 깔리긔.';
+}
+pwaBox();
 
 })();
 </script>
