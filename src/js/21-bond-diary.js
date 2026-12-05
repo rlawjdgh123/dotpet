@@ -33,7 +33,7 @@ const EVT = {
   bask:{c:(p, sp) => sp.act === 'd' && REP(sp.g) && decoFx(p).viv.L.some(x => x.t === '바스킹 자리' && x.ok), t:p => `${p.name}이(가) 바스킹 자리에서 배를 깔고 일광욕 중이긔`, o:[['photo', '사진 찍기'], ['leave', '방해 안 하기']]},
   dig:{c:(p, sp) => p.sex === 'F' && p.stage === 2 && !sp.aq && !sp.colony && sp.g !== 'rod', t:p => `${p.name}이(가) 바닥재를 열심히 파고 있긔. 산란 자리를 찾는 걸까긔`, o:[['laybox', '산란통 넣어주기'], ['leave', '지켜보기']]},
   yawn:{c:(p, sp) => !sp.colony && (REP(sp.g) || sp.g === 'amph' || sp.g === 'rod'), t:p => `${p.name}이(가) 입을 쩍 벌리고 하품을 했긔!`, o:[['photo', '희귀 컷 찍기'], ['leave', '귀엽다 하고 넘기기']]},
-  hide:{c:(p, sp) => !sp.colony && decoFx(p).viv.score < 55, t:p => `${p.name}이(가) 구석에 웅크리고 안 나오긔… 숨을 곳이 부족한 것 같긔`, o:[['build', '사육장 꾸미러 가기'], ['leave', '나중에']]},
+  hide:{c:(p, sp) => !sp.colony && decoFx(p).viv.score < 55, t:p => `${p.name}이(가) 구석에 웅크리고 안 나오긔… 숨을 곳이 부족한 것 같긔`, o:[['build', '사육장 꾸미러 가긔'], ['leave', '나중에']]},
   lick:{c:(p, sp) => ['liz', 'snake'].includes(sp.g) && bondLv(p) >= 2, t:p => `${p.name}이(가) 혀로 손가락을 날름 맛봤긔`, o:[['hi', '가만히 있어주기'], ['photo', '사진 찍기']]},
   explore:{c:(p, sp) => !sp.colony && ((encOf(p) || {}).decor || []).length >= 3, t:p => `${p.name}이(가) 소품 사이를 탐험하고 있긔`, o:[['watch', '지켜보기'], ['photo', '사진 찍기']]},
   shed:{c:(p, sp) => p.shed > 0, t:p => `${p.name}의 몸이 하얗게 들떴긔. 곧 탈피하긔`, o:[['mist', '분무해주기'], ['leave', '알아서 하게 두기']]},

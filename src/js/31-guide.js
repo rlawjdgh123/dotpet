@@ -48,7 +48,7 @@ function guideCheck(){ const T = S.tut; if (!T || T.done || !S.started || S.noGu
   let moved = false; while (T.step < TUT.length && TUT[T.step].ok()){ T.step++; moved = true; }
   if (T.step >= TUT.length){ T.done = true; tutBar.hidden = true; addCoins(50, 'quest'); addLog('처음 안내를 다 끝냈긔! (+50코인) 이제 하나씩 목표를 세워보시긔'); toast('처음 안내 완료! +50코인'); save(); return; }
   if (moved) save();
-  tutBar.hidden = false; tutBar.innerHTML = `<b>안내 ${T.step + 1}/${TUT.length}</b><span>${TUT[T.step].t}</span><button id="tutGo" class="hi">가기</button><button id="tutSkip" aria-label="안내 끄기">✕</button>`;
+  tutBar.hidden = false; tutBar.innerHTML = `<b>안내 ${T.step + 1}/${TUT.length}</b><span>${TUT[T.step].t}</span><button id="tutGo" class="hi">가긔</button><button id="tutSkip" aria-label="안내 끄기">✕</button>`;
   $('tutGo').onclick = () => TUT[S.tut.step].go();
   $('tutSkip').onclick = () => { S.tut.done = true; tutBar.hidden = true; save(); toast('안내를 껐긔. 설정에서 다시 켤 수 있긔'); };
 }

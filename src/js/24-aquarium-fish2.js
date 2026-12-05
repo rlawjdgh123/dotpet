@@ -379,7 +379,9 @@ function aqAct(k){
   else if (k === 'view') openTankView(tk);
   else if (k === 'add'){ aqShopTk = A.cur; shopDirectory('fish'); }
   else if (k === 'med'){ if (S.coins < 15) return aqSay('약값 15코인이 부족하긔'); spendCoins(15, 'shop'); tk.fish.forEach(g => { if (g.sick) g.med = 48; }); if (tk.eq.heater) tk.set = Math.min(31, tk.set + 2); aqSay('흰점병 약을 넣고 수온을 2도 올렸긔. 이틀이면 나을 거긔'); save(); renderTop(); renderAqua(); }
-  else if (k === 'rename'){ const n = prompt ? prompt('어항 이름', tk.name) : null; if (n){ tk.name = n.slice(0, 12); save(); renderAqua(); } }
+  else if (k === 'rename'){ modal('<h2>어항 이름</h2><form id="tankNameForm" class="rename-form"><input id="tankName" aria-label="어항 이름" maxlength="12" required><button class="hi">저장</button><button type="button" id="mClose">취소</button></form>');
+    const field = $('tankName'); field.value = tk.name; field.focus(); field.select();
+    $('tankNameForm').onsubmit = event => { event.preventDefault(); const name = field.value.trim(); if (!name) return; tk.name = name.slice(0,12); save(); closeModal(); renderAqua(); }; }
 }
 function openTankUpgrade(tk){
   const old = TANKS[tk.size];
@@ -406,12 +408,12 @@ function openTankView(tk){
     document.querySelectorAll('[data-look]').forEach(tab => tab.classList.toggle('sel', tab === b));
   });
   const controls=document.createElement('div');cv.after(controls);
-  controls.innerHTML='<div class="bt"><select id="aqLens" aria-label="관찰 대상"><option value="-1">수조 전경</option>'+tk.fish.map((g,i)=>'<option value="'+i+'">'+FSI[g.sp].n+' 따라가기</option>').join('')+'</select><button id="aqHold">일시 정지</button><button id="aqShot">사진 남기기</button></div><p id="aqSubject" class="sub"></p><details><summary>관찰 수첩 · 사진</summary><div id="aqNotes"></div></details>';
+  controls.innerHTML='<div class="bt"><select id="aqLens" aria-label="관찰 대상"><option value="-1">수조 전경</option>'+tk.fish.map((g,i)=>'<option value="'+i+'">'+FSI[g.sp].n+' 따라가긔</option>').join('')+'</select><button id="aqHold">일시 정지</button><button id="aqShot">사진 남기기</button></div><p id="aqSubject" class="sub"></p><details><summary>관찰 수첩 · 사진</summary><div id="aqNotes"></div></details>';
   const world=document.createElement('canvas');world.height=AQH;let held=false,lastFrame=-1,observed=[];
   const lens=$('aqLens'),notes=$('aqNotes'),status=$('aqSubject');lens.value=String(tk.fish.findIndex(g=>g.sp===tk.focusSp));
   function entries(){notes.replaceChildren();for(const o of (tk.sightings||[])){const p=document.createElement('p');p.textContent='Day '+o.day+' · '+o.title;notes.append(p);}
     for(const o of (aqInit().photos||[]).filter(o=>o.tank===tk.id)){const img=new Image();img.src=o.image;img.alt=o.title;img.style.cssText='width:45%;image-rendering:pixelated';notes.append(img);}
-    const hint=document.createElement('p');hint.className='sub';hint.textContent='관찰 주제 · 첫 만남 / 세 마리 가까이 유영 / 바닥 탐색 / 수면 가까이 / 수초 곁 통과. 따라가기에서 장면을 찍으면 수첩에 남긔.';notes.prepend(hint);}
+    const hint=document.createElement('p');hint.className='sub';hint.textContent='관찰 주제 · 첫 만남 / 세 마리 가까이 유영 / 바닥 탐색 / 수면 가까이 / 수초 곁 통과. 따라가긔에서 장면을 찍으면 수첩에 남긔.';notes.prepend(hint);}
   function paintScene(){
     aqDraw(world,tk,false);const width=world.width,gi=Number(lens.value),g=tk.fish[gi];
     const swimmers=g?SWIM.get(tk.id+':'+width+':'+gi+g.sp+g.morph):null,lead=swimmers?.[0];

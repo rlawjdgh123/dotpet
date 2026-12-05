@@ -165,7 +165,7 @@ function openArena(p){
   modal(html);
   $('arenaName').textContent=p.name;drawThumb($('arenaPortrait'),p.sp,false,p.morph,p.stage);
   $('bTrain').disabled = (a.tr || 0) >= 2 || boarded(p) || ((S.inv.jelly || 0) <= 0 && !Object.values(S.drillVouchers||{}).some(n=>n>0));
-  if(p.drillRun){$('bTrain').disabled=false;$('bTrain').textContent='진행 중인 훈련 이어가기';}
+  if(p.drillRun){$('bTrain').disabled=false;$('bTrain').textContent='진행 중인 훈련 이어가긔';}
   $('bTrain').onclick = () => openDrills(p);
   TIERS.slice(0, 4).forEach((t, i) => {
     const box = document.createElement('div'); box.className = 'ib';
@@ -218,7 +218,7 @@ function batUI(){
   $('bMeBar').style.width = Math.max(0, me.hp / me.st.hp * 100) + '%'; $('bEnBar').style.width = Math.max(0, en.hp / en.st.hp * 100) + '%';
   $('bMeG').innerHTML=battleStatus(me); $('bEnG').innerHTML=battleStatus(en);
   const el = $('bMoves'); el.innerHTML = '';
-  if (BAT.over){ const b = document.createElement('button'); b.className = 'sk'; b.textContent = '돌아가기'; b.onclick = () => { cancelAnimationFrame(batRaf); const p = BAT.me.p; BAT = null; closeModal(); renderAll(); if (canFight(p)) openArena(p); }; el.appendChild(b); return; }
+  if (BAT.over){ const b = document.createElement('button'); b.className = 'sk'; b.textContent = '돌아가긔'; b.onclick = () => { cancelAnimationFrame(batRaf); const p = BAT.me.p; BAT = null; closeModal(); renderAll(); if (canFight(p)) openArena(p); }; el.appendChild(b); return; }
   for(const key of moveSet(me)){
     const m=MOVES[key],b=document.createElement('button'),detail=document.createElement('small');
     const count=document.createElement('span');count.className='move-count';

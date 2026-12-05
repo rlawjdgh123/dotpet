@@ -29,22 +29,22 @@ const CEV = [
     ['비 그칠 때까지 기다리기 (+3시간)', T => { T.hrs += 3; T.wetBonus = 1; return '기다렸더니 개구리들이 우는 소리가 사방에서 들리긔. 양서류가 잘 보이겠긔'; }],
     ['우비 쓰고 강행', T => { T.stam -= 10; if (hasGear('boots') || rnd() < .5){ T.luck += 1; return '흙탕길을 헤치고 아무도 안 간 쪽까지 들어갔긔 (운 +1)'; } T.left -= 1; return '미끄러져서 시간만 버렸긔… (기회 −1)'; }]]},
   {id:'local', c:C => C.area === 'abr' || C.cost > 0, t:'현지 주민이 "저쪽에 이상한 게 산다"고 귀띔해주긔', o:[
-    ['사례금 30코인 드리고 따라가기', T => { if (S.coins < 30) return '코인이 부족해서 고맙다고만 했긔'; spendCoins(30, 'trip'); T.luck += 2; return '사람들이 잘 안 가는 숲길로 안내받았긔 (운 +2)'; }],
+    ['사례금 30코인 드리고 따라가긔', T => { if (S.coins < 30) return '코인이 부족해서 고맙다고만 했긔'; spendCoins(30, 'trip'); T.luck += 2; return '사람들이 잘 안 가는 숲길로 안내받았긔 (운 +2)'; }],
     ['고맙다고만 하기', T => '혼자 감으로 찾아보기로 했긔']]},
   {id:'night', c:C => !!C.night, t:'해가 지니 숲이 살아나긔. 야간 탐색을 해볼까긔?', o:[
     ['랜턴 켜고 야간 탐색', T => { if (!hasGear('lamp')){ T.stam -= 12; return '랜턴이 없어서 넘어지기만 했긔… (헤드랜턴이 필요하긔)'; } T.luck += 2; T.left += 1; return '불빛에 눈이 반짝이는 친구들이 보이긔! (운 +2, 기회 +1)'; }],
     ['숙소로 돌아가 쉬기', T => { T.stam += 10; return '푹 쉬었긔 (체력 +10)'; }]]},
   {id:'snake', c:C => C.area === 'abr' || C.id === 'hill' || C.id === 'jeju', t:'길 한가운데 독사가 똬리를 틀고 있긔', o:[
-    ['멀리 돌아가기 (+2시간)', T => { T.hrs += 2; return '안전하게 돌아갔긔'; }],
-    ['조심조심 옆으로 지나가기', T => { if (rnd() < (hasGear('kit') ? .85 : .6)) return '무사히 지나갔긔. 심장이 쿵쾅거리긔'; T.stam -= 20; T.hurt = 1; return '물릴 뻔해서 넘어졌긔… 체력 −20'; }]]},
+    ['멀리 돌아가긔 (+2시간)', T => { T.hrs += 2; return '안전하게 돌아갔긔'; }],
+    ['조심조심 옆으로 지나가긔', T => { if (rnd() < (hasGear('kit') ? .85 : .6)) return '무사히 지나갔긔. 심장이 쿵쾅거리긔'; T.stam -= 20; T.hurt = 1; return '물릴 뻔해서 넘어졌긔… 체력 −20'; }]]},
   {id:'market', c:C => C.area === 'abr' && !C.watch, t:'현지 파충류 농장 겸 샵을 발견했긔. 정식 번식 개체(CB)를 팔고 있긔', o:[
     ['구경해보기', T => { T.shop = 1; return '정식 서류가 있는 CB 개체를 싸게 살 수 있긔 (결과 화면에서 선택)'; }],
     ['채집에 집중하기', T => '시간 아끼러 그냥 지나갔긔']]},
   {id:'lost', c:() => true, t:'길을 잃은 것 같긔…', o:[
-    ['지도 앱·가이드 따라가기', T => { if (T.guide) return '가이드가 바로 길을 찾아줬긔'; if (rnd() < .6) return '겨우 길을 찾았긔'; T.hrs += 2; T.stam -= 8; return '한참 헤맸긔 (+2시간, 체력 −8)'; }],
+    ['지도 앱·가이드 따라가긔', T => { if (T.guide) return '가이드가 바로 길을 찾아줬긔'; if (rnd() < .6) return '겨우 길을 찾았긔'; T.hrs += 2; T.stam -= 8; return '한참 헤맸긔 (+2시간, 체력 −8)'; }],
     ['감으로 숲 안쪽으로', T => { if (rnd() < .5){ T.luck += 1; return '우연히 좋은 포인트를 찾았긔! (운 +1)'; } T.hrs += 3; T.stam -= 12; return '더 깊이 헤맸긔… (+3시간, 체력 −12)'; }]]},
   {id:'line', c:C => C.area === 'abr' && !C.watch, t:'허가 구역 밖에서 희귀종 그림자가 보이긔…', o:[
-    ['허가 구역 밖으로 들어가기', T => { if (rnd() < .45){ const fine = 300; spendCoins(Math.min(S.coins, fine), 'fine'); T.caught = 1; S.rep = S.rep || {xp:0}; S.rep.xp = Math.max(0, S.rep.xp - 30); return `레인저에게 적발됐긔! 벌금 ${fine}코인에 채집물 전부 압수, 평판도 깎였긔`; } T.luck += 3; T.illegal = 1; return '들키지 않았긔… 하지만 마음이 편하진 않긔 (운 +3)'; }],
+    ['허가 구역 밖으로 들어가긔', T => { if (rnd() < .45){ const fine = 300; spendCoins(Math.min(S.coins, fine), 'fine'); T.caught = 1; S.rep = S.rep || {xp:0}; S.rep.xp = Math.max(0, S.rep.xp - 30); return `레인저에게 적발됐긔! 벌금 ${fine}코인에 채집물 전부 압수, 평판도 깎였긔`; } T.luck += 3; T.illegal = 1; return '들키지 않았긔… 하지만 마음이 편하진 않긔 (운 +3)'; }],
     ['규칙 지키기', T => { S.rep = S.rep || {xp:0}; S.rep.xp += 4; return '허가 구역 안에서만 하기로 했긔. 현지 연구원이 좋게 봐줬긔 (평판 +4)'; }]]},
   {id:'sap', c:C => ['hill', 'jeju', 'night'].includes(C.id), t:'참나무에서 수액이 흐르는 자리를 발견했긔!', o:[
     ['밤까지 기다렸다가 확인 (+3시간)', T => { T.hrs += 3; T.beetle = 2; return '수액 냄새에 장수풍뎅이·사슴벌레가 모여들기 시작하긔!'; }],
@@ -64,7 +64,7 @@ function renderCollect(){
     + `<details><summary>채집 장비</summary><div class="bt" style="flex-wrap:wrap">${gear}</div></details>`
     + (tab === 'biz' ? businessTripCards() : '')
     + Object.entries(COLLECT).filter(([, C]) => C.area === tab).map(([k, C]) => { const lack = st.v < C.stam, poor = S.coins < C.cost;
-      return `<div class="ib"><div class="field-species" data-field="${k}"></div><div class="t"><b>${C.ic} ${C.n}</b><span class="sub">${C.cost ? `${regDone(k) ? Math.round(C.cost * .75) : C.cost}코인 · ` : ''}체력 −${C.stam} · ${C.hrs >= 24 ? `${C.hrs}시간` : `${C.hrs}시간`}</span></div><details><summary>지역 정보</summary><div class="d">${C.d}${EXPEDITION_MORPHS[k] ? `<br>한정 모프: ${EXP_LIST[k].map(x => (x.tier === 2 ? '★' : '') + x.name).join(' · ')} · 산지 혈통 (★는 하이엔드, 드물게 나오긔)` : ''}</div></details>${C.area === 'abr' && regProg(k) ? (pg => `<div class="sub" style="margin:2px 0 4px">지역 도감 ${pg.a}/${pg.A}종${pg.B ? ` · 산지형 모프 ${pg.b}/${pg.B}` : ''}${regDone(k) ? ' · <b style="color:var(--good)">완성! 원정비 −25%·가이드 무료</b>' : ' · 다 모으면 원정비 −25%·가이드 무료'}</div>`)(regProg(k)) : ''}<div class="bt"><button class="hi" data-col="${k}" ${lack || poor ? 'disabled' : ''}>${lack ? '체력 부족' : poor ? '코인 부족' : C.area === 'abr' ? '원정 떠나기' : '채집하러 가기'}</button></div></div>`; }).join('')
+      return `<div class="ib"><div class="field-species" data-field="${k}"></div><div class="t"><b>${C.ic} ${C.n}</b><span class="sub">${C.cost ? `${regDone(k) ? Math.round(C.cost * .75) : C.cost}코인 · ` : ''}체력 −${C.stam} · ${C.hrs >= 24 ? `${C.hrs}시간` : `${C.hrs}시간`}</span></div><details><summary>지역 정보</summary><div class="d">${C.d}${EXPEDITION_MORPHS[k] ? `<br>한정 모프: ${EXP_LIST[k].map(x => (x.tier === 2 ? '★' : '') + x.name).join(' · ')} · 산지 혈통 (★는 하이엔드, 드물게 나오긔)` : ''}</div></details>${C.area === 'abr' && regProg(k) ? (pg => `<div class="sub" style="margin:2px 0 4px">지역 도감 ${pg.a}/${pg.A}종${pg.B ? ` · 산지형 모프 ${pg.b}/${pg.B}` : ''}${regDone(k) ? ' · <b style="color:var(--good)">완성! 원정비 −25%·가이드 무료</b>' : ' · 다 모으면 원정비 −25%·가이드 무료'}</div>`)(regProg(k)) : ''}<div class="bt"><button class="hi" data-col="${k}" ${lack || poor ? 'disabled' : ''}>${lack ? '체력 부족' : poor ? '코인 부족' : C.area === 'abr' ? '원정 떠나기' : '채집하러 가긔'}</button></div></div>`; }).join('')
     + (tab === 'abr' ? '<div class="sub" style="line-height:1.5">해외 원정에는 샵에서 만날 수 없는 모프와 종이 있긔. 노란 단서를 따라가면 한정 모프와 만날 수 있긔. 연구소 의뢰는 단골 주문 게시판에서 확인하긔.</div>' : '');
   el.querySelectorAll('[data-field]').forEach(row=>{
     const k=row.dataset.field,cv=document.createElement('canvas');cv.className='field-land';cv.width=144;cv.height=28;cv.setAttribute('aria-hidden','true');row.append(cv);
@@ -98,7 +98,7 @@ const TRIP_WORKSHOPS={
   papua:{venue:'브리더의 사육 기록실',ask:'다음 입고에 쓸 자료를 한 묶음 가져갈 수 있어요. 어떤 기록을 볼까요?',choices:['수목성 뱀의 급여 기록','모니터의 먹이 반응 기록'],lesson:['먹이용 마우스','두비아'],kit:['mouse','dubia']}
 };
 function businessTripCards(){
-  return Object.entries(BUSINESS_TRIPS).map(([key,t]) => '<div class="ib"><div class="t"><b>'+t.n+'</b><span class="sub">'+t.cost+'코인 · '+t.hrs+'시간</span></div><div class="d">'+t.line+' 평판 '+t.rep+'부터</div><button data-biz="'+key+'">'+(S.businessVisit?.key===key?'현지 일정 이어가기':S.tripReports?.[key]?'출장 · 지난 보고서':'출장 일정 보기')+'</button></div>').join('');
+  return Object.entries(BUSINESS_TRIPS).map(([key,t]) => '<div class="ib"><div class="t"><b>'+t.n+'</b><span class="sub">'+t.cost+'코인 · '+t.hrs+'시간</span></div><div class="d">'+t.line+' 평판 '+t.rep+'부터</div><button data-biz="'+key+'">'+(S.businessVisit?.key===key?'현지 일정 이어가긔':S.tripReports?.[key]?'출장 · 지난 보고서':'출장 일정 보기')+'</button></div>').join('');
 }
 function tripReport(key){
   const t=BUSINESS_TRIPS[key],d=S.tripReports[key],w=TRIP_WORKSHOPS[key],fee=id=>Math.round(SPI[id].price*(d.contract?.8:1));
@@ -120,7 +120,7 @@ function openBusinessTrip(key){
   const first=v.route===null;
   const supply=key==='singapore'?w.lesson[v.route]:key==='japan'?'곤충젤리':w.lesson[v.route];
   const options=first?w.choices:['실습 재료 받기 · '+supply+' ×'+(key==='singapore'?3:12),t.ids.length?'현지 공급 계약 · 예약가 20% 할인':'전시 해설 맡기 · 후원금 240코인'];
-  modal('<h2>'+w.venue+'</h2><p class="sub">현지 일정 '+(first?'1 / 2':'2 / 2')+'</p><p>'+(first?w.ask:w.choices[v.route]+' 기록을 정리했긔. 남은 시간은 어떻게 쓰시긔?')+'</p>'+options.map((n,i)=>'<button data-itinerary="'+i+'">'+n+'</button>').join('')+'<button id="mClose">나중에 이어가기</button>');
+  modal('<h2>'+w.venue+'</h2><p class="sub">현지 일정 '+(first?'1 / 2':'2 / 2')+'</p><p>'+(first?w.ask:w.choices[v.route]+' 기록을 정리했긔. 남은 시간은 어떻게 쓰시긔?')+'</p>'+options.map((n,i)=>'<button data-itinerary="'+i+'">'+n+'</button>').join('')+'<button id="mClose">나중에 이어가긔</button>');
   document.querySelectorAll('[data-itinerary]').forEach(b=>b.onclick=()=>{
     if(!b.isConnected||S.businessVisit!==v)return;const choice=Number(b.dataset.itinerary);
     if(first){v.route=choice;save();openBusinessTrip(key);return;}
@@ -153,7 +153,7 @@ function colEvent(){
   const E = T.evs[T.step];
   modal(`<h2>${C.ic} ${C.n}</h2><p class="sub" style="margin:0">${T.step + 1} / ${T.evs.length} · 운 ${T.luck} · 기회 ${T.left}</p><p style="margin:10px 0;font-size:17px">${E.t}</p><div class="row" style="display:flex;flex-direction:column;gap:6px">${E.o.map((o, i) => `<button class="${i ? '' : 'hi'}" data-o="${i}">${o[0]}</button>`).join('')}</div><div class="sub" id="cevFb" style="margin-top:8px"></div>`);
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const msg = E.o[+b.dataset.o][1](T); document.querySelectorAll('[data-o]').forEach(x => x.disabled = true); $('cevFb').textContent = msg; T.step++; renderTop();
-    const nx = document.createElement('button'); nx.className = 'hi'; nx.textContent = T.caught ? '돌아가기' : T.step >= T.evs.length ? '채집 포인트로' : '계속 가기'; nx.style.marginTop = '8px'; nx.onclick = colEvent; $('cevFb').after(nx); });
+    const nx = document.createElement('button'); nx.className = 'hi'; nx.textContent = T.caught ? '돌아가긔' : T.step >= T.evs.length ? '채집 포인트로' : '계속 가긔'; nx.style.marginTop = '8px'; nx.onclick = colEvent; $('cevFb').after(nx); });
 }
 /* ===== 채집 필드: 풍경 속 탐색 포인트 + 단서 읽기 + 잡기 타이밍 ===== */
 const FW = 128, FH = 80;
@@ -223,7 +223,7 @@ function colDig(){
     <canvas id="fCv" width="${FW}" height="${FH}" style="width:100%;image-rendering:pixelated;border-radius:8px;margin:8px 0;cursor:pointer;touch-action:manipulation"></canvas>
     <div class="sub" id="colFb" style="min-height:2.6em;line-height:1.4">${EXPEDITION_MORPHS[C.id] ? '노란 표시가 있는 자리에서 한정 모프를 만날 수 있긔.' : '흔들리는 낙엽, 반짝이는 눈, 물결, 발자국… 진짜 단서일까 바람일까긔?'}</div>
     <div id="fCatch" hidden style="margin:6px 0"><div style="position:relative;height:18px;background:#2A2018;border-radius:9px;overflow:hidden"><i id="fZone" style="position:absolute;top:0;bottom:0;background:#5EA84A"></i><i id="fMark" style="position:absolute;top:0;bottom:0;width:4px;background:#F4EEDC"></i></div><button class="hi" id="fGrab" style="width:100%;margin-top:6px">잡기!</button></div>
-    <div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button id="fWait">숨죽이고 기다리기 (기회 −1)</button><button id="colDone" class="hi" hidden>정리하고 돌아가기</button></div>`);
+    <div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button id="fWait">숨죽이고 기다리기 (기회 −1)</button><button id="colDone" class="hi" hidden>정리하고 돌아가긔</button></div>`);
   const cv = $('fCv'); FIELD = {t:0, raf:0, catching:null};
   const loop = () => { if (!FIELD || !$('fCv')) return; FIELD.t++; drawField(cv, C, T, FIELD.t); fieldCatchTick(); FIELD.raf = requestAnimationFrame(loop); }; loop();
   const fb = m => { $('colFb').textContent = m; }, useTurn = () => { T.left--; $('colN').textContent = T.left; if (T.left <= 0) $('fWait').disabled = true; };

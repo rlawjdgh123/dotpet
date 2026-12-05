@@ -68,7 +68,7 @@ function openResvPick(store){
     $('rvX').onclick = () => { addCoins(Math.round(r.dep / 2), 'refund'); delete S.resv['pet' + store]; closeModal(); save(); renderShop(); renderTop(); }; return; }
   const enc = freeEncFor(sp);
   modal(`<div class="sheet-adopt"><canvas id="rvCv" width="84" height="52"></canvas><h2>예약한 ${sp.n} 도착!</h2><div class="owner-say"><b>${shop.owner}</b>${enc ? `따로 빼뒀어요. 잔금 ${left}코인이에요.` : '데려가려면 빈 사육장이 하나 있어야 해요.'}</div>
-    <div class="row">${enc ? `<button id="rvGo" class="hi" ${S.coins < left ? 'disabled' : ''}><i class="coin"></i>${left} 데려가기</button>` : '<button id="rvEnc" class="hi">사육장 보러 가기</button>'}<button id="mClose">닫기</button></div></div>`);
+    <div class="row">${enc ? `<button id="rvGo" class="hi" ${S.coins < left ? 'disabled' : ''}><i class="coin"></i>${left} 데려가긔</button>` : '<button id="rvEnc" class="hi">사육장 보러 가긔</button>'}<button id="mClose">닫기</button></div></div>`);
   drawThumb($('rvCv'), sp.id, false);
   if ($('rvEnc')) $('rvEnc').onclick = () => { closeModal(); shopSeg = 'gear'; renderShop(); };
   if ($('rvGo')) $('rvGo').onclick = () => { const e = freeEncFor(sp); if (!e || S.coins < left) return; spendCoins(left, 'shop'); delete S.resv['pet' + store];
@@ -237,7 +237,7 @@ function renderTownNews(){
   const m = marketToday(), here = wmHere(), ts = tripState(), tr = trapState();
   const rows = [
     [`<b>${m.n}</b><span>${m.t}</span>`, ''],
-    here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 자정에 떠나긔. 귀한 친구가 하나씩만 있긔</span>`, '<button class="hi" data-tn="wm">천막 가기</button>']
+    here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 자정에 떠나긔. 귀한 친구가 하나씩만 있긔</span>`, '<button class="hi" data-tn="wm">천막 가긔</button>']
          : [`<b>떠돌이 상인</b><span>언제 올지 모르긔… 천막 자리가 비어 있긔</span>`, ''],
     ts === 'none' ? [`<b>생물 나들이</b><span>하루 보내면 내일 엽서·기념품을 들고 오긔</span>`, '<button data-tn="trip">보내기</button>']
       : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · ${readyLabel(S.trip.day, S.trip.t)} 귀가</span>`, '']
@@ -286,8 +286,8 @@ function refreshHomeNote(){
   let title = '오늘의 동네', message = marketToday().t, action = () => show('vTown');
   const order = Object.entries(S.resv || {}).find(([, r]) => resvReady(r));
   if (tripState() === 'back'){ title = '엽서가 왔긔'; message = S.trip.pet.name + ' 맞이하기'; action = openTripBack; }
-  else if (trapState() === 'ready'){ title = '덫에 뭔가 걸렸긔'; message = '수확하러 가기'; action = openTrap; }
-  else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가기'; action = () => openResv(+order[0].slice(3)); }
+  else if (trapState() === 'ready'){ title = '덫에 뭔가 걸렸긔'; message = '수확하러 가긔'; action = openTrap; }
+  else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가긔'; action = () => openResv(+order[0].slice(3)); }
   else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '오늘의 천막 구경하기'; action = openMerchant; }
   const heading = document.createElement('b'), line = document.createElement('span');
   heading.textContent = title; line.textContent = message; note.replaceChildren(heading, line); note.onclick = action;

@@ -5,8 +5,8 @@
   --night:#17142A; --panel:#221E3B; --panel2:#2E2850; --ink:#F4EEDC; --muted:#A79FC4;
   --shell:#8FD3B6; --shell-dk:#4E9C80; --lcd:#C9DDB4; --lcd-ink:#1D2B1A;
   --good:#8EE07A; --warn:#FFC857; --bad:#FF6B7F; --coin:#FFD447; --accent:#FF8F5A;
-  --pix:'Town Pixels','Press Start 2P','Do Hyeon',monospace;
-  --ui:'Town Pixels','Do Hyeon','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --pix:'Town Pixels','Pixel Marks','Galmuri11',monospace;
+  --ui:'Town Pixels','Pixel Marks','Galmuri11','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   color-scheme:dark;
 }
 html,body{background:var(--night);color:var(--ink)}
