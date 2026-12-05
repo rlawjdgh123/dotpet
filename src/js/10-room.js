@@ -319,9 +319,13 @@ function renderRoom(){
       const b = document.createElement('button'); b.className = 'dc' + (D.lim ? ' lim' : '');
       const cv = document.createElement('canvas'); cv.width = 56; cv.height = 40; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = D.wall ? '#E8DCC0' : '#C8A070'; g.fillRect(0, 0, 56, 40); const img = furnImg(k, 0), s = Math.min(1, 52 / img.width, 38 / img.height); g.drawImage(img, Math.round(28 - img.width * s / 2), Math.round(39 - img.height * s), Math.round(img.width * s), Math.round(img.height * s)); b.appendChild(cv);
       const own = r.inv[k] || 0;
-      b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">쾌적도 +${D.cf}${D.wall ? ' · 벽' : ''}${Object.values(RSETS).filter(Q => Q.items.includes(k)).map(Q => ' · ' + Q.n.replace(' 세트', '')).join('')}${RFX[k] ? ' · ' + RFX[k] : ''}</small><span>${own ? `보관 ${own} · 무료로 놓기` : `<i class="coin"></i>${D.price}`}</span>${own ? `<button class="mini" data-rs="${k}">팔기 +${Math.round(D.price * .8)}</button>` : ''}`);
+      b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">쾌적도 +${D.cf}${D.wall ? ' · 벽' : ''}${Object.values(RSETS).filter(Q => Q.items.includes(k)).map(Q => ' · ' + Q.n.replace(' 세트', '')).join('')}${RFX[k] ? ' · ' + RFX[k] : ''}</small><span class="dc-buy">${own ? `보관 ${own} · 놓기` : `사기 <i class="coin"></i>${D.price}`}</span>${own ? `<button class="mini" data-rs="${k}">팔기 +${Math.round(D.price * .8)}</button>` : ''}`);
       b.disabled = r.items.filter(o => !o.pend).length >= 20;
-      b.onclick = ev => { if (ev.target.dataset.rs) return; r.items = r.items.filter(o => !o.pend); rCSel = null; const it = {k, x:30 + Math.round(rnd() * (RW - 60)), y:D.wall ? 50 : RFL + 40}; if (own){ r.inv[k]--; r.items.push(it); save(); } else r.items.push(Object.assign(it, {pend:1})); rSel = r.items.length - 1; renderRoom(); };
+      b.onclick = ev => { if (ev.target.dataset.rs) return; r.items = r.items.filter(o => !o.pend); rCSel = null; const it = {k, x:30 + Math.round(rnd() * (RW - 60)), y:D.wall ? 50 : RFL + 40}; const direct = ev.target.closest && ev.target.closest('.dc-buy');   // '사기'를 누르면 바로 사서 방에 놓고, 카드를 누르면 먼저 놓아보기
+        if (own){ r.inv[k]--; r.items.push(it); save(); }
+        else if (direct){ if (S.coins < D.price){ toast('코인이 모자라긔'); return; } spendCoins(D.price, 'shop'); r.items.push(it); save(); renderTop(); toast(`${D.n} 샀긔! 방에서 끌어서 옮기긔`); }
+        else r.items.push(Object.assign(it, {pend:1}));
+        rSel = r.items.length - 1; renderRoom(); if (!own && !direct){ const bb = $('rBuy'); if (bb) bb.scrollIntoView({block:'center', behavior:'smooth'}); } };
       const rs = b.querySelector('[data-rs]'); if (rs) rs.onclick = ev => { ev.stopPropagation(); r.inv[k]--; addCoins(D.price * .8, 'refund'); save(); renderRoom(); renderTop(); };
       grid.appendChild(b);
     });

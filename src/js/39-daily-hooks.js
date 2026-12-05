@@ -273,10 +273,12 @@ function renderTownNews(){
   if (!box){ box = document.createElement('div'); box.id = 'townNews'; box.className = 'tnews'; const map = town.querySelector('.pmap'); (map || town).after(box); }
   refreshHomeNote();
   const m = marketToday(), here = wmHere(), ts = tripState(), tr = trapState();
+  const K0 = KST(), real = `${K0.getUTCMonth() + 1}월 ${K0.getUTCDate()}일 ${'일월화수목금토'[K0.getUTCDay()]}요일`;
   const rows = [
-    [`<b>${m.n}</b><span>${m.t}</span>`, ''],
-    here ? [`<b>떠돌이 상인이 왔긔!</b><span>자정까지</span>`, '<button class="hi" data-tn="wm">천막 가긔</button>']
-         : [`<b>떠돌이 상인</b><span>오늘은 휴무</span>`, ''],
+    [`<b class="tn-real">📅 오늘 (현실 날짜) ${real}</b><span>아래 소식은 게임 시간이 아니라 진짜 날짜·시각으로 바뀌긔</span>`, ''],
+    [`<b>${m.n}</b><span>${m.t} · 현실 요일 기준</span>`, ''],
+    here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 밤 12시(현실)까지 · 이틀에 한 번</span>`, '<button class="hi" data-tn="wm">천막 가긔</button>']
+         : [`<b>떠돌이 상인</b><span>오늘은 휴무 · 내일(현실) 와요</span>`, ''],
     ts === 'none' ? [`<b>생물 나들이</b><span>내일 엽서·기념품</span>`, '<button data-tn="trip">보내기</button>']
       : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · ${readyLabel(S.trip.day, S.trip.t)} 귀가</span>`, '']
       : [`<b>${S.trip.pet.name}이(가) 돌아왔긔!</b><span>엽서가 도착했긔</span>`, '<button class="hi" data-tn="trip">맞이하기</button>'],

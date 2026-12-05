@@ -304,6 +304,7 @@ function careOne(p, th = 60){
     if (p.water < th) { p.water = 100; done.push('물'); }
     if (sp.g !== 'rod' && p.hum < sp.hum[0]){ p.hum = clamp(p.hum + 25); if (sp.mist) p.water = clamp(p.water + 22); done.push('분무'); }
     if (p.clean < th - 10){ p.clean = 100; p.poop = 0; done.push('청소'); }
+    if (!sp.aq && (p.temp < sp.temp[0] || p.temp > sp.temp[1])){ const l0 = p.lamp; autoLamp(p); if (p.lamp !== l0) done.push('히터 조절'); else if (p.temp < sp.temp[0] && !EQ(p).heat) warn.push(`${p.name} 히팅 램프 없음`); }   // 전체 관리: 온도가 벗어나면 히터 단계도 맞추긔
   }
   if (p.sick) warn.push(`${p.name} 아픔`);
   if (p.stuck) warn.push(`${p.name} 탈피 껍질`);

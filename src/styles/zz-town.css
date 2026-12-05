@@ -63,7 +63,7 @@ body.proto .pspot.al::after{content:'!';position:absolute;top:-4px;right:0;width
 body.proto .pside{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
 body.proto .pside button{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:6px 2px;font-size:11px;background:rgba(28,24,56,.88)}
 body.proto.pdeco-open #vRoom .pdecoP{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:42vh;overflow:auto;z-index:15}
-body.proto #vHome .pfbar{display:none!important}
+/* 사육장 위 분류 필터(전체·돌봄·즐겨찾기·분류별) 다시 보이게 */
 body.proto:not(.pdeco-open) #roomInfo{display:none}
 body.proto #storeRelation{display:none}
 .pdim{position:fixed;inset:0;z-index:40;background:rgba(8,6,20,.55)}

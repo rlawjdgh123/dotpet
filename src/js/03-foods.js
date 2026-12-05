@@ -67,6 +67,7 @@ const EQUIP = {
   gauge:{n:'온습도계', price:15, d:'온습도 숫자 표시'},
   heat:{n:'히팅 램프', price:30, d:'히터 1~3단계'},
   cool:{n:'쿨링 팬', price:60, d:'온도 −1단계'},
+  thermo:{n:'자동 온도조절기', price:90, d:'히터·쿨러 단계를 밤낮 알아서 맞춤 (히팅 램프 필요)', no:['tank']},
   uvb:{n:'UVB 조명', price:45, d:'칼슘 흡수↑ · 주행성 파충류', only:['glass', 'tank']},
   mist:{n:'자동 미스팅', price:120, d:'습도 자동 유지', no:['tank', 'cage']},
   filter:{n:'여과기', price:50, d:'수질 유지', only:['tank']},

@@ -30,3 +30,17 @@
 .pbookmarks button.sel,.pbookmarks button.on{background:#a3522a!important;color:#fff3cf!important}
 /* 폰 화면 고정: 넓은 창에서도 아래 안내·알림이 폰 폭 안에 머물게 */
 #tutBar{max-width:374px;margin:0 auto}
+/* 가게 개체 고르기 */
+.gen-list{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:52vh;overflow:auto;text-align:left}
+.gen-row{display:flex;align-items:center;gap:8px;padding:6px;background:rgba(0,0,0,.18);border:2px solid #26352a}
+.sheet-adopt .gen-row canvas{width:84px;height:52px;flex:none;border-width:2px}
+.gen-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gen-txt b{font-size:15px}.gen-txt .sub{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gen-row button{flex:none;min-width:84px;padding:8px 6px}
+.gen-q{width:84px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:#ffe9a8;background:repeating-linear-gradient(45deg,#3a2a50 0 8px,#4a3866 8px 16px);border:2px solid #26352a}
+.gen-rnd{border-color:#b08a3a}
+/* 방 꾸미기: 가구 카드의 사기 버튼 */
+.dc .dc-buy{display:inline-block;margin-top:4px;padding:4px 10px;background:#f0a860;color:#3a2410;border:2px solid #6a3a18;box-shadow:0 2px 0 #6a3a18;font-weight:bold}
+.dc:disabled .dc-buy{filter:grayscale(.7);opacity:.7}
+#cClock{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.05}#cClock .gclk{font-size:9px;opacity:.7;letter-spacing:.5px}
+.tn-real{color:#ffe08a}

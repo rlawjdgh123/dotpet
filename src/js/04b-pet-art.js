@@ -15,6 +15,7 @@ function footSink(id, w, h, px){
   const xs = x0 + fr * (x1 - x0); let bot = 0; for (let y = 0; y < h; y++) for (let x = Math.ceil(xs); x <= x1; x++) if (px.charCodeAt(y * w + x)) bot = y;
   const v = Math.max(0, Math.min(10, h - 1 - bot)); FOOT_C.set(key, v); return v;
 }
+const OUTLINE = '#000000';
 function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const atlas = referencePets[sp.id];
   if (!atlas || extra.rolled) return null;
@@ -39,7 +40,7 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
     const px = atob(encoded), B = beetle || stage === 2 ? atlas.blk : stage === 1 ? Math.max(1, atlas.blk - 1) : Math.max(1, Math.floor(atlas.blk / 2));
     if (sp.g === 'iso'){   // 등각류 군체: 한 마리는 16×12 칸에 1칸=반 픽셀로 작게 그리긔
       const R = 2, bb = new Buf(16 * R, 12 * R, R), left = Math.floor((bb.w - width) / 2), ground = 10 * R, pal = form.palette || atlas.palette;
-      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.set(left + x, ground - height + y, pal[i]); }
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.set(left + x, ground - height + y, !x || !y || x === width - 1 || y === height - 1 || !px.charCodeAt(y * width + x - 1) || !px.charCodeAt(y * width + x + 1) || !px.charCodeAt((y - 1) * width + x) || !px.charCodeAt((y + 1) * width + x) ? OUTLINE : pal[i]); }
       bb.referenceArt = true; return bb;
     }
     const sink = flip ? 0 : footSink(sp.id, width, height, px) * B;   // 꼬리가 발보다 아래로 늘어진 종은 발을 바닥에 맞추고 꼬리는 바닥재 위로 내리긔
@@ -56,7 +57,8 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
       const M = Math.max(...cnt); cut = Math.max(0, cnt.findIndex(n => n >= Math.max(4, M * .45)) - 2);
     }
     let top = 0; if (flip) while (top < height - 1 && ![...Array(width).keys()].some(x => px.charCodeAt(top * width + x))) top++;   // 뒤집을 때 위쪽 빈칸만큼 내려서 바닥에 붙이긔
-    for (let y = 0; y < height; y++) for (let x = cut; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.rect(left + x * B, ground - h + (flip ? height - 1 - y + top : y) * B, B, B, colors[i]); }
+    const edge = (x, y) => x <= cut || y === 0 || x === width - 1 || y === height - 1 || !px.charCodeAt(y * width + x - 1) || !px.charCodeAt(y * width + x + 1) || !px.charCodeAt((y - 1) * width + x) || !px.charCodeAt((y + 1) * width + x);   // 가장자리 칸 = 외곽선 → 검정
+    for (let y = 0; y < height; y++) for (let x = cut; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.rect(left + x * B, ground - h + (flip ? height - 1 - y + top : y) * B, B, B, extra.glow ? colors[i] : edge(x, y) ? OUTLINE : colors[i]); }
     bb.referenceArt = true; return bb;
   }
   const pixels = atob(encoded), colony = sp.g === 'iso';
