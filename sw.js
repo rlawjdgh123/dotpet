@@ -2,7 +2,7 @@
    - 게임 화면(index.html): 인터넷 먼저, 안 되면 저장해둔 것 → 업데이트는 바로, 인터넷 없으면 그대로 켜지긔
    - 그림·아이콘: 저장해둔 것 먼저
    - 다른 주소(계정 저장 Supabase 등)는 건드리지 않긔 */
-const VER = 'dotpet-d3637835dc', ASSETS = ["./","manifest.webmanifest","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","photo_b0.jpg","photo_b1.jpg","photo_b2.jpg","photo_b5.jpg","photo_crested.jpg","photo_leo.jpg","photo_rare.jpg","rival_1.jpg","rival_2.jpg","rival_3.jpg","rival_4.jpg","town-riverside.png","town-square.webp","venues.jpg"];
+const VER = 'dotpet-78357718ab', ASSETS = ["./","manifest.webmanifest","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","photo_b0.jpg","photo_b1.jpg","photo_b2.jpg","photo_b5.jpg","photo_crested.jpg","photo_leo.jpg","photo_rare.jpg","rival_1.jpg","rival_2.jpg","rival_3.jpg","rival_4.jpg","town-riverside.png","town-square.webp","venues.jpg"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -37,6 +37,11 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const [width,height,encoded] = frames[seqI];
   if (atlas.blk){   // 정수 칸 수로만 키워서 그리긔: 어른 blk칸, 청소년은 한 칸 작게, 새끼는 절반(최소 1칸)
     const px = atob(encoded), B = beetle || stage === 2 ? atlas.blk : stage === 1 ? Math.max(1, atlas.blk - 1) : Math.max(1, Math.floor(atlas.blk / 2));
+    if (sp.g === 'iso'){   // 등각류 군체: 한 마리는 16×12 칸에 1칸=반 픽셀로 작게 그리긔
+      const R = 2, bb = new Buf(16 * R, 12 * R, R), left = Math.floor((bb.w - width) / 2), ground = 10 * R, pal = form.palette || atlas.palette;
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++){ const i = px.charCodeAt(y * width + x); if (i) bb.set(left + x, ground - height + y, pal[i]); }
+      bb.referenceArt = true; return bb;
+    }
     const sink = flip ? 0 : footSink(sp.id, width, height, px) * B;   // 꼬리가 발보다 아래로 늘어진 종은 발을 바닥에 맞추고 꼬리는 바닥재 위로 내리긔
     const R = 2, bb = new Buf(84 * R, (52 + (sink ? 10 : 0)) * R, R), w = width * B, h = height * B, left = Math.floor((bb.w - w) / 2), ground = (sp.spr.k === 'tara' ? 38 : 46) * R + sink;
     const pal0 = form.palette || atlas.palette;
