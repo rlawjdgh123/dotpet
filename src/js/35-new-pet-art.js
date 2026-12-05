@@ -36,12 +36,12 @@ const NEW_ART2 = {"crested":{"blk":2,"keep":[],"seq":1,"srcs":{"normal":{"palett
     }
     const [q1, q2, q3] = src.anch, b = c.base, d = mix(b, c.dark || shade(b, -.4), .55), l = c.light || shade(b, .3), w = c.belly || l, Lt = toHsl(b)[2];
     const grad = v => v <= q1 ? d : v <= q2 ? mix(d, b, (v - q1) / (q2 - q1)) : v <= q3 ? mix(b, l, (v - q2) / (q3 - q2)) : mix(l, w, Math.min(1, (v - q3) / Math.max(.05, 1 - q3) * 1.5));
-    const Lt2 = Math.min(.82, Math.max(.2, Lt));   // 아주 흰/검은 모프도 명암 폭은 남기긔
+    const Lt2 = Math.min(.82, Math.max(c.deep ? .07 : .2, Lt));   // deep: 블랙나이트처럼 진짜 까만 모프   // 아주 흰/검은 모프도 명암 폭은 남기긔
     return src.palette.map(h => {
       if (!h || keep.has(h)) return h; const v = lum(h);
       if (pick && pick.has(h)){ const [ph, ps, pl] = toHsl(pick.get(h)); return fromHsl(ph, ps, Math.max(.08, Math.min(.97, pl + (v - .5) * .25))); }
       if (v < .17){ if (!c.spot || h === '#010101' || h === '#020202') return h; const [sh, ss, sl] = toHsl(c.spot); return fromHsl(sh, ss, Math.max(.16, Math.min(.92, sl + (v - .1) * .6))); }
-      const [gh, gs] = toHsl(grad(v)), nl = v <= q2 ? .17 + (v - .17) * (Lt2 - .17) / Math.max(.05, q2 - .17) : Lt2 + (v - q2) * (.97 - Lt2) / Math.max(.05, 1 - q2);
+      const [gh, gs] = toHsl(grad(v)), nl = c.deep ? Math.min(.3, .05 + (v - .17) * .32) : v <= q2 ? .17 + (v - .17) * (Lt2 - .17) / Math.max(.05, q2 - .17) : Lt2 + (v - q2) * (.97 - Lt2) / Math.max(.05, 1 - q2);
       return fromHsl(gh, gs, Math.min(.97, Math.max(.12, nl)));
     });
   }
@@ -65,6 +65,7 @@ const NEW_ART2 = {"crested":{"blk":2,"keep":[],"seq":1,"srcs":{"normal":{"palett
       /* 외곽선은 몸 색을 어둡게 한 색으로(생물마다 다르게), 채도는 배경과 어울리게 살짝 낮추긔 */
       const bc = (m.c && m.c.base) || '#6a4a3a';
       f.outC = mix(shade(lum(bc) < .25 ? mix(bc, '#6a5a50', .5) : bc, -.62), '#2a1018', .35);
+      while (lum(f.outC) > .16) f.outC = shade(f.outC, -.25);   // 하얀 모프도 외곽선은 진하게 (안 뭉개지게)
       f.palette = f.palette.map(h => { if (!h) return h; if (h === '#020202') return f.rim; if (lum(h) < .13) return f.outC; const [hh, ss, ll] = toHsl(h); return fromHsl(hh, ss * .86, ll); });
       Object.entries(src.acts).forEach(([act, ids]) => { f[act] = ids.map(k => src.frames[k]); });
       return f;

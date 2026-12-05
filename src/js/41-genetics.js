@@ -21,7 +21,7 @@ const GEN = {
     },
     poly:{
       tang:{n:'탠저린', at:62, op:'tang', v:1.5, base:[0, 45], shop:.25},
-      mel:{n:'블랙나이트', at:88, op:'mel', v:6, base:[0, 30], shop:.02, line:1},
+      mel:{n:'블랙나이트', at:88, op:'mel', v:6, base:[0, 30], shop:.02, line:1, full:1},
     },
     combos:[
       {need:{tremper:2, eclipse:2, blizzard:2}, n:'다이아블로 블랑코', v:1.5},
@@ -171,7 +171,7 @@ const GEN_OPS = {
   blizzard:c => ({...c, base:'#D8D2C6', dark:'#B8B0A4', light:'#EEEAE2', belly:'#F4F2EE', spot:'#C4BCB0'}),
   murphy:c => ({...c, dark:mix(c.dark, c.base, .78), light:mix(c.light, c.base, .3), spot:shade(c.base, -.12)}),
   tang:(c, t) => ({...c, base:mix(c.base, '#F0842A', .65 * t), light:mix(c.light, '#F8C060', .5 * t)}),
-  mel:(c, t) => ({...c, base:mix(c.base, '#24201C', .9 * t), dark:mix(c.dark, '#0E0C0A', t), light:mix(c.light, '#3A3430', .85 * t), belly:mix(c.belly, '#3A3430', .7 * t)}),
+  mel:(c, t) => t >= .95 ? {...c, base:'#161412', dark:'#0A0908', light:'#2A2723', belly:'#221F1C', spot:'#0E0D0C', deep:1} : ({...c, base:mix(c.base, '#24201C', .9 * t), dark:mix(c.dark, '#0E0C0A', t), light:mix(c.light, '#3A3430', .85 * t), belly:mix(c.belly, '#3A3430', .7 * t)}),
   lilly:c => ({...c, light:'#FFFFFF', belly:'#FFFFFF', base:mix(c.base, '#F2EDE6', .3), patch:'#FFFFFF'}),
   capp:c => ({...c, base:mix(c.base, '#4A3424', .55), dark:mix(c.dark, '#1E140C', .5), light:mix(c.light, '#E8D8C0', .3)}),
   supercapp:c => ({...c, base:'#2E2018', dark:'#140C08', light:'#C8B49A', belly:'#D8C8B0'}),
@@ -240,7 +240,7 @@ function genPheno(id, gt){
   const apply = (op, t) => { if (GEN_OPS[op]) c = GEN_OPS[op](c, t); };
   order.forEach(k => { const L = vis[k]; if (!L) return; const G = D.genes[k];
     if (G){ if (L === 2 && G.t === 'inc'){ const s = G.op2 || 'super' + G.op; if (GEN_OPS[s]) apply(s, 1); else { apply(G.op, 1); apply(G.op, 1); } } else apply(G.op, 1); }
-    else { const P = D.poly[k], q = gt.q[k]; apply(P.op, Math.min(1, .55 + (q - P.at) / 60)); } });
+    else { const P = D.poly[k], q = gt.q[k]; apply(P.op, P.full ? 1 : Math.min(1, .55 + (q - P.at) / 60)); } });
   combosHit.forEach(C => { if (C.op) apply(C.op, 1); });
   // 다인자는 기준 미만이어도 조금씩 색에 묻어나긔
   Object.entries(D.poly).forEach(([k, P]) => { const q = (gt.q || {})[k] || 0; if (!vis[k] && q > 30) apply(P.op, (q - 30) / (P.at - 30) * .35); });
