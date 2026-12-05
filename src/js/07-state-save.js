@@ -3,7 +3,7 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 46;
+const SAVE_VER = 47;
 const MIGRATIONS = {
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
@@ -11,6 +11,7 @@ const MIGRATIONS = {
   43: st => { if (st.speed >= 5) st.speed = 5; else if (st.speed === 4) st.speed = 3; },
   44: st => { st.babyMkt = st.babyMkt || {}; },
   45: st => { (st.encs || []).forEach(e => syncEncW(e)); },   // 3자·대형 사육장이 넓어져서 소품 위치를 폭에 맞춰 옮기긔
+  47: st => { st.syncOwner ??= null; st.syncRevision ??= null; },
   46: st => { st.trip ??= null; st.trap ??= null; st.resv ??= {}; st.souv ??= {}; st.cards ??= []; },   // 다음날 장치: 나들이·덫·입고 예약·기념품·엽서
   42: st => { if (st.arena && !st.club) st.club = {bands:Math.min(8, [0, 2, 4, 8, 8][st.arena.tier || 0] || 0), win:{}}; },
 };
@@ -51,9 +52,8 @@ function serializeSave(state){
   });
 }
 function load(){ try { const r = localStorage.getItem(KEY); if (r) return migrate(Object.assign(fresh(), JSON.parse(r))); } catch(e){} return fresh(); }
-function save(){ S.saved = Date.now(); S.ver = SAVE_VER; try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
+function save(){ S.saved = Math.max(Date.now(), (S.saved || 0) + 1); S.ver = SAVE_VER; try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){} if (typeof cloudSoon === 'function') cloudSoon(); }
 S = load();
-const BOOT_SAVED = (() => { try { return localStorage.getItem(KEY) ? (S.saved || 0) : 0; } catch(e){ return 0; } })();
 
 function hourOf(){ return Math.floor(S.gh) % 24; }
 function dayOf(){ return Math.floor(S.gh / 24) + 1; }
@@ -163,9 +163,9 @@ const COH = {frogeye:'무리 생활을 하긔. 수컷 1 + 암컷 여럿이 기�
 function encPets(e){ return e ? S.pets.filter(m => encOf(m) === e) : []; }
 function cohLimit(e, sp){ return Math.max(2, Math.floor(((ENC[e.type] || {}).cap || 2) * 1.5 / sizeOf(sp))); }
 function encFree(e){ if (!e) return; const mate = S.pets.find(m => m.cohab === e.id); if (mate){ delete mate.cohab; e.pid = mate.id; } else e.pid = null; }
-function cohTargets(p){ const sp = SPI[p.sp], mine = encOf(p); return S.encs.filter(e => e !== mine && e.pid && encOK(sp, e.type) && encPets(e).length < cohLimit(e, sp) && encPets(e).every(m => m.sp === p.sp)); }
+function cohTargets(p){ const sp = SPI[p.sp], mine = encOf(p); return S.encs.filter(e => e !== mine && !tripReserves(e) && e.pid && encOK(sp, e.type) && encPets(e).length < cohLimit(e, sp) && encPets(e).every(m => m.sp === p.sp)); }
 function cohJoin(p, e){ const old = encOf(p); if (old && old.pid === p.id) encFree(old); p.cohab = e.id; diaryAdd(p, `${encPets(e).filter(m => m !== p).map(m => m.name).join(', ')}와(과) 같은 사육장에서 살게 됐긔`); }
-function cohSplit(p){ const sp = SPI[p.sp], e = encOf(p), e2 = S.encs.find(x => !x.pid && encOK(sp, x.type)); if (!e2) return false; if (p.cohab) delete p.cohab; else if (e && e.pid === p.id) encFree(e); e2.pid = p.id; return true; }
+function cohSplit(p){ const sp = SPI[p.sp], e = encOf(p), e2 = S.encs.find(x => encAvailable(x) && encOK(sp, x.type)); if (!e2) return false; if (p.cohab) delete p.cohab; else if (e && e.pid === p.id) encFree(e); e2.pid = p.id; return true; }
 function cohabTick(){ const d = realDay();
   S.encs.forEach(e => { const ms = encPets(e); if (ms.length < 2) return; const sp = SPI[ms[0].sp], males = ms.filter(m => m.sex === 'M' && m.stage === 2);
     if (males.length > 1){ males.forEach(m => { m.mood = clamp(m.mood - 6); if (rnd() < .05){ m.health = clamp(m.health - 8); } }); if (e.fightD !== d){ e.fightD = d; addLog(`${males.map(m => m.name).join('·')} 수컷끼리 싸우긔! 따로 분리해주시긔`); } }
@@ -184,7 +184,10 @@ function drawMates(p, sp, aw, gy){
     drawPetM(b, st.x, top ? yy - 38 : yy - 46, st.dir < 0, {sx:1, sy:1, rot:0, top}); });
 }
 
-function freeEncFor(sp){ const ok = S.encs.filter(e => !e.pid && encOK(sp, e.type)); const pref = encTypeFor(sp); return ok.find(e => e.type === pref) || ok[0]; }
+function tripReserves(e){ return !!(e && S.trip && e.id === S.trip.enc); }
+function encAvailable(e){ return !e.pid && !tripReserves(e); }
+function enclosureStatus(e){ return tripReserves(e) ? '나들이 중 · ' + S.trip.pet.name + '의 자리' : '비어 있음'; }
+function freeEncFor(sp){ const ok = S.encs.filter(e => encAvailable(e) && encOK(sp, e.type)); const pref = encTypeFor(sp); return ok.find(e => e.type === pref) || ok[0]; }
 function EQ(p){ const e = encOf(p); return (e && e.eq) || {}; }
 function SUBOF(p){ const e = encOf(p); return e && e.sub ? SUBS[e.sub] : null; }
 function sexMark(p){ return p.sex === 'M' ? '<span class="sexm">♂</span>' : p.sex === 'F' ? '<span class="sexf">♀</span>' : ''; }

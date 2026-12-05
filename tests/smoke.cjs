@@ -113,6 +113,41 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E(`S.q.feed = 1; S.q.temp = 1; S.q.clean = 1; show('vHome'); openInfo(S.pets[0].sp, S.pets[0]); closeModal(); show('vTown'); S.stat.job2 = 1; enterStore('pet0'); renderShop(); document.querySelector('.phero').click(); closeModal(); openCalendar(0); closeModal(); show('vDex')`); await pg.waitForTimeout(300);
     ok(await E('S.tut.done'), '안내 끝까지 진행'); ok(await pg.$('#goalBook .goal'), '목표 수첩');
     ok(!errs.length, '안내 중 오류 없음' + (errs.length ? ': ' + errs[0] : '')); }
+  console.log('10. 실제 날짜 경계 · 나들이 자리 · 모바일 터치');
+  { const {pg,E,errs} = await page(b);
+    await pg.locator('#stG button').first().click();
+    ok(await E(`readyAt('2026-12-04', Date.parse('2026-12-04T23:50:00+09:00')) === Date.parse('2026-12-05T03:50:00+09:00') && readyAt('2026-12-04', 0, 0) === Date.parse('2026-12-05T00:00:00+09:00')`), '한국 자정 예약과 4시간 나들이 구분');
+    ok(await E(`(() => { const p=S.pets[0], e=encOf(p); S.coins=999; tripGo(p,'camp'); if(!tripReserves(e)||freeEncFor(SPI[p.sp])===e||storeEnclosure(e))return false;
+      S.trip.day='2000-01-01';S.trip.t=0;S.gh=80;renderQuests();const note=$('pNote'); if(!note.textContent.includes(p.name))return false;
+      note.click();$('tbGo').click();return encOf(p)===e&&!S.trip; })()`), '나들이 자리 보호 · 집 쪽지로 원래 집에 귀가');
+    for(const width of [320,390]){ await pg.setViewportSize({width,height:760});
+      ok(await pg.evaluate(()=>document.querySelector('#bAll').getBoundingClientRect().height>=44 && document.documentElement.scrollWidth===innerWidth), width+'px 전체 관리 터치 영역과 가로 폭'); }
+    ok(!errs.length,'모바일 화면 오류 없음');await pg.close(); }
+  console.log('11. 게스트 연결 · 계정 전환 · 두 기기 저장 충돌');
+  { const {pg,E,errs}=await page(b); await pg.locator('#stG button').first().click();
+    const results=await E(`(async()=>{
+      const checks=[], rows=new Map();
+      function account(owner){
+        resetCloudSession(owner);
+        CL.be={read:async()=>rows.get(owner)||null, write:async(obj,expected,previous)=>{
+          if ((rows.get(owner)?.saved??null)!==expected)throw cloudConflict();
+          rows.set(owner,{obj,saved:obj.saved,previous});
+        }};
+      }
+      account('mock:A'); await cloudSync(); checks.push(!!CL.choice && !rows.size);
+      resolveSave(true); while(CL.busy) await new Promise(r=>setTimeout(r,0));
+      checks.push(rows.get('mock:A')?.obj.pets.length===1 && S.syncOwner==='mock:A');
+      const saved=rows.get('mock:A'); rows.set('mock:A',{saved:saved.saved+3000,obj:{...saved.obj,saved:saved.saved+3000,coins:900}});
+      S.coins=777;save();await cloudPush();
+      checks.push(!!CL.choice && rows.get('mock:A').obj.coins===900 && S.coins===777);
+      resolveSave(false); checks.push(S.coins===900 && getArchive('mock:A','backup').coins===777);
+      S.coins=901;save();await cloudPush(); checks.push(rows.get('mock:A').previous.coins===900);
+      account('mock:B');await cloudSync();checks.push(!S.started&&!S.pets.length && !rows.has('mock:B') && S.syncOwner==='mock:B');
+      account('mock:A');await cloudSync();checks.push(S.coins===901 && S.syncOwner==='mock:A');
+      return checks;
+    })()`);
+    ['게스트 최초 연결 확인','선택한 계정에만 기록','3초 새 서버 기록 덮어쓰기 방지','기기 복사본 유지','직전 계정본 유지','계정 B 격리','계정 A 복귀'].forEach((v,i)=>ok(results[i],v));
+    ok(!errs.length,'저장 전환 중 페이지 오류 없음');await pg.close(); }
   await b.close();
   console.log(fails ? `\n실패 ${fails}개` : '\n전부 통과'); process.exit(fails ? 1 : 0);
 })();

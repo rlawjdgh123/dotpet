@@ -3,7 +3,7 @@
 //   node build.mjs --debug   → dist/debug.html (테스트용: window.__ev 훅 포함)
 //   node build.mjs --check   → index.html이 src와 같은지 확인 (CI용)
 import {readFileSync, writeFileSync, readdirSync, mkdirSync} from 'node:fs';
-const rd = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+const rd = p => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const list = d => readdirSync(new URL(d, import.meta.url)).filter(f => !f.startsWith('.')).sort();
 const css = list('./src/styles/').filter(f => f.endsWith('.css')).map(f => rd('./src/styles/' + f)).join('\n');
 import {deflateSync} from 'node:zlib';
