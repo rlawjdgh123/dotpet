@@ -111,6 +111,7 @@ const GEN = {
       diffused:{n:'디퓨즈드', t:'rec', op:'diffused', v:1.7, f:.03, het:.06},
       motley:{n:'모틀리', t:'rec', op:'motley', v:1.5, f:.05, het:.1},
       tessera:{n:'테세라', t:'dom', op:'tessera', v:1.8, f:.04},
+      stripe:{n:'스트라이프', t:'rec', op:'cnStripe', v:1.5, f:.05, het:.1},
     },
     poly:{},
     combos:[
@@ -211,6 +212,7 @@ const GEN_OPS = {
   lavender:c => ({...c, base:mix(c.base, '#C8A8C8', .6), dark:mix(c.dark, '#8A6A8A', .6), light:mix(c.light, '#F0E0F0', .4)}),
   diffused:c => ({...c, belly:mix(c.belly, c.base, .7), light:mix(c.light, c.base, .55)}),
   motley:c => ({...c, dark:mix(c.dark, c.base, .35), belly:mix(c.belly, '#FFFFFF', .4), spot:shade(c.base, -.2)}),
+  cnStripe:c => ({...c}),
   tessera:c => ({...c, light:mix(c.light, '#F8E8C8', .5), dark:shade(c.dark, -.15), dots:'#F8E8C8'}),
   conda:c => ({...c, dark:mix(c.dark, c.base, .3), base:shade(c.base, .06), spot:shade(c.base, -.35)}),
   superconda:c => ({...c, dark:mix(c.dark, c.base, .75), light:mix(c.light, c.base, .4), spot:shade(c.base, -.1)}),
@@ -247,6 +249,11 @@ function genPheno(id, gt){
   // 다인자는 기준 미만이어도 조금씩 색에 묻어나긔
   Object.entries(D.poly).forEach(([k, P]) => { const q = (gt.q || {})[k] || 0; if (!vis[k] && q > 30) apply(P.op, (q - 30) / (P.at - 30) * .35); });
   if (id === 'crested') c.src = vis.lilly ? 'lilly' : vis.harle ? 'harle' : vis.pin ? 'pin' : vis.dalma ? 'dalma' : 'normal';   // 크레 무늬는 PixelLab 무늬 틀
+  else {   // 다른 종도 무늬가 바뀌는 모프는 PixelLab 무늬 틀을 쓰고, 규칙 무늬는 빼긔
+    const SRC = {ballpy:['pied', 'clown', 'spider', 'pin'], corn:['stripe', 'motley'], hognose:['conda'], fattail:['stripe'], leo:['enigma']}[id] || [];
+    const k = SRC.find(g => vis[g]); const A = typeof NEW_ART !== 'undefined' && NEW_ART[id];
+    if (k && A && A.srcs && A.srcs[k]){ c.src = k; delete c.pp; delete c.dots; delete c.patch; if (Object.keys(vis).every(g => SRC.includes(g)) && !combosHit.some(C => C.op)) c.raw = 1; }   // 무늬 유전자만 있으면 틀 그림 색 그대로
+  }
   const hets = Object.entries(D.genes).filter(([k, G]) => G.t === 'rec' && (gt.g || {})[k] === 1).map(([k, G]) => G.n);
   const name = names.length ? names.join(' ') : (sp.morphs[0].n);
   mult = Math.pow(mult, .75);   // 유전자가 많이 붙을수록 값이 곱으로 폭주하지 않게 살짝 눌러주긔

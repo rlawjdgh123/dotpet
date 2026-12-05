@@ -6,6 +6,15 @@ function fireArt(col, fire, id){
   const [r, g, b] = hex2rgb(col); if ((Math.max(r, g, b) + Math.min(r, g, b)) / 510 < .16) return col;   // 외곽선은 그대로
   return fire > 0 ? satur(shade(col, -.28 * k), .4 * k) : mix(satur(col, -.45 * k), '#EFE6D0', .5 * k);
 }
+/* 발 기준 바닥선: 꼬리 쪽(왼쪽)을 뺀 앞부분에서 가장 아래 칸을 발로 보고, 그만큼 그림을 내리긔 (값 = 앞부분이 시작하는 폭 비율) */
+const FOOT_X = {satanic:.55, treegold:.68, treeblue:.68, treegreen:.68, treeblack:.68, veiled:.38, ackie:.62, chahoua:.4, emperor:.4};
+const FOOT_C = new Map();
+function footSink(id, w, h, px){
+  const fr = FOOT_X[id]; if (!fr) return 0; const key = id + px; if (FOOT_C.has(key)) return FOOT_C.get(key);
+  let x0 = w, x1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px.charCodeAt(y * w + x)){ if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  const xs = x0 + fr * (x1 - x0); let bot = 0; for (let y = 0; y < h; y++) for (let x = Math.ceil(xs); x <= x1; x++) if (px.charCodeAt(y * w + x)) bot = y;
+  const v = Math.max(0, Math.min(10, h - 1 - bot)); FOOT_C.set(key, v); return v;
+}
 function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const atlas = referencePets[sp.id];
   if (!atlas || extra.rolled) return null;
@@ -28,7 +37,8 @@ function referenceSprite(sp, morph, stage, frame, pose, extra, fire) {
   const [width,height,encoded] = frames[seqI];
   if (atlas.blk){   // 정수 칸 수로만 키워서 그리긔: 어른 blk칸, 청소년은 한 칸 작게, 새끼는 절반(최소 1칸)
     const px = atob(encoded), B = beetle || stage === 2 ? atlas.blk : stage === 1 ? Math.max(1, atlas.blk - 1) : Math.max(1, Math.floor(atlas.blk / 2));
-    const R = 2, bb = new Buf(84 * R, 52 * R, R), w = width * B, h = height * B, left = Math.floor((bb.w - w) / 2), ground = (sp.spr.k === 'tara' ? 38 : 46) * R;
+    const sink = flip ? 0 : footSink(sp.id, width, height, px) * B;   // 꼬리가 발보다 아래로 늘어진 종은 발을 바닥에 맞추고 꼬리는 바닥재 위로 내리긔
+    const R = 2, bb = new Buf(84 * R, (52 + (sink ? 10 : 0)) * R, R), w = width * B, h = height * B, left = Math.floor((bb.w - w) / 2), ground = (sp.spr.k === 'tara' ? 38 : 46) * R + sink;
     const pal0 = form.palette || atlas.palette;
     let colors = fire ? pal0.map(col => col && fireArt(col, fire, sp.id)) : pal0;
     const dark = col => { const [r, g, b] = hex2rgb(col); return (Math.max(r, g, b) + Math.min(r, g, b)) / 510 < .28; };
