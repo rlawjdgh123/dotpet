@@ -34,9 +34,6 @@ canvas.postcard,.cards canvas{display:block;width:336px;max-width:100%;height:au
 body.proto #storeTop .resv-btn{bottom:66px;right:9px}
 body.proto #storeTop .resv-btn.ready{background:#ffe08a}
 .mkt-tag{position:absolute;top:8px;right:8px;padding:2px 7px;font-size:11px;background:#c8402a;color:#fff6dc;border:1px solid #6a2416}
-.wm-tent{width:14%!important}
-.wm-tent{flex-direction:column;align-items:center!important}
-.wm-tent .tent{display:block;width:30px;height:24px;margin-bottom:2px;background:repeating-linear-gradient(90deg,#d8503a 0 5px,#fbf0d6 5px 10px);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 2px 0 #5a3a22)}
 .wm-it,.trip-dest,.resv-it,.trip-pet{color:#3e2c18}
 .wm-it .sub,.trip-dest span{color:#6a5236}
 .trip-dest:disabled{opacity:.55}
