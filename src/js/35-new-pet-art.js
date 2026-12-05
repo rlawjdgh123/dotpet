@@ -58,21 +58,26 @@ const NEW_ART2 = {"crested":{"blk":2,"keep":[],"seq":1,"srcs":{"normal":{"palett
   /* 무늬 규칙(유전 모프): 프레임마다 몸 윤곽을 보고 등줄·옆구리·띠 칸을 새 색으로 칠하긔. 몸이 움직여도 윤곽 기준이라 같이 따라가긔 */
   function patternForm(f, src, pp){
     const border = new Set(); src.palette.forEach((h, i) => { if (h === '#010101' || h === '#020202') border.add(i); });
-    const base = f.palette.length, cols = pp.map(r => r.col); f.palette = f.palette.concat(cols);
+    /* 무늬 칸은 한 가지 색으로 꽉 칠하지 않고, 원래 칸의 명암(밝고 어두움)을 살려서 무늬 색을 입히긔 → 비늘·입체감이 그대로 남긔 */
+    const ls = f.palette.map(h => h ? toHsl(h)[2] : 0).filter((v, i) => i && f.palette[i] && v > .12), meanL = ls.reduce((a, v) => a + v, 0) / Math.max(1, ls.length);
+    const tint = new Map(), tintIdx = (ri, k) => { const key = ri * 1000 + k; if (tint.has(key)) return tint.get(key); const r = pp[ri];
+      if (r.flat){ const idx = f.palette.length; f.palette.push(r.col); tint.set(key, idx); return idx; }
+      const [ph, ps, pl] = toHsl(r.col), ol = toHsl(f.palette[k] || r.col)[2], idx = f.palette.length;
+      f.palette.push(fromHsl(ph, ps, Math.max(.06, Math.min(.98, pl + (ol - meanL) * .9)))); tint.set(key, idx); return idx; };
     const memo = new Map();
     const paint = fr => { if (memo.has(fr)) return memo.get(fr); const [w, h, b] = fr, raw = atob(b), a = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i);
       let x0 = w, x1 = -1; for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (a[y * w + x]){ if (x < x0) x0 = x; if (x > x1) x1 = x; break; }
       const W = x1 - x0 + 1, o = a.slice();
       const body = i => { if (!a[i] || border.has(a[i])) return false; const x = i % w, y = (i - x) / w;   // 가장자리(외곽선) 칸은 건드리지 않긔
         return x > 0 && x < w - 1 && y > 0 && y < h - 1 && a[i - 1] && a[i + 1] && a[i - w] && a[i + w]; };
-      pp.forEach((r, ri) => { const ci = base + ri, from = x0 + Math.round(W * (r.from ?? .1)), to = x0 + Math.round(W * (r.to ?? .9));
+      pp.forEach((r, ri) => { const ci = k0 => tintIdx(ri, k0), from = x0 + Math.round(W * (r.from ?? .1)), to = x0 + Math.round(W * (r.to ?? .9));
         for (let x = from; x <= to; x++){
           let yt = -1, yb = -1; for (let y = 0; y < h; y++) if (a[y * w + x]){ if (yt < 0) yt = y; yb = y; } if (yt < 0) continue;
-          if (r.k === 'dorsal'){ let n = 0; for (let y = yt; y <= yb && n < (r.w || 1); y++){ const i = y * w + x; if (body(i)){ o[i] = ci; n++; } } }
-          else if (r.k === 'flank'){ let n = 0; for (let y = yb; y >= yt && n < (r.w || 2); y--){ const i = y * w + x; if (body(i)){ o[i] = ci; n++; } } }
-          else if (r.k === 'speck'){ for (let y = yt; y <= yb; y++){ const i = y * w + x; if (!body(i)) continue; const u = x - x0, v = y - yt, hsh = ((u * 73856093) ^ (v * 19349663) ^ (r.seed || 7) * 83492791) >>> 0; if (hsh % 1000 < (r.d || 90) && (u + v) % 2) o[i] = ci; } }
-          else if (r.k === 'blob'){ for (let y = yt; y <= yb; y++){ const i = y * w + x; if (!body(i)) continue; const cx = Math.floor((x - x0) / (r.cell || 4)), cy = Math.floor(y / (r.cell || 4)), hsh = ((cx * 73856093) ^ (cy * 19349663) ^ (r.seed || 5) * 83492791) >>> 0; if (hsh % 100 < (r.d || 50)) o[i] = ci; } }
-          else if (r.k === 'band'){ const sg = Math.floor((x - x0) / (r.p || 5)); if (r.irr ? ((sg * 2654435761 + (r.seed || 1) * 97) >>> 0) % 5 < 2 : sg % 2) continue; const mid = yt + (yb - yt) * (r.lo ?? .35); for (let y = Math.ceil(mid); y <= yb; y++){ const i = y * w + x; if (body(i)) o[i] = ci; } }
+          if (r.k === 'dorsal'){ let n = 0; for (let y = yt; y <= yb && n < (r.w || 1); y++){ const i = y * w + x; if (body(i)){ o[i] = ci(a[i]); n++; } } }
+          else if (r.k === 'flank'){ let n = 0; for (let y = yb; y >= yt && n < (r.w || 2); y--){ const i = y * w + x; if (body(i)){ o[i] = ci(a[i]); n++; } } }
+          else if (r.k === 'speck'){ for (let y = yt; y <= yb; y++){ const i = y * w + x; if (!body(i)) continue; const u = x - x0, v = y - yt, hsh = ((u * 73856093) ^ (v * 19349663) ^ (r.seed || 7) * 83492791) >>> 0; if (hsh % 1000 < (r.d || 90) && (u + v) % 2) o[i] = ci(a[i]); } }
+          else if (r.k === 'blob'){ for (let y = yt; y <= yb; y++){ const i = y * w + x; if (!body(i)) continue; const cx = Math.floor((x - x0) / (r.cell || 4)), cy = Math.floor(y / (r.cell || 4)), hsh = ((cx * 73856093) ^ (cy * 19349663) ^ (r.seed || 5) * 83492791) >>> 0; if (hsh % 100 < (r.d || 50)) o[i] = ci(a[i]); } }
+          else if (r.k === 'band'){ const sg = Math.floor((x - x0) / (r.p || 5)); if (r.irr ? ((sg * 2654435761 + (r.seed || 1) * 97) >>> 0) % 5 < 2 : sg % 2) continue; const mid = yt + (yb - yt) * (r.lo ?? .35); for (let y = Math.ceil(mid); y <= yb; y++){ const i = y * w + x; if (body(i)) o[i] = ci(a[i]); } }
         } });
       let s2 = ''; for (let i = 0; i < o.length; i++) s2 += String.fromCharCode(o[i]); const nf = [w, h, btoa(s2)]; memo.set(fr, nf); return nf; };
     Object.keys(f).forEach(k => { if (Array.isArray(f[k]) && f[k].length && Array.isArray(f[k][0])) f[k] = f[k].map(paint); });
