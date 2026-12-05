@@ -7,7 +7,7 @@
    - 채집 덫: 동네 채집 장소에 덫을 놓으면 다음날 걸린 먹이·생물을 거두긔 */
 const KST = () => new Date(Date.now() + 9 * 3600e3);
 const kstDayN = () => Math.floor((Date.now() + 9 * 3600e3) / 864e5);
-function seedRng(n){ let a = (n * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function seedRng(n){ let a = Math.imul(n | 0, 2654435761 | 0) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function readyAt(day, t, hours = 4){
   return Math.max(Date.parse(day + 'T00:00:00+09:00') + 864e5, (t || 0) + hours * 3600e3);
 }
@@ -78,7 +78,7 @@ function openResvPick(store){
 
 /* ---------- 떠돌이 상인 ---------- */
 const WM_NAME = '루루';
-function wmVisits(n){ if (S.wmForce === n) return true; const r = seedRng(n * 7 + 13)(); return r < .3 && !(seedRng((n - 1) * 7 + 13)() < .3); }   // 열흘에 세 번쯤, 이틀 연속은 없음
+function wmVisits(n){ return S.wmForce === n || n % 2 === 0; }   // 이틀에 한 번 (짝수 날)
 function wmHere(){ return wmVisits(kstDayN()); }
 function rareMorph(sp){ let best = -1; sp.morphs.forEach((m, i) => { if (i && m.w > 0 && (best < 0 || m.w < sp.morphs[best].w)) best = i; }); return best; }
 function wmOffers(){
