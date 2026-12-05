@@ -710,7 +710,7 @@ function juvenile(sp, d, c, st){
 }
 function thumbSprite(spId, morph = 0, stage = 2){ return petSprite({sp:spId, morph, stage}, 1, 'idle'); }
 /* 목록·입양·도감 썸네일: 84×52 논리 크기를 K배(짝수) 캔버스에 그려서 2배 그림도 픽셀이 안 빠지게, 화면엔 부드럽게 줄여 보여주긔 */
-function thumbK(cv){ const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 0; return Math.max(2, 2 * Math.ceil((w ? w * dpr / 84 : 4) / 2)); }
+function thumbK(cv){ const dpr = realDpr(), w = cv.clientWidth || 0; return Math.max(2, 2 * Math.ceil((w ? w * dpr / 84 : 4) / 2)); }
 function drawThumb(cv, spId, locked, morph = 0, stage = 2){
   if (cv.isConnected && !cv.style.width && cv.clientWidth && cv.clientWidth === cv.width){ cv.style.width = cv.clientWidth + 'px'; cv.style.height = cv.clientHeight + 'px'; }   // CSS 크기가 없던 캔버스는 보이던 크기 유지
   const K = thumbK(cv); cv.width = 84 * K; cv.height = 52 * K; cv.style.imageRendering = 'auto';

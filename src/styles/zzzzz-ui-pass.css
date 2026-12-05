@@ -14,6 +14,6 @@ body.proto .top{min-width:0;overflow:hidden}
 body.proto .top .chips{min-width:0;max-width:100%;justify-content:space-between}
 body.proto .top .chips > *{min-width:0}
 body.proto .top .chips #cClock{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:430px){body.proto .top .chips .chip,body.proto .top .chips .mini{padding:4px 5px!important;font-size:11px!important}body.proto .top .chips{gap:2px!important}body.proto #bAll .pi,body.proto #bTodo .pi{width:22px!important;height:22px!important}}
-@media(max-width:360px){body.proto #bAll span{font-size:10px!important}}
-@media(max-width:340px){body.proto .top .chips #cClock{font-size:10px!important;letter-spacing:-.3px}}
+body.proto .top .chips .chip,body.proto .top .chips .mini{padding:4px 5px!important;font-size:11px!important}body.proto .top .chips{gap:2px!important}body.proto #bAll .pi,body.proto #bTodo .pi{width:22px!important;height:22px!important}
+
+

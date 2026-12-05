@@ -156,7 +156,7 @@ function tripRoll(T){
   return {coin, sv, ep, food};
 }
 function drawPostcard(cv, T){
-  const D = TRIPS[T.dest], W = 168, H = 104, R = seedRng(Math.floor(T.t / 1000) + 9), dpr = window.devicePixelRatio || 1;
+  const D = TRIPS[T.dest], W = 168, H = 104, R = seedRng(Math.floor(T.t / 1000) + 9), dpr = realDpr();
   const K = Math.max(2, 2 * Math.ceil(((cv.clientWidth || 336) * dpr / W) / 2)); cv.width = W * K; cv.height = H * K; cv.style.imageRendering = 'auto';
   const g = cv.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, W, H);
   const x0 = 4, y0 = 4, w = W - 8, h = H - 8; g.fillStyle = D.c[0]; g.fillRect(x0, y0, w, h);

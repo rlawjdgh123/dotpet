@@ -4,9 +4,18 @@
 /* 도트 화면 표시 방식 (샤프 스케일링)
    그림을 정수배로 또렷하게 크게 그린 다음, 화면 폭에 딱 맞게 살짝만 부드럽게 줄이긔.
    칸 두께가 고르고(정수배), 화면을 100% 채우긔(남는 폭 버리지 않음). */
+/* 화면은 폭 390 기준으로 고정하고 폰 폭에 맞춰 통째로 확대·축소하긔(viewport width=390). 그래서 CSS 1px이 실제 화면 픽셀 몇 개인지는
+   devicePixelRatio × (폰 실제 폭 ÷ 390)이긔. 도트를 정수배로 그릴 때 이 값을 써야 안 뭉개지긔 */
+function realDpr(){
+  const d = window.devicePixelRatio || 1;
+  if (!matchMedia('(pointer:coarse)').matches) return d;   // 컴퓨터는 viewport 설정을 안 따르니 그대로
+  const land = innerWidth > innerHeight, sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const k = sw / (document.documentElement.clientWidth || innerWidth || 390);
+  return d * (k > .5 && k < 4 ? k : 1);
+}
 function fitLcd(){
   const c = $('lcd'); if (!c || !c.parentElement) return;
-  const dpr = window.devicePixelRatio || 1, W = c.width / RES, H = c.height / RES;
+  const dpr = realDpr(), W = c.width / RES, H = c.height / RES;
   const par = c.parentElement, ps = getComputedStyle(par), boxW = (par.clientWidth - parseFloat(ps.paddingLeft || 0) - parseFloat(ps.paddingRight || 0)) || 360, tall = c.classList.contains('tall-enclosure');
   const cssW = tall ? Math.min(boxW, Math.min(innerHeight * .46, 380) * W / H) : boxW;
   const R = Math.max(4, 4 * Math.ceil(cssW * dpr / (W * 4)));   // 4의 배수: 1.5배 확대에서도 정수 칸
@@ -20,7 +29,7 @@ function fitLcd(){
 var PRES_TMP;   // 위쪽 파일에서 먼저 불려도 되게 var + 지연 생성
 function presentPixels(src, dst){
   if (!src || !dst || !src.width || !src.height) return;
-  const dpr = window.devicePixelRatio || 1, cw = dst.clientWidth, ch = dst.clientHeight; if (!cw || !ch) return;
+  const dpr = realDpr(), cw = dst.clientWidth, ch = dst.clientHeight; if (!cw || !ch) return;
   const D = Math.round(cw * dpr), Dh = Math.round(ch * dpr); if (dst.width !== D) dst.width = D; if (dst.height !== Dh) dst.height = Dh;
   const k = Math.max(1, Math.ceil(Math.max(D / src.width, Dh / src.height)));
   PRES_TMP = PRES_TMP || new WeakMap(); let t = PRES_TMP.get(dst); if (!t){ t = document.createElement('canvas'); PRES_TMP.set(dst, t); }
