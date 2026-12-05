@@ -15,3 +15,5 @@ body.proto #storeTop .pbub b{display:inline}
 button[data-ar] canvas{width:32px;height:24px;object-fit:contain;image-rendering:pixelated;vertical-align:middle}
 #mbox .all:has(:is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc])){display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 #mbox :is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc]){text-align:left;word-break:keep-all}
+
+.xl-sheets span,.xl-tabs span{white-space:nowrap;flex-shrink:0}.xl-sheets{overflow-x:auto}

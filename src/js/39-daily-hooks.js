@@ -194,7 +194,7 @@ function openTripBack(){
 }
 function openCards(){
   const C = S.cards || [];
-  modal(`<h2>엽서첩</h2><p class="sub" style="margin:0 0 6px">나들이에서 받은 엽서 ${C.length}장 · 기념품 ${Object.keys(S.souv || {}).length}/16</p>
+  modal(`<h2>엽서첩</h2><p class="sub" style="margin:0 0 6px">${uiChip("엽서 "+C.length+"장")}${uiChip("기념품 "+Object.keys(S.souv || {}).length+"/16")}</p>
     <div class="souv">${Object.values(TRIPS).map(D => `<div><b>${D.n}</b>${D.sv.map(([id, n]) => `<span class="${S.souv && S.souv[id] ? 'on' : ''}">${S.souv && S.souv[id] ? n : '???'}</span>`).join('')}</div>`).join('')}</div>
     <div class="cards">${C.map((c, i) => `<figure><canvas width="168" height="104" data-pc="${i}"></canvas><figcaption>${c.name} · ${TRIPS[c.dest].n}<br>${c.ep}</figcaption></figure>`).join('') || '<p>아직 엽서가 없긔. 친구를 나들이 보내보시긔!</p>'}</div><button id="mClose">닫기</button>`);
   C.forEach((c, i) => drawPostcard(document.querySelector(`[data-pc="${i}"]`), {dest:c.dest, t:c.t, pet:{sp:c.sp, morph:c.morph, stage:c.stage}}));

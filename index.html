@@ -1038,6 +1038,8 @@ body.proto #storeTop .pbub b{display:inline}
 button[data-ar] canvas{width:32px;height:24px;object-fit:contain;image-rendering:pixelated;vertical-align:middle}
 #mbox .all:has(:is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc])){display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 #mbox :is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc]){text-align:left;word-break:keep-all}
+
+.xl-sheets span,.xl-tabs span{white-space:nowrap;flex-shrink:0}.xl-sheets{overflow-x:auto}
 </style>
 
 <div class="app">
@@ -7013,7 +7015,7 @@ function finishBattle(win){
   } else {
     if (BAT.rival && $('rivalTalk')) $('rivalTalk').innerHTML = rivalBox(RIVAL.win[BAT.ti], 2); if (t.league && !BAT.practice) league().l++;
     p.bl = (p.bl || 0) + 1; p.bxp = (p.bxp || 0) + .3; p.mood = clamp(p.mood - 10); p.health = clamp(p.health - 6);
-    msg = '졌긔… 기분이랑 건강이 조금 깎였긔. 컨디션 좋을 때 다시 도전하시긔';
+    msg = '패배 · 기분 −10 · 건강 −6';
     addLog(`${t.n} 배틀 패배…`, p);
   }
   battleLine(msg);$('bHint').textContent=win?'승리':'패배';
@@ -7433,7 +7435,7 @@ function startCollect(k){
   const go = guide => { const m = useStam(C.stam); if (!m) return; spendCoins(C.cost + (guide ? gfee : 0), 'trip');
     COL = {k, C, guide, luck:(guide ? 1 : 0) + (C.wet && hasGear('boots') ? 1 : 0), left:3 + (EXPEDITION_MORPHS[k] ? 1 : 0) + (hasGear('net') ? 1 : 0), captureBatch:gid(), hrs:C.hrs, stam:0, found:[], obs:[], evs:[...CEV].filter(e => e.c(C, COL)).sort(() => rnd() - .5).slice(0, C.ev), step:0};
     renderTop(); colEvent(); };
-  if (C.area === 'abr') modal(`<h2>${C.ic} ${C.n}</h2><p class="sub" style="margin:0;line-height:1.6">${C.d}</p><p style="margin:8px 0">항공권·허가증 ${C.cost}코인 · 체력 −${C.stam} · 게임 시간 ${C.hrs}시간 동안 집을 비우긔${helperOn() ? ' (도우미 계약 중이라 안심이긔)' : ' — <b style="color:var(--warn)">오래 비울 땐 단골 샵에 호텔링을 맡길 수 있긔</b>'}</p><div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="hi" id="cgo1">현지 가이드 고용 (${gfee ? '+' + gfee : '도감 보상 무료'}, 운 +1·길 잃지 않음)</button><button id="cgo0">혼자 떠나기</button><button id="cgoN">취소</button></div>`),
+  if (C.area === 'abr') modal(`<h2>${C.ic} ${C.n}</h2><div>${uiChip("교통비 "+C.cost)}${uiChip("체력 "+C.stam)}${uiChip(C.hrs+"시간")}</div><details><summary>원정 안내</summary><p>${C.d}</p><small>${helperOn()?"도우미 계약 중":"부재 중에는 단골 샵에 호텔링을 맡길 수 있긔"} · 가이드 동행 시 운 +1, 길 잃지 않음</small></details><div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="hi" id="cgo1">가이드 동행 · ${gfee ? gfee+'코인' : '무료'}</button><button id="cgo0">혼자 떠나기</button><button id="cgoN">취소</button></div>`),
     $('cgo1').onclick = () => { if (S.coins < C.cost + gfee){ toast('코인이 부족하긔'); return; } closeModal(); go(1); }, $('cgo0').onclick = () => { closeModal(); go(0); }, $('cgoN').onclick = closeModal;
   else go(0);
 }
@@ -9198,7 +9200,7 @@ finishBattle = function(win){
       const ev = HK_EV[C.bands]; if (ev){ S.hkEv ||= {}; if (!S.hkEv[C.bands]){ S.hkEv[C.bands] = 1; setTimeout(() => toast(`한카이 이야기 「${ev[0]}」`), 900); B.hkPending = C.bands; } } }
     battleLine(`${K.leader}: ${K.lose}`); addLog(`${K.n} 승리! +${prize}코인`);
   } else { const u = B.me; u.p.bl = (u.p.bl || 0) + 1; u.p.bxp = (u.p.bxp || 0) + .3; u.p.mood = clamp(u.p.mood - 10); u.p.health = clamp(u.p.health - 6);
-    msg = '졌긔… 기분이랑 건강이 조금 깎였긔'; battleLine(`${K.leader}: ${K.win}`); addLog(`${K.n} 패배…`); }
+    msg = '패배 · 기분↓ 건강↓'; battleLine(`${K.leader}: ${K.win}`); addLog(`${K.n} 패배…`); }
   battleLine(msg); $('bHint').textContent = win ? '승리' : '패배'; save(); renderTop(); batUI();
   if (B.hkPending){ const bt = document.createElement('button'); bt.className = 'hi'; bt.textContent = '한카이 이야기 보기'; bt.onclick = () => { const ev = HK_EV[B.hkPending], p = B.me.p; cancelAnimationFrame(batRaf); BAT = null; modal(`<h2>${ev[0]}</h2>${rivalBox(ev[1], 4)}<button id="hkBack" class="hi">아레나로</button>`); $('hkBack').onclick = () => openArena(p); }; $('bMoves').prepend(bt); }
 };
@@ -10150,7 +10152,7 @@ function openTripBack(){
 }
 function openCards(){
   const C = S.cards || [];
-  modal(`<h2>엽서첩</h2><p class="sub" style="margin:0 0 6px">나들이에서 받은 엽서 ${C.length}장 · 기념품 ${Object.keys(S.souv || {}).length}/16</p>
+  modal(`<h2>엽서첩</h2><p class="sub" style="margin:0 0 6px">${uiChip("엽서 "+C.length+"장")}${uiChip("기념품 "+Object.keys(S.souv || {}).length+"/16")}</p>
     <div class="souv">${Object.values(TRIPS).map(D => `<div><b>${D.n}</b>${D.sv.map(([id, n]) => `<span class="${S.souv && S.souv[id] ? 'on' : ''}">${S.souv && S.souv[id] ? n : '???'}</span>`).join('')}</div>`).join('')}</div>
     <div class="cards">${C.map((c, i) => `<figure><canvas width="168" height="104" data-pc="${i}"></canvas><figcaption>${c.name} · ${TRIPS[c.dest].n}<br>${c.ep}</figcaption></figure>`).join('') || '<p>아직 엽서가 없긔. 친구를 나들이 보내보시긔!</p>'}</div><button id="mClose">닫기</button>`);
   C.forEach((c, i) => drawPostcard(document.querySelector(`[data-pc="${i}"]`), {dest:c.dest, t:c.t, pet:{sp:c.sp, morph:c.morph, stage:c.stage}}));

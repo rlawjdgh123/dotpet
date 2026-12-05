@@ -143,7 +143,7 @@ function startCollect(k){
   const go = guide => { const m = useStam(C.stam); if (!m) return; spendCoins(C.cost + (guide ? gfee : 0), 'trip');
     COL = {k, C, guide, luck:(guide ? 1 : 0) + (C.wet && hasGear('boots') ? 1 : 0), left:3 + (EXPEDITION_MORPHS[k] ? 1 : 0) + (hasGear('net') ? 1 : 0), captureBatch:gid(), hrs:C.hrs, stam:0, found:[], obs:[], evs:[...CEV].filter(e => e.c(C, COL)).sort(() => rnd() - .5).slice(0, C.ev), step:0};
     renderTop(); colEvent(); };
-  if (C.area === 'abr') modal(`<h2>${C.ic} ${C.n}</h2><p class="sub" style="margin:0;line-height:1.6">${C.d}</p><p style="margin:8px 0">항공권·허가증 ${C.cost}코인 · 체력 −${C.stam} · 게임 시간 ${C.hrs}시간 동안 집을 비우긔${helperOn() ? ' (도우미 계약 중이라 안심이긔)' : ' — <b style="color:var(--warn)">오래 비울 땐 단골 샵에 호텔링을 맡길 수 있긔</b>'}</p><div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="hi" id="cgo1">현지 가이드 고용 (${gfee ? '+' + gfee : '도감 보상 무료'}, 운 +1·길 잃지 않음)</button><button id="cgo0">혼자 떠나기</button><button id="cgoN">취소</button></div>`),
+  if (C.area === 'abr') modal(`<h2>${C.ic} ${C.n}</h2><div>${uiChip("교통비 "+C.cost)}${uiChip("체력 "+C.stam)}${uiChip(C.hrs+"시간")}</div><details><summary>원정 안내</summary><p>${C.d}</p><small>${helperOn()?"도우미 계약 중":"부재 중에는 단골 샵에 호텔링을 맡길 수 있긔"} · 가이드 동행 시 운 +1, 길 잃지 않음</small></details><div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="hi" id="cgo1">가이드 동행 · ${gfee ? gfee+'코인' : '무료'}</button><button id="cgo0">혼자 떠나기</button><button id="cgoN">취소</button></div>`),
     $('cgo1').onclick = () => { if (S.coins < C.cost + gfee){ toast('코인이 부족하긔'); return; } closeModal(); go(1); }, $('cgo0').onclick = () => { closeModal(); go(0); }, $('cgoN').onclick = closeModal;
   else go(0);
 }

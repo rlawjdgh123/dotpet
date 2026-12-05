@@ -113,7 +113,7 @@ finishBattle = function(win){
       const ev = HK_EV[C.bands]; if (ev){ S.hkEv ||= {}; if (!S.hkEv[C.bands]){ S.hkEv[C.bands] = 1; setTimeout(() => toast(`한카이 이야기 「${ev[0]}」`), 900); B.hkPending = C.bands; } } }
     battleLine(`${K.leader}: ${K.lose}`); addLog(`${K.n} 승리! +${prize}코인`);
   } else { const u = B.me; u.p.bl = (u.p.bl || 0) + 1; u.p.bxp = (u.p.bxp || 0) + .3; u.p.mood = clamp(u.p.mood - 10); u.p.health = clamp(u.p.health - 6);
-    msg = '졌긔… 기분이랑 건강이 조금 깎였긔'; battleLine(`${K.leader}: ${K.win}`); addLog(`${K.n} 패배…`); }
+    msg = '패배 · 기분↓ 건강↓'; battleLine(`${K.leader}: ${K.win}`); addLog(`${K.n} 패배…`); }
   battleLine(msg); $('bHint').textContent = win ? '승리' : '패배'; save(); renderTop(); batUI();
   if (B.hkPending){ const bt = document.createElement('button'); bt.className = 'hi'; bt.textContent = '한카이 이야기 보기'; bt.onclick = () => { const ev = HK_EV[B.hkPending], p = B.me.p; cancelAnimationFrame(batRaf); BAT = null; modal(`<h2>${ev[0]}</h2>${rivalBox(ev[1], 4)}<button id="hkBack" class="hi">아레나로</button>`); $('hkBack').onclick = () => openArena(p); }; $('bMoves').prepend(bt); }
 };
