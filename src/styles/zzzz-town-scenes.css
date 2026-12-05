@@ -1,7 +1,6 @@
 /* Street, shop counter and the notice shelter share the map's wood and canvas colours. */
 .pmap .town-air{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 body.proto .pplace{z-index:1}
-body.proto .pplace span{border:2px solid #503d2e;background:#fff0bd;box-shadow:inset 0 -2px #e5bd7c,2px 2px #544130}
 body.proto #storeTop{position:relative}
 body.proto #storeTop .pname{background:#3f3429;color:#fff1c9;border-bottom:3px solid #d5a25c}
 body.proto #storeTop .pbub{right:34%;background:#fff2d2;color:#322a22;box-shadow:2px 3px #422f25}

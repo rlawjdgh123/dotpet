@@ -230,6 +230,44 @@ function trapHarvest(){
 }
 
 /* ---------- 동네 소식판 (지도 아래) ---------- */
+// Hand-pixeled market cart. The canopy, counter and wheels share the town palette.
+function merchantCart(){
+  const rows = [
+    '       bb                     ',
+    '       byy                    ',
+    '       by                     ',
+    '     bbbbbbbbbbbbbbbbbbb      ',
+    '    brrrcccrrrcccrrrccchb     ',
+    '   brrrccccrrrccccrrrccchb    ',
+    '  brrrccccrrrccccrrrcccchb    ',
+    ' brrrccccrrrrccccrrrrcccchb   ',
+    ' bRRRCCCCRRRRCCCCRRRRCCCChb   ',
+    '  bbb bbb bbb bbb bbb bbbb    ',
+    '   bwb     bbbbb      bwb     ',
+    '   bwb    byyyyyb     bwb     ',
+    '   bwb   byyyyyyyb    bwb     ',
+    '   bwb    bftftb      bwb     ',
+    '   bwb     bffb       bwb     ',
+    '   bwb gg bggggb  c   bwb     ',
+    '   bwbgllgbgffgb btc  bwb     ',
+    '  bbbbbbbbbbbbbbbbbbbbbbbb    ',
+    '  byyyyyyyyyyyyyyyyyyyyyyb    ',
+    '  bwwwhwwwhwwwhwwwhwwwhwwb bb ',
+    '  bwwwhwwwbyyybwwwhwwwhwwbbwwb',
+    '  bhhhbhhhbycybhhhbhhhbhhb    ',
+    '   bbbbbbbbyyybbbbbbbbbbb     ',
+    '    bbb              bbb      ',
+    '   bhyhb            bhyhb     ',
+    '   bybyb            bybyb     ',
+    '   bhyhb            bhyhb     ',
+    '    bbb              bbb      '
+  ];
+  const colors={b:'#342b27',w:'#b47a48',h:'#79523b',y:'#edbf74',r:'#cb684d',R:'#994c3c',c:'#f5e9c5',C:'#d6c594',g:'#41694f',l:'#94b96a',f:'#e3a16d',t:'#422c28'};
+  const canvas=document.createElement('canvas'); canvas.width=30; canvas.height=28; canvas.setAttribute('aria-hidden','true');
+  const g=canvas.getContext('2d');
+  rows.forEach((row,y)=>Array.from(row).forEach((key,x)=>{if(colors[key]){g.fillStyle=colors[key];g.fillRect(x,y,1,1);}}));
+  return canvas;
+}
 function renderTownNews(){
   const town = $('vTown'); if (!town) return; let box = $('townNews');
   if (!box){ box = document.createElement('div'); box.id = 'townNews'; box.className = 'tnews'; const map = town.querySelector('.pmap'); (map || town).after(box); }
@@ -254,8 +292,8 @@ function renderTownNews(){
     else if (k.startsWith('pet')){ const t = town.querySelector(`[data-pl="${k}"]`); if (t) t.click(); } });
   // 지도 위 천막
   const map = town.querySelector('.pmap'); let tent = $('wmTent');
-  if (map && here && !tent){ tent = document.createElement('button'); tent.id = 'wmTent'; tent.type = 'button'; tent.className = 'pplace wm-tent'; tent.style.left = '10%'; tent.style.top = '60%';
-    tent.innerHTML = '<i class="tent"></i><span>상인</span>'; tent.onclick = openMerchant; map.append(tent); }
+  if (map && here && !tent){ tent = document.createElement('button'); tent.id = 'wmTent'; tent.type = 'button'; tent.className = 'pplace wm-tent'; tent.setAttribute('aria-label','떠돌이 상인 루루 만나기');
+    const sign = document.createElement('span'); sign.textContent = '떠돌이 상인'; tent.append(merchantCart(),sign); tent.onclick = openMerchant; map.append(tent); }
   if (tent && !here) tent.remove();
 }
 /* 가게 안: 예약 버튼 */

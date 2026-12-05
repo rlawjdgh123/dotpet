@@ -527,12 +527,28 @@ body.proto #toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bott
 body.proto .pback{display:inline-flex;align-items:center;margin:8px 0;min-height:36px;padding:4px 12px;font-size:14px}
 body.proto .pback[hidden]{display:none}
 body.proto #storeBack{display:none}
-body.proto .pmap{position:relative;isolation:isolate;width:100%;max-width:560px;aspect-ratio:3/4;margin:8px auto 0;overflow:hidden;background:#62764a;border:2px solid #504633;box-sizing:border-box}
-body.proto .pmap>img{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
-body.proto .pplace{position:absolute;transform:translate(-50%,-95%);display:flex;align-items:flex-end;justify-content:center;width:25%;height:15%;min-height:44px;margin:0;padding:0;border:0;box-shadow:none;background:transparent;color:#392d21}
-body.proto .pplace span{padding:2px 7px;line-height:1.2;font-size:clamp(12px,2.8vw,15px);white-space:nowrap;background:#fff0cc;border:1px solid #76573b;box-shadow:0 2px 0 #745837;pointer-events:none}
+body.proto .pmap {
+  position:relative; isolation:isolate; width:calc(100% + 20px); aspect-ratio:2/3;
+  margin:4px -10px 8px; overflow:hidden; background:#8aac65;
+  border:2px solid #514836; box-sizing:border-box;
+}
+body.proto .pmap>img {display:block;width:100%;height:100%;object-fit:fill;image-rendering:auto}
+body.proto .pplace {
+  position:absolute; transform:translate(-50%,-100%); display:flex;align-items:flex-end;justify-content:center;
+  width:21%;height:10%;min-width:44px;min-height:44px;margin:0;padding:0;border:0;box-shadow:none;background:transparent;color:#392d21;
+}
+body.proto .pplace span {
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);padding:1px 4px;
+  line-height:1.25;font-size:12px;font-weight:normal;white-space:nowrap;
+  background:#fff0ce;border:1px solid #705a3d;box-shadow:0 1px #846c46;
+}
+body.proto .pplace.locked span::before {content:'';display:inline-block;width:6px;height:7px;margin-right:3px;
+  background:currentColor;clip-path:polygon(1px 0,5px 0,5px 3px,6px 3px,6px 7px,0 7px,0 3px,1px 3px,1px 1px,2px 1px,2px 3px,4px 3px,4px 1px,1px 1px)}
+body.proto .pplace[data-pl=aq1] {width:32%;height:12%}
+body.proto .wm-tent {left:14%;top:54%;width:18%}
+body.proto .wm-tent canvas {width:clamp(44px,13vw,60px);height:auto;image-rendering:pixelated;pointer-events:none}
 body.proto .pplace:is(:hover,:focus-visible) span{background:#fff9dd;color:#192f29;outline:2px solid #386c60;outline-offset:1px}
-body.proto .pplace:active span{transform:translateY(1px)}
+body.proto .pplace:active span{transform:translate(-50%,1px)}
 body.proto .pplace:focus-visible{outline:2px dashed #fff3bc;outline-offset:-2px}
 body.proto .pdim{background:rgba(20,38,32,.6)}
 body.proto .pmenu>b{background:#fff0cc;color:#392d21;border-color:#76573b}
@@ -767,7 +783,6 @@ body.proto #socialActs button :is(.ic-a-handle,.ic-a-observe){width:32px;height:
 /* Street, shop counter and the notice shelter share the map's wood and canvas colours. */
 .pmap .town-air{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 body.proto .pplace{z-index:1}
-body.proto .pplace span{border:2px solid #503d2e;background:#fff0bd;box-shadow:inset 0 -2px #e5bd7c,2px 2px #544130}
 body.proto #storeTop{position:relative}
 body.proto #storeTop .pname{background:#3f3429;color:#fff1c9;border-bottom:3px solid #d5a25c}
 body.proto #storeTop .pbub{right:34%;background:#fff2d2;color:#322a22;box-shadow:2px 3px #422f25}
@@ -920,9 +935,6 @@ canvas.postcard,.cards canvas{display:block;width:336px;max-width:100%;height:au
 body.proto #storeTop .resv-btn{bottom:66px;right:9px}
 body.proto #storeTop .resv-btn.ready{background:#ffe08a}
 .mkt-tag{position:absolute;top:8px;right:8px;padding:2px 7px;font-size:11px;background:#c8402a;color:#fff6dc;border:1px solid #6a2416}
-.wm-tent{width:14%!important}
-.wm-tent{flex-direction:column;align-items:center!important}
-.wm-tent .tent{display:block;width:30px;height:24px;margin-bottom:2px;background:repeating-linear-gradient(90deg,#d8503a 0 5px,#fbf0d6 5px 10px);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 2px 0 #5a3a22)}
 .wm-it,.trip-dest,.resv-it,.trip-pet{color:#3e2c18}
 .wm-it .sub,.trip-dest span{color:#6a5236}
 .trip-dest:disabled{opacity:.55}
@@ -8726,19 +8738,19 @@ requestAnimationFrame(tick);
 
   /* 동네 지도 */
   const town = document.createElement('section'); town.id = 'vTown'; town.hidden = true;
-  // Coordinates mark the doorsteps in town-riverside.png. The building above each sign is tappable.
+  // Coordinates mark the ground just below each building in town-square.webp.
   const PLACES = [
-    ['pet0',18,22,'초록 온실'], ['pet1',49,22,'파충류점'], ['bus',82,22,'정류장'],
-    ['pet2',16,43,'생물상회'], ['work',48,43,'일꾼 공방'], ['rival',81,43,'대회장'],
-    ['board',29,60,'게시판'], ['vet',69,60,'동물병원'],
-    ['aq0',24,94,'물방울'], ['aq1',69,94,'강변 수족관'],
+    ['pet0',19,20.3,'초록 온실'], ['pet1',50,20.3,'파충류점'], ['bus',80,20.3,'정류장'],
+    ['pet2',18,40,'생물상회'], ['work',50,40,'일꾼 공방'], ['rival',83,40,'대회장'],
+    ['board',38.5,55,'게시판'], ['vet',73,55.2,'동물병원'],
+    ['aq0',25,85.4,'물방울'], ['aq1',70,85.8,'강변 수족관'],
   ];
   const map = document.createElement('div');
   map.className = 'pmap';
   map.setAttribute('role', 'group');
   map.setAttribute('aria-label', '동네 지도');
   const art = document.createElement('img');
-  art.src = 'town-riverside.png';
+  art.src = 'town-square.webp';
   art.alt = '';
   map.append(art);
   const townWeather = createTownAmbience(map);
@@ -8860,26 +8872,26 @@ requestAnimationFrame(tick);
   show('vRoom'); renderAll();
 })();
 
-// Paint on the same 240 × 320 grid as the map. Door hitboxes live above this layer.
+// Paint on a 240 × 360 overlay aligned with the town artwork. Door hitboxes live above this layer.
 function createTownAmbience(map){
   const canvas=document.createElement('canvas');
-  canvas.width=240;canvas.height=320;canvas.className='town-air';
+  canvas.width=240;canvas.height=360;canvas.className='town-air';
   canvas.setAttribute('aria-hidden','true');map.append(canvas);
   const g=canvas.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
   let timer=null,t=0;
   function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);}
   function paint(){
-    g.clearRect(0,0,240,320);
+    g.clearRect(0,0,240,360);
     for(const [cx,cy,phase,col] of [[44,169,0,'#ffe88c'],[194,211,3,'#fff1ce'],[18,78,5,'#ffa975']]){
       const a=t*.09+phase,x=cx+12*Math.sin(a),y=cy+5*Math.sin(2*a)+2*Math.cos(3*a);
       const w=Math.floor(t/2)%2?1:3;rect(x-w,y-1,w,2,'#85512f');rect(x+1,y-2,w,2,col);
       rect(x-w,y-2,w,1,col);rect(x,y,1,2,'#423932');
     }
-    for(const [x,y] of [[12,183],[51,207],[155,213],[212,188],[234,75],[97,68]]){
+    for(const [x,y] of [[19,166],[52,214],[155,212],[212,202],[230,81],[91,76]]){
       const lean=Math.round(Math.sin(t*.18+x));
       for(let j=0;j<3;j++){rect(x+j*2,y-j%2,1,3,'#47813d');rect(x+j*2+lean,y-j%2-1,1,2,'#b7d76a');}
     }
-    for(const [x,y] of [[16,234],[45,228],[79,231],[153,236],[186,224],[219,232]]){
+    for(const [x,y] of [[16,246],[45,242],[79,244],[153,244],[186,240],[219,242]]){
       const phase=(t+x)%32;if(phase<18)rect(x+phase*.25,y,phase<9?3:5,1,'#a7dfd0');
     }
     t++;
@@ -8887,7 +8899,7 @@ function createTownAmbience(map){
   function sync(){
     const moving=map.isConnected&&!map.closest('section').hidden&&!document.hidden&&!motion.matches;
     if(moving && timer===null){paint();timer=setInterval(paint,110);}
-    if(!moving && timer!==null){clearInterval(timer);timer=null;g.clearRect(0,0,240,320);}
+    if(!moving && timer!==null){clearInterval(timer);timer=null;g.clearRect(0,0,240,360);}
   }
   document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);
   return sync;
@@ -9807,7 +9819,8 @@ function paintTownLocks(){
     const k = b.dataset.pl, open = placeOpen(k), sp = b.querySelector('span'); if (!sp) return;
     if (!sp.dataset.n) sp.dataset.n = sp.textContent;
     b.classList.toggle('locked', !open);
-    sp.textContent = open ? sp.dataset.n : `${sp.dataset.n} · ${TOWN_OPEN[k]}일차`;
+    b.setAttribute('aria-label', open ? sp.dataset.n : `${sp.dataset.n} · ${TOWN_OPEN[k]}일차에 열림`);
+    b.title = b.getAttribute('aria-label');
   });
 }
 (function(){
@@ -10109,6 +10122,44 @@ function trapHarvest(){
 }
 
 /* ---------- 동네 소식판 (지도 아래) ---------- */
+// Hand-pixeled market cart. The canopy, counter and wheels share the town palette.
+function merchantCart(){
+  const rows = [
+    '       bb                     ',
+    '       byy                    ',
+    '       by                     ',
+    '     bbbbbbbbbbbbbbbbbbb      ',
+    '    brrrcccrrrcccrrrccchb     ',
+    '   brrrccccrrrccccrrrccchb    ',
+    '  brrrccccrrrccccrrrcccchb    ',
+    ' brrrccccrrrrccccrrrrcccchb   ',
+    ' bRRRCCCCRRRRCCCCRRRRCCCChb   ',
+    '  bbb bbb bbb bbb bbb bbbb    ',
+    '   bwb     bbbbb      bwb     ',
+    '   bwb    byyyyyb     bwb     ',
+    '   bwb   byyyyyyyb    bwb     ',
+    '   bwb    bftftb      bwb     ',
+    '   bwb     bffb       bwb     ',
+    '   bwb gg bggggb  c   bwb     ',
+    '   bwbgllgbgffgb btc  bwb     ',
+    '  bbbbbbbbbbbbbbbbbbbbbbbb    ',
+    '  byyyyyyyyyyyyyyyyyyyyyyb    ',
+    '  bwwwhwwwhwwwhwwwhwwwhwwb bb ',
+    '  bwwwhwwwbyyybwwwhwwwhwwbbwwb',
+    '  bhhhbhhhbycybhhhbhhhbhhb    ',
+    '   bbbbbbbbyyybbbbbbbbbbb     ',
+    '    bbb              bbb      ',
+    '   bhyhb            bhyhb     ',
+    '   bybyb            bybyb     ',
+    '   bhyhb            bhyhb     ',
+    '    bbb              bbb      '
+  ];
+  const colors={b:'#342b27',w:'#b47a48',h:'#79523b',y:'#edbf74',r:'#cb684d',R:'#994c3c',c:'#f5e9c5',C:'#d6c594',g:'#41694f',l:'#94b96a',f:'#e3a16d',t:'#422c28'};
+  const canvas=document.createElement('canvas'); canvas.width=30; canvas.height=28; canvas.setAttribute('aria-hidden','true');
+  const g=canvas.getContext('2d');
+  rows.forEach((row,y)=>Array.from(row).forEach((key,x)=>{if(colors[key]){g.fillStyle=colors[key];g.fillRect(x,y,1,1);}}));
+  return canvas;
+}
 function renderTownNews(){
   const town = $('vTown'); if (!town) return; let box = $('townNews');
   if (!box){ box = document.createElement('div'); box.id = 'townNews'; box.className = 'tnews'; const map = town.querySelector('.pmap'); (map || town).after(box); }
@@ -10133,8 +10184,8 @@ function renderTownNews(){
     else if (k.startsWith('pet')){ const t = town.querySelector(`[data-pl="${k}"]`); if (t) t.click(); } });
   // 지도 위 천막
   const map = town.querySelector('.pmap'); let tent = $('wmTent');
-  if (map && here && !tent){ tent = document.createElement('button'); tent.id = 'wmTent'; tent.type = 'button'; tent.className = 'pplace wm-tent'; tent.style.left = '10%'; tent.style.top = '60%';
-    tent.innerHTML = '<i class="tent"></i><span>상인</span>'; tent.onclick = openMerchant; map.append(tent); }
+  if (map && here && !tent){ tent = document.createElement('button'); tent.id = 'wmTent'; tent.type = 'button'; tent.className = 'pplace wm-tent'; tent.setAttribute('aria-label','떠돌이 상인 루루 만나기');
+    const sign = document.createElement('span'); sign.textContent = '떠돌이 상인'; tent.append(merchantCart(),sign); tent.onclick = openMerchant; map.append(tent); }
   if (tent && !here) tent.remove();
 }
 /* 가게 안: 예약 버튼 */

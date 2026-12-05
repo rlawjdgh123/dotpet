@@ -66,19 +66,19 @@
 
   /* 동네 지도 */
   const town = document.createElement('section'); town.id = 'vTown'; town.hidden = true;
-  // Coordinates mark the doorsteps in town-riverside.png. The building above each sign is tappable.
+  // Coordinates mark the ground just below each building in town-square.webp.
   const PLACES = [
-    ['pet0',18,22,'초록 온실'], ['pet1',49,22,'파충류점'], ['bus',82,22,'정류장'],
-    ['pet2',16,43,'생물상회'], ['work',48,43,'일꾼 공방'], ['rival',81,43,'대회장'],
-    ['board',29,60,'게시판'], ['vet',69,60,'동물병원'],
-    ['aq0',24,94,'물방울'], ['aq1',69,94,'강변 수족관'],
+    ['pet0',19,20.3,'초록 온실'], ['pet1',50,20.3,'파충류점'], ['bus',80,20.3,'정류장'],
+    ['pet2',18,40,'생물상회'], ['work',50,40,'일꾼 공방'], ['rival',83,40,'대회장'],
+    ['board',38.5,55,'게시판'], ['vet',73,55.2,'동물병원'],
+    ['aq0',25,85.4,'물방울'], ['aq1',70,85.8,'강변 수족관'],
   ];
   const map = document.createElement('div');
   map.className = 'pmap';
   map.setAttribute('role', 'group');
   map.setAttribute('aria-label', '동네 지도');
   const art = document.createElement('img');
-  art.src = 'town-riverside.png';
+  art.src = 'town-square.webp';
   art.alt = '';
   map.append(art);
   const townWeather = createTownAmbience(map);

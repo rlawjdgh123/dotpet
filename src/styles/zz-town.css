@@ -11,12 +11,28 @@ body.proto #toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bott
 body.proto .pback{display:inline-flex;align-items:center;margin:8px 0;min-height:36px;padding:4px 12px;font-size:14px}
 body.proto .pback[hidden]{display:none}
 body.proto #storeBack{display:none}
-body.proto .pmap{position:relative;isolation:isolate;width:100%;max-width:560px;aspect-ratio:3/4;margin:8px auto 0;overflow:hidden;background:#62764a;border:2px solid #504633;box-sizing:border-box}
-body.proto .pmap>img{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
-body.proto .pplace{position:absolute;transform:translate(-50%,-95%);display:flex;align-items:flex-end;justify-content:center;width:25%;height:15%;min-height:44px;margin:0;padding:0;border:0;box-shadow:none;background:transparent;color:#392d21}
-body.proto .pplace span{padding:2px 7px;line-height:1.2;font-size:clamp(12px,2.8vw,15px);white-space:nowrap;background:#fff0cc;border:1px solid #76573b;box-shadow:0 2px 0 #745837;pointer-events:none}
+body.proto .pmap {
+  position:relative; isolation:isolate; width:calc(100% + 20px); aspect-ratio:2/3;
+  margin:4px -10px 8px; overflow:hidden; background:#8aac65;
+  border:2px solid #514836; box-sizing:border-box;
+}
+body.proto .pmap>img {display:block;width:100%;height:100%;object-fit:fill;image-rendering:auto}
+body.proto .pplace {
+  position:absolute; transform:translate(-50%,-100%); display:flex;align-items:flex-end;justify-content:center;
+  width:21%;height:10%;min-width:44px;min-height:44px;margin:0;padding:0;border:0;box-shadow:none;background:transparent;color:#392d21;
+}
+body.proto .pplace span {
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);padding:1px 4px;
+  line-height:1.25;font-size:12px;font-weight:normal;white-space:nowrap;
+  background:#fff0ce;border:1px solid #705a3d;box-shadow:0 1px #846c46;
+}
+body.proto .pplace.locked span::before {content:'';display:inline-block;width:6px;height:7px;margin-right:3px;
+  background:currentColor;clip-path:polygon(1px 0,5px 0,5px 3px,6px 3px,6px 7px,0 7px,0 3px,1px 3px,1px 1px,2px 1px,2px 3px,4px 3px,4px 1px,1px 1px)}
+body.proto .pplace[data-pl=aq1] {width:32%;height:12%}
+body.proto .wm-tent {left:14%;top:54%;width:18%}
+body.proto .wm-tent canvas {width:clamp(44px,13vw,60px);height:auto;image-rendering:pixelated;pointer-events:none}
 body.proto .pplace:is(:hover,:focus-visible) span{background:#fff9dd;color:#192f29;outline:2px solid #386c60;outline-offset:1px}
-body.proto .pplace:active span{transform:translateY(1px)}
+body.proto .pplace:active span{transform:translate(-50%,1px)}
 body.proto .pplace:focus-visible{outline:2px dashed #fff3bc;outline-offset:-2px}
 body.proto .pdim{background:rgba(20,38,32,.6)}
 body.proto .pmenu>b{background:#fff0cc;color:#392d21;border-color:#76573b}

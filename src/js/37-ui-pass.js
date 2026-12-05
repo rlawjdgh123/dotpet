@@ -11,7 +11,8 @@ function paintTownLocks(){
     const k = b.dataset.pl, open = placeOpen(k), sp = b.querySelector('span'); if (!sp) return;
     if (!sp.dataset.n) sp.dataset.n = sp.textContent;
     b.classList.toggle('locked', !open);
-    sp.textContent = open ? sp.dataset.n : `${sp.dataset.n} · ${TOWN_OPEN[k]}일차`;
+    b.setAttribute('aria-label', open ? sp.dataset.n : `${sp.dataset.n} · ${TOWN_OPEN[k]}일차에 열림`);
+    b.title = b.getAttribute('aria-label');
   });
 }
 (function(){
