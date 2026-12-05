@@ -71,6 +71,7 @@ const NEW_ART2 = {"crested":{"blk":2,"keep":[],"seq":1,"srcs":{"normal":{"palett
           if (r.k === 'dorsal'){ let n = 0; for (let y = yt; y <= yb && n < (r.w || 1); y++){ const i = y * w + x; if (body(i)){ o[i] = ci; n++; } } }
           else if (r.k === 'flank'){ let n = 0; for (let y = yb; y >= yt && n < (r.w || 2); y--){ const i = y * w + x; if (body(i)){ o[i] = ci; n++; } } }
           else if (r.k === 'speck'){ for (let y = yt; y <= yb; y++){ const i = y * w + x; if (!body(i)) continue; const u = x - x0, v = y - yt, hsh = ((u * 73856093) ^ (v * 19349663) ^ (r.seed || 7) * 83492791) >>> 0; if (hsh % 1000 < (r.d || 90) && (u + v) % 2) o[i] = ci; } }
+          else if (r.k === 'blob'){ for (let y = yt; y <= yb; y++){ const i = y * w + x; if (!body(i)) continue; const cx = Math.floor((x - x0) / (r.cell || 4)), cy = Math.floor(y / (r.cell || 4)), hsh = ((cx * 73856093) ^ (cy * 19349663) ^ (r.seed || 5) * 83492791) >>> 0; if (hsh % 100 < (r.d || 50)) o[i] = ci; } }
           else if (r.k === 'band'){ const sg = Math.floor((x - x0) / (r.p || 5)); if (r.irr ? ((sg * 2654435761 + (r.seed || 1) * 97) >>> 0) % 5 < 2 : sg % 2) continue; const mid = yt + (yb - yt) * (r.lo ?? .35); for (let y = Math.ceil(mid); y <= yb; y++){ const i = y * w + x; if (body(i)) o[i] = ci; } }
         } });
       let s2 = ''; for (let i = 0; i < o.length; i++) s2 += String.fromCharCode(o[i]); const nf = [w, h, btoa(s2)]; memo.set(fr, nf); return nf; };
