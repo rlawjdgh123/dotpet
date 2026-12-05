@@ -3,7 +3,7 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 45;
+const SAVE_VER = 46;
 const MIGRATIONS = {
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
@@ -11,6 +11,7 @@ const MIGRATIONS = {
   43: st => { if (st.speed >= 5) st.speed = 5; else if (st.speed === 4) st.speed = 3; },
   44: st => { st.babyMkt = st.babyMkt || {}; },
   45: st => { (st.encs || []).forEach(e => syncEncW(e)); },   // 3자·대형 사육장이 넓어져서 소품 위치를 폭에 맞춰 옮기긔
+  46: st => { st.trip ??= null; st.trap ??= null; st.resv ??= {}; st.souv ??= {}; st.cards ??= []; },   // 다음날 장치: 나들이·덫·입고 예약·기념품·엽서
   42: st => { if (st.arena && !st.club) st.club = {bands:Math.min(8, [0, 2, 4, 8, 8][st.arena.tier || 0] || 0), win:{}}; },
 };
 function runMigrations(st){ let v = st.ver || 0; Object.keys(MIGRATIONS).map(Number).sort((a, b) => a - b).forEach(k => { if (v < k){ MIGRATIONS[k](st); v = k; } }); st.ver = SAVE_VER; return st; }
