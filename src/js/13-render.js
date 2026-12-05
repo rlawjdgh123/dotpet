@@ -168,7 +168,7 @@ function renderPet(){
   if (!p){ $('lcd').classList.remove('tall-enclosure'); $('pName').textContent = '빈 사육장'; $('pSp').textContent = '입양샵에서 친구를 데려오시긔'; $('pRar').textContent = ''; $('bars').innerHTML = ''; $('env').innerHTML = ''; $('acts').innerHTML = ''; $('pStage').textContent = ''; $('pAct').textContent = ''; return; }
   const sp = SPI[p.sp], mo = sp.morphs[p.morph];
   $('pName').innerHTML = `<span style="${p.ncol && bondLv(p) >= 1 ? `color:${p.ncol}` : ''}">${p.name.replace(/</g, '&lt;')}</span> ${sexMark(p)}${p.bff ? ' <span class="sub" title="평생 친구">💛</span>' : ''}`;
-  $('pSp').textContent = `${sp.n} · ${mo.n}`;
+  $('pSp').innerHTML = '<span>'+sp.n+'</span>'+uiChip(mo.n);
   const enclosure = ENC[encOf(p)?.type];
   $('lcd').classList.toggle('tall-enclosure', !!enclosure?.vert);
   $('pRar').textContent = RAR[sp.rar];
@@ -186,14 +186,14 @@ function renderPet(){
   const feelT = p.temp < sp.temp[0] - 3 ? '추운 듯?' : p.temp < sp.temp[0] ? '서늘한 듯?' : p.temp > sp.temp[1] + 3 ? '너무 더운 듯?' : p.temp > sp.temp[1] ? '따뜻한 듯?' : '괜찮은 듯?';
   const feelH = p.hum < sp.hum[0] - 10 ? '바싹 마름?' : p.hum < sp.hum[0] ? '건조한 듯?' : p.hum > sp.hum[1] + 10 ? '축축함?' : p.hum > sp.hum[1] ? '습한 듯?' : '괜찮은 듯?';
   let env = `<div class="ev"><div class="l">온도 · ${effLamp(p) < 0 ? '쿨러' : effLamp(p) === 0 ? '히터 끔' : '히터 ' + effLamp(p) + '단계'}</div><div class="v ${gauge ? tc : ''}">${gauge ? `<span style="color:#FF9A5A">♨${zt.hot.toFixed(0)}</span> <span style="color:#8AC8FF">❄${zt.cool.toFixed(0)}</span>` : feelT}</div><div class="ctl"><button id="lmD" aria-label="온도 내리기">−</button><button id="lmU" aria-label="온도 올리기">+</button><span class="r">적정 ${sp.temp[0]}~${sp.temp[1]}</span></div></div>`;
-  env += `<div class="ev"><div class="l">지금 있는 곳</div><div class="v" style="font-size:11px">${zn}${gauge ? ' · ' + bt.toFixed(1) + '°C' : ''}</div><div class="r">${sp.aq ? '물속이라 온도가 고르긔' : zoneOf(p) === 'hot' ? '몸을 데우는 중이긔' : zoneOf(p) === 'cool' ? '열을 식히는 중이긔' : '양쪽을 오가며 체온 조절 중'}</div></div>`;
+  env += `<div class="ev zone-status"><i aria-hidden="true" class="ic guide-pixel ic-thermo"></i>${zn}${gauge?' '+bt.toFixed(1)+'°C':''}</div>`;
   if (!sp.aq) env += `<div class="ev"><div class="l">습도${eq.mist ? ' · 자동 미스팅' : ''}</div><div class="v ${gauge ? hc : ''}">${gauge ? p.hum.toFixed(0) + '%' : feelH}</div><div class="r">적정 ${sp.hum[0]}~${sp.hum[1]}%${sp.g === 'rod' ? ' · 실내 습도면 충분, 축축한 것만 조심' : ''}${gauge ? '' : ' · 온습도계가 없어 감으로 보이긔'}</div></div>`;
   else env += `<div class="ev"><div class="l">수질</div><div class="v ${p.clean < 30 ? 'bd' : p.clean < 55 ? 'wn' : 'ok'}">${p.clean < 30 ? '탁함' : p.clean < 55 ? '보통' : '맑음'}</div><div class="r">수중 생활이라 습도 걱정은 없긔</div></div>`;
   if (sp.colony) env += `<div class="ev"><div class="l">군체 수</div><div class="v">${Math.floor(p.colony)} / ${isoCap(p)}마리</div><div class="r">분양 시세 ${Math.round(SPI[p.sp].price * .12 * isoDemand(p.sp))}코인/10마리 · 수요 ${Math.round(isoDemand(p.sp) * 100)}%</div></div>`;
   if (p.shed > 0) env += `<div class="ev"><div class="l">탈피</div><div class="v wn">진행 중</div><div class="r">습도 ${sp.hum[0]}% 이상 유지</div></div>`;
   if (p.molt) env += `<div class="ev"><div class="l">${sp.id === 'mantis' ? '탈피' : '몰팅'}</div><div class="v wn">${{pre:'탈피 전', molt:'탈피 중', post:'탈피 후'}[p.molt.ph]}</div><div class="r">${p.molt.ph === 'pre' ? '먹이 거부는 정상이긔' : '먹이 금지, 만지기 금지'}</div></div>`;
   const kn = p.known || {};
-  env += `<div class="ev"><div class="l">이 친구 취향 · ${kn.trait ? pr.trait : '성격 ???'}</div><div class="v" style="font-size:11px">${kn.pref ? prefT(p).toFixed(1) + '°C · ' + (sp.aq ? '수중' : prefH(p) + '%') : '선호 온습도 ???'}</div><div class="r">최애 ${kn.fav ? FOODS[pr.fav].n : '???'}${kn.hate && pr.hate ? ' · 별로: ' + FOODS[pr.hate].n : ''}${!kn.pref ? ' · 온습도계로 지켜보면 알게 되긔' : ''}</div></div>`;
+  env += `<div class="ev pet-tastes">${uiChip('성격 '+(kn.trait?pr.trait:'???'))}${uiChip('선호 '+(kn.pref?prefT(p).toFixed(1)+'°C · '+(sp.aq?'수중':prefH(p)+'%'):'온습도 ???'))}${uiChip('최애 '+(kn.fav?FOODS[pr.fav].n:'???'))}${!kn.trait||!kn.pref||!kn.fav?'<small>온습도계로 관찰하고 먹이를 줘보시긔</small>':''}</div>`;
   if (p.gravid) env += `<div class="ev"><div class="l">${sp.g === 'rod' ? '임신' : '포란'} 중</div><div class="v wn">${Math.ceil(p.gravid.t)}시간 남음</div><div class="r">곧 보관함으로 들어오긔</div></div>`;
   if (p.crit) env += `<div class="ev"><div class="l">위독</div><div class="v bd">${36 - p.crit}시간 남음</div><div class="r">지금 바로 병원에 데려가시긔</div></div>`;
   if (p.toeLoss) env += `<div class="ev"><div class="l">발가락</div><div class="v wn">탈피부전 후유증</div><div class="r">다음 탈피 땐 습도를 꼭 챙기시긔</div></div>`;
@@ -306,6 +306,22 @@ function drawEncIcon(cv, t, e){
   else if (t === 'bin'){ box(14, 18, 20, 13, sub, '#E8F0F2'); g.fillStyle = '#2A2A32'; for (let x = 16; x < 33; x += 3) g.fillRect(x, 16, 1, 1); }
   else if (t === 'tank'){ box(6, 12, 36, 20, sub, '#a3c4c8'); g.fillStyle = '#E8F6FF'; g.fillRect(30, 16, 1, 1); g.fillRect(32, 19, 1, 1); }
   else if (t === 'cage'){ g.fillStyle = '#C8C8D0'; g.fillRect(5, 10, 38, 2); for (let x = 5; x <= 42; x += 3) g.fillRect(x, 10, 1, 16); g.fillStyle = '#E86A5A'; g.fillRect(4, 26, 40, 6); }
+}
+function uiChip(text){ return '<span class="ui-chip">'+String(text).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</span>'; }
+function foodShelf(title, foods, stock){
+  const grid = entries => '<div class="food-stock">'+entries.map(([k,f])=>'<div><i class="ic guide-pixel '+(k==='calc'?'ic-calc':'ic-a-feed')+'" aria-hidden="true"></i><b>'+f.n+'</b><span>'+(stock[k]||0)+'</span></div>').join('')+'</div>';
+  const entries=Object.entries(foods), owned=entries.filter(([k])=>stock[k]>0), empty=entries.filter(([k])=>!stock[k]);
+  return '<h3>'+title+'</h3>'+(owned.length?grid(owned):'<small>보관 중인 먹이가 없긔</small>')+(empty.length?'<details><summary>전부 보기</summary>'+grid(empty)+'</details>':'');
+}
+function foodFans(card, ids, fish){
+  if (!ids.length) return;
+  const box=document.createElement('div'); box.className='food-fans'; box.textContent='좋아하는 친구';
+  for(const id of new Set(ids)){
+    const cv=document.createElement('canvas'); cv.setAttribute('role','img');cv.setAttribute('aria-label',cv.title=(fish?FSI:SPI)[id].n);
+    if(fish){cv.width=48;cv.height=32;fishSprite(id,0,1,1).draw(cv.getContext('2d'),0,0);} else drawThumb(cv,id,false);
+    box.append(cv);
+  }
+  card.querySelector('.m').append(box);
 }
 function shopCard(title, body, btnText, price, onBuy, extra){
   const c = document.createElement('div'); c.className = 'card';

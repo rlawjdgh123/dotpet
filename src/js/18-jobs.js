@@ -14,7 +14,7 @@ const JGEAR = {
 const hasJG = k => !!(S.jgear && S.jgear[k]);
 function jobCost(k){ return Math.max(5, COST[k] - (hasJG('shoes') ? 10 : 0)); }
 function renderJGear(el){
-  el.innerHTML = Object.entries(JGEAR).map(([k,g])=>'<div class="ib"><div class="t"><b>'+g.n+'</b><button data-jg="'+k+'" '+(hasJG(k)||S.coins<g.price?'disabled':'')+'>'+(hasJG(k)?'보유 중':g.price+'코인 · 구매')+'</button></div><div class="d">'+g.d+'</div></div>').join('');
+  el.innerHTML = Object.entries(JGEAR).map(([k,g])=>'<div class="ib"><div class="t"><b>'+g.n+'</b><button data-jg="'+k+'" '+(hasJG(k)||S.coins<g.price?'disabled':'')+'>'+(hasJG(k)?'보유 중':'<i class="coin"></i>'+g.price)+'</button></div><div class="d">'+g.d.split(', ').map(uiChip).join('')+'</div></div>').join('');
   el.querySelectorAll('[data-jg]').forEach(b => b.onclick = () => { const k = b.dataset.jg, G = JGEAR[k]; if (hasJG(k)){ toast(`${G.n}: ${G.d}`); return; } if (S.coins < G.price){ toast('코인이 부족하긔'); return; } spendCoins(G.price, 'gear'); S.jgear = S.jgear || {}; S.jgear[k] = 1; addLog(`알바 장비 「${G.n}」을(를) 샀긔`); save(); renderTop(); renderShop(); }); }
 const STAM_RE = {n:15, ms:10 * 60e3};   // 실제 10분마다 +15 (배속과 무관)
 function stam(){ const mx = stamMax(), now = Date.now(); let st = S.stam; if (!st || st.t == null){ st = S.stam = {v:Math.min(mx, st ? st.v : mx), t:now}; }
@@ -26,7 +26,7 @@ function stamMult(v){ return v >= 70 ? 1 : v >= 40 ? .85 : .7; }
 function useStam(n){ const st = stam(); if (st.v < n) return 0; const m = stamMult(st.v); if (st.v >= stamMax()) st.t = Date.now(); st.v -= n; return m; }
 function fatigue(){ return stamMult(stam().v); }
 function jobLeft(){ if (S.gh < (S.job.ban || 0)) return 0; return stam().v >= jobCost('job') ? 1 : 0; }
-function renderStam(){ const st = stam(), mx = stamMax(), m = stamMult(st.v); $('stamV').textContent = `${st.v}/${mx}`; $('stamBar').style.width = Math.min(100, st.v / mx * 100) + '%'; $('stamBar').style.background = st.v >= 70 ? 'var(--good)' : st.v >= 40 ? 'var(--warn)' : 'var(--bad)'; $('stamTip').textContent = `${m < 1 ? `피곤해서 수입 ${Math.round(m * 100)}% · ` : ''}${st.v >= mx ? '체력 가득' : `실제 10분마다 +15 · 다음 충전 ${stamNext()}분 뒤`} · 오늘 돌봄 보상 ${CARE.cap - careLeft()}/${CARE.cap}${S.room && roomComfort() ? ` (방 쾌적도 보너스 +${mx - 80})` : ''}`; }
+function renderStam(){ const st = stam(), mx = stamMax(), m = stamMult(st.v); $('stamV').textContent = `${st.v}/${mx}`; $('stamBar').style.width = Math.min(100, st.v / mx * 100) + '%'; $('stamBar').style.background = st.v >= 70 ? 'var(--good)' : st.v >= 40 ? 'var(--warn)' : 'var(--bad)'; $('stamTip').innerHTML = [st.v>=mx?'체력 가득':'충전 '+stamNext()+'분', '돌봄 '+(CARE.cap-careLeft())+'/'+CARE.cap, ...(mx>80?['방 +'+(mx-80)]:[]), ...(m<1?['수입 '+Math.round(m*100)+'%']:[])].map(uiChip).join(''); }
 $('activityGear').onclick=()=>enterStore('work');
 const activityIcons = {
   "camera": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAABQ0lEQVR42s2UP0vDQBiHn6alnTo4GnDJ4FA7iEIlhEQoTik4CYr1Qyi4xTVbv4ZiwdVMUmhKCF2kQ+3Q4UCEOvkFClIXc6R/kqZbD2649+6eu/u9v/dg21ouPjjcP5nFx4NxP5cVVIgDNMNanJ9lgQzG/ZwSv4Vum7KLwF8LeLi6lS8pREHNsLg4O5CLQs9CBD5N16FYUTlXd3h5+yD0eojARzMsju9q8Pyv0aIucfDp/SXdVhtAbtZtE4BHx51bryRdW7dNuq02IvARpTLUG4hSWQIW9SykaSACH+oNdmtVGfvJDwm93pKOyqZ+mf5WV8YTQcWKujqeHyb7aOXJowmaYSE6r3zHJzqf6O4Nodebd3ZS1gCariM3RFm73jvi6et9yWepoCg7um1SrKhMRxPpo6VaWwfK2pRNCjOt1rbuO+IPXJ9vnEBjkMIAAAAASUVORK5CYII=",

@@ -76,7 +76,7 @@ function clubEnter(p, i, practice){
   if (CLUBS[i].rule !== 'team') return startClub([p], i, practice);
   const cand = S.pets.filter(fitOK); if (cand.length < 3){ toast('3:3 팀전은 싸울 수 있는 성충이 3마리 있어야 하긔'); return; }
   let sel = [p.id];
-  const draw = () => { modal(`<h2>팀 고르기 (3마리)</h2><p class="sub" style="margin:0">먼저 고른 순서대로 나가긔. 한 마리가 쓰러지면 다음 친구가 나와긔.</p><div class="slot-list">${cand.map(q => `<button data-tm="${q.id}" class="${sel.includes(q.id) ? 'sel' : ''}"><b>${sel.includes(q.id) ? (sel.indexOf(q.id) + 1) + '. ' : ''}${q.name}</b><small>${SPI[q.sp].n} · ${TNAME[FTYPE[q.sp]]} · Lv.${fStats(q).level}</small></button>`).join('')}</div><div class="row"><button class="hi" id="tmGo" ${sel.length === 3 ? '' : 'disabled'}>출전 (${sel.length}/3)</button><button id="tmX">취소</button></div>`);
+  const draw = () => { modal(`<h2>팀 고르기 (3마리)</h2><p class="sub" style="margin:0">고른 순서대로 출전하긔.</p><div class="slot-list">${cand.map(q => `<button data-tm="${q.id}" class="${sel.includes(q.id) ? 'sel' : ''}"><b>${sel.includes(q.id) ? (sel.indexOf(q.id) + 1) + '. ' : ''}${q.name}</b><small>${SPI[q.sp].n} · ${TNAME[FTYPE[q.sp]]} · Lv.${fStats(q).level}</small></button>`).join('')}</div><div class="row"><button class="hi" id="tmGo" ${sel.length === 3 ? '' : 'disabled'}>출전 (${sel.length}/3)</button><button id="tmX">취소</button></div>`);
     document.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { const id = b.dataset.tm; if (sel.includes(id)) sel = sel.filter(x => x !== id); else if (sel.length < 3) sel.push(id); draw(); });
     $('tmGo').onclick = () => startClub(sel.map(id => S.pets.find(q => q.id === id)), i, practice); $('tmX').onclick = () => openArena(p); };
   draw();

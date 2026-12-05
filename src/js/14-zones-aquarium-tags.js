@@ -16,7 +16,7 @@ let aqShopTk = 0;
 function renderAqShop(el){
   const A = aqInit();
   $('shopHead').hidden = true;
-  if (!A.tanks.length && shopSeg !== 'tank'){ el.innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>먼저 어항이 필요하긔</h3><div class="sub" style="line-height:1.7">「어항·장비」 탭에서 수조를 사고, 여과기를 달고 물잡이를 하면 물고기를 들일 수 있긔.</div><button class="hi" id="goTank" style="margin-top:8px">어항 사러 가긔</button></div>`; $('goTank').onclick = () => { shopSeg = 'tank'; renderShop(); }; return; }
+  if (!A.tanks.length && shopSeg !== 'tank'){ el.innerHTML = `<div class="panel" style="grid-column:1/-1"><h3>먼저 어항이 필요하긔</h3><button class="hi" id="goTank" style="margin-top:8px">어항 사러 가긔</button></div>`; $('goTank').onclick = () => { shopSeg = 'tank'; renderShop(); }; return; }
   aqShopTk = Math.min(aqShopTk, Math.max(0, A.tanks.length - 1));
   const pickTk = () => A.tanks.length ? `<div class="sub" style="margin-bottom:6px">넣을 어항 <select id="aqTkSel">${A.tanks.map((t, i) => `<option value="${i}" ${i === aqShopTk ? 'selected' : ''}>${t.name.replace(/</g, '&lt;')} (${fishCount(t)}마리${t.cycled ? '' : ' · 물잡이 중'})</option>`).join('')}</select></div>` : '';
   if (shopSeg === 'fish'){
@@ -37,7 +37,7 @@ function renderAqShop(el){
     own.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { A.cur = +b.dataset.go; S.zone = 'aq'; show('vAqua'); });
     own.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { const i = +b.dataset.sell, t = A.tanks[i]; if (fishCount(t)) return; addCoins(Math.floor(TANKS[t.size].price * .8), 'refund'); storeBackscreen(t); A.tanks.splice(i, 1); A.cur = 0; save(); renderShop(); renderTop(); });
     const buy = document.createElement('div'); buy.className = 'panel'; buy.style.gridColumn = '1/-1';
-    buy.innerHTML = `<h3><span>어항 사기</span><span class="sub">클수록 수질이 안정되고 큰 물고기를 키울 수 있긔</span></h3><div class="encbuy">${Object.entries(TANKS).map(([k, T]) => `<div class="eb"><canvas width="48" height="36" data-tt="${k}"></canvas><div class="en"><b>${T.n}</b><span class="sub">${T.L}L · 가로 ${T.w}cm</span><span class="d">${T.w <= 30 ? '새우·베타·소형어 한 무리' : T.w <= 60 ? '구피·테트라 무리 + 수초 어항' : T.w <= 90 ? '엔젤·디스커스·금붕어' : '아로와나 같은 대형어까지'}</span></div><button class="${S.coins >= T.price ? 'hi' : ''}" data-bt="${k}" ${S.coins < T.price || A.tanks.length >= 6 ? 'disabled' : ''}><i class="coin"></i> ${T.price}</button></div>`).join('')}</div>`;
+    buy.innerHTML = `<h3><span>어항 사기</span></h3><div class="encbuy">${Object.entries(TANKS).map(([k, T]) => `<div class="eb"><canvas width="48" height="36" data-tt="${k}"></canvas><div class="en"><b>${T.n}</b><span class="sub">${T.L}L · 가로 ${T.w}cm</span><span class="d">${T.w <= 30 ? '새우·베타·소형어 한 무리' : T.w <= 60 ? '구피·테트라 무리 + 수초 어항' : T.w <= 90 ? '엔젤·디스커스·금붕어' : '아로와나 같은 대형어까지'}</span></div><button class="${S.coins >= T.price ? 'hi' : ''}" data-bt="${k}" ${S.coins < T.price || A.tanks.length >= 6 ? 'disabled' : ''}><i class="coin"></i> ${T.price}</button></div>`).join('')}</div>`;
     el.appendChild(buy);
     buy.querySelectorAll('canvas[data-tt]').forEach(cv => { const g = cv.getContext('2d'), T = TANKS[cv.dataset.tt], w = Math.round(14 + T.w / 120 * 32), h = Math.round(12 + T.L / 240 * 14); g.fillStyle = '#1A1A22'; g.fillRect(24 - w / 2 - 1, 32 - h - 1, w + 2, h + 2); g.fillStyle = '#7AC0E8'; g.fillRect(24 - w / 2, 32 - h, w, h); g.fillStyle = '#D8C8A6'; g.fillRect(24 - w / 2, 29, w, 3); g.fillStyle = '#6A4428'; g.fillRect(24 - w / 2 - 2, 32, w + 4, 3); });
     buy.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { const k = b.dataset.bt; if (S.coins < TANKS[k].price || A.tanks.length >= tankCap()) return; spendCoins(TANKS[k].price, 'aquarium'); A.tanks.push(newTank(k)); A.cur = A.tanks.length - 1; aqShopTk = A.cur; aqLog(`${TANKS[k].n}을(를) 들였긔. 여과기를 달고 레이아웃에서 바닥재를 깔면 물잡이가 시작되긔`); save(); renderShop(); renderTop(); renderZone(); });
@@ -50,10 +50,10 @@ function renderAqShop(el){
   }
   else if (shopSeg === 'aqfood'){
     const head = document.createElement('div'); head.className = 'panel'; head.style.gridColumn = '1/-1';
-    head.innerHTML = `<h3>물고기 먹이 창고</h3><div class="sub">${Object.keys(AQFOOD).map(k => `${AQFOOD[k].n} ${A.food[k] || 0}`).join(' · ')}</div>`;
+    head.innerHTML = foodShelf('물고기 먹이 창고',AQFOOD,A.food);
     el.appendChild(head);
-    Object.entries(AQFOOD).forEach(([k, Q]) => { const who = FISH.filter(f => (f.diet[k] || 0) >= 1).map(f => f.n.split(' ')[0]).slice(0, 4).join(', ');
-      el.appendChild(shopCard(`${Q.n} ${Q.pack[0]}회분`, `재고 ${A.food[k] || 0} · 최애: ${who || '-'}`, '사기', Q.pack[1], () => { if (S.coins < Q.pack[1]) return; spendCoins(Q.pack[1], 'shop'); A.food[k] = (A.food[k] || 0) + Q.pack[0]; save(); renderShop(); renderTop(); })); });
+    Object.entries(AQFOOD).forEach(([k, Q]) => { const who = A.tanks.flatMap(t=>t.fish).filter(g=>g.n>0 && FSI[g.sp].diet[k]>=1).map(g=>g.sp);
+      const card=shopCard(Q.n, uiChip(Q.pack[0]+'회분')+uiChip('재고 '+(A.food[k] || 0)), '사기', Q.pack[1], () => { if (S.coins < Q.pack[1]) return; spendCoins(Q.pack[1], 'shop'); A.food[k] = (A.food[k] || 0) + Q.pack[0]; save(); renderShop(); renderTop(); });foodFans(card,who,true);el.append(card); });
   }
   if ($('aqTkSel')) $('aqTkSel').onchange = ev => { aqShopTk = +ev.target.value; renderShop(); };
 }

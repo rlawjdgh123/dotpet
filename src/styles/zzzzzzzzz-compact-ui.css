@@ -1,0 +1,17 @@
+/* Screen-specific layouts on the existing 390px game board. */
+.ui-chip{display:inline-block;max-width:100%;vertical-align:middle;font-size:12px;line-height:1.4;padding:1px 5px;margin:1px 2px 1px 0;background:#344939;color:#f5e8c7;border:1px solid #73826a;white-space:nowrap}
+.food-stock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0}.food-stock>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px;padding:4px;background:var(--panel2)}.food-stock b{grid-column:1/-1;grid-row:2;font-size:11px}.food-stock i{width:18px;height:18px}.food-fans{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:11px}.food-fans canvas{width:28px!important;height:20px!important;object-fit:contain;image-rendering:pixelated}
+#mbox .pet-id{display:flex;align-items:center;gap:10px}#mbox .pet-id #mCv{width:84px;height:54px;margin:0;object-fit:contain}.pet-id h2{margin:0}.pet-id #editPetName{min-width:38px;min-height:38px;background:transparent;color:inherit}.pet-info-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0}.pet-info-tabs [aria-pressed=true]{color:#ffe4a3;border-bottom:3px solid #ddb369}
+.info-facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:8px 0}.info-facts div{min-width:0;border-bottom:1px dotted #65715f;padding:3px}.info-facts dt{color:var(--muted);font-size:11px}.info-facts dd{margin:0;white-space:nowrap;overflow:auto;font-size:13px}
+#mbox .compact-care>div{display:flex;align-items:center;gap:7px;padding:4px 6px;font-size:13px}.pet-tastes{grid-column:1/-1}.pet-tastes small{display:block}.zone-status{display:flex;align-items:center;gap:4px}.pinfo #pSp{display:flex;flex-wrap:wrap;gap:2px;white-space:normal}.pinfo #pSp .ui-chip{font-size:10px}
+body.proto #storeTop .store-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-block:5px}body.proto #storeTop .store-tools :is(.counter-job,.mkt-tag){position:static;inset:auto;transform:none;max-width:100%}body.proto #storeTop .store-tools button.counter-job{display:inline-flex;align-items:center;min-height:36px;padding:3px 7px;gap:3px}
+body.proto #storeTop .phero .pbub{max-width:72%;right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbub b{margin-right:4px}.request-card{border-top:1px dotted #78846f;padding:6px 0}.request-card>*{margin:2px 0}
+#hotelGuests .bt:has(button:nth-child(3)),#protoSetRow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#hotelGuests .bt button,#protoSetRow button{min-width:0;padding-inline:2px}#protoSetRow button{font-size:12px}
+#goalBook .goal small{text-align:right;font-variant-numeric:tabular-nums}.eb .tagok{grid-column:3;justify-self:end}.dc .fxs{display:flex;flex-wrap:wrap;justify-content:center}.dc .fxs .ui-chip{font-size:10px;padding-inline:3px}
+.town-notice summary b,.card .t b,.encbuy .en b,#colL .t b,.food-stock b{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vn-choices button{width:100%;text-align:left}.tnews .tn-t span{font-size:12px}.set details{margin-bottom:6px}
+
+body.proto #storeTop .pbub b{display:inline}
+button[data-ar] canvas{width:32px;height:24px;object-fit:contain;image-rendering:pixelated;vertical-align:middle}
+#mbox .all:has(:is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc])){display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#mbox :is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc]){text-align:left;word-break:keep-all}

@@ -453,7 +453,7 @@ function openEncSetup(e, tab){ if (!e) return; tab = tab || 'eq'; const ft = fam
   const items = tab === 'eq' ? Object.entries(EQUIP).filter(([k, q]) => (!q.only || q.only.includes(ft)) && (!q.no || !q.no.includes(ft))) : Object.entries(SUBS).filter(([k, q]) => q.only.includes(ft));
   modal(`<h2>빈 사육장 세팅 <span class="sub">${ENC[e.type].n}</span></h2><p class="sub" style="margin:0;line-height:1.5">친구를 데려오기 전에 장비·바닥재·꾸미기를 미리 해둘 수 있긔. 입양하면 빈 사육장부터 채워 쓰긔.</p>
     <div class="tabseg" style="grid-template-columns:repeat(3,1fr)"><button data-st="eq" class="${tab === 'eq' ? 'sel' : ''}">장비</button><button data-st="sub" class="${tab === 'sub' ? 'sel' : ''}">바닥재</button><button data-st="deco">꾸미기</button></div>
-    <div class="encbuy">${items.map(([k, q]) => { const has = tab === 'eq' ? !!e.eq[k] : e.sub === k; return `<div class="eb"><div class="en" style="grid-column:1/3"><b>${q.n}</b><span class="d">${q.d}</span></div>${has ? `<span class="tagok">${tab === 'eq' ? '설치됨' : '깔려 있음'}</span>` : `<button class="${S.coins >= q.price ? 'hi' : ''}" data-sb="${k}" ${S.coins < q.price ? 'disabled' : ''}><i class="coin"></i> ${q.price}</button>`}</div>`; }).join('') || '<div class="sub">이 사육장엔 고를 게 없긔</div>'}</div><button id="mClose">닫기</button>`);
+    <div class="encbuy">${items.map(([k, q]) => { const has = tab === 'eq' ? !!e.eq[k] : e.sub === k; return `<div class="eb"><div class="en" style="grid-column:1/3"><b>${q.n}</b><span class="d">${q.d.split(' · ').map(uiChip).join('')}</span></div>${has ? `<span class="tagok">설치됨</span>` : `<button class="${S.coins >= q.price ? 'hi' : ''}" data-sb="${k}" ${S.coins < q.price ? 'disabled' : ''}><i class="coin"></i> ${q.price}</button>`}</div>`; }).join('') || '<div class="sub">이 사육장엔 고를 게 없긔</div>'}</div><button id="mClose">닫기</button>`);
   if(tab==='eq') document.querySelectorAll('#modal .encbuy .eb .en b').forEach((b,i)=>b.prepend(equipmentIcon(items[i][0])));
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => b.dataset.st === 'deco' ? openBuild(e) : openEncSetup(e, b.dataset.st));
   document.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const k = b.dataset.sb, q = tab === 'eq' ? EQUIP[k] : SUBS[k]; if (S.coins < q.price) return; spendCoins(q.price, 'shop'); if (tab === 'eq') e.eq[k] = 1; else e.sub = k; save(); renderTop(); openEncSetup(e, tab); });
@@ -465,9 +465,10 @@ function clearDecorPreview(e){
 function openBuild(e0){
   BUILD_E = e0 && e0.decor && S.encs.includes(e0) ? e0 : null; const p = buildPet(); if (!p) return; const e = encOf(p); if (!e) return;
   clearDecorPreview(e);bSel=-1;bDrag=null;
+  try { if (!localStorage.getItem('dotpet-decor-hint')){toast('소품을 골라 끌어 배치하고 구매하시긔');localStorage.setItem('dotpet-decor-hint','1');} } catch {}
   modal(`<h2>${BUILD_E ? '빈 사육장 꾸미기' : '비바리움 꾸미기'} <span class="sub">${ENC[e.type].n}</span></h2>
-    ${BUILD_E ? `<div class="bt" style="flex-wrap:wrap;align-items:center">${[...new Set(SP.filter(s => encOK(s, e.type)).map(s => s.hab))].map(h => `<button class="mini${e.hab === h ? ' on' : ''}" data-hab="${h}">${HABN[h] || h}</button>`).join('')}<span class="sub">어떤 친구용인지 고르면 점수를 미리 보여주긔</span></div>` : ''}
-    <div class="build-head"><button id="mClose" class="hi">완료</button><span class="sub">소품을 고른 뒤 탭하거나 끌어 배치</span></div><div class="bwrap"><canvas id="decorCanvas" width="128" height="96"></canvas></div>
+    ${BUILD_E ? `<div class="bt" style="flex-wrap:wrap;align-items:center">${[...new Set(SP.filter(s => encOK(s, e.type)).map(s => s.hab))].map(h => `<button class="mini${e.hab === h ? ' on' : ''}" data-hab="${h}">${HABN[h] || h}</button>`).join('')}</div>` : ''}
+    <div class="build-head"><button id="mClose" class="hi">완료</button></div><div class="bwrap"><canvas id="decorCanvas" width="128" height="96"></canvas></div>
     <div class="placed-items" id="placedItems" aria-label="배치된 소품"></div><div class="bsel" id="bSel"></div>
     <details><summary>사육 환경 점수</summary><div class="vscore" id="vScore"></div></details>
     <div class="tabseg" id="bSeg" style="grid-template-columns:repeat(4,1fr)">${Object.entries(BCAT).map(([k, [n]]) => `<button data-b="${k}">${n}</button>`).join('')}</div>
@@ -522,6 +523,11 @@ function drawBuild(){
 // 3x5 픽셀 글자 (영문 대문자 몇 개만)
 const PXF = {C:'111100100100111', O:'111101101101111', L:'100100100100111', H:'101101111101101', T:'111010010010010'};
 function pixText(g, x, y, s){ [...s].forEach((ch, k) => { const m = PXF[ch]; if (!m) return; for (let i = 0; i < 15; i++) if (m[i] === '1') g.fillRect(x + k * 4 + i % 3, y + Math.floor(i / 3), 1, 1); }); }
+function decorEffects(k){
+  const fx=DFX[k]||{}, labels=Object.entries({hide:'은신',shed:'탈피 도움',bask:'일광욕',climb:'등반',dig:'굴 파기',hum:'습도 유지',rest:'휴식',clean:'청결 유지',water:'물',plant:'식물'}).filter(([key])=>fx[key]).map(([,v])=>v);
+  if(k==='cork'||k==='log')labels.push('등반');
+  return (labels.length?labels:['장식']).slice(0,2).map(uiChip).join('');
+}
 function decoThumb(k, sz){ const cv = document.createElement('canvas'), A = decoArt(k, sz || 'M', 0); cv.width = 48; cv.height = 36; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const s = Math.min(1, 44 / A.W, 34 / A.H); g.save(); g.translate(24, DECOR[k].top ? 1 : 34); g.scale(s, s); A.b.draw(g, -A.cx, DECOR[k].top ? 0 : -(A.H - 2)); g.restore(); return cv; }
 function renderBuild(){
   const p = buildPet(), e = encOf(p), sp = SPI[p.sp]; if (!$('decorCanvas')) return;
@@ -552,7 +558,7 @@ function renderBuild(){
     sel.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { o.fl = o.fl ? 0 : 1; save(); renderBuild(); });
     sel.querySelectorAll('[data-row]').forEach(b => b.onclick = () => { o.z = o.z ? 0 : 1; save(); renderBuild(); });
   }
-  else sel.innerHTML = `<span class="sub">고르면 미리보기로 놓이긔 · 끌어서 옮기고, 아래쪽으로 끌면 <b>앞줄</b> · ${e.decor.filter(o => !o.pend).length}/${lim}개</span>`;
+  else sel.innerHTML = `<span class="sub">${e.decor.filter(o => !o.pend).length}/${lim}개</span>`;
   // 점수
   const v = vivCheck(p);
   $('vScore').innerHTML = `<div class="vg g${v.grade}">${v.grade}</div><div style="flex:1;min-width:0"><div class="vt">비바리움 점수 ${v.score} <span class="sub">· 기분 +${Math.round(v.score / 10)}</span></div><div class="tbar"><i style="width:${v.score}%;background:var(--good)"></i></div><div class="vl">${v.L.map(x => `<span class="${x.ok ? 'ok' : 'bd'}" title="${x.tip}">${x.ok ? '✓' : '✗'} ${x.t}${x.w >= 3 ? ' ★' : ''}</span>`).join('')}</div>${v.L.filter(x => !x.ok).sort((a, b) => b.w - a.w).slice(0, 1).map(x => `<div class="sub" style="margin-top:4px">💡 ${x.tip}</div>`).join('')}</div>`;
@@ -562,7 +568,7 @@ function renderBuild(){
     Object.entries(SUBS).filter(([k, q]) => q.only.includes(ft)).forEach(([k, q]) => {
       const b = document.createElement('button'), good = q.hab && q.hab.includes(sp.hab), own = S.dinv['sub:' + k] || 0; b.className = 'dc' + (e.sub === k ? ' sel' : '');
       const cv = document.createElement('canvas'); cv.width = 48; cv.height = 36; cv.getContext('2d').drawImage(bg2(sp.hab, k), 40, 64, 48, 32, 0, 4, 48, 32); b.appendChild(cv);
-      b.insertAdjacentHTML('beforeend', `${q.n}<small class="fxs">${good ? '<span style="color:var(--good)">이 친구 서식지에 딱</span> · ' : ''}${q.d}</small><span>${e.sub === k ? '깔려 있음' : own ? `보관 ${own} · 무료` : `<i class="coin"></i>${q.price}`}</span>`);
+      b.insertAdjacentHTML('beforeend', `${q.n}<small class="fxs">${good ? '<span style="color:var(--good)">이 친구 서식지에 딱</span> · ' : ''}${q.d.split(' · ').map(uiChip).join('')}</small><span>${e.sub === k ? '깔려 있음' : own ? `보관 ${own} · 무료` : `<i class="coin"></i>${q.price}`}</span>`);
       b.disabled = e.sub === k || (!own && S.coins < q.price);
       b.onclick = () => { if (own){ S.dinv['sub:' + k]--; if (e.sub) S.dinv['sub:' + e.sub] = (S.dinv['sub:' + e.sub] || 0) + 1; e.sub = k; save(); renderBuild(); return; } e._psub = k; delete e._pv; bSel = -1; renderBuild(); };
       grid.appendChild(b);
@@ -584,7 +590,7 @@ function renderBuild(){
   }
   if (bTab === 'inv'){
     const keys = Object.keys(S.dinv).filter(k => S.dinv[k] > 0 && !k.startsWith('bgw:') && !k.startsWith('sub:') && DECOR[k.split(':')[0]]);
-    if (!keys.length){ grid.innerHTML = '<span class="sub" style="grid-column:1/-1">보관함이 비어 있긔. 사육장에서 치운 소품이 여기로 오긔 (바닥재·배경판은 각 탭에서 무료로 다시 쓸 수 있긔)</span>'; return; }
+    if (!keys.length){ grid.innerHTML = '<span class="sub" style="grid-column:1/-1">보관 중인 소품이 없긔.</span>'; return; }
     keys.forEach(key => {
       const [k, sz] = key.split(':'), D = DECOR[k], refund = Math.round(dPrice(k, sz) * .8);
       const b = document.createElement('div'); b.className = 'dc';
@@ -601,7 +607,7 @@ function renderBuild(){
     const b = document.createElement('button'); b.className = 'dc';
     b.appendChild(decoThumb(k, 'M'));
     const own = Object.keys(S.dinv).filter(x => x.split(':')[0] === k).reduce((t, x) => t + S.dinv[x], 0);
-    b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">${(DFX[k] || {}).t || ''}</small><span>${own ? `보관 ${own} · ` : ''}<i class="coin"></i>${D.price}~</span>`);
+    b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">${decorEffects(k)}</small><span>${own ? `보관 ${own} · ` : ''}<i class="coin"></i>${D.price}~</span>`);
     b.disabled = e.decor.filter(o => !o.pend).length >= lim;
     b.onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; if (e.decor.length >= lim) return; const gy = decoY(sp); e.decor.push({k, x:Math.round((40 + rnd() * 48) * encW(e) / 128), y:D.wall ? gy - 22 : null, pend:1, sz:DFX[k] && DFX[k].hide ? idealHide(sp, p.stage) : 'M'}); bSel = e.decor.length - 1; renderBuild(); };
     grid.appendChild(b);

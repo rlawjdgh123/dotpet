@@ -123,6 +123,31 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     for(const width of [320,390]){ await pg.setViewportSize({width,height:760});
       ok(await pg.evaluate(()=>document.querySelector('#bAll').getBoundingClientRect().height>=44 && document.documentElement.scrollWidth===innerWidth), width+'px 전체 관리 터치 영역과 가로 폭'); }
     ok(!errs.length,'모바일 화면 오류 없음');await pg.close(); }
+  console.log('모바일 정보 탭과 먹이 창고');
+  { const {pg,E,errs}=await page(b, `localStorage.setItem('dotpet-v1', ${JSON.stringify(OLD)})`);
+    const sizes=[];
+    for(const width of [360,390,430]){
+      await pg.setViewportSize({width,height:800});
+      const result=await E(`(() => {
+        closeModal(); const p=S.pets[0]; openInfo(p.sp,p);
+        const tabs=[...document.querySelectorAll('[data-info-tab]')];
+        if(tabs.length!==3)return false;
+        for(const t of tabs){t.click(); if(!document.querySelector('[data-info-pane="'+t.dataset.infoTab+'"]:not([hidden])'))return false;}
+        tabs[0].click(); $('editPetName').click(); if($('mRenameForm').hidden)return false;
+        const lines=tabs.map(t=>t.offsetHeight); closeModal();
+        for(const [key,seg] of [['pet1','food'],['aq0','aqfood']]){
+          enterStore(key); shopSeg=seg; renderShop();
+          const shelf=$('shopG').querySelector('.food-stock')?.closest('.panel'), detail=shelf?.querySelector('details');
+          if(!detail || detail.open)return false;
+          detail.querySelector('summary').click(); if(!detail.open || !detail.querySelector('.food-stock'))return false;
+          if(getComputedStyle(detail.querySelector('.food-stock')).gridTemplateColumns.split(' ').length!==4)return false;
+        }
+        return document.documentElement.scrollWidth===innerWidth && lines;
+      })()`);
+      ok(Array.isArray(result),width+'px 정보·돌봄·모프 전환, 이름 편집, 육지·수족관 창고와 가로 폭'); sizes.push(result);
+    }
+    ok(Array.isArray(sizes[0]) && sizes.every(v=>JSON.stringify(v)===JSON.stringify(sizes[0])),'세 폭에서 정보 탭 높이 일치');
+    ok(!errs.length,'모바일 정보·상점 오류 없음');await pg.close(); }
   console.log('11. 게스트 연결 · 계정 전환 · 두 기기 저장 충돌');
   { const {pg,E,errs}=await page(b); await pg.locator('#stG button').first().click();
     const results=await E(`(async()=>{
