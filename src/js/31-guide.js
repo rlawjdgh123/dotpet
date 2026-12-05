@@ -1,31 +1,23 @@
 /* ===== 처음 하는 사람을 위한 안내: 돌보는 법 카드 · 단계별 안내 · 새 기능 알림 · 목표 수첩 ===== */
 
 /* 1) 돌보는 법 카드: 종마다 처음 데려오면 한 번, 그리고 개체 정보(i)에서 언제든 */
-const HANDLE_TIP = {
-  love:['<i aria-hidden="true" class="ic guide-pixel ic-a-handle"></i> 만져주면 좋아하긔', '하루 한두 번 「만지기」로 교감하면 금방 친해지긔'],
-  ok:['<i aria-hidden="true" class="ic guide-pixel ic-a-handle"></i> 가볍게 만지는 건 괜찮긔', '자주 만지진 말고, 깨어 있을 때 잠깐씩만'],
-  hate:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 만지는 걸 싫어하긔', '꼭 필요할 때(청소·병원)만 잠깐. 대신 「지켜보기」만 해도 조금씩 친해지긔'],
-  no:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 만지면 안 되긔', '보는 게 이 친구랑 지내는 방법이긔. 손으로 잡으면 다치거나 스트레스를 받긔'],
-  roll:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 건드리면 동그랗게 말리긔', '놀라서 그런 거니 살짝만, 자주는 하지 마시긔'],
-  run:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 건드리면 도망가긔', '손을 피하는 게 정상이긔. 쫓아다니지 마시긔'],
-  dead:['<i aria-hidden="true" class="ic guide-pixel ic-a-observe"></i> 건드리면 죽은 척하긔', '진짜 죽은 게 아니니 놀라지 마시긔. 금방 다시 움직이긔'],
-};
 function careCard(sp){
-  const act = {n:['<i aria-hidden="true" class="ic guide-pixel ic-moon"></i> 야행성', '낮엔 자고 저녁~새벽에 움직이긔. 밥이랑 관찰은 밤에 하시긔'], d:['<i aria-hidden="true" class="ic guide-pixel ic-sun"></i> 주행성', '낮에 움직이긔. 밤엔 조명을 끄고 쉬게 해주시긔'], c:['<i aria-hidden="true" class="ic guide-pixel ic-sun"></i> 새벽·저녁형', '해 뜰 때랑 질 때 제일 활발하긔']}[sp.act] || ['', ''];
-  const fav = Object.entries(sp.beetle ? {jelly:1} : sp.diet).filter(([, v]) => v >= 1).map(([k]) => FOODS[k].n).join('·');
-  const ban = Object.entries(sp.diet || {}).filter(([, v]) => v === -1).map(([k]) => FOODS[k].n);
-  const H = HANDLE_TIP[sp.handle] || HANDLE_TIP.ok, needUV = (sp.g === 'liz' || sp.g === 'turt' || sp.g === 'amph') && sp.act === 'd';
-  const rows = [H,
-    act,
-    ['<i aria-hidden="true" class="ic guide-pixel ic-a-feed"></i> 먹이', `${fav || '여러 가지'}를 제일 잘 먹긔. 「포만」 막대가 절반 아래로 내려가면 주시긔${ban.length ? ` · ${ban.join('·')}는 절대 안 되긔` : ''}`],
-    ['<i aria-hidden="true" class="ic guide-pixel ic-thermo"></i> 온도·습도', `${sp.temp[0]}~${sp.temp[1]}°C${sp.aq ? ' · 물속에 사는 친구' : ` · 습도 ${sp.hum[0]}~${sp.hum[1]}%`}. 「환경」 칸이 빨개지면 바로 맞춰주시긔${sp.temp[0] > 23 ? ' (히팅 램프 필요)' : ''}${needUV ? ' · UVB 조명 필요' : ''}`]];
-  if (sp.calc) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-calc"></i> 칼슘', sp.g === 'turt' ? '채소에 칼슘 파우더를 뿌려 주거나 칼슘이 든 거북 펠렛을 주시긔 (먹이 칸 아래 칼슘 파우더 켜두기). 낮에 활동하면 UVB 조명도 필수긔' : '곤충·채소를 줄 때 칼슘 파우더를 묻혀야 뼈가 튼튼하긔 (먹이 칸 아래 「더스팅」 켜두기)']);
-  if (sp.mist) rows.push(['<i aria-hidden="true" class="ic guide-pixel ic-a-mist"></i> 분무', '하루에 한두 번 분무해서 습도를 올려주시긔']);
-  return `<div class="care-card">${rows.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  const choices = Object.entries(sp.beetle ? {jelly:1} : sp.diet);
+  const fav = choices.filter(([,v])=>v>=1).map(([k])=>FOODS[k].n);
+  const rows = [['a-handle','핸들링 '+({love:'좋아함',ok:'가능',hate:'싫어함',no:'금지',roll:'몸을 말긔',run:'도망가긔',dead:'죽은 척'}[sp.handle]||'관찰 권장')],
+    [sp.act==='n'?'moon':'sun',{n:'밤에 활동',d:'낮에 활동',c:'새벽·저녁 활동'}[sp.act]],
+    ['a-feed',(fav.slice(0,2).join('·')||'종별 먹이')+' · 포만 절반 이하'],
+    ['thermo',sp.temp.join('~')+'°C · '+(sp.aq?'수중':sp.hum.join('~')+'%')+(sp.temp[0]>23?' · 히팅 램프':'')]];
+  if(sp.act==='d' && ['liz','turt','amph'].includes(sp.g)) rows.push(['sun','UVB 조명 필요']);
+  if(sp.calc) rows.push(['calc',sp.g==='turt'?'칼슘 채소·거북 펠렛':'칼슘 더스팅 필수']);
+  if(sp.mist) rows.push(['a-mist','하루 1~2회 분무']);
+  const ban=choices.filter(([,v])=>v<0).map(([k])=>FOODS[k].n);
+  if(ban.length)rows.push(['a-feed','금지 · '+ban.join('·')]);
+  return '<div class="care-card compact-care">'+rows.map(([ic,t])=>'<div><i aria-hidden="true" class="ic guide-pixel ic-'+ic+'"></i>'+t+'</div>').join('')+'</div>';
 }
-function showCareCard(sp){ modal(`<h2>${sp.n} 돌보는 법</h2>${careCard(sp)}<p class="sub" style="margin:6px 0 0">이 카드는 사육장의 ⓘ 버튼에서 언제든 다시 볼 수 있긔.</p><button id="mClose" class="hi">알겠긔</button>`); }
+function showCareCard(sp){modal('<h2>'+sp.n+' 돌보는 법</h2>'+careCard(sp)+'<button id="mClose" class="hi">알겠긔</button>');}
 const _openInfoG = openInfo;
-openInfo = function(id, p){ const r = _openInfoG.apply(this, arguments); const h = document.querySelector('#mbox h2'); if (h && SPI[id]) h.insertAdjacentHTML('afterend', `<details class="care-wrap" open><summary>돌보는 법</summary>${careCard(SPI[id])}</details>`); guideFlag('info'); return r; };
+openInfo = function(){const r=_openInfoG.apply(this,arguments);guideFlag('info');return r;};
 
 /* 2) 단계별 안내 */
 const TUT = [
@@ -99,7 +91,7 @@ function goalRows(){
   ];
 }
 function renderGoals(){ const v = $('vDex'); if (!v) return; let el = $('goalBook'); if (!el){ el = document.createElement('div'); el.id = 'goalBook'; el.className = 'panel'; v.prepend(el); }
-  const R = goalRows(); el.innerHTML = '<h3>목표 수첩</h3>' + R.map(([t, icon, c, m, s], i) => `<button class="goal" data-g="${i}"><span class="gt"><i class="ic goal-icon ${icon}" aria-hidden="true"></i>${t}</span><span class="gb"><i style="width:${Math.min(100, c / m * 100)}%"></i></span><small>${s}</small></button>`).join('');
-  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => R[+b.dataset.g][5]()); }
+  const R = goalRows(); el.innerHTML = '<h3>목표 수첩</h3>' + R.map(([t, icon, c, m, s], i) => `<button class="goal" data-g="${i}"><span class="gt"><i class="ic goal-icon ${icon}" aria-hidden="true"></i>${t}</span><span class="gb"><i style="width:${Math.min(100, c / m * 100)}%"></i></span><small>${c}/${m}</small></button>`).join('');
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {const [name,,,,hint,go]=R[+b.dataset.g];modal('<h2>'+name+'</h2><p>'+hint+'</p><button class="hi" id="goalGo">보러 가긔</button><button id="mClose">닫기</button>');$('goalGo').onclick=()=>{closeModal();go();};}); }
 const _dexG = renderDex;
 renderDex = function(){ const r = _dexG.apply(this, arguments); renderGoals(); return r; };

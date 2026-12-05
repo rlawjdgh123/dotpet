@@ -113,7 +113,7 @@
   const oShop2 = renderShop;
   renderShop = function(){ oShop2(); const top = $('storeTop'); if (!storeKey || !top || top.hidden) return;
     const k = storeKey, inS = NPC[k] ? npcStatus(k).in : true, shop = k === 'rival' ? {line:'오늘도 한 판 붙어볼까?'} : k === 'work' ? {line:'작업대 한쪽, 비워 뒀어요.'} : k.startsWith('aq') ? AQUA_SHOPS[fishStore] : PET_SHOPS[petStore];
-    const line = inS ? shop.line : npcStatus(k).txt, hd = top.querySelector('.store-heading h2');
+    const line = inS ? shop.line : npcStatus(k).txt.replace('아직 출근 전이긔 · ',''), hd = top.querySelector('.store-heading h2');
     const hero = document.createElement('button'); hero.className = 'phero' + (inS ? '' : ' out'); hero.setAttribute('aria-label', ownerOf(k) + '와 대화');
     hero.innerHTML = vnPic(k) + `<span class="pbub"><b>${ownerOf(k)}</b>${line}</span>${inS ? '' : '<span class="psign">자리 비움</span>'}`;
     hero.dataset.venue=k;
@@ -121,7 +121,8 @@
     top.prepend(hero); if(hd)hero.insertAdjacentHTML('afterbegin','<span class="pname">'+hd.textContent+'</span>');
     const [id,ico,name]=JOBAT[k], job=document.createElement('button');
     job.className='counter-job';job.dataset.po='1';job.innerHTML=(SHOPJOB[id]?ic(ico):activityIcon(ico))+'<span>'+name+'</span>';
-    job.onclick=()=>startCounterJob(k);top.append(job);
+    job.onclick=()=>startCounterJob(k);
+    const tools=document.createElement('div');tools.className='store-tools';hero.after(tools);tools.append(job);
     const symbols={pet:pi('viv'),gear:pi('viv'),fish:pi('fish'),tank:pi('viv'),food:ic('a-feed'),aqfood:ic('a-feed'),hotel:pi('home'),farm:pi('deco'),aqjob:activityIcon('note'),rival:ic('a-fight'),work:activityIcon('tool')};
     for(const b of $('shopSeg').querySelectorAll('[data-s]'))b.insertAdjacentHTML('afterbegin',symbols[b.dataset.s]||'');
   };

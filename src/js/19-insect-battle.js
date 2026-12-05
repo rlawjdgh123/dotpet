@@ -307,7 +307,7 @@ function finishBattle(win){
   } else {
     if (BAT.rival && $('rivalTalk')) $('rivalTalk').innerHTML = rivalBox(RIVAL.win[BAT.ti], 2); if (t.league && !BAT.practice) league().l++;
     p.bl = (p.bl || 0) + 1; p.bxp = (p.bxp || 0) + .3; p.mood = clamp(p.mood - 10); p.health = clamp(p.health - 6);
-    msg = '졌긔… 기분이랑 건강이 조금 깎였긔. 컨디션 좋을 때 다시 도전하시긔';
+    msg = '패배 · 기분 −10 · 건강 −6';
     addLog(`${t.n} 배틀 패배…`, p);
   }
   battleLine(msg);$('bHint').textContent=win?'승리':'패배';

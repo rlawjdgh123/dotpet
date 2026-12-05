@@ -117,7 +117,7 @@ function renderShop(){
   renderZone();
   if (!storeFront()) return;
   if (shopSeg === 'hotel'){ $('shopHead').hidden=true; renderHotel(); return; }
-  if (shopSeg === 'rival'){ $('shopHead').hidden = true; const fs = S.pets.filter(canFight); $('shopG').innerHTML = '<div class="panel" style="grid-column:1/-1"><h3>곤충 배틀</h3>' + (fs.length ? fs.map(p => '<button class="hi" data-ar="' + p.id + '" style="margin:3px">' + p.name + ' · ' + SPI[p.sp].n + ' 출전</button>').join('') : '<p class="sub">출전할 수 있는 성충 곤충이 없긔</p>') + '</div>'; $('shopG').querySelectorAll('[data-ar]').forEach(b => b.onclick = () => openArena(S.pets.find(p => p.id === b.dataset.ar))); return; }
+  if (shopSeg === 'rival'){ $('shopHead').hidden = true; const fs = S.pets.filter(canFight); $('shopG').innerHTML = '<div class="panel" style="grid-column:1/-1"><h3>곤충 배틀</h3>' + (fs.length ? fs.map(p => '<button class="hi" data-ar="' + p.id + '" style="margin:3px"><canvas width="32" height="24" aria-hidden="true"></canvas>' + p.name.replace(/</g,'&lt;') + ' 출전</button>').join('') : '<p class="sub">출전할 수 있는 성충 곤충이 없긔</p>') + '</div>'; $('shopG').querySelectorAll('[data-ar]').forEach(b => { const pet=fs.find(p=>p.id===b.dataset.ar); drawThumb(b.querySelector('canvas'),pet.sp,false,pet.morph,pet.stage); b.onclick=()=>openArena(pet); }); return; }
   if (shopSeg === 'work'){
 
     $('shopHead').hidden = true;
@@ -138,7 +138,7 @@ function renderShop(){
     head.querySelectorAll('button[data-sell]').forEach(b => b.onclick = () => { const i = S.encs.findIndex(e => e.id === b.dataset.sell); if (i < 0 || !encAvailable(S.encs[i])) return; addCoins(Math.floor(ENC[S.encs[i].type].price * .8), 'refund'); storeBackscreen(S.encs[i]); S.encs.splice(i, 1); save(); renderShop(); renderTop(); });
     head.querySelectorAll('button[data-go]').forEach(b => b.onclick = () => { S.cur = S.pets.findIndex(q => q.id === b.dataset.go); show('vHome'); renderAll(); });
     const buy = document.createElement('div'); buy.className = 'panel'; buy.style.gridColumn = '1/-1';
-    buy.innerHTML = `<h3><span>사육장 사기</span><span class="sub">빈 통으로 구매 · 바닥재와 백스크린 별도</span></h3><div class="encbuy">${Object.entries(ENC).map(([k, E2]) => { const n = SP.filter(sp => encOK(sp, k)).length, own = S.encs.filter(e => e.type === k).length; return `<div class="eb"><canvas width="48" height="36" data-et="${k}"></canvas><div class="en"><b>${E2.n}</b><span class="sub">${E2.dim} · ${n}종 사용 가능${own ? ` · 보유 ${own}` : ''}</span><span class="d">${E2.d}</span></div><button class="${S.coins >= E2.price && S.encs.length < 12 ? 'hi' : ''}" data-buy="${k}" ${S.coins < E2.price || S.encs.length >= 12 ? 'disabled' : ''}><i class="coin"></i> ${E2.price}</button></div>`; }).join('')}</div>`;
+    buy.innerHTML = `<h3><span>사육장 사기</span><span class="sub">바닥재·배경 별도</span></h3><div class="encbuy">${Object.entries(ENC).map(([k, E2]) => { const n = SP.filter(sp => encOK(sp, k)).length, own = S.encs.filter(e => e.type === k).length; return `<div class="eb"><canvas width="48" height="36" data-et="${k}"></canvas><div class="en"><b>${E2.n}</b><span class="sub">${uiChip(E2.dim)} ${uiChip(n+"종")}${own ? ` · 보유 ${own}` : ''}</span></div><button class="${S.coins >= E2.price && S.encs.length < 12 ? 'hi' : ''}" data-buy="${k}" ${S.coins < E2.price || S.encs.length >= 12 ? 'disabled' : ''}><i class="coin"></i> ${E2.price}</button></div>`; }).join('')}</div>`;
     el.appendChild(buy);
     buy.querySelectorAll('canvas[data-et]').forEach(cv => drawEncIcon(cv, cv.dataset.et));
     buy.querySelectorAll('button[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy, E2 = ENC[k]; if (S.coins < E2.price || S.encs.length >= encCap()) return; spendCoins(E2.price, 'enclosure'); S.encs.push({id:'e' + Date.now().toString(36), type:k, eq:{}, sub:null, decor:[], pid:null}); save(); renderShop(); renderTop(); addLog(`${E2.n}을(를) 샀긔`); });
@@ -167,21 +167,21 @@ function renderShop(){
   }
   if (shopSeg === 'food'){
     const head = document.createElement('div'); head.className = 'panel'; head.style.gridColumn = '1/-1';
-    head.innerHTML = `<h3>먹이 창고</h3><div class="sub">${Object.keys(FOODS).map(k => `${FOODS[k].n} ${S.inv[k] || 0}`).join(' · ')} · 칼슘 파우더 ${S.inv.calc || 0}</div>`;
+    head.innerHTML = foodShelf('먹이 창고',{...FOODS,calc:{n:'칼슘 파우더'}},S.inv);
     el.appendChild(head);
     Object.entries(PACK).forEach(([k, [n, price]]) => {
-      const who = SP.filter(sp => (sp.diet[k] || 0) >= 1).map(sp => sp.n.split(' ')[0]).slice(0, 4).join(', ');
-      el.appendChild(shopCard(`${FOODS[k].n} ${n}회분`, `재고 ${S.inv[k] || 0} · 최애: ${who || '-'}`, '사기', price, () => { if (S.coins < price) return; spendCoins(price, 'shop'); S.inv[k] = (S.inv[k] || 0) + n; save(); renderShop(); renderTop(); }));
+      const who = S.pets.filter(p=>SPI[p.sp].diet[k]>=1 || p.known?.fav && p.pers?.fav===k).map(p=>p.sp);
+      const card=shopCard(FOODS[k].n, uiChip(n+'회분')+uiChip('재고 '+(S.inv[k] || 0)), '사기', price, () => { if (S.coins < price) return; spendCoins(price, 'shop'); S.inv[k] = (S.inv[k] || 0) + n; save(); renderShop(); renderTop(); });foodFans(card,who,false);el.append(card);
     });
     Object.entries(RSUP).forEach(([k, Q]) => el.appendChild(shopCard(`${Q.n} ${Q.pack[0]}개`, `재고 ${S.inv[k] || 0} · ${Q.d}`, '사기', Q.pack[1], () => { if (S.coins < Q.pack[1]) return; spendCoins(Q.pack[1], 'shop'); S.inv[k] = (S.inv[k] || 0) + Q.pack[0]; save(); renderShop(); renderTop(); })));
-    el.appendChild(shopCard(`칼슘 파우더 ${CALC_PACK[0]}회분`, `재고 ${S.inv.calc || 0} · 곤충에 묻혀서 먹이면 파충류·양서류 칼슘이 채워지긔`, '사기', CALC_PACK[1], () => { if (S.coins < CALC_PACK[1]) return; spendCoins(CALC_PACK[1], 'food'); S.inv.calc = (S.inv.calc || 0) + CALC_PACK[0]; save(); renderShop(); renderTop(); }));
+    el.appendChild(shopCard('칼슘 파우더', uiChip(CALC_PACK[0]+'회분')+uiChip('재고 '+(S.inv.calc||0)), '사기', CALC_PACK[1], () => { if (S.coins < CALC_PACK[1]) return; spendCoins(CALC_PACK[1], 'food'); S.inv.calc = (S.inv.calc || 0) + CALC_PACK[0]; save(); renderShop(); renderTop(); }));
     return;
   }
   filters($('shopF'), shopG, g => { shopG = g; renderShop(); });
-  $('slotInfo').textContent = `빈 사육장 ${S.encs.filter(encAvailable).length}개`;
+  $('slotInfo').innerHTML = uiChip('빈 사육장 '+S.encs.filter(encAvailable).length);
 
   const stock = specialStock(petStock(petStore), SP, petStore, 'pet' + petStore), skey = 'pet' + petStore;
-  $('slotInfo').textContent += ` · 다음 입고 ${stockNextTxt()} 뒤`;
+  $('slotInfo').innerHTML += uiChip('입고 '+stockNextTxt()+' 뒤');
   if (!stock.some(s => shopG === 'all' || s.g === shopG)) el.insertAdjacentHTML('beforeend','<p class="sub">이 분류는 현재 입고가 없긔. 다른 지점의 입고도 확인할 수 있긔.</p>');
   stock.filter(s => shopG === 'all' || s.g === shopG).forEach(sp => {
     const card = document.createElement('div'); card.className = 'card';
@@ -206,7 +206,7 @@ function licPanel(el, store){
   const ids = Object.keys(LICENSES).filter(id => id === 'master' || LICENSES[id].g.some(g => PET_SHOPS[store].groups.includes(g)));
   const box = document.createElement('div'); box.className = 'panel'; box.style.gridColumn = '1/-1';
   const nGot = ids.filter(hasLic).length, nReady = ids.filter(id => !hasLic(id) && licReady(id)).length;
-  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>사육 자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} · 희귀종은 자격증이 있어야 들어오긔</span></summary>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
+  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} ⓘ</span></summary><p class="sub">희귀종 입고에 필요하긔.</p>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
     return `<div class="ib"><div class="t"><b>${got ? '✓ ' : ''}${L.n}</b><span class="sub">${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}</span></div>`
       + (got ? '' : L.need.map(([k, n, t]) => { const c = Math.min(n, licCount(k)); return `<div class="d">${t} ${c}/${n}</div><div class="tbar"><i style="width:${c / n * 100}%"></i></div>`; }).join('')
       + `<div class="bt"><button data-lic="${id}" class="${ok ? 'hi' : ''}" ${S.coins < L.fee ? 'disabled' : ''}>발급받기 · ${L.fee}코인</button></div>`) + '</div>'; }).join('') + '</details>';
@@ -261,15 +261,28 @@ function renderDex(){
 function openLocked(sp){ modal(`<h2>???</h2><p class="sub">${G[sp.g]} · ${RAR[sp.rar]} 등급</p><p>입양하면 도감에 기록되긔. 입양샵에서 ${sp.price}코인이긔.</p><button id="mClose">닫기</button>`); }
 function openInfo(id, p){
   const sp = SPI[id];
-  const diet = Object.entries(sp.beetle ? {leaf:1, jelly:1, fruit:.7} : sp.diet).map(([k, v]) => v === -1 ? `<s>${FOODS[k].n}</s>(금지)` : `${v >= 1 ? '★' : ''}${FOODS[k].n}`).join(', ');
-  const hd = {love:'좋아함', ok:'괜찮음', hate:'싫어함', no:'만지면 안 됨', roll:'건드리면 말림', run:'건드리면 도망', dead:'건드리면 죽은 척'}[sp.handle];
-  const morphs = sp.morphs.map(m => m.n).join(', ');
-  modal(`<h2>${sp.n}</h2><canvas id="mCv"></canvas>
-  ${p ? '<form class="rename-form" id="mRenameForm"><input type="text" id="mName" maxlength="10" aria-label="개체 이름" required><button type="submit">이름 바꾸기</button></form>' : ''}
-  <dl class="kv"><dt>학명</dt><dd><i>${sp.sci}</i></dd><dt>분류</dt><dd>${G[sp.g]} · ${RAR[sp.rar]}</dd><dt>원산지</dt><dd>${sp.from}</dd><dt>활동</dt><dd>${{n:'야행성', d:'주행성', c:'박명박모성(새벽·저녁)'}[sp.act]}</dd><dt>온도</dt><dd>${sp.temp[0]}~${sp.temp[1]}°C</dd><dt>습도</dt><dd>${sp.aq ? '수중 생활' : sp.hum[0] + '~' + sp.hum[1] + '%'}</dd><dt>먹이</dt><dd>${diet}</dd><dt>핸들링</dt><dd>${hd}</dd><dt>모프</dt><dd>${morphs}</dd>${p ? `<dt>성별</dt><dd>${p.sex === 'M' ? '수컷 ♂' : p.sex === 'F' ? '암컷 ♀' : '군체'}</dd><dt>성격</dt><dd>${p.known.trait ? p.pers.trait + ' · ' + TRAITS[p.pers.trait] : '??? (하루쯤 지켜보면 알게 되긔)'}</dd><dt>취향</dt><dd>${p.known.pref ? `${p.pers.t > 0 ? '조금 따뜻한 걸' : p.pers.t < 0 ? '조금 서늘한 걸' : '딱 평균 온도를'} 좋아하긔 (${prefT(p).toFixed(1)}°C)${sp.aq ? '' : `, ${p.pers.h > 3 ? '습한 편' : p.pers.h < -3 ? '건조한 편' : '보통 습도'}(${prefH(p)}%)`}` : '??? (온습도계를 달고 지켜보면 알게 되긔)'}</dd>${FIGHT[p.sp] ? `<dt>배틀</dt><dd>${p.bw || 0}승 ${p.bl || 0}패${p.stage < 2 ? ' · 성체가 되면 출전 가능' : ''}</dd>` : ''}<dt>먹이 취향</dt><dd>최애 ${p.known.fav ? FOODS[p.pers.fav].n : '??? (이것저것 먹여보면 알게 되긔)'}${p.known.hate && p.pers.hate ? ' · 별로 ' + FOODS[p.pers.hate].n : ''}</dd><dt>입양일</dt><dd>DAY ${Math.floor(p.born / 24) + 1}</dd>` : ''}</dl>
-  <div class="fact">${sp.fact}</div><p class="sub" style="margin:0">온도·습도·모프 유전은 게임용으로 단순화한 값이긔. 실제 사육은 개체랑 환경 보면서 맞춰주시긔.</p>
-  ${p ? `${bondLv(p) >= 1 ? `<div class="row" style="display:flex;gap:4px;align-items:center"><span class="sub">이름표 색</span>${NAMECOL.map(c => `<button class="mini" data-nc="${c}" style="background:${c};width:22px;height:22px;padding:0" aria-label="색"></button>`).join('')}</div>` : ''}${p.origins?.length ? `<div class="sub">산지 혈통 · ${lineageNames(p.origins)}</div>` : ''}${pedHTML(p)}${pairHTML(p)}${tagRow(p)}${COH[p.sp] ? `<div class="row" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="sub">합사: ${COH[p.sp]}${encPets(encOf(p)).length > 1 ? ` · 지금 ${encPets(encOf(p)).length}마리 같이 사는 중` : ''}</span><button class="mini" id="mCoh">합사할 사육장 고르기</button>${encPets(encOf(p)).length > 1 ? '<button class="mini" id="mCohX">따로 분리하기</button>' : ''}</div><div id="mCohL" class="bt" hidden></div>` : ''}<div class="row">${petTag(p) === 'sale' ? `<button id="mGive">다른 집사에게 분양 (${givePrice(p)}코인${sp.colony ? ` · ${Math.floor(p.colony)}마리` : ''})</button>` : `<span class="sub">${TAG[petTag(p)][0]} ${TAG[petTag(p)][1]} 중이라 분양 목록에 안 나오긔. 분양하려면 🏷️ 분양 대기로 바꾸시긔</span>`}</div><div class="row" id="mGive2" hidden><button class="hi" id="mGiveY">정말 보내긔</button><button id="mGiveN">취소</button></div>` : ''}
+  const diet = Object.entries(sp.beetle ? {leaf:1,jelly:1,fruit:.7} : sp.diet).map(([k,v]) => (v < 0 ? '금지 ' : v >= 1 ? '★' : '') + FOODS[k].n).join(' · ');
+  const facts = [['학명',sp.sci],['분류',G[sp.g]+' · '+RAR[sp.rar]],['원산지',sp.from],['활동',{n:'야행성',d:'주행성',c:'새벽·저녁'}[sp.act]],
+    ['온도',sp.temp.join('~')+'°C'],['습도',sp.aq?'수중':sp.hum.join('~')+'%']];
+  if(p) facts.push(['성별',p.sex==='M'?'수컷':p.sex==='F'?'암컷':'군체'],['성격',p.known.trait?p.pers.trait:'???'],
+    ['선호 환경',p.known.pref?prefT(p).toFixed(1)+'°C'+(sp.aq?'':' · '+prefH(p)+'%'):'???'],['최애 먹이',p.known.fav?FOODS[p.pers.fav].n:'???'],['입양일','DAY '+(Math.floor(p.born/24)+1)]);
+  if(p?.known.hate && p.pers.hate) facts.push(['싫은 먹이',FOODS[p.pers.hate].n]);
+  if(p && FIGHT[p.sp]) facts.push(['배틀',(p.bw||0)+'승 '+(p.bl||0)+'패']);
+  modal(`<header class="pet-id"><canvas id="mCv"></canvas><div><h2 id="petInfoName"></h2>${p?'<span class="sub">'+sp.n+'</span>':''}</div>${p?'<button id="editPetName" aria-label="이름 바꾸기">✎</button>':''}</header>
+    ${p?'<form id="mRenameForm" class="rename-form" hidden><input id="mName" maxlength="10" aria-label="개체 이름" required><button>저장</button></form>':''}
+    <div class="tabseg pet-info-tabs">${['정보','돌보는 법','모프'].map((v,i)=>`<button data-info-tab="${i}" aria-pressed="${i===0}">${v}</button>`).join('')}</div>
+    <section data-info-pane="0"><dl class="info-facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${k==='온도'||k==='습도'?uiChip(v):v}</dd></div>`).join('')}</dl>
+    ${p && (!p.known.trait||!p.known.pref||!p.known.fav)?'<small>지켜보기·먹이 주기로 열리긔</small>':''}
+    <details><summary>생물 이야기</summary><p>${sp.fact}</p><small>게임용 사육 수치긔.</small></details>
+  ${p ? `${bondLv(p) >= 1 ? `<div class="row" style="display:flex;gap:4px;align-items:center"><span class="sub">이름표 색</span>${NAMECOL.map(c => `<button class="mini" data-nc="${c}" style="background:${c};width:22px;height:22px;padding:0" aria-label="색"></button>`).join('')}</div>` : ''}${p.origins?.length ? `<div class="sub">산지 혈통 · ${lineageNames(p.origins)}</div>` : ''}${pedHTML(p)}${pairHTML(p)}${tagRow(p)}${COH[p.sp] ? `<details><summary>합사 관리</summary><div class="row" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="sub">합사: ${COH[p.sp]}${encPets(encOf(p)).length > 1 ? ` · 지금 ${encPets(encOf(p)).length}마리 같이 사는 중` : ''}</span><button class="mini" id="mCoh">합사할 사육장 고르기</button>${encPets(encOf(p)).length > 1 ? '<button class="mini" id="mCohX">따로 분리하기</button>' : ''}</div><div id="mCohL" class="bt" hidden></div></details>` : ''}<div class="row">${petTag(p) === 'sale' ? `<button id="mGive">다른 집사에게 분양 (${givePrice(p)}코인${sp.colony ? ` · ${Math.floor(p.colony)}마리` : ''})</button>` : `<span class="sub">${petTag(p)==='keep'?'분양에서 보호 중':petTag(p)==='breed'?'브리딩 참여 중':'미분류'}</span>`}</div><div class="row" id="mGive2" hidden><button class="hi" id="mGiveY">정말 보내긔</button><button id="mGiveN">취소</button></div>` : ''}
+  </section><section data-info-pane="1" hidden>${careCard(sp)}<details><summary>전체 먹이</summary>${diet}</details></section><section data-info-pane="2" hidden>${sp.morphs.map(m=>uiChip(((m.lim || m.w===0)?'★ ':'')+m.n)).join('')}</section>
   <button id="mClose">닫기</button>`);
+  $('petInfoName').textContent = p ? p.name : sp.n;
+  if(p) $('editPetName').onclick=()=>{const f=$('mRenameForm');f.hidden=!f.hidden;if(!f.hidden)$('mName').focus();};
+  $('mbox').querySelectorAll('[data-info-tab]').forEach(b=>b.onclick=()=>{
+    for(const pane of $('mbox').querySelectorAll('[data-info-pane]')) pane.hidden=pane.dataset.infoPane!==b.dataset.infoTab;
+    for(const tab of $('mbox').querySelectorAll('[data-info-tab]')) tab.setAttribute('aria-pressed',String(tab===b));
+  });
   const cv = $('mCv'); if (p) drawThumb(cv, id, false, p.morph, p.stage); else drawThumb(cv, id, false);
   if (p){
     $('mName').value = p.name;
@@ -284,7 +297,7 @@ function openInfo(id, p){
       openInfo(id, p);
       toast('이름을 바꿨긔');
     };
-    document.querySelectorAll('.tagrow [data-tag]').forEach(b => b.onclick = () => { const t = b.dataset.tag; if (petTag(p) === 'keep' && t === 'sale' && !b.dataset.ok){ b.dataset.ok = 1; b.textContent = '정말 분양 대기로? 한 번 더'; return; } p.tag = t; save(); closeModal(); openInfo(id, p); });
+    document.querySelectorAll('.tagrow [data-tag]').forEach(b => b.onclick = () => { const t = b.dataset.tag; if (petTag(p) === 'keep' && t === 'sale' && !b.dataset.ok){ b.dataset.ok = 1; b.textContent = '대기 확정?'; return; } p.tag = petTag(p)===t?'none':t; save(); closeModal(); openInfo(id, p); });
     document.querySelectorAll('[data-nc]').forEach(b => b.onclick = () => { p.ncol = b.dataset.nc; save(); renderAll(); toast('이름표 색을 바꿨긔'); });
     if ($('mCoh')) $('mCoh').onclick = () => { const el = $('mCohL'), ts = cohTargets(p); el.hidden = false; el.innerHTML = ts.length ? ts.map(e => `<button class="mini" data-ce="${e.id}">${ENC[e.type].n} · ${encPets(e).map(m => m.name + (m.sex === 'M' ? '♂' : m.sex === 'F' ? '♀' : '')).join(', ')} (${encPets(e).length}/${cohLimit(e, SPI[p.sp])})</button>`).join('') : '<span class="sub">같은 종이 사는 자리 남은 사육장이 없긔</span>';
       el.querySelectorAll('[data-ce]').forEach(b => b.onclick = () => { const e = S.encs.find(x => x.id === b.dataset.ce), males = encPets(e).filter(m => m.sex === 'M' && m.stage === 2).length;

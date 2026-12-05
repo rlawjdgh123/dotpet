@@ -64,8 +64,8 @@ function renderCollect(){
     + `<details><summary>채집 장비</summary><div class="bt" style="flex-wrap:wrap">${gear}</div></details>`
     + (tab === 'biz' ? businessTripCards() : '')
     + Object.entries(COLLECT).filter(([, C]) => C.area === tab).map(([k, C]) => { const lack = st.v < C.stam, poor = S.coins < C.cost;
-      return `<div class="ib"><div class="field-species" data-field="${k}"></div><div class="t"><b>${C.ic} ${C.n}</b><span class="sub">${C.cost ? `${regDone(k) ? Math.round(C.cost * .75) : C.cost}코인 · ` : ''}체력 −${C.stam} · ${C.hrs >= 24 ? `${C.hrs}시간` : `${C.hrs}시간`}</span></div><details><summary>지역 정보</summary><div class="d">${C.d}${EXPEDITION_MORPHS[k] ? `<br>한정 모프: ${EXP_LIST[k].map(x => (x.tier === 2 ? '★' : '') + x.name).join(' · ')} · 산지 혈통 (★는 하이엔드, 드물게 나오긔)` : ''}</div></details>${C.area === 'abr' && regProg(k) ? (pg => `<div class="sub" style="margin:2px 0 4px">지역 도감 ${pg.a}/${pg.A}종${pg.B ? ` · 산지형 모프 ${pg.b}/${pg.B}` : ''}${regDone(k) ? ' · <b style="color:var(--good)">완성! 원정비 −25%·가이드 무료</b>' : ' · 다 모으면 원정비 −25%·가이드 무료'}</div>`)(regProg(k)) : ''}<div class="bt"><button class="hi" data-col="${k}" ${lack || poor ? 'disabled' : ''}>${lack ? '체력 부족' : poor ? '코인 부족' : C.area === 'abr' ? '원정 떠나기' : '채집하러 가긔'}</button></div></div>`; }).join('')
-    + (tab === 'abr' ? '<div class="sub" style="line-height:1.5">해외 원정에는 샵에서 만날 수 없는 모프와 종이 있긔. 노란 단서를 따라가면 한정 모프와 만날 수 있긔. 연구소 의뢰는 단골 주문 게시판에서 확인하긔.</div>' : '');
+      return `<div class="ib"><div class="field-species" data-field="${k}"></div><div class="t"><b>${C.ic} ${C.n}</b><span class="sub">${C.cost ? `${regDone(k) ? Math.round(C.cost * .75) : C.cost}코인 · ` : ''}${uiChip('체력 '+C.stam)} ${uiChip(C.hrs+'시간')}</span></div><details><summary>지역 정보</summary><div class="d">${C.d}${EXPEDITION_MORPHS[k] ? `<br>한정 모프: ${EXP_LIST[k].map(x => (x.tier === 2 ? '★' : '') + x.name).join(' · ')} · 산지 혈통 (★는 하이엔드, 드물게 나오긔)` : ''}</div></details>${C.area === 'abr' && regProg(k) ? (pg => `<div class="sub" style="margin:2px 0 4px">지역 도감 ${pg.a}/${pg.A}종${pg.B ? ` · 산지형 모프 ${pg.b}/${pg.B}` : ''}${regDone(k) ? ' · <b style="color:var(--good)">완성! 원정비 −25%·가이드 무료</b>' : ' · 다 모으면 원정비 −25%·가이드 무료'}</div>`)(regProg(k)) : ''}<div class="bt"><button class="hi" data-col="${k}" ${lack || poor ? 'disabled' : ''}>${lack ? '체력 부족' : poor ? '코인 부족' : C.area === 'abr' ? '원정 떠나기' : '채집하러 가긔'}</button></div></div>`; }).join('')
+    + (tab === 'abr' ? '<details><summary>해외 원정 안내</summary><p>해외 원정에는 샵에서 만날 수 없는 모프와 종이 있긔. 노란 단서를 따라가면 한정 모프와 만날 수 있긔. 연구소 의뢰는 단골 주문 게시판에서 확인하긔.</p></details>' : '');
   el.querySelectorAll('[data-field]').forEach(row=>{
     const k=row.dataset.field,cv=document.createElement('canvas');cv.className='field-land';cv.width=144;cv.height=28;cv.setAttribute('aria-hidden','true');row.append(cv);
     const g=cv.getContext('2d'),dark=k==='night',sand=['desert','aus'].includes(k),wet=['valley','newcal','sea'].includes(k);
@@ -143,7 +143,7 @@ function startCollect(k){
   const go = guide => { const m = useStam(C.stam); if (!m) return; spendCoins(C.cost + (guide ? gfee : 0), 'trip');
     COL = {k, C, guide, luck:(guide ? 1 : 0) + (C.wet && hasGear('boots') ? 1 : 0), left:3 + (EXPEDITION_MORPHS[k] ? 1 : 0) + (hasGear('net') ? 1 : 0), captureBatch:gid(), hrs:C.hrs, stam:0, found:[], obs:[], evs:[...CEV].filter(e => e.c(C, COL)).sort(() => rnd() - .5).slice(0, C.ev), step:0};
     renderTop(); colEvent(); };
-  if (C.area === 'abr') modal(`<h2>${C.ic} ${C.n}</h2><p class="sub" style="margin:0;line-height:1.6">${C.d}</p><p style="margin:8px 0">항공권·허가증 ${C.cost}코인 · 체력 −${C.stam} · 게임 시간 ${C.hrs}시간 동안 집을 비우긔${helperOn() ? ' (도우미 계약 중이라 안심이긔)' : ' — <b style="color:var(--warn)">오래 비울 땐 단골 샵에 호텔링을 맡길 수 있긔</b>'}</p><div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="hi" id="cgo1">현지 가이드 고용 (${gfee ? '+' + gfee : '도감 보상 무료'}, 운 +1·길 잃지 않음)</button><button id="cgo0">혼자 떠나기</button><button id="cgoN">취소</button></div>`),
+  if (C.area === 'abr') modal(`<h2>${C.ic} ${C.n}</h2><div>${uiChip("교통비 "+C.cost)}${uiChip("체력 "+C.stam)}${uiChip(C.hrs+"시간")}</div><details><summary>원정 안내</summary><p>${C.d}</p><small>${helperOn()?"도우미 계약 중":"부재 중에는 단골 샵에 호텔링을 맡길 수 있긔"} · 가이드 동행 시 운 +1, 길 잃지 않음</small></details><div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="hi" id="cgo1">가이드 동행 · ${gfee ? gfee+'코인' : '무료'}</button><button id="cgo0">혼자 떠나기</button><button id="cgoN">취소</button></div>`),
     $('cgo1').onclick = () => { if (S.coins < C.cost + gfee){ toast('코인이 부족하긔'); return; } closeModal(); go(1); }, $('cgo0').onclick = () => { closeModal(); go(0); }, $('cgoN').onclick = closeModal;
   else go(0);
 }
@@ -335,7 +335,7 @@ function renderHotel(){
   const aq = storeKey.startsWith('aq'), el = $('shopG'), shop = aq ? AQUA_SHOPS[fishStore] : PET_SHOPS[petStore];
   const targets = aq ? aqInit().tanks.filter(t=>t.fish.length) : S.pets.filter(p=>shop.groups.includes(SPI[p.sp].g));
   const daily = (aq ? 40 : 28) - Math.floor(shopRelation(storeKey).xp/10);
-  el.innerHTML='<div class="panel hotel"><h3>'+shop.n+' 호텔링</h3><p class="sub">'+(aq?'수조 단위로 먹이와 수질을 관리하긔.':'전문 종의 먹이·물·청소를 맡길 수 있긔.')+' 먹이 포함 · 게임 내 24시간당 '+daily+'코인</p><div id="hotelGuests"></div></div>';
+  el.innerHTML='<div class="panel hotel"><h3>'+shop.n+' 호텔링</h3><p class="sub">'+'게임 하루 🪙'+daily+' · 먹이 포함</p><div id="hotelGuests"></div></div>';
   const list=$('hotelGuests');
   if(!targets.length) list.textContent=aq?'맡길 물고기가 있는 어항이 없긔.':'이 가게에서 맡을 수 있는 개체가 없긔.';
   for(const target of targets){
@@ -346,7 +346,7 @@ function renderHotel(){
       const h=target.hotel; const info=document.createElement('span');info.textContent=h.name+' · '+Math.ceil(h.until-S.gh)+'시간 남음';actions.append(info);
       if(h.shop===storeKey){const b=document.createElement('button');b.textContent='일찍 데려오기'; actions.append(b);b.onclick=()=>{checkoutHotel(target);save();renderShop();};}
     } else {const select=document.createElement('select'); select.setAttribute('aria-label','호텔 케어');select.innerHTML='<option>기본 돌봄</option><option>'+HOTEL_CARE[storeKey]+' · 하루 +12코인</option>';row.insertBefore(select,actions);if(target.lastStay){const memo=document.createElement('small');memo.textContent='지난 숙박 · '+target.lastStay;row.append(memo);}for(const days of [1,3,7]){
-      const price=()=>days*(daily+12*select.selectedIndex),b=document.createElement('button');const quote=()=>{b.textContent=days+'일 · '+price()+'코인';b.disabled=S.coins<price();};quote();select.addEventListener('change',quote);actions.append(b);
+      const price=()=>days*(daily+12*select.selectedIndex),b=document.createElement('button');const quote=()=>{b.textContent=days+'일 🪙'+price();b.disabled=S.coins<price();};quote();select.addEventListener('change',quote);actions.append(b);
       b.onclick=()=>{const cost=price();if(boarded(target)||S.coins<cost)return;spendCoins(cost,'helper');target.hotel={shop:storeKey,name:shop.n,special:!!select.selectedIndex,nextService:S.gh+6,until:S.gh+24*days};shopTrade(storeKey);save();renderTop();renderShop();};}
     }
   }

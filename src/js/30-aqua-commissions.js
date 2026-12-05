@@ -41,7 +41,7 @@ function renderAqJobs(el){
   let h = `<div class="panel" style="grid-column:1/-1"><h3>어항 세팅 의뢰</h3><div class="sub" style="margin-bottom:6px">수족관 평판 ${P.rep} · 납품 ${P.done}건${P.rep < AQ_TIER_REP[1] ? ` · 평판 ${AQ_TIER_REP[1]}부터 시내 의뢰가 들어오긔` : ''}</div>`;
   if (J){ const C = AQ_CLIENTS.find(c => c.id === J.id);
     h += `<div class="ib"><div class="t"><b>진행 중: ${C.n}</b><span class="sub">${Math.max(0, J.due - dayOf())}일 남음 · 예산 ${C.budget}</span></div><div class="d">작업 수조: ${tk ? tk.name : '없음'} · 어항 화면에서 조건을 확인하고 납품하시긔</div><div class="bt"><button id="aqjGo" class="hi">작업 수조 보러 가긔</button><button id="aqjDrop">의뢰 포기</button></div></div>`; }
-  else h += aqOffers().map(c => `<div class="ib"><div class="t"><b>${c.n}</b><span class="sub">예산 ${c.budget}코인 · ${c.days}일</span></div><div class="d">"${c.line}"<br>수조: ${c.size.map(s => TANKS[s].n).join(' 또는 ')}<br>조건: ${c.req.map(reqLabel).join(' · ')}</div><div class="bt"><button data-aqj="${c.id}" class="hi">맡기</button></div></div>`).join('') + '<p class="sub">의뢰는 현실 6시간마다 바뀌긔. 수조는 지금 가진 어항 중에서 고르거나, 새로 사서 세팅하면 되긔.</p>';
+  else h += aqOffers().map(c => `<div class="ib"><div class="t"><b>${c.n}</b><span class="sub">${uiChip('🪙'+c.budget)} ${uiChip(c.days+'일')}</span></div><div class="d">수조: ${c.size.map(s => TANKS[s].n).join(' 또는 ')}<br>${c.req.map(r=>uiChip(reqLabel(r))).join('')}<details><summary>의뢰인 메모</summary>${c.line}</details></div><div class="bt"><button data-aqj="${c.id}" class="hi">맡기</button></div></div>`).join('') + '<p class="sub">의뢰는 현실 6시간마다 바뀌긔. 수조는 지금 가진 어항 중에서 고르거나, 새로 사서 세팅하면 되긔.</p>';
   if (P.care.length) h += `<h3 style="margin-top:12px">정기 관리 계약</h3>` + P.care.map((c, i) => { const due = dayOf() >= c.next; return `<div class="ib"><div class="t"><b>${c.n}</b><span class="sub">${c.every}일마다 ${c.pay}코인</span></div><div class="d">${due ? '오늘 관리하러 갈 날이긔!' : `다음 방문 ${c.next - dayOf()}일 뒤`}</div>${due ? `<div class="bt"><button data-care="${i}" class="hi">관리 다녀오기</button></div>` : ''}</div>`; }).join('');
   el.innerHTML = h + '</div>';
   el.querySelectorAll('[data-aqj]').forEach(b => b.onclick = () => aqjPickTank(AQ_CLIENTS.find(c => c.id === b.dataset.aqj)));
@@ -51,7 +51,7 @@ function renderAqJobs(el){
 }
 function aqjPickTank(C){
   const A = aqInit(), ok = A.tanks.filter(t => C.size.includes(t.size));
-  modal(`<h2>${C.n}</h2><p>"${C.line}"</p><p class="sub" style="margin:0">작업 수조로 쓸 어항을 고르시긔. 납품하면 그 어항은 안의 물고기·수초와 함께 의뢰인에게 가긔. 맞는 크기(${C.size.map(s => TANKS[s].n).join(', ')})가 없으면 수족관 「어항·장비」에서 새로 사시긔.</p>
+  modal(`<h2>${C.n}</h2><p>"${C.line}"</p><p class="sub" style="margin:0">${C.size.map(s=>uiChip(TANKS[s].n)).join('')}<br>납품 시 물고기·수초도 함께 보내긔.</p>
     <div class="slot-list">${ok.length ? ok.map(t => `<button data-wt="${t.id}"><b>${t.name}</b><small>${TANKS[t.size].n} · 물고기 ${fishCount(t)}마리 · ${t.cycled ? '물잡이 끝' : '물잡이 전'}</small></button>`).join('') : '<p class="sub">맞는 크기의 어항이 없긔</p>'}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-wt]').forEach(b => b.onclick = () => { const P = aqPro(); P.job = {id:C.id, tk:b.dataset.wt, due:dayOf() + C.days, at:dayOf()}; addLog(`「${C.n}」 세팅 의뢰를 맡았긔 (예산 ${C.budget}, ${C.days}일)`); save(); closeModal(); renderShop(); toast('의뢰를 맡았긔! 어항 화면에서 조건을 확인하시긔'); });
 }

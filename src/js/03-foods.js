@@ -64,25 +64,25 @@ function encFit(p){ const sp = SPI[p.sp], e = encOf(p); if (!e) return {mood:0, 
   return {mood:m, t}; }
 function encChoices(sp){ return Object.keys(ENC).filter(t => encOK(sp, t)); }
 const EQUIP = {
-  gauge:{n:'온습도계', price:15, d:'온도·습도를 정확한 숫자로 보여주긔. 없으면 대충 느낌으로만 보이긔'},
-  heat:{n:'히팅 램프', price:30, d:'히터 1~3단계를 쓸 수 있긔 (수조는 수중 히터)'},
-  cool:{n:'쿨링 팬', price:60, d:'쿨러(−1단계)를 쓸 수 있긔. 서늘한 걸 좋아하는 종에 필요하긔'},
-  uvb:{n:'UVB 조명', price:45, d:'칼슘 흡수가 좋아지긔. 낮에 활동하는 파충류는 없으면 칼슘이 빨리 빠지긔', only:['glass', 'tank']},
-  mist:{n:'자동 미스팅', price:120, d:'습도가 적정 아래로 떨어지면 알아서 뿌려주긔', no:['tank', 'cage']},
-  filter:{n:'여과기', price:50, d:'수질이 훨씬 천천히 나빠지긔', only:['tank']},
-  wheel:{n:'쳇바퀴', price:25, d:'놀아주기가 가능해지고 기분이 더 잘 오르긔', only:['cage']}
+  gauge:{n:'온습도계', price:15, d:'온습도 숫자 표시'},
+  heat:{n:'히팅 램프', price:30, d:'히터 1~3단계'},
+  cool:{n:'쿨링 팬', price:60, d:'온도 −1단계'},
+  uvb:{n:'UVB 조명', price:45, d:'칼슘 흡수↑ · 주행성 파충류', only:['glass', 'tank']},
+  mist:{n:'자동 미스팅', price:120, d:'습도 자동 유지', no:['tank', 'cage']},
+  filter:{n:'여과기', price:50, d:'수질 유지', only:['tank']},
+  wheel:{n:'쳇바퀴', price:25, d:'운동 · 기분↑', only:['cage']}
 };
 const SUBS = {
-  sand:{n:'사막 모래', price:20, only:['glass', 'bin'], col:['#E8C88E', '#D2AE72'], d:'건조하게 유지되긔. 사막 친구들 기분↑', hab:'desert', humK:1.4},
-  soil:{n:'에코어스 흙', price:25, only:['glass', 'bin'], col:['#4A3424', '#5E4430'], d:'습도를 오래 붙잡아두긔. 열대·숲 친구들 기분↑', hab:'trop forest', humK:.5},
-  bio:{n:'바이오액티브', price:110, only:['glass', 'bin'], col:['#3E2C1E', '#5E8A36'], d:'톡토기·등각류 청소부가 똥을 치워 청결이 오래가고 습도도 유지되긔', hab:'trop forest', humK:.5, cleanK:.4, mood:3},
-  litter:{n:'낙엽 깔개', price:20, only:['bin'], col:['#8A4A1E', '#C88A3A'], d:'등각류 번식 1.5배, 숲 바닥 친구들 기분↑', hab:'forest', humK:.7, iso:1.5},
-  towel:{n:'키친타올', price:5, only:['glass', 'bin', 'cage', 'rack'], col:['#F2F2EE', '#D8D8D2'], d:'싸고 청소는 편하지만 애들이 좀 심심해하긔', humK:1.2, mood:-4},
-  paper:{n:'페이퍼 베딩', price:20, only:['cage', 'rack'], col:['#F6F2EA', '#DCD2C0'], d:'푹신해서 소동물 기분↑, 냄새도 잡아주긔', hab:'cage', cleanK:.8},
-  aspen:{n:'아스펜 베딩', price:15, only:['cage', 'rack'], col:['#EED8A0', '#D2B676'], d:'굴 파기 좋은 나무 베딩이긔', hab:'cage'},
-  fine:{n:'고운 수조 모래', price:25, only:['tank'], col:['#D8C8A6', '#BCA884'], d:'바닥이 부드러워서 물속 친구들 기분↑', hab:'aqua'},
-  gravel:{n:'자갈', price:15, only:['tank'], col:['#8A8A90', '#5E5E66'], d:'예쁘지만 아홀로틀·뉴트가 삼키면 장폐색 위험이 있긔', risk:1},
-  bare:{n:'베어탱크', price:0, only:['tank'], col:null, d:'바닥 없이 깔끔하게. 청소가 쉬워 수질이 조금 오래가긔', cleanK:.85}
+  sand:{n:'사막 모래', price:20, only:['glass', 'bin'], col:['#E8C88E', '#D2AE72'], d:'건조 · 사막종 기분↑', hab:'desert', humK:1.4},
+  soil:{n:'에코어스 흙', price:25, only:['glass', 'bin'], col:['#4A3424', '#5E4430'], d:'습도 유지 · 열대·숲종 기분↑', hab:'trop forest', humK:.5},
+  bio:{n:'바이오액티브', price:110, only:['glass', 'bin'], col:['#3E2C1E', '#5E8A36'], d:'똥 자동 청소 · 습도 유지', hab:'trop forest', humK:.5, cleanK:.4, mood:3},
+  litter:{n:'낙엽 깔개', price:20, only:['bin'], col:['#8A4A1E', '#C88A3A'], d:'등각류 번식 ×1.5 · 숲종 기분↑', hab:'forest', humK:.7, iso:1.5},
+  towel:{n:'키친타올', price:5, only:['glass', 'bin', 'cage', 'rack'], col:['#F2F2EE', '#D8D8D2'], d:'청소 쉬움 · 기분↓', humK:1.2, mood:-4},
+  paper:{n:'페이퍼 베딩', price:20, only:['cage', 'rack'], col:['#F6F2EA', '#DCD2C0'], d:'소동물 기분↑ · 냄새 감소', hab:'cage', cleanK:.8},
+  aspen:{n:'아스펜 베딩', price:15, only:['cage', 'rack'], col:['#EED8A0', '#D2B676'], d:'굴 파기', hab:'cage'},
+  fine:{n:'고운 수조 모래', price:25, only:['tank'], col:['#D8C8A6', '#BCA884'], d:'수중종 기분↑', hab:'aqua'},
+  gravel:{n:'자갈', price:15, only:['tank'], col:['#8A8A90', '#5E5E66'], d:'아홀로틀·뉴트 삼킴 위험', risk:1},
+  bare:{n:'베어탱크', price:0, only:['tank'], col:null, d:'청소 쉬움 · 수질 유지', cleanK:.85}
 };
 const SUB_DEFAULT = {desert:'sand', trop:'soil', forest:'soil', cage:'aspen', aqua:'bare'};
 const INC_PRICE = 60;
