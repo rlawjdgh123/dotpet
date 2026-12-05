@@ -92,11 +92,11 @@ function renderExpeditionOrder(){
   const el = $('expeditionOrder'); if (!el) return;
   const C = expContracts(); if (roomHas('desk')) C.list.forEach(c => c.reward = Math.round(c.reward * 1.1)); if (!S.expDone || S.expDone.cycle !== C.cycle) S.expDone = {cycle:C.cycle, k:[]};
   const left = 8 - (dayOf() - 1) % 8;
-  el.innerHTML = `<div class="ib"><div class="t"><b>해외 원정 의뢰</b><span class="sub">새 의뢰까지 게임 ${left}일</span></div>${C.list.map((c, i) => { const done = S.expDone.k.includes(c.k), ms = done ? [] : expCands(c);
-    return `<div class="d" style="margin-top:6px"><b>${{wc:'채집', morph:'한정 모프', f1:'번식'}[c.k]}</b> · ${c.client}<br>${c.txt} → <b style="color:var(--coin)">${c.reward}코인</b> · 평판 +${c.rep}</div><div class="bt">${done ? '<span class="tagok">납품 완료</span>' : ms.length ? `<button class="hi" data-xo="${i}">보내기 (${ms.length})</button>` : `<button data-xg="${c.origin}">${c.k === 'f1' ? '산지 개체 구하러 원정 가긔' : '원정 가긔'}</button>`}</div>`; }).join('')}</div>`;
+  el.innerHTML = `<div class="ib"><div class="t"><b>해외 원정 의뢰</b><span class="sub">갱신 ${left}일</span></div>${C.list.map((c, i) => { const done = S.expDone.k.includes(c.k), ms = done ? [] : expCands(c);
+    return `<article class="request-card"><div>${uiChip({wc:'채집', morph:'한정 모프', f1:'번식'}[c.k])} <b>${c.client}</b></div><div>${c.txt}</div><div>${uiChip('🪙'+c.reward)} ${uiChip('평판 +'+c.rep)}</div><div class="bt">${done ? '<span class="tagok">납품 완료</span>' : ms.length ? `<button class="hi" data-xo="${i}">보내기 (${ms.length})</button>` : `<button data-xg="${c.origin}">${c.k === 'f1' ? '산지 개체 구하러 원정 가긔' : '원정 가긔'}</button>`}</div></article>`; }).join('')}</div>`;
   el.querySelectorAll('[data-xg]').forEach(b => b.onclick = () => { selectJobPane('travel'); S.colTab = 'abr'; renderCollect(); $('colL').scrollIntoView({block:'start'}); });
   el.querySelectorAll('[data-xo]').forEach(b => b.onclick = () => { const c = C.list[+b.dataset.xo], ms = expCands(c);
-    modal(`<h2>원정 의뢰 납품</h2><p>${c.client}에 ${c.txt}을(를) 보내면 ${c.reward}코인 + 평판 ${c.rep}을 받긔. 보낸 개체는 돌아오지 않긔.</p><div class="all">${ms.map((m, j) => `<button data-xs="${j}">${m.label}${m.b && m.b.sex ? (m.b.sex === 'M' ? ' ♂' : ' ♀') : m.p ? (m.p.sex === 'M' ? ' ♂' : m.p.sex === 'F' ? ' ♀' : '') : ''}</button>`).join('')}</div><button id="mClose">닫기</button>`);
+    modal(`<h2>원정 의뢰 납품</h2><p>${c.client} · ${c.txt}</p>${uiChip('🪙'+c.reward)} ${uiChip('평판 +'+c.rep)}<p>보낸 개체는 돌아오지 않긔.</p><div class="all">${ms.map((m, j) => `<button data-xs="${j}">${m.label}${m.b && m.b.sex ? (m.b.sex === 'M' ? ' ♂' : ' ♀') : m.p ? (m.p.sex === 'M' ? ' ♂' : m.p.sex === 'F' ? ' ♀' : '') : ''}</button>`).join('')}</div><button id="mClose">닫기</button>`);
     document.querySelectorAll('[data-xs]').forEach(x => x.onclick = () => { if (expContracts().cycle !== C.cycle || S.expDone.k.includes(c.k)) return; const m = ms[+x.dataset.xs]; if (!m || !expSend(c, m)) return;
       S.expDone.k.push(c.k); S.rep ||= {xp:0}; S.rep.xp += c.rep; addCoins(c.reward, 'order'); bump('order'); addLog(`해외 원정 의뢰 완료 · ${c.client} · ${c.reward}코인 · 평판 +${c.rep}`);
       save(); closeModal(); resetActor(); renderAll(); renderJob(); toast(`${c.reward}코인을 받았긔!`); }); }); }
@@ -105,20 +105,20 @@ function renderOrders(){
   renderExpeditionOrder();
   if (!S.orders || !S.orders.length) dayTick();
   const lv = repLv(), x = (S.rep && S.rep.xp) || 0, nx = REPL[lv + 1];
-  $('repName').textContent = REPL[lv][1]; $('repInfo').textContent = `평판 ${x}`;
-  $('repPerk').textContent = `주문 보상 +${lv * 10}% · 새끼 분양가 +${lv * 8}%`;
+  $('repName').textContent = '평판 Lv.'+lv; $('repInfo').textContent = `평판 ${x}`;
+  $('repPerk').innerHTML = uiChip('주문 +'+lv*10+'%')+uiChip('분양 +'+lv*8+'%');
   $('repBar').style.width = nx ? `${(x - REPL[lv][0]) / (nx[0] - REPL[lv][0]) * 100}%` : '100%';
   const el = $('orderL'); el.innerHTML = '';
   S.orders.forEach(o => {
     const ms = orderMatches(o), box = document.createElement('div'); box.className = 'notice-sheet';
-    box.innerHTML = `<div class="t"><b>${o.who}</b><span class="sub">${Math.max(0, Math.ceil((o.exp - S.gh) / 24))}일 남음</span></div><div class="d">${needText(o)}${o.gen ? ` · F${o.gen} 이상 혈통` : o.bred ? ' · 집에서 번식한 개체만' : ''} 구해요 → <b style="color:var(--coin)">${o.reward}코인</b> · 평판 +${o.rep}</div>`;
+    box.innerHTML = `<div class="t"><b>${o.who}</b><span class="sub">${uiChip(Math.max(0,Math.ceil((o.exp-S.gh)/24))+"일 남음")}</span></div><div class="d">${needText(o)}${o.gen ? ` · F${o.gen} 이상 혈통` : o.bred ? ' · 집에서 번식한 개체만' : ''} ${uiChip('🪙'+o.reward)} ${uiChip('평판 +'+o.rep)}</div>`;
     const bt = document.createElement('div'); bt.className = 'bt';
     if (!ms.length) bt.innerHTML = `<span class="sub">조건에 맞는 친구가 없긔${S.dex[o.sp] ? '' : ' (아직 안 키워본 종)'}</span>`;
     ms.slice(0, 4).forEach(m => { const b = document.createElement('button'); b.className = 'hi'; b.textContent = m.p ? (o.colony ? `${m.p.name} 군체에서 보내기` : `${m.p.name} 보내기`) : `해칭한 새끼(${SPI[o.sp].morphs[m.n.babies[m.bi].morph].n}) 보내기`; b.onclick = () => confirmSend(o, m); bt.appendChild(b); });
     const cv=document.createElement('canvas');cv.width=48;cv.height=36;cv.className='order-pet';cv.setAttribute('aria-hidden','true');box.prepend(cv);drawThumb(cv,o.sp,false,o.morph||0);
     const note=document.createElement('details'),pin=document.createElement('summary');
     note.className='town-notice';note.open=openTownNotice===o.id;
-    pin.innerHTML='<b>'+SPI[o.sp].n+'</b><small>'+o.reward+'코인 · '+Math.max(0,Math.ceil((o.exp-S.gh)/24))+'일</small>';
+    pin.innerHTML='<b>'+SPI[o.sp].n+'</b><small>'+uiChip('🪙'+o.reward)+uiChip(Math.max(0,Math.ceil((o.exp-S.gh)/24))+'일')+'</small>';
     pin.prepend(cv);note.append(pin,box);box.appendChild(bt);el.appendChild(note);
     pin.onclick=e=>{e.preventDefault();const opening=!note.open;for(const n of el.children)n.open=false;note.open=opening;openTownNotice=opening?o.id:null;};
 

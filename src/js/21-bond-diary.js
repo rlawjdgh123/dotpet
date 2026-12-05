@@ -94,7 +94,7 @@ function renderDiary(){
   const p = curPet(), el = $('diary'); if (!p){ el.innerHTML = ''; return; }
   const sp = SPI[p.sp], lv = bondLv(p), days = dayOf() - (p.bornDay != null ? p.bornDay : dayOf());
   let h = '';
-  if (!sp.colony) h += `<div class="ib" style="margin-top:0"><div class="t"><b>${p.name}와(과)의 사이</b><span class="bond">${bondHearts(p)}</span></div><div class="d">「${BONDT[lv]}」 · 유대감 ${Math.round(p.bond || 0)}/100${lv < 5 ? ` · 다음 단계까지 ${Math.ceil((lv + 1) * 20 - (p.bond || 0))}` : ''}</div><div class="tbar"><i style="width:${p.bond || 0}%;background:#FF6B8A"></i></div><div class="d">만져주기(좋아하는 종), 핸드피딩, 매일 잘 챙겨주기로 깊어지긔. 싫어하는 걸 하면 멀어지긔</div></div>`;
+  if (!sp.colony) h += `<div class="ib" style="margin-top:0"><div class="t"><b>${p.name}와(과)의 사이</b><span class="bond">${bondHearts(p)}</span></div><div class="d">「${BONDT[lv]}」 · 유대감 ${Math.round(p.bond || 0)}/100${lv < 5 ? ` · 다음 단계까지 ${Math.ceil((lv + 1) * 20 - (p.bond || 0))}` : ''}</div><div class="tbar"><i style="width:${p.bond || 0}%;background:#FF6B8A"></i></div><div class="d">좋아하는 돌봄·핸드피딩으로 유대감 ↑</div></div>`;
   // 체중 그래프
   const wl = p.wlog || [];
   if (!sp.colony){
@@ -103,9 +103,11 @@ function renderDiary(){
       chart = `<svg viewBox="-6 -6 ${W + 12} ${H + 12}" style="width:100%;height:76px;display:block"><polyline points="${pt}" fill="none" stroke="#8EE07A" stroke-width="2" shape-rendering="crispEdges"/>${wl.map((x, i) => `<rect x="${(wl.length === 1 ? W / 2 : i / (wl.length - 1) * W) - 2}" y="${H - (x.w - mn) / (mx - mn || 1) * H - 2}" width="4" height="4" fill="#FFD447"/>`).join('')}</svg><div class="sub">DAY ${wl[0].d} ${fmtW(wl[0].w)} → DAY ${wl[wl.length - 1].d} ${fmtW(wl[wl.length - 1].w)}</div>`; }
     h += `<div class="ib"><div class="t"><b>체중 기록</b><button class="mini" id="bWeigh">체중 재기</button></div>${chart}</div>`;
   }
+  const logs = p.diary || [];
+  const diaryRows = rows => rows.map(x => `<div><time>DAY ${x.d}</time><span>${x.t.replace(/</g, '&lt;')}</span></div>`).join('');
   const al = (S.album || []).filter(a => a.pid === p.id);
   if (al.length) h += `<div class="ib"><div class="t"><b>앨범</b><span class="sub">${al.length}장</span></div><div class="album">${al.map((a, i) => `<figure${bondLv(p) >= 3 ? ' style="outline:3px double #E8B848;outline-offset:2px"' : ''}><canvas data-al="${i}" width="84" height="52"></canvas><figcaption>${bondLv(p) >= 3 ? '💛 ' : ''}DAY ${a.d}</figcaption></figure>`).join('')}</div></div>`;
-  h += `<div class="ib"><div class="t"><b>${p.name}의 일기</b><span class="sub">${(p.diary || []).length}개</span></div><div class="dl">${(p.diary || []).map(x => `<div><time>DAY ${x.d}</time><span>${x.t.replace(/</g, '&lt;')}</span></div>`).join('') || '<span class="sub">아직 쓴 일기가 없긔</span>'}</div></div>`;
+  h += `<div class="ib"><div class="t"><b>${p.name}의 일기</b><span class="sub">${(p.diary || []).length}개</span></div><div class="dl">${diaryRows(logs.slice(0,3)) || '<span class="sub">아직 쓴 일기가 없긔</span>'}</div>${logs.length > 3 ? `<details><summary>이전 기록 ${logs.length-3}개</summary><div class="dl">${diaryRows(logs.slice(3))}</div></details>` : ''}</div>`;
   el.innerHTML = h;
   if ($('bWeigh')) $('bWeigh').onclick = () => { weigh(p); renderDiary(); };
   el.querySelectorAll('canvas[data-al]').forEach(cv=>{

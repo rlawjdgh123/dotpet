@@ -94,7 +94,7 @@ function wmSold(i){ return S.wm && S.wm.day === realDay() && S.wm.sold.includes(
 function openMerchant(){
   if (!wmHere()){ modal(`<h2>떠돌이 상인</h2><p>천막 자리가 비어 있긔. 언제 다시 올지는 아무도 모르긔…</p><button id="mClose">닫기</button>`); return; }
   const O = wmOffers(), rest = Math.ceil((864e5 - (Date.now() + 9 * 3600e3) % 864e5) / 3600e3);
-  modal(`<h2>떠돌이 상인 ${WM_NAME}</h2><div class="owner-say"><b>${WM_NAME}</b>먼 데서 귀한 친구들 데려왔어요. 하나씩밖에 없으니까 고민은 짧게! 저는 오늘 밤 자정에 떠나요. <span class="sub">(${rest}시간 남음)</span></div>
+  modal(`<h2>떠돌이 상인 ${WM_NAME}</h2><div class="owner-say"><b>${WM_NAME}</b>한 마리씩 데려왔어요. 자정까지 만나요. <span class="sub">(${rest}시간 남음)</span></div>
     <div class="wm-list">${O.map((o, i) => { const sp = SPI[o.sp], sold = wmSold(i), enc = freeEncFor(sp);
       return `<div class="wm-it${sold ? ' sold' : ''}"><canvas width="84" height="52" data-wmc="${i}"></canvas><div><b>${sp.n}</b><span class="sub">${sp.morphs[o.morph].n} · ${o.why}</span>
         <button class="hi" data-wmb="${i}" ${sold || !enc || S.coins < o.price ? 'disabled' : ''}>${sold ? '팔렸긔' : !enc ? '빈 사육장 필요' : `<i class="coin"></i>${o.price}`}</button></div></div>`; }).join('')}</div><button id="mClose">닫기</button>`);
@@ -129,7 +129,7 @@ function openTripSend(){
   const P = S.pets.filter(tripOK);
   if (S.pets.length <= 1){ toast('혼자 남은 친구는 나들이를 못 보내긔. 친구가 둘 이상일 때 보내시긔'); return; }
   if (!P.length){ toast('나들이 갈 수 있는 친구가 없긔 (건강하고, 새끼가 아닌 친구만)'); return; }
-  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">도시락(${TRIP_FEE}코인)을 싸서 하루 동안 보내면, <b>${readyLabel(realDay(), Date.now())}</b>부터 엽서랑 기념품을 들고 돌아오긔. 나가 있는 동안은 돌봄이 필요 없긔.</p>
+  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${uiChip('도시락 🪙'+TRIP_FEE)} ${uiChip('엽서·기념품')}<br>${readyLabel(realDay(), Date.now())} 귀가</p>
     <div class="trip-pets">${P.map(p => `<button class="trip-pet" data-tp="${p.id}"><canvas width="84" height="52"></canvas><b>${p.name}</b><span>${SPI[p.sp].n}</span></button>`).join('')}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-tp]').forEach(b => { const p = S.pets.find(x => x.id === b.dataset.tp); drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); b.onclick = () => tripDest(p); });
 }
@@ -194,7 +194,7 @@ function openTripBack(){
 }
 function openCards(){
   const C = S.cards || [];
-  modal(`<h2>엽서첩</h2><p class="sub" style="margin:0 0 6px">나들이에서 받은 엽서 ${C.length}장 · 기념품 ${Object.keys(S.souv || {}).length}/16</p>
+  modal(`<h2>엽서첩</h2><p class="sub" style="margin:0 0 6px">${uiChip("엽서 "+C.length+"장")}${uiChip("기념품 "+Object.keys(S.souv || {}).length+"/16")}</p>
     <div class="souv">${Object.values(TRIPS).map(D => `<div><b>${D.n}</b>${D.sv.map(([id, n]) => `<span class="${S.souv && S.souv[id] ? 'on' : ''}">${S.souv && S.souv[id] ? n : '???'}</span>`).join('')}</div>`).join('')}</div>
     <div class="cards">${C.map((c, i) => `<figure><canvas width="168" height="104" data-pc="${i}"></canvas><figcaption>${c.name} · ${TRIPS[c.dest].n}<br>${c.ep}</figcaption></figure>`).join('') || '<p>아직 엽서가 없긔. 친구를 나들이 보내보시긔!</p>'}</div><button id="mClose">닫기</button>`);
   C.forEach((c, i) => drawPostcard(document.querySelector(`[data-pc="${i}"]`), {dest:c.dest, t:c.t, pet:{sp:c.sp, morph:c.morph, stage:c.stage}}));
@@ -275,12 +275,12 @@ function renderTownNews(){
   const m = marketToday(), here = wmHere(), ts = tripState(), tr = trapState();
   const rows = [
     [`<b>${m.n}</b><span>${m.t}</span>`, ''],
-    here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 자정에 떠나긔. 귀한 친구가 하나씩만 있긔</span>`, '<button class="hi" data-tn="wm">천막 가긔</button>']
-         : [`<b>떠돌이 상인</b><span>언제 올지 모르긔… 천막 자리가 비어 있긔</span>`, ''],
-    ts === 'none' ? [`<b>생물 나들이</b><span>하루 보내면 내일 엽서·기념품을 들고 오긔</span>`, '<button data-tn="trip">보내기</button>']
+    here ? [`<b>떠돌이 상인이 왔긔!</b><span>자정까지</span>`, '<button class="hi" data-tn="wm">천막 가긔</button>']
+         : [`<b>떠돌이 상인</b><span>오늘은 휴무</span>`, ''],
+    ts === 'none' ? [`<b>생물 나들이</b><span>내일 엽서·기념품</span>`, '<button data-tn="trip">보내기</button>']
       : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · ${readyLabel(S.trip.day, S.trip.t)} 귀가</span>`, '']
       : [`<b>${S.trip.pet.name}이(가) 돌아왔긔!</b><span>엽서가 도착했긔</span>`, '<button class="hi" data-tn="trip">맞이하기</button>'],
-    tr === 'none' ? [`<b>채집 덫</b><span>놓아두면 내일 뭐가 걸려 있긔</span>`, '<button data-tn="trap">덫 놓기</button>']
+    tr === 'none' ? [`<b>채집 덫</b><span>내일 수확</span>`, '<button data-tn="trap">덫 놓기</button>']
       : tr === 'set' ? [`<b>덫 설치 중</b><span>${COLLECT[S.trap.k].n} · ${readyLabel(S.trap.day, S.trap.t)} 수확</span>`, '']
       : [`<b>덫에 뭔가 걸렸긔!</b><span>${COLLECT[S.trap.k].n}</span>`, '<button class="hi" data-tn="trap">확인하기</button>'],
   ];
@@ -302,9 +302,9 @@ renderShop = function(){
   _renderShop39();
   const top = $('storeTop'); if (!top || top.hidden || !storeKey || !storeKey.startsWith('pet') || shopSeg !== 'pet') return;
   const store = +storeKey.slice(3), r = resvOf(store), b = document.createElement('button'); b.className = 'counter-job resv-btn' + (resvReady(r) ? ' ready' : '');
-  b.innerHTML = `<span>${!r ? '입고 예약' : resvReady(r) ? '예약 도착!' : '예약 확인'}</span>`; b.onclick = () => openResv(store); top.append(b);
+  b.innerHTML = `<span>${!r ? '입고 예약' : resvReady(r) ? '예약 도착!' : '예약 확인'}</span>`; b.onclick = () => openResv(store); top.querySelector(".store-tools").prepend(b);
   const m = marketToday(), on = SP.some(sp => PET_SHOPS[store].groups.includes(sp.g) && marketOff(sp));
-  if (on){ const t = document.createElement('div'); t.className = 'mkt-tag'; t.textContent = `${m.n} · ${m.t}`; top.append(t); }
+  if (on){ const t = document.createElement('div'); t.className = 'mkt-tag'; t.textContent = `${m.n} · ${m.t}`; top.querySelector(".store-tools").append(t); }
 };
 const _show39 = show;
 show = function(v){ const r = _show39.apply(this, arguments); if (v === 'vTown') renderTownNews(); return r; };

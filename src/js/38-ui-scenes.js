@@ -5,7 +5,7 @@
 function shelfStock(){ const skey = 'pet' + petStore; return specialStock(petStock(petStore), SP, petStore, skey).filter(s => shopG === 'all' || s.g === shopG); }
 function openShelfItem(sp){
   const skey = 'pet' + petStore, left = stockLeft(skey, sp), free = freeEncFor(sp), owner = (PET_SHOPS[petStore] || {}).owner || '사장님', poor = S.coins < sp.price;
-  const line = !left ? '이번 입고분은 다 나갔어요. 다음 입고 때 다시 봐요.' : !free ? `이 친구는 ${ENC[encChoices(sp)[0]].n} 이상이 필요해요. 사육장부터 보러 가실래요?` : poor ? `${sp.price}코인이에요. 조금만 더 모아서 와요.` : `${G[sp.g]}이고 ${RAR[sp.rar]} 등급이에요. 데려갈래요?`;
+  const line = !left ? '이번 입고분은 품절이에요.' : !free ? `이 친구는 ${ENC[encChoices(sp)[0]].n} 이상이 필요해요.` : poor ? `${sp.price}코인이 필요해요.` : '이 친구를 데려갈래요?';
   modal(`<div class="sheet-adopt"><canvas id="saCv" width="84" height="52"></canvas><h2>${sp.n} <span class="rar">${RAR[sp.rar]}</span></h2><p class="sub">${G[sp.g]} · ${sp.temp[0]}~${sp.temp[1]}°C · 남은 ${left}마리</p>
     <div class="owner-say"><b>${owner}</b>${line}</div>
     <div class="row">${left && free ? `<button id="saGo" class="hi"${poor ? ' disabled' : ''}><i class="coin"></i>${sp.price} 입양</button>` : ''}${left && !free ? '<button id="saEnc" class="hi">사육장 보러 가긔</button>' : ''}<button id="saInfo">자세히</button><button id="mClose">닫기</button></div></div>`);

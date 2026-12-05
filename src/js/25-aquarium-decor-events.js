@@ -89,7 +89,7 @@ function renderAqBuild(){
   else if (qSel >= 0 && tk.scape[qSel]){ const o = tk.scape[qSel], D = AQD[o.k];
     if (o.pend){ sel.innerHTML = `<b>${D.n}</b> <span class="sub">미리보기</span><span class="bb"><button class="hi" id="qBuy" ${S.coins < D.price ? 'disabled' : ''}>구매 ${D.price}코인</button><button id="qCancel">취소</button></span>`; $('qBuy').onclick = () => { if (S.coins < D.price) return; spendCoins(D.price, 'shop'); delete o.pend; save(); renderTop(); renderAqBuild(); }; $('qCancel').onclick = () => { tk.scape.splice(qSel, 1); qSel = -1; renderAqBuild(); }; }
     else { sel.innerHTML = `<b>${D.n}</b> <span class="sub">${D.plant ? `자람 ${Math.round((o.g || .5) * 100)}%${D.co2 && !tk.eq.co2 ? ' · CO2 없으면 잘 안 자라긔' : ''}` : D.ph ? (D.ph > 0 ? 'pH를 살짝 올리긔' : 'pH를 살짝 낮추긔') : ''}</span><span class="bb"><button id="qDel">↩ 보관함으로</button></span>`; $('qDel').onclick = () => { tk.scape.splice(qSel, 1); A.dinv[o.k] = (A.dinv[o.k] || 0) + 1; qSel = -1; save(); renderAqBuild(); }; }
-  } else sel.innerHTML = '<span class="sub">소품을 고르면 미리보기로 놓이긔. 끌어서 옮기고 마음에 들면 구매! 수초는 시간이 지나면 자라긔</span>';
+  } else sel.innerHTML = '<span class="sub">소품 선택 → 배치 → 구매</span>';
   const v = aqScore(tk);
   $('qScore').innerHTML = `<div class="vg g${v.grade}">${v.grade}</div><div style="flex:1;min-width:0"><div class="vt">레이아웃 점수 ${v.score}</div><div class="tbar"><i style="width:${v.score}%;background:var(--good)"></i></div><div class="vl">${v.L.map(x => `<span class="${x.ok ? 'ok' : 'bd'}">${x.ok ? '✓' : '✗'} ${x.t}</span>`).join('')}</div>${v.L.filter(x => !x.ok).slice(0, 1).map(x => `<div class="sub" style="margin-top:4px">💡 ${x.tip}</div>`).join('')}</div>`;
   const grid = $('qGrid'); grid.innerHTML = '';
@@ -101,7 +101,7 @@ function renderAqBuild(){
       const cv=document.createElement('canvas');cv.width=64;cv.height=48;
       const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(bg(w.scene),0,0,64,48);
       b.append(cv,w.n);const label=document.createElement('span');
-      label.textContent=installed?'설치됨 · 떼기':owned?'보관 중 · 달기':w.price+'코인 · 구매';b.append(label);
+      label.textContent=installed?'설치됨 · 떼기':owned?'보관 중 · 달기':'🪙'+w.price;b.append(label);
       b.disabled=!installed&&!owned&&S.coins<w.price;
       b.onclick=()=>{
         if(!installed&&!owned){if(S.coins<w.price)return;spendCoins(w.price,'aquarium');}

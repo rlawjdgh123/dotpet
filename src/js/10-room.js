@@ -469,7 +469,7 @@ function renderMg(){
       if (k === 'cool' && sp.temp[1] < 23) need = '<span class="tagno">이 친구는 필요하긔</span>';
       if (k === 'uvb' && (sp.g === 'liz' || sp.g === 'turt' || sp.g === 'amph') && sp.act === 'd') need = '<span class="tagno">이 친구는 필수</span>';
     }
-    d.innerHTML = `<div class="t"><b>${q.n}</b>${has ? '<span class="tagok">' + (mgTab === 'eq' ? '설치됨' : '깔려 있음') + '</span>' : need || (good ? '<span class="tagok">이 친구한테 잘 맞음</span>' : '')}</div><div class="d">${q.d}</div>`;
+    d.innerHTML = `<div class="t"><b>${q.n}</b>${has ? '<span class="tagok">' + ('설치됨') + '</span>' : need || (good ? '<span class="tagok">이 친구한테 잘 맞음</span>' : '')}</div><div class="d">${q.d.split(" · ").map(uiChip).join("")}</div>`;
     if(mgTab==='eq')d.querySelector('.t b').prepend(equipmentIcon(k));
     if (!has){
       const bt = document.createElement('div'); bt.className = 'bt';
