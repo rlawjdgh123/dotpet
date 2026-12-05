@@ -87,6 +87,13 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(await E(`ACH.length >= 120 && ACH_LIM.vnEnd_pet0.k === 'crested_sakura' && limMorphIdx('hog_moon') > 0`), '업적 대량 + 인연 한정판 (' + await E('ACH.length') + '개)');
     ok(await E(`(() => { vnRel('pet1').xp = 150; checkAch(); closeModal(); return !!S.ach.vn150_pet1 && S.room.inv.seoyun_lamp === 1; })()`), '서윤 ♥150 → 자수정 램프');
     await E(`show('vDex'); renderAch()`); ok((await pg.$$('.ach-cat')).length === 8, '업적 분류 8칸');
+    console.log('5b. 다음날 장치 (상인·나들이·덫·예약·장날)');
+    ok(await E(`(() => { closeModal(); S.coins = 99999; S.wmForce = kstDayN(); show('vTown'); return !!document.getElementById('wmTent') && !!document.getElementById('townNews'); })()`), '떠돌이 상인 천막 + 동네 소식판');
+    ok(await E(`(() => { const o = wmOffers()[0], sp = SPI[o.sp]; S.encs.push({id:'eWM', type:encTypeFor(sp), eq:{}, sub:null, decor:[]}); const n = S.pets.length; openMerchant(); document.querySelector('[data-wmb="0"]').click(); closeModal(); return S.pets.length === n + 1 && S.pets[S.pets.length - 1].morph === o.morph; })()`), '상인에게서 입양');
+    ok(await E(`(() => { const p = S.pets.find(tripOK); if (!p) return false; const n = S.pets.length; tripGo(p, 'camp'); const away = S.pets.length === n - 1 && tripState() === 'away'; S.trip.day = '2000-01-01'; S.trip.t = 0; openTripBack(); document.getElementById('tbGo').click(); closeModal(); return away && !S.trip && S.pets.length === n && (S.cards || []).length >= 1; })()`), '나들이 보내고 다음날 돌아옴');
+    ok(await E(`(() => { S.trap = {k:'hill', day:'2000-01-01', t:0}; trapHarvest(); closeModal(); return !S.trap; })()`), '채집 덫 수확');
+    ok(await E(`(() => { const sp = SPI.leo, o = marketOff(sp); MKT_ON++; const p1 = sp.price; MKT_ON--; return sp.price === basePrice(sp) && (o ? p1 < sp.price : p1 === sp.price); })()`), '장날 할인은 가게에서만');
+    ok(await E(`(() => { S.resv = {pet1:{sp:'leo', sex:'F', day:'2000-01-01', t:0, dep:10, price:60}}; S.encs.push({id:'eRV', type:encTypeFor(SPI.leo), eq:{}, sub:null, decor:[]}); const n = S.pets.length; openResv(1); document.getElementById('rvGo').click(); return S.pets.length === n + 1 && S.pets[S.pets.length - 1].sex === 'F' && !S.resv.pet1; })()`), '입고 예약 찾아가기');
     console.log('6. 열흘 진행');
     await E(`for (let d = 0; d < 10; d++){ for (let h = 0; h < 24; h += 6){ advance(6); S.pets.forEach(p => { careOne(p, 80); if (SPI[p.sp].calc && p.calc < 50 && S.inv.calc > 0){ S.inv.calc--; p.calc = clamp(p.calc + 18); } if (p.sick){ S.cur = S.pets.indexOf(p); act('vet'); } }); } }`);
     ok(await E('S.pets.length') >= 2, '돌봐주면 열흘 뒤에도 살아 있음');
