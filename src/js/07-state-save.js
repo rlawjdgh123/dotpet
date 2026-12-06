@@ -3,8 +3,9 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 47;
+const SAVE_VER = 48;
 const MIGRATIONS = {
+  48: st => { st.morphBook ||= {}; st.quickFX ??= false; },
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
   // 43: 배속을 1·2·3·5로. 12배속이던 기록은 5배속, 4배속이던 기록은 3배속으로
@@ -370,6 +371,8 @@ function nurseryTick(){
       const tsd = ['leo', 'fattail'].includes(n.sp) && n.inInc;
       n.babies = n.morphs.map((m, i) => [m, n.gts ? n.gts[i] : null]).filter(() => rnd() < ok).map(([m, gt]) => ({morph:m, gt, sex:sp.colony ? null : ['stick', 'leafins'].includes(sp.id) ? 'F' : tsd ? (rnd() < .8 ? (S.inc.temp === 'low' ? 'F' : 'M') : (S.inc.temp === 'low' ? 'M' : 'F')) : (rnd() < .5 ? 'M' : 'F')})); bump('hatch', n.babies.length); if (n.babies.some(bb => sp.morphs[bb.morph] && sp.morphs[bb.morph].w === 0)) bump('combo');
       n.ready = true; changed = true;
+      n.hatchDay = realDay();
+      n.unopened = n.babies.length > 0;
       addLog(`${sp.n} ${n.label}에서 ${n.babies.length}마리가 ${n.kind === 'live' ? '젖을 뗐긔' : '부화했긔'}!${n.need && !n.inInc ? ' (인큐베이터 없이 부화율이 낮았긔)' : ''}`);
     }
   });
@@ -393,10 +396,18 @@ function renderNursery(){
     const sp = SPI[n.sp];
     const box = document.createElement('div'); box.className = 'ib';
     if (!n.ready){
-      const preview = n.morphs.map(m => sp.morphs[m].n);
-      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.kind === 'live' ? '젖 떼기까지' : '부화까지'} ${Math.max(0, Math.ceil(n.t))}시간</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개 · 예상 모프: ${[...new Set(preview)].join(', ')}${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
+      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.kind === 'live' ? '젖 떼기까지' : '부화까지'} ${Math.max(0, Math.ceil(n.t))}시간</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
       if (n.need && !n.inInc && S.inc.owned){ const bt = document.createElement('div'); bt.className = 'bt'; const b = document.createElement('button'); b.textContent = '인큐베이터로 옮기기'; b.onclick = () => { n.inInc = true; save(); renderNursery(); }; bt.appendChild(b); box.appendChild(bt); }
     } else {
+      if (n.unopened) {
+        const egg = document.createElement('button');
+        egg.className = 'ready-egg';
+        egg.innerHTML = '<i></i><b>'+sp.n+' · '+(n.kind==='live'?'새끼 만나기':'부화 준비 완료')+'</b><span>열기 ›</span>';
+        egg.onclick = () => openClutch(n);
+        box.append(egg);
+        el.append(box);
+        return;
+      }
       const saleB = n.babies.filter(b => b.sale), total = Math.round(mktTotal(sp, n, saleB) * (1 + repLv() * .08)), mkt = Math.round(mktMult(sp.id) * 100);
       box.innerHTML = n.wc ? `<div class="t"><b>${n.rescue ? '구조한' : '채집한'} ${sp.n} ${n.babies.length}마리</b><span class="sub">${n.from}</span></div><div class="d">야생 개체(WC) · 처음엔 예민하고 기생충이 있을 수 있긔</div>` : `<div class="t"><b>${sp.n} 새끼 ${n.babies.length}마리</b><span class="sub">엄마: ${n.from}</span></div><div class="d">지금 ${sp.n} 분양 시세 <b style="color:${mkt >= 80 ? 'var(--good,#7c6)' : mkt >= 50 ? 'var(--coin)' : 'var(--bad)'}">${mkt}%</b>${mkt < 100 ? ' · 같은 종을 많이 팔면 값이 내려가고 하루에 조금씩 회복되긔' : ''}</div>`;
       if (n.origins?.length) box.insertAdjacentHTML('beforeend', `<div class="d">산지 혈통 ${lineageNames(n.origins)} · 새끼 분양가 +30%</div>`);

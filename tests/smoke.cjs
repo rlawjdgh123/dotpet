@@ -43,6 +43,38 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(!errs.length,'사장님 대화 오류 없음');
     await pg.close();
   }
+  {
+
+    const {pg,E,errs}=await page(b,`const originalRandom=Math.random; Math.random=()=>window.fixedRoll??originalRandom()`);
+    await pg.click('#stG button');
+    await E(`closeModal(); S.inc.owned=true; S.coins=9000;
+      for(const sex of ['F','M',null,null,null]){
+        const p=sex?newPet('leo',{sex,morph:0}):null;
+        if(p){Object.assign(p,{stage:2,health:100,mood:100,breedCD:0,tag:'breed'});S.pets.push(p);}
+        S.encs.push({id:gid(),type:'glass',eq:{},decor:[],pid:p?.id});
+      }
+      window.fixedRoll=.25; openMate(S.pets[1])`);
+    await pg.getByText('메이팅 시키기',{exact:true}).last().click();
+    await E(`lay(S.pets[1]); S.nursery[0].t=0; nurseryTick(); window.fixedRoll=null; show('vHome'); $('hsNest').click()`);
+    await pg.click('.ready-egg');
+    for(let tap=0;tap<4;tap++) await pg.click('#crack');
+    await pg.click('#turnCard');
+    ok(await E(`S.nursery[0].babies.length===2 && Object.values(S.morphBook)[0].parents.length===2`),'메이팅·산란·알 깨기·부모 기록');
+    await pg.click('#allMorph');
+    await pg.locator('#nursery button').filter({hasText:'데려오기'}).first().click();
+    ok(await E(`S.pets.length===4 && S.pets[3].par.d.id===S.pets[2].id`),'해칭 후 입양');
+    await E(`adoptPick(SPI.leo,0)`);
+    await pg.click('#gaRnd');
+    await pg.click('#turnCard');
+    await pg.click('#nextMorph');
+    await E(`adoptPick(SPI.leo,0)`);
+    await pg.click('#gaMyst');
+    ok(await E(`S.pets.length===6 && !rndLeft(0,SPI.leo) && mysteryTaken(0,SPI.leo) && !!$('turnCard')`),'랜덤과 미확인 해츨링 구매·공개');
+    await pg.reload();
+    ok(await E(`S.pets.length===6 && !S.nursery[0].unopened && Object.keys(S.morphBook).length>0`),'모프 기록과 입양 저장');
+    ok(!errs.length,'공개 화면 오류 없음');
+    await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);

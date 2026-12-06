@@ -38,7 +38,7 @@ function dayTick(){
 function orderMatches(o){
   const out = [];
   S.pets.forEach(p => { if (p.sp !== o.sp || !canSell(p)) return; if ((o.bred || o.gen) && !(p.par && p.par.d)) return; if (o.gen && (p.gen || 1) < o.gen) return; if (o.colony){ if (p.colony >= o.colony + 10) out.push({p}); return; } if (p.stage < o.stage) return; if (o.morph != null && p.morph !== o.morph) return; if (o.sex && p.sex !== o.sex) return; out.push({p}); });
-  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi}); }); });
+  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.unopened || n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi}); }); });
   return out;
 }
 function fulfill(o, m){
@@ -75,7 +75,7 @@ function expContracts(){
 function expCands(c){
   const mo = c.morph ? mIdx(SPI[c.id], c.morph) : -1, out = [];
   if (c.k === 'f1'){
-    S.nursery.forEach(n => { if (n.sp === c.id && !n.wc && n.ready && (n.origins || []).includes(c.origin)) (n.babies || []).forEach(b => out.push({n, b, label:`${n.label || '새끼'} · ${SPI[c.id].morphs[b.morph].n}`})); });
+    S.nursery.forEach(n => { if (n.sp === c.id && !n.wc && !n.unopened && n.ready && (n.origins || []).includes(c.origin)) (n.babies || []).forEach(b => out.push({n, b, label:`${n.label || '새끼'} · ${SPI[c.id].morphs[b.morph].n}`})); });
     S.pets.forEach(p => { if (p.sp === c.id && p.par && (p.origins || []).includes(c.origin)) out.push({p, label:`${p.name} · ${SPI[c.id].morphs[p.morph].n}`}); });
   } else {
     S.nursery.forEach(n => { if (n.sp === c.id && n.wc && n.ready) (n.babies || []).forEach(b => { if (b.origin === c.origin && (mo < 0 || b.morph === mo)) out.push({n, b, label:`보관함 · ${SPI[c.id].morphs[b.morph].n}`}); }); });

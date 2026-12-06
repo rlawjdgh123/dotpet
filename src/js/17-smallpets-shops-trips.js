@@ -425,6 +425,7 @@ function starter(){
 
 /* 화면 전환 */
 function show(v){
+  if (v==='vSet') $('quickFX').checked=!!S.quickFX;
   if (v === 'vHome' && S.zone === 'aq') v = 'vAqua'; if (v === 'vAqua') S.zone = 'aq'; else if (v === 'vHome') S.zone = 'viv';
   if (v !== 'vRoom' && S.room && S.room.items){ S.room.items = S.room.items.filter(o => !o.pend); rSel = -1; }
   ['vHome', 'vRoom', 'vAqua', 'vShop', 'vJob', 'vDex', 'vSet'].forEach(id => $(id).hidden = id !== v);
