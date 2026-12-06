@@ -55,7 +55,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
       }
       window.fixedRoll=.25; openMate(S.pets[1])`);
     await pg.getByText('메이팅 시키기',{exact:true}).last().click();
-    await E(`lay(S.pets[1]); S.nursery[0].t=0; nurseryTick(); window.fixedRoll=null; show('vHome'); $('hsNest').click()`);
+    await E(`lay(S.pets[1]); S.nursery[0].dueAt=Date.now()-1; nurseryTick(); window.fixedRoll=null; show('vHome'); $('hsNest').click()`);
     await pg.click('.ready-egg');
     for(let tap=0;tap<4;tap++) await pg.click('#crack');
     await pg.click('#turnCard');
@@ -105,6 +105,22 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
       e.decor=[];drawScene();return !actor.spot && favoritePlace(p)==='관찰 중';
     })()`),'빈 사육장·탈피 전 습식 은신·보너스 중복 방지·소품 회수');
     ok(!errs.length,'소품 행동 오류 없음');
+    await pg.close();
+  }
+  {
+
+    const {pg,E,errs}=await page(b);
+    await pg.click('#stG button');
+    ok(await E(`(()=>{const old={ver:49,saved:Date.now(),speed:2,nursery:[{kind:'egg',t:40}]};
+      runMigrations(old);return old.nursery[0].dueAt===old.saved+1200000;})()`),'이전 알의 남은 시간과 배속 환산');
+    await E(`S.noGuide=1; S.nursery=[{id:'due',sp:'leo',kind:'egg',morphs:[0,0],label:'알',from:'봄',inInc:true,dueAt:Date.now()+86400000,t:60}];save()`);
+    await pg.addInitScript(()=>{const now=Date.now.bind(Date); Date.now=()=>now()+86410000;Math.random=()=>.35;});
+    await pg.reload();
+    await pg.locator('#returnRows button').first().click({timeout:6000});
+    ok(await E(`S.nursery[0].ready && !!$('crack')`),'현실 하루 뒤 재접속 → 결과에서 해칭');
+    await pg.click('#skipEgg');
+    await pg.click('#allMorph');
+    ok(await E(`!S.nursery[0].unopened && !nurseryTick(true)`) && !errs.length,'재접속 부화 중복 방지');
     await pg.close();
   }
   console.log('1. 새로 시작');

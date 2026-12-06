@@ -145,28 +145,7 @@ function advance(hours){
   while (lastH < Math.floor(S.gh)){ lastH++; CUR_H = lastH; vnHour(lastH); if (S.isoMarket) for (const k in S.isoMarket) S.isoMarket[k] = Math.min(1, S.isoMarket[k] + .025); mktHour(); S.pets.slice().forEach(hourTick); nurseryTick(); farmTick(); hotelTick(); helperTick(); aqTick(); cohabTick(); if (lastH % 24 === 0) dayTick(); }
 }
 // 자리 비운 시간 반영
-(function offline(){
-  if (!S.pets.length) return;
-  const mins = (Date.now() - (S.saved || Date.now())) / 60000;
-  const hrs = Math.min(12, mins * S.speed);
-  if (hrs >= 1){
-    const b0 = {coins:S.coins, nurs:S.nursery.filter(n => n.ready).length, sick:S.pets.filter(p => p.sick).length, pets:S.pets.length, farm:Object.values(S.farm || {}).reduce((t, F) => t + F.pop, 0), col:S.pets.reduce((t, p) => t + (p.colony || 0), 0), help:(S.helper && S.helper.n) || 0, logN:S.log.length, log0:S.log[0]};
-    advance(hrs); addLog(`자리 비운 사이 ${Math.floor(hrs)}시간이 지났긔`);
-    const L = [];
-    const dc = Math.round(S.coins - b0.coins); if (dc) L.push(`코인 ${dc > 0 ? '+' : ''}${dc}`);
-    const hatch = S.nursery.filter(n => n.ready).length - b0.nurs; if (hatch > 0) L.push(`새끼 ${hatch}건이 태어났긔 (사육장 탭 아래 육아실)`);
-    const dcol = Math.round(S.pets.reduce((t, p) => t + (p.colony || 0), 0) - b0.col); if (dcol) L.push(`등각류 ${dcol > 0 ? '+' : ''}${dcol}마리`);
-    const df = Math.round(Object.values(S.farm || {}).reduce((t, F) => t + F.pop, 0) - b0.farm); if (df) L.push(`먹이농장 ${df > 0 ? '+' : ''}${df}마리`);
-    const dh = ((S.helper && S.helper.n) || 0) - b0.help; if (dh > 0) L.push(`도우미가 ${dh}번 챙겨줬긔`);
-    const hungry = S.pets.filter(p => p.food < 30).map(p => p.name), sick = S.pets.filter(p => p.sick).map(p => p.name);
-    if (hungry.length) L.push(`<span style="color:var(--warn)">배고픈 친구: ${hungry.slice(0, 4).join(', ')}</span>`);
-    if (sick.length) L.push(`<span style="color:var(--bad)">아픈 친구: ${sick.slice(0, 4).join(', ')}</span>`);
-    if (S.pets.length < b0.pets) L.push(`<span style="color:var(--bad)">무지개다리를 건넌 친구가 있긔…</span>`);
-    const bakD = Math.floor((Date.now() - (S.bak || S.bak0 || Date.now())) / 864e5);
-    if (S.pets.length >= 3 && bakD >= 3) L.push(`백업 안 한 지 ${bakD}일 · 설정 → 세이브 코드 만들기`);
-    setTimeout(() => { modal(`<h2>다녀오셨긔!</h2><p class="sub" style="margin:0">자리 비운 사이 ${Math.floor(hrs)}시간이 흘렀긔${mins * S.speed > 12 ? ' (최대 12시간까지만 흘러가긔)' : ''}</p><div style="line-height:1.9;margin:10px 0">${L.length ? L.map(x => '· ' + x).join('<br>') : '· 별일 없었긔. 다들 잘 지냈긔'}</div><div class="row" style="display:flex;gap:6px"><button class="hi" id="mCare">전체 관리 하기</button><button id="mClose">닫기</button></div>`); $('mCare').onclick = () => { closeModal(); careAll(); }; }, 300);
-  }
-})();
+// 유전 모프와 저장 기능을 초기화한 뒤 45번에서 복귀 처리.
 if (!S.bak0) S.bak0 = Date.now();
 
 let lastT = performance.now(), uiAcc = 0, saveAcc = 0;

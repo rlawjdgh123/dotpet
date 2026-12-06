@@ -124,8 +124,8 @@ function cloudSoon(){ if (!CL || !CL.be || CL.t || CL.choice) return; const wait
 function cloudNow(){ if (!CL) return; if (CL.t){ clearTimeout(CL.t); CL.t = null; } cloudPush(); }
 function adoptCloud(obj){
   S = migrate(Object.assign(fresh(), obj));
-  const hrs = Math.min(12, (Date.now() - (S.saved || Date.now())) / 60000 * (S.speed || 1));
-  if (hrs >= 1 && (S.pets.length || (S.aq && S.aq.tanks.length))){ advance(hrs); addLog(`자리 비운 사이 ${Math.floor(hrs)}시간이 지났긔`); }
+  genSync();
+  resumeLife(S.saved);
   S.saved = Date.now(); try { localStorage.setItem(KEY, serializeSave(S)); } catch(e){}
   if (S.pets.length) S.started = true;
   closeModal(); resetActor(); show('vHome'); renderAll(); if (!S.pets.length && !(S.aq && S.aq.tanks.length)) starter();

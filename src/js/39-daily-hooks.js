@@ -288,9 +288,11 @@ function renderTownNews(){
   ];
   const rv = Object.entries(S.resv || {}).filter(([k, r]) => resvReady(r));
   rv.forEach(([k, r]) => rows.push([`<b>예약한 ${SPI[r.sp].n} 도착!</b><span>${PET_SHOPS[+k.slice(3)].n}에 찾으러 가시긔</span>`, `<button class="hi" data-tn="${k}">가게로</button>`]));
+  const clutch=nextClutch();
+  if (clutch) rows.splice(1,0,['<b>'+hatchLabel(clutch)+'</b><span>'+SPI[clutch.sp].n+'</span>','<button data-tn="nest">보관함</button>']);
   box.innerHTML = rows.map(([a, b]) => `<div class="tn-row">${a ? `<div class="tn-t">${a}</div>` : ''}${b}</div>`).join('') + '<div class="tn-row tn-foot"><button data-tn="cards">엽서첩</button></div>';
   box.querySelectorAll('[data-tn]').forEach(b => b.onclick = () => { const k = b.dataset.tn;
-    if (k === 'wm') openMerchant(); else if (k === 'trip') openTripSend(); else if (k === 'trap') openTrap(); else if (k === 'cards') openCards();
+    if (k==='nest') visitNest(nextClutch()); else if (k === 'wm') openMerchant(); else if (k === 'trip') openTripSend(); else if (k === 'trap') openTrap(); else if (k === 'cards') openCards();
     else if (k.startsWith('pet')){ const t = town.querySelector(`[data-pl="${k}"]`); if (t) t.click(); } });
   // 지도 위 천막
   const map = town.querySelector('.pmap'); let tent = $('wmTent');
@@ -322,12 +324,15 @@ setTimeout(() => {
 function refreshHomeNote(){
   const note = $('pNote'); if (!note) return;
   const todo = () => $('bTodo').click();
-  if (dayOf() <= 2 && !S.tut?.done && QUESTS.some(([key]) => !S.q[key])){ note.onclick = todo; return; }
+  const clutch=nextClutch();
+  if (!clutch && dayOf() <= 2 && !S.tut?.done && QUESTS.some(([key]) => !S.q[key])){ note.onclick = todo; return; }
   let title = '오늘의 동네', message = marketToday().t, action = () => show('vTown');
   const order = Object.entries(S.resv || {}).find(([, r]) => resvReady(r));
-  if (tripState() === 'back'){ title = '엽서가 왔긔'; message = S.trip.pet.name + ' 맞이하기'; action = openTripBack; }
+  if(clutch?.unopened){title='알이 흔들리긔';message=SPI[clutch.sp].n+' 만나기';action=()=>visitNest(clutch);}
+  else if (tripState() === 'back'){ title = '엽서가 왔긔'; message = S.trip.pet.name + ' 맞이하기'; action = openTripBack; }
   else if (trapState() === 'ready'){ title = '덫에 뭔가 걸렸긔'; message = '수확하러 가긔'; action = openTrap; }
   else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가긔'; action = () => openResv(+order[0].slice(3)); }
+  else if(clutch){title=hatchLabel(clutch);message=SPI[clutch.sp].n;action=()=>visitNest(clutch);}
   else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '오늘의 천막 구경하기'; action = openMerchant; }
   const heading = document.createElement('b'), line = document.createElement('span');
   heading.textContent = title; line.textContent = message; note.replaceChildren(heading, line); note.onclick = action;
