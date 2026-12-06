@@ -1,7 +1,7 @@
-function koreanDate(time){return new Date(time+9*3600000).toISOString().slice(0,10);}
+function koreanDate(time){return gDayKey(time);}   // 게임 날짜 키
 function eggDeadline(sp,inc){
   const days=sp.g==='snake'||sp.g==='turt'?3:sp.g==='liz'||sp.g==='arth'?2:1;
-  return Date.now()+Math.round(days*86400000*(inc ? .75 : 1)*(roomHas('incub') ? .9 : 1));
+  return gNow()+Math.round(days*86400000*(inc ? .75 : 1)*(roomHas('incub') ? .9 : 1));   // 게임 1~3일
 }
 function nextClutch(){
   let first=null;
@@ -12,10 +12,8 @@ function nextClutch(){
   return first;
 }
 function hatchLabel(n){
-  if(n.unopened || n.dueAt<=Date.now()) return n.kind==='live'?'새끼 만나기':'부화 준비 완료';
-  const date=koreanDate(n.dueAt), clock=new Date(n.dueAt+9*3600000).toISOString().slice(11,16);
-  const when=date===realDay()?(Number(clock.slice(0,2))>=18?'오늘 밤':'오늘'):date===koreanDate(Date.now()+86400000)?'내일':date.slice(5);
-  return '현실 '+when+' 깨는 알 · '+clock;
+  if(n.unopened || n.dueAt<=gNow()) return n.kind==='live'?'새끼 만나기':'부화 준비 완료';
+  return gWhen(n.dueAt)+' 깨는 알';
 }
 function visitNest(n){
   closeModal(); setZone('viv');show('vHome');$('hsNest').click();

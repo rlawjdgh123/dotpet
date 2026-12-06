@@ -39,7 +39,7 @@ adoptPick = function(sp, store){
   const list = genShopList(sp, store), rp = Math.round(base * 1.3), rOk = rndLeft(store, sp);
   const rows = list.map((I, k) => { const P = genPheno(sp.id, I.gt), price = Math.round(base * P.mult), het = genHetLabel(sp.id, I.gt);
     return `<div class="gen-row"><canvas id="gaCv${k}" width="84" height="52"></canvas><div class="gen-txt"><b>${P.name} ${I.sex === 'M' ? '♂' : '♀'}</b><span class="sub">${het || '숨은 유전자 없음'}</span></div><button class="hi" data-k="${k}" ${S.coins < price ? 'disabled' : ''}><i class="coin"></i>${price.toLocaleString()}</button></div>`; }).join('');
-  modal(`<div class="sheet-adopt"><h2>${sp.n} 고르기</h2><p class="sub">이번 입고 개체 ${list.length}마리 · 다음 입고 ${stockNextTxt()} 뒤 (현실 시간)</p>
+  modal(`<div class="sheet-adopt"><h2>${sp.n} 고르기</h2><p class="sub">이번 입고 개체 ${list.length}마리 · 다음 입고 ${stockNextTxt()} 뒤</p>
     <div class="gen-list">${rows || '<p class="sub">이번 입고는 다 데려갔긔</p>'}
     <div class="gen-row gen-rnd"><div class="gen-q">?</div><div class="gen-txt"><b>랜덤 모프</b><span class="sub">열어서 확인하긔 · 입고마다 1마리</span></div><button id="gaRnd" ${!rOk || S.coins < rp ? 'disabled' : ''}>${rOk ? `<i class="coin"></i>${rp.toLocaleString()}` : '품절'}</button></div>
     <div class="gen-row"><div class="gen-q">?</div><div class="gen-txt"><b>미확인 해츨링</b><span class="sub">겉은 노멀 · 숨은 유전자 확인</span></div><button id="gaMyst" ${!mystOK || S.coins < base ? 'disabled' : ''}>${mystOK ? '<i class="coin"></i>'+base : '품절'}</button></div></div>

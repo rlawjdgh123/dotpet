@@ -151,7 +151,7 @@ $('morphBook').onclick=()=>{
     row.className='ib';
     row.innerHTML='<b></b><div class="sub"></div>';
     row.firstChild.textContent='✦ '+SPI[r.id].n+' · '+r.name;
-    row.lastChild.textContent=r.hatched?'첫 해칭 · 현실 '+r.hatched+' · '+r.parents.join(' × '):'첫 만남 · 현실 '+r.day;
+    row.lastChild.textContent=r.hatched?'첫 해칭 · '+dayTxt(r.hatched)+' · '+r.parents.join(' × '):'첫 만남 · '+dayTxt(r.day);
     $('morphRows').append(row);
   }
 };

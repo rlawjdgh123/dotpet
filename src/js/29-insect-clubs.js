@@ -118,7 +118,7 @@ finishBattle = function(win){
   if (B.hkPending){ const bt = document.createElement('button'); bt.className = 'hi'; bt.textContent = '한카이 이야기 보기'; bt.onclick = () => { const ev = HK_EV[B.hkPending], p = B.me.p; cancelAnimationFrame(batRaf); BAT = null; modal(`<h2>${ev[0]}</h2>${rivalBox(ev[1], 4)}<button id="hkBack" class="hi">아레나로</button>`); $('hkBack').onclick = () => openArena(p); }; $('bMoves').prepend(bt); }
 };
 
-/* 짝 구하기: 다른 브리더가 배틀 DNA 좋은 개체를 빌려 가고, 돌려줄 때 사례하긔. 현실 6시간마다 의뢰가 바뀌긔 */
+/* 짝 구하기: 다른 브리더가 배틀 DNA 좋은 개체를 빌려 가고, 돌려줄 때 사례하긔. 입고와 같은 주기로 의뢰가 바뀌긔 (이제 게임 하루마다, stockSlot) */
 const MATE_CLIENTS = ['장수풍뎅이 브리더 오씨', '사슴벌레 농장 「참나무」', '곤충 카페 「숲」 노을', '중학생 브리더 준호', '원정 채집 동호회 미하'];
 function mateReqs(){ const slot = stockSlot(), ids = Object.keys(FIGHT).filter(id => SPI[id]);
   return [0, 1, 2].map(j => { const sp = ids[Math.floor(hash(slot, j, 91) * ids.length)], need = 18 + Math.floor(hash(slot, j, 92) * 10);
@@ -126,7 +126,7 @@ function mateReqs(){ const slot = stockSlot(), ids = Object.keys(FIGHT).filter(i
 function geneSum(p){ const g = battleGenes(p); return BATTLE_GENES.reduce((t, k) => t + g[k], 0); }
 function openMateRent(p0, from){
   const done = S.mateDone || [];
-  modal(`<h2>짝 구하기 의뢰</h2><p class="sub" style="margin:0">다른 브리더가 짝짓기용으로 개체를 빌려 가긔. 빌려준 동안은 배틀·돌봄에서 빠지고, 돌아오면 사례를 받긔. 배틀 DNA 합이 높을수록 좋은 의뢰를 받을 수 있긔. 의뢰는 현실 6시간마다 바뀌긔.</p>
+  modal(`<h2>짝 구하기 의뢰</h2><p class="sub" style="margin:0">다른 브리더가 짝짓기용으로 개체를 빌려 가긔. 빌려준 동안은 배틀·돌봄에서 빠지고, 돌아오면 사례를 받긔. 배틀 DNA 합이 높을수록 좋은 의뢰를 받을 수 있긔. 의뢰는 게임 하루마다 바뀌긔.</p>
     ${mateReqs().map(r => { const own = S.pets.filter(q => q.sp === r.sp && q.sex === r.sex && q.stage === 2 && !boarded(q) && geneSum(q) >= r.need), took = done.includes(r.id);
       return `<div class="ib"><div class="t"><b>${r.client}</b><span class="sub">${r.reward}코인 · ${r.days}일</span></div><div class="d">${SPI[r.sp].n} ${r.sex === 'M' ? '수컷' : '암컷'} · 배틀 DNA 합 ${r.need} 이상</div><div class="bt">${took ? '<span class="sub">이미 맡겼긔</span>' : own.length ? own.map(q => `<button data-mt="${r.id}" data-q="${q.id}">${q.name} (DNA ${geneSum(q)}) 빌려주기</button>`).join('') : '<span class="sub">조건에 맞는 개체가 없긔</span>'}</div></div>`; }).join('')}
     <button id="mateBack">${from === 'mate' ? '뒤로' : '아레나로'}</button>`);
