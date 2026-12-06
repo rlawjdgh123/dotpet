@@ -243,6 +243,21 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     })()`),'한정 모프 보유 여부와 마스터 전설종 입고');
     ok(!errs.length,'박람회·승급 오류 없음 '+errs.join(','));await pg.close();
   }
+  {
+
+    const {pg,E,errs}=await page(b);await pg.click('#stG button');
+    await E('S.noGuide=1;closeModal();S.gh=130;resumeLife(Date.now()-1575*60000)');
+    await pg.waitForSelector('#awayTime',{timeout:4000});
+    ok(await E(`$('awayTime').textContent.includes('현실 1일 2시간 15분')&&$('awayTime').textContent.includes('게임 12시간')&&realDuration(.5)==='1분 미만'`),'복귀 실제 부재와 게임 진행 상한을 분리');
+    ok(await E(`(()=>{closeModal();S.nursery=[
+      {id:'check1',sp:'leo',label:'알',kind:'egg',morphs:[0],dueAt:Date.now()+86400000,from:'봄'},
+      {id:'check2',sp:'syrian',label:'새끼',kind:'live',morphs:[0],t:9,from:'별'}];
+      visitNest(null);const text=$('nursery').textContent;
+      return text.includes('현실 내일')&&text.includes('게임 9시간')&&$('nestEmpty').hidden&&$('hsNest').textContent.includes('2');
+    })()`),'현실 부화·게임 젖 떼기 구분과 보관함 빈 안내 갱신');
+    ok(await E(`(()=>{S.gh=132;renderTownNews();return $('townNews').textContent.includes('게임 6일')&&$('townNews').textContent.includes('현실 내일')})()`),'소식판 박람회와 부화 시간 표시');
+    ok(!errs.length,'시간 표시 오류 없음 '+errs.join(','));await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);

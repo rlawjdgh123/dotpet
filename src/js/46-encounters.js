@@ -97,14 +97,14 @@ function showIncidents(){
       continue;
     }
     if(e.kind==='order'){
-      info.textContent=SPI[e.sp].n+' · '+e.morph+' · '+e.price+'코인 · '+Math.max(0,Math.ceil((e.until-Date.now())/3600000))+'시간 남음';
+      info.textContent=SPI[e.sp].n+' · '+e.morph+' · '+e.price+'코인 · '+(e.until>Date.now()?'현실 '+realDuration(Math.ceil((e.until-Date.now())/60000))+' 남음':'기한이 끝났긔');
       const match=S.pets.find(q=>q.sp===e.sp && canSell(q) && !q.gravid && !q.cohab && !boarded(q) && SPI[q.sp].morphs[q.morph].n===e.morph);
       if(match && e.until>Date.now())button(match.name+' 보내기',()=>{
         modal('<h2>손님에게 분양</h2><p id="confirmGuest"></p><button id="yesGuest">분양 확정</button><button id="mClose">취소</button>');
         $('confirmGuest').textContent=match.name+' · '+e.price+'코인 · 보내면 돌아오지 않긔';
         $('yesGuest').onclick=()=>{if(!fulfillGuest(e,match))toast('기한과 분양 상태를 확인해주시긔');};
       });
-      else info.textContent+=' · 분양 대기인 개체가 필요하긔';
+      else if(e.until>Date.now())info.textContent+=' · 분양 대기인 개체가 필요하긔';
     }
     if(e.kind==='lay')button('보관함',()=>{finishIncident(e);visitNest(null);});
     if(e.kind==='health' && p){
@@ -139,7 +139,7 @@ $('skinBook').onclick=()=>{
   for(const entry of skins.slice().reverse()){
     const row=document.createElement('div');row.className='ib life-row';
     row.innerHTML='<canvas></canvas><b></b>';$('skins').append(row);
-    drawThumb(row.firstChild,entry.sp,false);row.lastChild.textContent=entry.name+' · '+entry.day;
+    drawThumb(row.firstChild,entry.sp,false);row.lastChild.textContent=entry.name+' · 현실 '+entry.day;
   }
 };
 setInterval(()=>{if(!document.hidden && rollIncidents())save();},60000);
