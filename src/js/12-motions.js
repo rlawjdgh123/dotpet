@@ -170,6 +170,7 @@ function drawPetM(b, x, oy, flip, M, alpha = 1){
 }
 // 생물 한 마리 장면 (군체 제외)
 function actorScene(p, sp, pose, extra, aw, gy){
+  if (actor.meal && drawMeal(p,sp,extra,gy)) return;
   const moment=p.ev?.k, portrait=aw && pose==='idle' && (moment==='yawn'||moment==='lick') && (!portraitMoments.has(p.ev)||frame-portraitMoments.get(p.ev).frame<12);
   if (!aw) actor.act=null;
   const previousX=actor.x;

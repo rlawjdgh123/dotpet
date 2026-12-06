@@ -3399,7 +3399,15 @@ function SUBOF(p){ const e = encOf(p); return e && e.sub ? SUBS[e.sub] : null; }
 function sexMark(p){ return p.sex === 'M' ? '<span class="sexm">♂</span>' : p.sex === 'F' ? '<span class="sexf">♀</span>' : ''; }
 function addLog(t, p){ S.log.unshift({t:tstamp(), m:(p ? `[${p.name}] ` : '') + t}); if (S.log.length > 40) S.log.length = 40; renderLog(); }
 let bubT = 0;
-function say(t, p){ const b = $('bubble'); b.textContent = t; b.classList.remove('off'); bubT = performance.now() + 2600; addLog(t, p); const xm = $('xlMsg'); if (xm) xm.textContent = '메모: ' + (p ? p.name + ' - ' : '') + t; }
+function showBubble(t){
+  const b=$('bubble'); b.textContent=t; b.classList.remove('off'); bubT=performance.now()+2600;
+}
+function say(t, p){
+  if (p && p===curPet() && actor.meal) {
+    actor.meal.reply=t;
+    $('bubble').classList.add('off');
+  } else showBubble(t);
+  addLog(t, p); const xm = $('xlMsg'); if (xm) xm.textContent = '메모: ' + (p ? p.name + ' - ' : '') + t; }
 
 function effLamp(p){ const e = EQ(p); let l = p.lamp; if (!e.heat) l = Math.min(l, 0); if (!e.cool) l = Math.max(l, 0); return l; }
 function targetTemp(p){ const room = isNight() ? 20 : 23; return room + effLamp(p) * 4; }
@@ -3677,14 +3685,14 @@ function actCore(kind, arg){
     if (p.molt && p.molt.ph === 'pre'){ say('먹이를 안 먹긔. 탈피 전이라 그렇긔', p); return; }
     if (p.molt && p.molt.ph === 'molt'){ say('탈피 중이라 먹이를 넣으면 안 되긔! 귀뚜라미가 오히려 물 수 있긔', p); p.health = clamp(p.health - 15); return; }
     if (p.molt && p.molt.ph === 'post'){ say('송곳니가 아직 말랑하긔. 조금 더 기다리시긔', p); return; }
-    if (p.fast > 0){ say(p.fastK === 'brum' ? '브루메이션 중이라 안 먹긔. 물만 챙겨주시긔' : '먹이를 거부하긔… 거식 중이긔 (볼파이톤은 흔한 일이긔)', p); return; }
+    if (p.fast > 0){ if (fd && S.inv[arg]>0) spawnFood(arg,sp,true); say(p.fastK === 'brum' ? '브루메이션 중이라 안 먹긔. 물만 챙겨주시긔' : '먹이를 거부하긔… 거식 중이긔 (볼파이톤은 흔한 일이긔)', p); return; }
     let diet = sp.diet;
     if (sp.beetle){ if (p.stage === 1){ say('번데기는 아무것도 안 먹긔', p); return; } diet = p.stage === 0 ? LARVA_DIET : {jelly:1, fruit:.7}; }
     const eff = diet[arg];
     if (eff === -1){ p.health = clamp(p.health - 10); say(sp.g === 'turt' ? `${sp.n}한테 과일은 독이긔! 당분 때문에 설사·장내 기생충이 늘어나긔. 풀·잎채소만 주시긔` : `${sp.n}는 당분을 먹으면 당뇨 위험이 있긔! 과일은 주지 마시긔`, p); return; }
     if (!eff){ say(`${fd.n}은(는) 안 먹긔. ${sp.n}의 먹이가 아니긔`, p); return; }
     if ((S.inv[arg] || 0) <= 0){ say(`${fd.n} 재고가 없긔. 샵 → 먹이에서 사오시긔`, p); return; }
-    if (p.food > 92){ say('배불러서 안 먹긔', p); return; }
+    if (p.food > 92){ spawnFood(arg,sp,true); say('배불러서 안 먹긔', p); return; }
     const pr = p.pers || {};
     let e2 = eff;
     if (pr.trait === '까다로움' && arg !== pr.fav) e2 *= .6;
@@ -5077,12 +5085,24 @@ const actor = {x:64, tx:64, dir:1, wait:0, pid:null};
 let swarm = [];
 function resetActor(){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
-  actor.pid = p.id; actor.x = SW / 2 + (sp.arb ? 6 : 0); actor.tx = actor.x; actor.wait = 10;
+  actor.meal = null; actor.pid = p.id; actor.x = encW(encOf(p)) / 2 + (sp.arb ? 6 : 0); actor.tx = actor.x; actor.wait = 10;
   actor.lastY=null; actor.spot=null; actor.act=null;
   swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * (SW - 38), y:70 + rnd() * 20, tx:20 + rnd() * (SW - 38), ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
   foodItems = []; uvOn = false;
 }
-function spawnFood(fid, sp){
+function spawnFood(fid, sp, refused=false){
+  if (!sp.colony){
+    const width=encW(encOf(curPet()));
+    const dir = actor.x > width/2 ? -1 : 1;
+    const mode = sp.id==='veiled' ? 'tongue' : sp.g==='snake' ? 'strike' :
+      sp.spr.k==='frog' || sp.id==='pacman' ? 'gulp' : sp.spr.k==='tara' ? 'pounce' :
+      FOODS[fid].ins && !['rod','turt'].includes(sp.g) ? 'run' : 'dish';
+    actor.act=null;
+    actor.spot=null;
+    actor.meal={fid,mode,refused,dir,start:frame,x:actor.x,y:actor.lastY,
+      target:Math.max(18,Math.min(width-18,actor.x+dir*42)),short:S.quickFX};
+    return;
+  }
   const fd = FOODS[fid], gy = GROUND[sp.hab];
   if (fd.ins){ for (let i = 0; i < 3; i++) foodItems.push({k:'bug', x:20 + rnd() * (SW - 38), y:gy - 1, col:fd.col, t:40 + i * 8, vx:(rnd() < .5 ? -1 : 1) * .6}); }
   else if (fid === 'worm') foodItems.push({k:'worm', x:actor.x + 12, y:30, col:fd.col, t:40});
@@ -5288,6 +5308,7 @@ function drawPetM(b, x, oy, flip, M, alpha = 1){
 }
 // 생물 한 마리 장면 (군체 제외)
 function actorScene(p, sp, pose, extra, aw, gy){
+  if (actor.meal && drawMeal(p,sp,extra,gy)) return;
   const moment=p.ev?.k, portrait=aw && pose==='idle' && (moment==='yawn'||moment==='lick') && (!portraitMoments.has(p.ev)||frame-portraitMoments.get(p.ev).frame<12);
   if (!aw) actor.act=null;
   const previousX=actor.x;
@@ -11050,6 +11071,89 @@ $('morphBook').onclick=()=>{
     $('morphRows').append(row);
   }
 };
+
+/* 재고와 포만감은 actCore에서 한 번만 처리한다. 이 동작은 언제든 중단 가능하다. */
+lcd.addEventListener('click',e=>{
+  if (!actor.meal) return;
+  e.stopImmediatePropagation();
+  finishMeal();
+  actor.tx=actor.x;
+  actor.wait=4;
+},true);
+
+function finishMeal(){
+  const reply=actor.meal.reply;
+  actor.meal=null;
+  if(reply) showBubble(reply);
+}
+function drawMeal(p,sp,extra,ground){
+  const meal=actor.meal;
+  const {fid,mode,refused,dir}=meal;
+  const t=(frame-meal.start)*(meal.short?4:1);
+  const end=refused?15:mode==='strike'?29:23;
+  if(t>=end){
+    if (!refused) actor.ate=frame;
+    actor.tx=actor.x;
+    actor.wait=5;
+    finishMeal();
+    return false;
+  }
+  const food=FOODS[fid], floor=sp.aq?86:ground;
+  const live=food.ins && mode!=='dish';
+  const step=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+  const flip=dir<0;
+  const walk=refused?0:step(5,13);
+  const lunge=refused?0:step(13,16);
+  const chew=!refused && t>=16;
+  const reach={tongue:30,gulp:6,strike:8,pounce:2,run:10,dish:9}[mode];
+  const slow={tongue:1,gulp:.48,strike:.25,pounce:.38,run:.7,dish:1}[mode];
+  const progress=slow*walk+(1-slow)*lunge;
+  const x=Math.round(meal.x+(meal.target-dir*reach-meal.x)*progress);
+  const leap=mode==='pounce'?12:mode==='gulp'?5:mode==='run'?3:0;
+  const y=Math.round((meal.y??ground)*(1-walk)+floor*walk-leap*Math.sin(Math.PI*lunge)+(chew && t%4<2?1:0));
+  const bugX=Math.round(meal.target+dir*(live?Math.sin(t*.7)*2:0)+dir*(refused?step(8,15)*7:0));
+  const bugY=Math.round(floor-2-(1-step(0,5))*36);
+  if(!chew){
+    if(mode==='dish'){
+      L.fillStyle='#593e34';L.fillRect(bugX-6,bugY,13,3);
+      L.fillStyle='#ffdd9a';L.fillRect(bugX-7,bugY-1,15,2);
+      L.fillStyle=food.col;L.fillRect(bugX-4,bugY-3,9,2);
+    }else{
+      const w=fid==='mouse'?9:fid==='meal'?6:4;
+      L.fillStyle='#291c18';L.fillRect(bugX-2,bugY-2,w+1,3);
+      L.fillStyle=food.col;L.fillRect(bugX-2,bugY-2,w,2);
+      if(live){
+        L.fillStyle='#2c2118';
+        L.fillRect(bugX-3+t%2,bugY+1,1,1);L.fillRect(bugX+2-t%2,bugY+1,1,1);
+        if(fid==='cricket')L.fillRect(bugX-3,bugY-4,1,3);
+      }
+    }
+  }
+  extra.artAction=chew?'eat':refused || t<5?'look':t<13?'walk':'hunt';
+  const sprite=petSprite(p,chew?Math.floor(step(16,end)*47):t,'idle',extra);
+  const top=TOPV.has(sp.spr.k);
+  const oy=y-(top?38:46);
+  sprite.draw(L,x-42,oy,flip);
+  actor.x=x;actor.dir=dir;actor.lastY=y;
+  actor.hit=petHitBox(sprite,x,oy,flip,{});
+  if(!actor.hit)return true;
+  const mouth=Math.round(flip?actor.hit.x0+4:actor.hit.x1-4);
+  const lip=Math.round(actor.hit.y1-(actor.hit.y1-actor.hit.y0)*.5);
+  if(!refused && mode==='tongue' && t>=12 && t<16){
+    const n=Math.max(1,Math.abs(bugX-mouth));
+    L.fillStyle='#ff8085';
+    for(let i=0;i<=n;i++)L.fillRect(mouth+Math.sign(bugX-mouth)*i,Math.round(lip+(bugY-lip)*i/n),1,2);
+  }
+  if(chew && t<21){
+    if(mode==='strike'){
+      L.fillStyle=food.col; L.fillRect(mouth-dir*(t-16)*2,lip,21-t,2);
+    } else {
+      L.fillStyle='#ffe4a6';
+      for(let i=-1;i<=1;i++)L.fillRect(mouth+i*(t-15),lip-(t-15)-Math.abs(i),1,1);
+    }
+  }
+  return true;
+}
 
 document.documentElement.classList.add('ready');   // 다 그리고 나서 화면을 보여주긔 (예전 화면 뼈대가 잠깐 보이지 않게)
 })();

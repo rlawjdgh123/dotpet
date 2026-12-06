@@ -195,7 +195,15 @@ function SUBOF(p){ const e = encOf(p); return e && e.sub ? SUBS[e.sub] : null; }
 function sexMark(p){ return p.sex === 'M' ? '<span class="sexm">♂</span>' : p.sex === 'F' ? '<span class="sexf">♀</span>' : ''; }
 function addLog(t, p){ S.log.unshift({t:tstamp(), m:(p ? `[${p.name}] ` : '') + t}); if (S.log.length > 40) S.log.length = 40; renderLog(); }
 let bubT = 0;
-function say(t, p){ const b = $('bubble'); b.textContent = t; b.classList.remove('off'); bubT = performance.now() + 2600; addLog(t, p); const xm = $('xlMsg'); if (xm) xm.textContent = '메모: ' + (p ? p.name + ' - ' : '') + t; }
+function showBubble(t){
+  const b=$('bubble'); b.textContent=t; b.classList.remove('off'); bubT=performance.now()+2600;
+}
+function say(t, p){
+  if (p && p===curPet() && actor.meal) {
+    actor.meal.reply=t;
+    $('bubble').classList.add('off');
+  } else showBubble(t);
+  addLog(t, p); const xm = $('xlMsg'); if (xm) xm.textContent = '메모: ' + (p ? p.name + ' - ' : '') + t; }
 
 function effLamp(p){ const e = EQ(p); let l = p.lamp; if (!e.heat) l = Math.min(l, 0); if (!e.cool) l = Math.max(l, 0); return l; }
 function targetTemp(p){ const room = isNight() ? 20 : 23; return room + effLamp(p) * 4; }

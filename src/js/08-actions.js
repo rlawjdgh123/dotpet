@@ -9,14 +9,14 @@ function actCore(kind, arg){
     if (p.molt && p.molt.ph === 'pre'){ say('먹이를 안 먹긔. 탈피 전이라 그렇긔', p); return; }
     if (p.molt && p.molt.ph === 'molt'){ say('탈피 중이라 먹이를 넣으면 안 되긔! 귀뚜라미가 오히려 물 수 있긔', p); p.health = clamp(p.health - 15); return; }
     if (p.molt && p.molt.ph === 'post'){ say('송곳니가 아직 말랑하긔. 조금 더 기다리시긔', p); return; }
-    if (p.fast > 0){ say(p.fastK === 'brum' ? '브루메이션 중이라 안 먹긔. 물만 챙겨주시긔' : '먹이를 거부하긔… 거식 중이긔 (볼파이톤은 흔한 일이긔)', p); return; }
+    if (p.fast > 0){ if (fd && S.inv[arg]>0) spawnFood(arg,sp,true); say(p.fastK === 'brum' ? '브루메이션 중이라 안 먹긔. 물만 챙겨주시긔' : '먹이를 거부하긔… 거식 중이긔 (볼파이톤은 흔한 일이긔)', p); return; }
     let diet = sp.diet;
     if (sp.beetle){ if (p.stage === 1){ say('번데기는 아무것도 안 먹긔', p); return; } diet = p.stage === 0 ? LARVA_DIET : {jelly:1, fruit:.7}; }
     const eff = diet[arg];
     if (eff === -1){ p.health = clamp(p.health - 10); say(sp.g === 'turt' ? `${sp.n}한테 과일은 독이긔! 당분 때문에 설사·장내 기생충이 늘어나긔. 풀·잎채소만 주시긔` : `${sp.n}는 당분을 먹으면 당뇨 위험이 있긔! 과일은 주지 마시긔`, p); return; }
     if (!eff){ say(`${fd.n}은(는) 안 먹긔. ${sp.n}의 먹이가 아니긔`, p); return; }
     if ((S.inv[arg] || 0) <= 0){ say(`${fd.n} 재고가 없긔. 샵 → 먹이에서 사오시긔`, p); return; }
-    if (p.food > 92){ say('배불러서 안 먹긔', p); return; }
+    if (p.food > 92){ spawnFood(arg,sp,true); say('배불러서 안 먹긔', p); return; }
     const pr = p.pers || {};
     let e2 = eff;
     if (pr.trait === '까다로움' && arg !== pr.fav) e2 *= .6;
