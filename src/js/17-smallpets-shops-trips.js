@@ -213,7 +213,7 @@ function licPanel(el, store){
   el.appendChild(box);
   box.querySelectorAll('[data-lic]').forEach(b => b.onclick = () => { const id = b.dataset.lic, L = LICENSES[id];
     if (!licReady(id)){ toast('아직 조건이 부족하긔'); return; } if (S.coins < L.fee) return;
-    spendCoins(L.fee, 'shop'); S.lic ||= {}; S.lic[id] = dayOf(); addLog(`「${L.n}」 자격증을 땄긔! 이제 ${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}이 가게에 들어오긔`); toast(`「${L.n}」 자격증 발급!`); save(); renderShop(); renderTop(); });
+    const prior=breederLevel(); spendCoins(L.fee, 'shop'); S.lic ||= {}; S.lic[id] = dayOf();promoteBreeder(prior); addLog(`「${L.n}」 자격증을 땄긔! 이제 ${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}이 가게에 들어오긔`); toast(`「${L.n}」 자격증 발급!`); save(); renderShop(); renderTop(); });
 }
 // 암수 지정 입양: 랜덤은 정가, 성별 지정은 +40%
 const SEXFEE = 1.4;

@@ -53,3 +53,10 @@ body.proto #vTown .tn-row .tn-real{color:#704021}
 
 #mbox #handStatus+.bt{display:flex;gap:8px;margin-bottom:10px}
 #mbox #handStatus+.bt button{flex:1}
+
+#rankUp{position:fixed;top:52px;left:50%;transform:translateX(-50%);width:316px;z-index:100000;display:grid;justify-items:center;gap:6px;padding:14px 8px;background:#263d34;color:#ffd57b;border:4px double #f5b65e;box-shadow:0 5px #141f1e}
+#rankUp b{color:#fff4d6;font-size:18px}
+#mbox .expoRules{margin:7px 0;padding:8px;border:2px solid #1b291f;background:#24372f;color:#f6e1ac}
+#mbox .expoRules summary{cursor:pointer;font-size:15px}
+#mbox .expoRules p{font-size:14px;color:#fff4d6;line-height:1.5;overflow-wrap:anywhere}
+#mbox #breedRows h3{margin:10px 0 5px}
