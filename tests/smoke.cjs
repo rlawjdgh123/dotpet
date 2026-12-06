@@ -199,6 +199,24 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
       }return true;})()`),'가지까지 단계별 상승·반신욕·히터 바위·탈피 직전 은신과 터치 영역');
     ok(!errs.length,'소품별 동작 오류 없음');await pg.close();
   }
+  {
+
+    const {pg,E,errs}=await page(b);await pg.click('#stG button');
+    await E(`closeModal();S.quickFX=false;S.morphBook={};revealMorphs('crested',[{morph:0,sex:'M'}])`);
+    ok(await pg.isVisible('.card-back')&&!await pg.isVisible('.card-face'),'카드 이름 공개 전 뒷면 표시');
+    await pg.waitForFunction(()=>document.querySelector('#turnCard').getAnimations().length>0,null,{timeout:4000});
+    await pg.click('#nextMorph');
+    ok(await pg.isVisible('.card-face')&&!(await pg.innerText('.card-face')).includes('신규 모프!'),'회전 도중 건너뛰기·노멀 신규 표시 제외');
+    ok(await E(`(()=>{S.quickFX=true;for(const tier of [1,2]){
+      const i=SPI.crested.morphs.findIndex((m,i)=>!m.lim&&(morphValue(SPI.crested,i)>=3?2:morphValue(SPI.crested,i)>=1.5?1:0)===tier);
+      for(const first of [true,false]){
+        revealMorphs('crested',[{morph:i,sex:'F'}]);
+        const card=$('turnCard');
+        if(!card.classList.contains('shown')||!card.classList.contains('tier'+tier)||card.innerText.includes('신규 모프!')!==first)return false;
+      }
+    }return true;})()`),'희귀·특별은 첫 공개만 축하, 짧게 설정은 즉시 공개');
+    ok(!errs.length,'카드 회전 오류 없음');await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);

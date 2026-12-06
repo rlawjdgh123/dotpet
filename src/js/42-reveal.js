@@ -66,21 +66,25 @@ function revealMorphs(id, babies, nest){
     const het=baby.gt && GEN_ON(id) ? genHetLabel(id,baby.gt) : '';
     const sex=baby.sex==='M'?'수컷':baby.sex==='F'?'암컷':'군체';
     const first=morphEntry(id,baby,nest);
+    const combo=baby.gt && GEN_ON(id) && Object.values(genPheno(id,baby.gt).vis).filter(Boolean).length>=2;
+    const celebrate=first && (tier>0||combo);
     if(nest) nest.seen=index+1;
     const last=index+1===babies.length;
     if(last) done(); else save();
     modal(`<section class="reveal"><div class="sub">${sp.n} · ${index+1} / ${babies.length}</div>
       <button id="turnCard" class="tier${tier}" aria-label="모프 카드 열기">
-        <span class="card-back">✦<br>?</span><span class="card-face">
-        <small>${first?'신규 모프!':'모프 기록'} · ${['일반','희귀','특별'][tier]}</small>
+        <span class="card-back"><canvas aria-hidden="true"></canvas><b>어떤 친구일까?</b></span><span class="card-face">
+        <small>${celebrate?'신규 모프!':'모프 기록'} · ${['일반','희귀','특별'][tier]}</small>
         <canvas></canvas><strong>${m.n}</strong><span>${sex}</span><small>${het || '숨은 유전자 없음'}</small></span>
       </button><div class="bt"><button class="hi" id="nextMorph">${last?(nest?'새끼 만나기':'사육장 보기'):'다음 카드'}</button>
       ${last?'':'<button id="allMorph">다 열기</button>'}</div></section>`);
-    const card=$('turnCard'), cv=card.querySelector('canvas');
+    const card=$('turnCard'), cv=card.querySelector('.card-face canvas');
     const src=document.createElement('canvas'); src.width=128; src.height=76;
     const g=src.getContext('2d');
+    paintCardBack(card.querySelector('.card-back canvas'));
     const sprite=thumbSprite(id,baby.morph,baby.stage??0);
-    const {art,left,top,w,h}=portraitBounds(sprite);
+    const bounds=portraitBounds(sprite,2);
+    const {art,left,top,w,h}=bounds.h>52||bounds.w>110?portraitBounds(sprite):bounds;
     const scale=Math.max(1,Math.min(5,Math.floor(Math.min(104/w,48/h))));
     g.imageSmoothingEnabled=false;
     let lastTick=-1;
@@ -89,11 +93,11 @@ function revealMorphs(id, babies, nest){
       const tick=Math.floor(time/150);
       if (tick!==lastTick){
         lastTick=tick;
-        g.clearRect(0,0,128,76);
-        g.fillStyle='#857451';g.fillRect(30,60,68,2);
+        paintCardStage(g,tier);
         if(w>0 && h>0) g.drawImage(art,left,top,w,h,64-Math.floor(w*scale/2),60-h*scale,w*scale,h*scale);
-        for(let i=0;i<[2,6,12][tier];i++){
-          const x=(i%2?105:4)+i*7%18, y=(i*23+9)%58+5, r=(tick+i)%4;
+        for(let i=0;i<[0,8,22][tier];i++){
+          const x=i<12?(i%2?106:5)+i*7%18:7+(i*23)%114;
+          const y=i<12?(i*23+9)%54+5:i%2?5+i%6:67+i%6, r=1+(tick+i)%(tier+2);
           g.fillStyle=i%2?'#fffbe0':['#aecc99','#91f3f9','#ffcd57'][tier];
           g.fillRect(x-r,y,2*r+1,1);g.fillRect(x,y-r,1,2*r+1);
         }
@@ -102,11 +106,30 @@ function revealMorphs(id, babies, nest){
       if (!S.quickFX) requestAnimationFrame(paint);
     }
     paint(performance.now());
-    const flip=()=>{card.classList.add('shown');};
-    card.onclick=()=>{flip();card.getAnimations({subtree:true}).forEach(a=>a.finish());};
-    if(S.quickFX) card.onclick(); else setTimeout(flip,420);
+    let timer,turn;
+    function reveal(){
+      if(!card.isConnected)return;
+      card.classList.add('shown');
+      card.setAttribute('aria-label',m.n+' · '+sex);
+    }
+    function rotate(from,to,finish){
+      turn=card.animate([{transform:'perspective(3400px) rotateY('+from+'deg)'},{transform:'perspective(3400px) rotateY('+to+'deg)'}],{duration:240,easing:'steps(10,end)'});
+      turn.onfinish=finish;
+    }
+    function skip(){
+      clearTimeout(timer);
+      if(turn){turn.onfinish=null;turn.cancel();turn=null;}
+      reveal();
+    }
+    card.onclick=skip;
+    card.parentElement.onclick=e=>{if(!e.target.closest('button'))skip();};
+    if(S.quickFX)skip();
+    else timer=setTimeout(()=>{
+      if(!card.isConnected||$('modal').hidden)return;
+      rotate(0,90,()=>{reveal();rotate(-90,0,()=>{turn=null;});});
+    },800);
     $('nextMorph').onclick=()=>{
-      if(!card.classList.contains('shown')) return card.onclick();
+      if(!card.classList.contains('shown')||turn){skip();turn=null;return;}
       if(last) closeModal(); else {index++;showCard();}
     };
     if ($('allMorph')) $('allMorph').onclick=()=>{
@@ -146,4 +169,46 @@ function portraitBounds(sprite,res=1){
     }
     const w=right-left+1,h=bottom-top+1;
     return {art,left,top,w,h};
+}
+
+function paintCardBack(cv){
+  const buf=document.createElement('canvas');buf.width=128;buf.height=76;
+  const g=buf.getContext('2d');
+  g.fillStyle='#223a38';g.fillRect(0,0,128,76);
+  for(let y=4;y<76;y+=8)for(let x=4;x<128;x+=8){
+    g.fillStyle='#345047';g.fillRect(x,y,2,2);
+  }
+  for(const d of [-1,1])for(const j of [-1,1]){
+    g.fillStyle='#dfb75e';
+    for(let i=0;i<22;i++)g.fillRect(63+d*(22-i),37+j*i,2,2);
+    for(let i=0;i<9;i++)g.fillRect(63+d*(51-i),37+j*i,2,2);
+  }
+  for(let i=0;i<26;i++){
+    const r=[3,5,6,7,8,9,9,10,10,11,11,11,12,12,12,12,12,12,12,11,11,10,9,8,6,4][i];
+    g.fillStyle='#ffdfa1';g.fillRect(64-r,25+i,2*r,1);
+    g.fillStyle='#c98b50';g.fillRect(64+r-3,25+i,3,1);
+  }
+  g.fillStyle='#744534';
+  for(const [x,y,w,h] of [[60,31,7,2],[58,33,2,3],[67,33,2,4],[63,37,5,2],[62,39,3,2],[62,43,3,3]])g.fillRect(x,y,w,h);
+  presentPixels(buf,cv);
+}
+function paintCardStage(g,tier){
+  const palette=[['#244339','#305643','#497459','#90b981'],['#142c55','#214c78','#397dab','#88e1fa'],['#552438','#963f39','#cd7237','#ffe28b']][tier];
+  g.fillStyle=palette[0];g.fillRect(0,0,128,76);
+  for(let i=0;i<3;i++){
+    g.fillStyle=palette[i+1];
+    for(let y=0;y<56;y+=2){
+      const r=Math.floor(Math.sqrt(1-((y-28)/28)**2)*(52-i*10)/2)*2;
+      g.fillRect(64-r,10+y,2*r,2);
+    }
+  }
+  if(tier===2){
+    g.fillStyle='#ffc255';
+    for(let i=-5;i<=5;i++)for(let j=0;j<12;j++){
+      g.fillRect(Math.round(62+i*(9-j/2)),j*2,4,2);
+    }
+  }
+  g.fillStyle=palette[0];g.fillRect(22,60,84,4);
+  g.fillStyle=palette[2];g.fillRect(26,59,76,3);
+  g.fillStyle=palette[3];g.fillRect(29,59,70,1);
 }
