@@ -3,8 +3,14 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 49;
+const SAVE_VER = 50;
 const MIGRATIONS = {
+  50: st => {
+    for(const n of st.nursery||[]){
+      if(n.ready || n.kind==='live' || n.dueAt) continue;
+      n.dueAt=(st.saved||Date.now())+Math.max(0,n.t||0)*60000/Math.max(.1,st.speed||1);
+    }
+  },
   49: st => { for (const p of st.pets || []) p.visits ||= {}; },
   48: st => { st.morphBook ||= {}; st.quickFX ??= false; },
   // 예) 42: st => { st.newField ??= 0; },
@@ -337,7 +343,7 @@ function lay(p){
     if (useGen){ const dg = (g.dadP && g.dadP.gt) || genFromLegacy(sp.id, (sp.morphs[g.dad] || sp.morphs[0]).n), c = genBreed(sp.id, p.gt, dg); if (!c) dead++; else { morphs.push(genMorphIdx(sp.id, c)); gts.push(c); } continue; }
     const m = childMorph(sp, p.morph, g.dad); if (m < 0) dead++; else morphs.push(m); }
   const need = kind === 'egg' && REP(sp.g);
-  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, gts:useGen ? gts : null, t, need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
+  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, gts:useGen ? gts : null, t, dueAt:kind==='live'?null:eggDeadline(sp,need && S.inc.owned), need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
   if (p.pairs && p.pairs[0] && p.pairs[0].ok && p.pairs[0].n == null) p.pairs[0].n = morphs.length;
   let msg = `${label} ${n}${kind === 'sac' ? '개 분량' : '개'}를 낳았긔!`;
   if (kind === 'live') msg = `${label} ${n}마리가 태어났긔!`;
@@ -369,23 +375,28 @@ function farmTick(){
     if (F.food > 15 && F.clean > 20) F.warned = 0;
   });
 }
-function nurseryTick(){
+function nurseryTick(realOnly=false){
   let changed = false;
   S.nursery.forEach(n => {
     if (n.ready) return;
-    n.t -= roomHas('incub') && rnd() < .1 ? 2 : 1;
+    if (n.dueAt) {
+      if(Date.now()<n.dueAt) return;
+      n.t=0;
+    } else if(realOnly) return;
+    else n.t -= roomHas('incub') && rnd() < .1 ? 2 : 1;
     if (n.t <= 0){
       const sp = SPI[n.sp];
       const ok = (n.need ? (n.inInc ? .92 : .4) : .9) * Math.min(1, Math.sqrt(10 / Math.max(1, n.morphs.length)));   // 알이 많을수록 다 부화하진 않긔
       const tsd = ['leo', 'fattail'].includes(n.sp) && n.inInc;
       n.babies = n.morphs.map((m, i) => [m, n.gts ? n.gts[i] : null]).filter(() => rnd() < ok).map(([m, gt]) => ({morph:m, gt, sex:sp.colony ? null : ['stick', 'leafins'].includes(sp.id) ? 'F' : tsd ? (rnd() < .8 ? (S.inc.temp === 'low' ? 'F' : 'M') : (S.inc.temp === 'low' ? 'M' : 'F')) : (rnd() < .5 ? 'M' : 'F')})); bump('hatch', n.babies.length); if (n.babies.some(bb => sp.morphs[bb.morph] && sp.morphs[bb.morph].w === 0)) bump('combo');
       n.ready = true; changed = true;
-      n.hatchDay = realDay();
+      n.hatchDay = koreanDate(n.dueAt || Date.now());
       n.unopened = n.babies.length > 0;
       addLog(`${sp.n} ${n.label}에서 ${n.babies.length}마리가 ${n.kind === 'live' ? '젖을 뗐긔' : '부화했긔'}!${n.need && !n.inInc ? ' (인큐베이터 없이 부화율이 낮았긔)' : ''}`);
     }
   });
   if (changed) renderNursery();
+  return changed;
 }
 /* 분양 시세: 같은 종을 팔수록 값이 내려가고 하루에 20%씩 회복되긔 (MKT_K마리 팔면 반값) */
 const MKT_K = 12;
@@ -405,13 +416,21 @@ function renderNursery(){
     const sp = SPI[n.sp];
     const box = document.createElement('div'); box.className = 'ib';
     if (!n.ready){
-      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.kind === 'live' ? '젖 떼기까지' : '부화까지'} ${Math.max(0, Math.ceil(n.t))}시간</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
-      if (n.need && !n.inInc && S.inc.owned){ const bt = document.createElement('div'); bt.className = 'bt'; const b = document.createElement('button'); b.textContent = '인큐베이터로 옮기기'; b.onclick = () => { n.inInc = true; save(); renderNursery(); }; bt.appendChild(b); box.appendChild(bt); }
+      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.dueAt ? hatchLabel(n) : '젖 떼기까지 '+Math.max(0,Math.ceil(n.t))+'시간'}</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
+      if (n.need && !n.inInc && S.inc.owned){ const bt = document.createElement('div'); bt.className = 'bt'; const b = document.createElement('button'); b.textContent = '인큐베이터로 옮기기'; b.onclick = () => { n.inInc = true;
+        if(n.dueAt>Date.now()) n.dueAt=Date.now()+Math.round((n.dueAt-Date.now())*.75);
+        save(); renderNursery(); }; bt.appendChild(b); box.appendChild(bt); }
     } else {
+      if (!n.babies.length) {
+        const clear=document.createElement('button');
+        clear.textContent=sp.n+' · 이번에는 부화하지 못했긔 · 정리';
+        clear.onclick=()=>{S.nursery=S.nursery.filter(x=>x!==n);save();renderNursery();};
+        box.append(clear);el.append(box);return;
+      }
       if (n.unopened) {
         const egg = document.createElement('button');
         egg.className = 'ready-egg';
-        egg.innerHTML = '<i></i><b>'+sp.n+' · '+(n.kind==='live'?'새끼 만나기':'부화 준비 완료')+'</b><span>열기 ›</span>';
+        egg.innerHTML = '<i></i><b>'+sp.n+'</b><span>'+(n.kind==='live'?'만나기':'알 깨기')+' ›</span>';
         egg.onclick = () => openClutch(n);
         box.append(egg);
         el.append(box);

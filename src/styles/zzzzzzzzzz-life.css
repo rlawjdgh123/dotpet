@@ -17,3 +17,13 @@
 #morphBook{margin:8px 0;width:100%}
 
 #mbox #turnCard canvas,#mbox #crack canvas{background:transparent}
+
+.life-row{display:flex;align-items:center;justify-content:space-between;gap:6px}.life-row b{overflow-wrap:anywhere;min-width:0}.life-row button{flex-shrink:0}
+
+#mbox #returnRows .life-row{display:flex;flex-direction:row;text-align:left;align-items:center;padding:7px;gap:8px}
+#returnRows .life-row canvas{width:54px;height:34px;background:transparent}
+#returnRows .life-row b{flex:1;font-size:14px}
+#nursery .ready-egg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left}
+#nursery .ready-egg b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nursery .ready-egg span{white-space:nowrap}
+body.proto #vTown .tn-row .tn-real{color:#704021}
