@@ -7,7 +7,9 @@ function morphEntry(id, baby, nest){
   const entry = book[key] ||= {id, name, day:realDay()};
   if (nest && !entry.hatched) {
     entry.hatched = nest.hatchDay||realDay();
-    if(nest.par?.d) breederBook().discoveries++;
+    if(nest.par?.d){
+      const prior=breederLevel();breederBook().discoveries++;promoteBreeder(prior);
+    }
     entry.parents = [nest.par?.m?.n || nest.from, nest.par?.d?.n].filter(Boolean);
   }
   return fresh;

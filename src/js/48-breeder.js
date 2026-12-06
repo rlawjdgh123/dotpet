@@ -1,6 +1,6 @@
 /* 판매대는 개체를 복제하지 않는다. 거래 때 현재 소유·보호 상태와 모프를 다시 확인한다. */
 function freshBreeder(){
-  return {offers:[],sales:[],sold:0,discoveries:0,awards:0,points:0,supply:{},first:{},serial:0};
+  return {offers:[],sales:[],honors:[],sold:0,discoveries:0,awards:0,points:0,supply:{},first:{},serial:0};
 }
 function breederBook(){return S.breeder ||= freshBreeder();}
 function breederFame(){
@@ -55,6 +55,7 @@ function settleStall(){
   const b=S.breeder;
   if(!b?.offers.length)return 0;
   const stock=new Map(stallStock().map(o=>[o.p.stallId,o]));
+  const prior=breederLevel();
   const focus=S.pets[S.cur],keep=[];
   let total=0;
   for(const a of b.offers){
@@ -84,7 +85,7 @@ function settleStall(){
     if(S.pets[S.cur]!==focus)resetActor();
     addCoins(total,'pet_sale');addLog('판매대에서 분양했긔 · +'+total+'코인');
   }
-  save();
+  promoteBreeder(prior);save();
   return total;
 }
 function expoScore(p){
@@ -101,15 +102,18 @@ function expoPet(p){
 function enterExpo(p){
   const b=breederBook();
   if(!expoToday()||b.expoDay===dayOf()||!S.pets.includes(p)||!expoPet(p))return openBreeder(2);
+  const prior=breederLevel();
   const r=expoScore(p),points=r.score>=85?15:r.score>=70?10:r.score>=55?5:0;
   b.expoDay=dayOf();b.points+=points;
   b.result={...r,id:p.sp,morphName:SPI[p.sp].morphs[p.morph].n,name:p.name,points,award:points===15?'금상':points===10?'은상':points?'동상':'참가'};
   if(points){
+    b.honors.unshift({...b.result,day:b.expoDay});
+    b.honors.length=Math.min(20,b.honors.length);
     b.awards++;p.star=Math.max(p.star||0,points);
     diaryAdd(p,'파충류 박람회 '+b.result.award+'을 받았긔!');
   }
   addLog(p.name+' · 박람회 '+b.result.award+' · 명성 +'+points);
-  save();renderAll();openBreeder(2);
+  promoteBreeder(prior);save();renderAll();openBreeder(2);
 }
 
 function breedRow(id,title,detail,morph=0,stage=2,label,action){
@@ -156,9 +160,10 @@ function openBreeder(tab=0){
     '<div class="stallTabs">'+['판매대','시세','박람회','내역'].map((name,i)=>'<button class="'+(tab===i?'hi':'')+'">'+name+'</button>').join('')+'</div>'+
     '<div id="breedRows"></div><button id="mClose">닫기</button></section>');
   $('mbox').scrollTop=0;
+  document.querySelector('.stallBar').insertAdjacentHTML('afterend','<div class="sub rankNext">'+(next?'다음 · '+rankInfo(lv+1):'최고 등급 · 판매가 +30%')+'</div>');
   document.querySelectorAll('.stallTabs button').forEach((btn,i)=>btn.onclick=()=>openBreeder(i));
   if(tab===0){
-    breedHint('손님은 현실 1시간 뒤 오긔. 시세와 상태에 따라 실제 금액이 달라지긔');
+    breedHint('손님은 현실 '+stallWait()+'분 뒤 오긔. 시세와 상태에 따라 실제 금액이 달라지긔');
     const stock=stallStock(),pending=new Map(b.offers.map(a=>[a.uid,a]));
     stock.sort((a,c)=>Number(pending.has(c.p.stallId))-Number(pending.has(a.p.stallId)));
     if(!stock.length)breedHint('집에서 부화한 새끼를 공개하거나 직접 번식한 건강한 개체에 분양 태그를 달아주긔');
@@ -172,7 +177,7 @@ function openBreeder(tab=0){
           if(!btn.dataset.confirm){btn.dataset.confirm=1;btn.textContent='분양 확정';return;}
           if(!stallStock().some(o=>o.p===p)||b.offers.some(o=>o.uid===p.stallId))return openBreeder();
           p.stallId=++b.serial;
-          b.offers.push({uid:p.stallId,key:q.key,due:Date.now()+3600000});
+          b.offers.push({uid:p.stallId,key:q.key,due:Date.now()+stallWait()*60000});
         }
         save();openBreeder();
       });
@@ -181,8 +186,14 @@ function openBreeder(tab=0){
   }else if(tab===1){
     breedHint('현실 월요일에 갱신되긔 · 같은 모프를 분양할 때마다 이번 주 시세가 8%p 내려가긔');
     const list=new Map();
+    const owned=new Set(S.pets.map(p=>breedKey(p.sp,p)));
+    for(const n of S.nursery)if(!n.unopened)for(const baby of n.babies||[])owned.add(breedKey(n.sp,baby));
     for(const id of new Set([...S.pets.map(p=>p.sp),...S.nursery.map(n=>n.sp),...Object.keys(S.dex).filter(k=>S.dex[k])])){
-      SPI[id]?.morphs.forEach((m,i)=>list.set(id+':'+m.n,{id,i,name:m.n,rate:weeklyRate(id+':'+m.n)}));
+      SPI[id]?.morphs.forEach((m,i)=>{
+        const key=id+':'+m.n;
+        if((m.lim||m.limKey||m.n.includes('한정'))&&!owned.has(key))return;
+        list.set(key,{id,i,name:m.n,rate:weeklyRate(key)});
+      });
     }
     if(!list.size)breedHint('첫 생물을 입양하면 시세가 열리긔');
     const rows=[...list.values()].sort((x,y)=>y.rate-x.rate);
@@ -198,17 +209,11 @@ function openBreeder(tab=0){
     }
     more();
   }else if(tab===2){
-    const open=expoToday()&&b.expoDay!==dayOf(),r=b.result;
-    breedHint('파충류 박람회 · 매 계절 6일과 20일 / 지금 '+gameCal().d+'일');
-    if(r)breedRow(r.id,r.award+' · '+r.name+' · 명성 +'+r.points,'완성도 '+r.finish+' + 상태 '+r.condition+' + 희귀도 '+r.rarity+' = '+r.score+'점',Math.max(0,SPI[r.id].morphs.findIndex(m=>m.n===r.morphName)));
-    if(open){
-      const pets=S.pets.filter(expoPet);
-      breedHint(pets.length?'오늘 한 마리만 출품할 수 있긔. 입상하면 다음 새끼 값이 25% 오르긔':'건강한 도마뱀·거북·뱀과 함께 오시긔');
-      for(const p of pets)breedRow(p.sp,p.name,SPI[p.sp].morphs[p.morph].n+' · 건강 '+Math.round(p.health),p.morph,p.stage,'출품',()=>enterExpo(p));
-    }else breedHint(expoToday()?'오늘 심사를 마쳤긔':'다음 박람회까지 게임 '+((6-gameCal().d+14)%14)+'일 남았긔');
+    renderExpoTab(b);
   }else{
     breedHint('분양 +2 · 첫 모프 부화와 자격증 각각 +3 · 입상 +5~15');
-    breedHint('10 동네 / 40 인증 · 희귀종 / 100 마스터 · 전설종. 등급마다 판매가가 10%씩 오르긔');
+    breedHint('승급마다 판매가가 10%씩 오르긔');
+    for(const [i,n] of [0,10,40,100].entries())breedHint((lv>=i?'◆ ':'◇ ')+rankInfo(i)+' / 명성 '+n);
     if(!b.sales.length)breedHint('첫 손님을 기다리고 있긔');
     for(const x of b.sales){
       const i=SPI[x.id].morphs.findIndex(m=>m.n===x.name);
@@ -229,3 +234,70 @@ setInterval(()=>{
 resumeLife(S.saved);
 renderAll();
 refreshIncidents();
+
+function stallWait(){return breederLevel()>=1?45:60;}
+function rankInfo(i){
+  return ['견습 · 판매대 이용','동네 · 현실 45분 만에 분양','인증 · 모든 희귀종 입고','마스터 · 전설종 입고'][i];
+}
+function promoteBreeder(prior){
+  const now=breederLevel();
+  if(now<=prior)return;
+  const banner=document.createElement('button');
+  banner.id='rankUp';banner.setAttribute('role','status');
+  banner.innerHTML='<span>✦　브리더 승급　✦</span><b>'+rankInfo(now)+'</b><small>판매가 +'+now*10+'% · 눌러서 닫기</small>';
+  addLog('브리더 승급! '+rankInfo(now));
+  $('rankUp')?.remove();document.body.append(banner);
+  banner.onclick=()=>banner.remove();
+  if(!S.quickFX)banner.animate([{transform:'translate(-50%,-20px)',opacity:0},{transform:'translate(-50%,3px)',opacity:1},{transform:'translate(-50%,0)',opacity:1}],{duration:450,easing:'steps(8)'});
+  setTimeout(()=>banner.remove(),S.quickFX?1100:3600);
+}
+function expoTitle(title){
+  const h=document.createElement('h3');h.textContent=title;$('breedRows').append(h);
+}
+function renderExpoTab(b){
+  const d=gameCal().d,open=expoToday()&&b.expoDay!==dayOf();
+  const pets=S.pets.filter(expoPet);
+  expoTitle('파충류 박람회 · '+(open?'접수 중':expoToday()?'심사 완료':'준비 중'));
+  const wait=(6-d+14)%14||14;
+  breedHint('게임 계절마다 6일·20일 개최 · 현재 '+d+'일');
+  if(!open)breedHint('다음 박람회까지 게임 '+wait+'일 남았긔');
+  else breedHint('이번 대회에 한 마리만 출품할 수 있긔');
+  const result=b.result;
+  if(result&&b.expoDay===dayOf()){
+    breedRow(result.id,result.award+' · '+result.name+' · 명성 +'+result.points,'완성도 '+result.finish+' + 상태 '+result.condition+' + 희귀도 '+result.rarity+' = '+result.score+'점',expoMorph(result));
+  }
+  const rules=document.createElement('details');
+  rules.className='expoRules';
+  rules.innerHTML='<summary>심사 기준　30 + 40 + 30점</summary>'+
+    '<p>모프 완성도 30점 · 성장 단계와 유전 형질을 보긔. 다인자 기록이 없으면 성장 단계로 평가하긔.</p>'+
+    '<p>상태 40점 · 건강 20, 기분 10, 포만 10</p><p>희귀도 30점 · 종의 희귀도와 모프 가치를 합산하긔.</p>'+
+    '<p>금상 85점 · 명성 +15<br>은상 70점 · 명성 +10<br>동상 55점 · 명성 +5</p><p>입상 후 태어나는 새끼의 분양가가 25% 오르긔.</p>';
+  $('breedRows').append(rules);
+  const archive=document.createElement('details');archive.id='expoHistory';archive.className='expoRules';
+  const summary=document.createElement('summary');summary.textContent='지난 수상 기록 · 누적 '+b.awards+'회';archive.append(summary);
+  $('breedRows').append(archive);
+  if(!b.honors.length){
+    const msg=document.createElement('p');msg.textContent='첫 수상 기록을 기다리고 있긔';archive.append(msg);
+  }
+  for(const r of b.honors){
+    const line=document.createElement('p');
+    line.textContent=(r.day?'게임 '+r.day+'일차':'이전 대회')+' · '+r.award+' · '+r.name+' / '+(r.morphName||SPI[r.id].n)+' · '+r.score+'점';
+    archive.append(line);
+  }
+  if(b.awards>b.honors.length)archive.append('저장된 최근 기록 '+b.honors.length+'건만 보여주긔');
+  expoTitle('출품 후보 · '+pets.length+'마리');
+  if(!pets.length)breedHint('건강한 도마뱀·거북·뱀을 데려오시긔. 아프거나 호텔에 있으면 쉬게 해주긔');
+  let cursor=0;
+  function more(){
+    for(const p of pets.slice(cursor,cursor+8)){
+      const sp=SPI[p.sp],r=expoScore(p);
+      breedRow(p.sp,p.name,sp.morphs[p.morph].n+' · 예상 '+r.score+'점',p.morph,p.stage,open?'출품':null,()=>enterExpo(p));
+    }
+    cursor+=8;
+    if(cursor<pets.length){
+      const btn=document.createElement('button');btn.textContent='후보 더 보기';btn.onclick=()=>{btn.remove();more();};$('breedRows').append(btn);
+    }
+  }
+  more();
+}
+function expoMorph(r){return Math.max(0,SPI[r.id].morphs.findIndex(m=>m.n===r.morphName));}

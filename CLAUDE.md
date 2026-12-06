@@ -17,7 +17,7 @@
 - 45 return — 현실 부화 시각(`eggDeadline`), 로컬·클라우드 복귀 정산과 결과 창(`resumeLife`), 보관함 이동.
 - 46 encounters — 현실 반일별 돌발 사건(`rollIncidents`), 탈출·의뢰·산란·탈피 껍질·이상 행동 처리(`S.encounters`).
 - 47 hand — 길게 누르기, 손 위 교감과 관찰 전용 종(`openHand`, `canHold`), 순함(`p.gentleness`).
-- 48 breeder — 판매대·주간 시세·명성·박람회(`openBreeder`, `settleStall`, `S.breeder`), 혈통서(`openFamily`), 시작 시 복귀 처리.
+- 48 breeder — 판매대·주간 시세·명성·박람회(`openBreeder`, `settleStall`, `S.breeder`), 혈통서(`openFamily`), 승급 안내(`promoteBreeder`), 최근 수상 20건(`S.breeder.honors`), 시작 시 복귀 처리.
 - 99 end(전체 스크립트를 닫는 줄, 항상 마지막)
 
 ## 정해진 운영 규칙

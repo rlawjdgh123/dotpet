@@ -3,8 +3,12 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 52;
+const SAVE_VER = 53;
 const MIGRATIONS = {
+  53: st => {
+    const b=st.breeder ||= freshBreeder();
+    b.honors ||= b.result?.points ? [{...b.result,day:b.expoDay}] : [];
+  },
   52: st => { st.breeder ||= freshBreeder();
     st.breeder.discoveries=Object.values(st.morphBook||{}).filter(e=>e.hatched&&e.parents?.length===2).length; },
   51: st => {
