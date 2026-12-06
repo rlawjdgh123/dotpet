@@ -1,0 +1,19 @@
+.quick-fx,.ready-egg{display:flex;align-items:center;gap:10px;margin:6px 0}
+.ready-egg{width:100%;justify-content:space-between}
+.ready-egg i{width:22px;height:28px;background:#ffe3a3;border:3px solid #ba8657;clip-path:polygon(30% 0,70% 0,100% 50%,100% 80%,80% 100%,20% 100%,0 80%,0 50%);animation:wobble .85s steps(3) infinite}
+@keyframes wobble{25%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}75%{transform:none}}
+.reveal,.unseal{text-align:center;padding:8px}
+#mbox #turnCard,#mbox #crack{width:100%;margin:12px 0;position:relative;color:#f7ebcb;background:#213d31;border:4px double var(--edge,#b4ce91);white-space:normal;box-shadow:0 4px #15231e}
+#turnCard.tier1{--edge:#8ce0ec;background:#1a3c4c!important}
+#turnCard.tier2{--edge:#ffcc63;background:#503340!important}
+.card-face{display:grid;justify-items:center;padding:16px 4px;gap:6px;visibility:hidden}
+.card-face strong{font-size:22px;color:var(--edge,#cee5ae)}
+.card-back{position:absolute;inset:0;display:grid;place-content:center;font-size:44px;color:var(--edge,#cee5ae);background:repeating-linear-gradient(45deg,#ffffff09 0 6px,transparent 6px 12px)}
+.shown .card-back{display:none}.shown .card-face{visibility:visible;animation:cardturn .28s steps(6)}
+@keyframes cardturn{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+#turnCard canvas,#crack canvas{display:block;width:100%;aspect-ratio:128/76;height:auto}
+#crack canvas{aspect-ratio:128/80}
+#mbox .reveal .bt{justify-content:center}
+#morphBook{margin:8px 0;width:100%}
+
+#mbox #turnCard canvas,#mbox #crack canvas{background:transparent}

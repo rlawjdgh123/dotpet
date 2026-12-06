@@ -1060,6 +1060,26 @@ body.proto #storeTop .shop-counter .counter-job{z-index:3}
 body.proto #storeTop .shop-counter .pbub{box-sizing:border-box;max-width:calc(100% - 110px)}
 body.proto #storeTop .store-tools:empty{display:none}
 #pRel .vn-choices button{white-space:normal;word-break:keep-all}
+
+.quick-fx,.ready-egg{display:flex;align-items:center;gap:10px;margin:6px 0}
+.ready-egg{width:100%;justify-content:space-between}
+.ready-egg i{width:22px;height:28px;background:#ffe3a3;border:3px solid #ba8657;clip-path:polygon(30% 0,70% 0,100% 50%,100% 80%,80% 100%,20% 100%,0 80%,0 50%);animation:wobble .85s steps(3) infinite}
+@keyframes wobble{25%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}75%{transform:none}}
+.reveal,.unseal{text-align:center;padding:8px}
+#mbox #turnCard,#mbox #crack{width:100%;margin:12px 0;position:relative;color:#f7ebcb;background:#213d31;border:4px double var(--edge,#b4ce91);white-space:normal;box-shadow:0 4px #15231e}
+#turnCard.tier1{--edge:#8ce0ec;background:#1a3c4c!important}
+#turnCard.tier2{--edge:#ffcc63;background:#503340!important}
+.card-face{display:grid;justify-items:center;padding:16px 4px;gap:6px;visibility:hidden}
+.card-face strong{font-size:22px;color:var(--edge,#cee5ae)}
+.card-back{position:absolute;inset:0;display:grid;place-content:center;font-size:44px;color:var(--edge,#cee5ae);background:repeating-linear-gradient(45deg,#ffffff09 0 6px,transparent 6px 12px)}
+.shown .card-back{display:none}.shown .card-face{visibility:visible;animation:cardturn .28s steps(6)}
+@keyframes cardturn{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+#turnCard canvas,#crack canvas{display:block;width:100%;aspect-ratio:128/76;height:auto}
+#crack canvas{aspect-ratio:128/80}
+#mbox .reveal .bt{justify-content:center}
+#morphBook{margin:8px 0;width:100%}
+
+#mbox #turnCard canvas,#mbox #crack canvas{background:transparent}
 </style><div id="boot"><img src="icons/icon-192.png" width="72" height="72" alt="" style="image-rendering:pixelated"><div>도트 사육일기 여는 중…</div></div>
 
 
@@ -1201,6 +1221,7 @@ body.proto #storeTop .store-tools:empty{display:none}
   </section>
 
   <section id="vDex" hidden>
+    <button id="morphBook">모프 기록장 ›</button>
     <div class="panel"><h3>도감 <span class="sub" id="dexInfo"></span></h3><div class="filters" id="dexF"></div></div>
     <div class="dexgrid" id="dexG" style="margin-top:10px"></div>
     <div class="panel" style="margin-top:10px"><h3>물고기 도감 <span class="sub" id="fishDexInfo"></span></h3><div id="fishDex"></div></div>
@@ -1208,6 +1229,7 @@ body.proto #storeTop .store-tools:empty{display:none}
   </section>
 
   <section id="vSet" hidden>
+    <label class="panel quick-fx"><input id="quickFX" type="checkbox"> 연출 짧게</label>
     <div class="panel set" id="pwaBox" style="margin-bottom:10px">
       <h3><span><i class="ic guide-pixel pi-home" aria-hidden="true"></i> 앱으로 설치</span></h3>
       <p class="sub" id="pwaTxt" style="margin:0 0 6px;line-height:1.6">홈 화면에 앱으로 깔면 주소창 없이 전체 화면으로 열리고, 인터넷이 없어도 켜지긔.</p>
@@ -3185,8 +3207,9 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 47;
+const SAVE_VER = 48;
 const MIGRATIONS = {
+  48: st => { st.morphBook ||= {}; st.quickFX ??= false; },
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
   // 43: 배속을 1·2·3·5로. 12배속이던 기록은 5배속, 4배속이던 기록은 3배속으로
@@ -3552,6 +3575,8 @@ function nurseryTick(){
       const tsd = ['leo', 'fattail'].includes(n.sp) && n.inInc;
       n.babies = n.morphs.map((m, i) => [m, n.gts ? n.gts[i] : null]).filter(() => rnd() < ok).map(([m, gt]) => ({morph:m, gt, sex:sp.colony ? null : ['stick', 'leafins'].includes(sp.id) ? 'F' : tsd ? (rnd() < .8 ? (S.inc.temp === 'low' ? 'F' : 'M') : (S.inc.temp === 'low' ? 'M' : 'F')) : (rnd() < .5 ? 'M' : 'F')})); bump('hatch', n.babies.length); if (n.babies.some(bb => sp.morphs[bb.morph] && sp.morphs[bb.morph].w === 0)) bump('combo');
       n.ready = true; changed = true;
+      n.hatchDay = realDay();
+      n.unopened = n.babies.length > 0;
       addLog(`${sp.n} ${n.label}에서 ${n.babies.length}마리가 ${n.kind === 'live' ? '젖을 뗐긔' : '부화했긔'}!${n.need && !n.inInc ? ' (인큐베이터 없이 부화율이 낮았긔)' : ''}`);
     }
   });
@@ -3575,10 +3600,18 @@ function renderNursery(){
     const sp = SPI[n.sp];
     const box = document.createElement('div'); box.className = 'ib';
     if (!n.ready){
-      const preview = n.morphs.map(m => sp.morphs[m].n);
-      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.kind === 'live' ? '젖 떼기까지' : '부화까지'} ${Math.max(0, Math.ceil(n.t))}시간</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개 · 예상 모프: ${[...new Set(preview)].join(', ')}${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
+      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.kind === 'live' ? '젖 떼기까지' : '부화까지'} ${Math.max(0, Math.ceil(n.t))}시간</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
       if (n.need && !n.inInc && S.inc.owned){ const bt = document.createElement('div'); bt.className = 'bt'; const b = document.createElement('button'); b.textContent = '인큐베이터로 옮기기'; b.onclick = () => { n.inInc = true; save(); renderNursery(); }; bt.appendChild(b); box.appendChild(bt); }
     } else {
+      if (n.unopened) {
+        const egg = document.createElement('button');
+        egg.className = 'ready-egg';
+        egg.innerHTML = '<i></i><b>'+sp.n+' · '+(n.kind==='live'?'새끼 만나기':'부화 준비 완료')+'</b><span>열기 ›</span>';
+        egg.onclick = () => openClutch(n);
+        box.append(egg);
+        el.append(box);
+        return;
+      }
       const saleB = n.babies.filter(b => b.sale), total = Math.round(mktTotal(sp, n, saleB) * (1 + repLv() * .08)), mkt = Math.round(mktMult(sp.id) * 100);
       box.innerHTML = n.wc ? `<div class="t"><b>${n.rescue ? '구조한' : '채집한'} ${sp.n} ${n.babies.length}마리</b><span class="sub">${n.from}</span></div><div class="d">야생 개체(WC) · 처음엔 예민하고 기생충이 있을 수 있긔</div>` : `<div class="t"><b>${sp.n} 새끼 ${n.babies.length}마리</b><span class="sub">엄마: ${n.from}</span></div><div class="d">지금 ${sp.n} 분양 시세 <b style="color:${mkt >= 80 ? 'var(--good,#7c6)' : mkt >= 50 ? 'var(--coin)' : 'var(--bad)'}">${mkt}%</b>${mkt < 100 ? ' · 같은 종을 많이 팔면 값이 내려가고 하루에 조금씩 회복되긔' : ''}</div>`;
       if (n.origins?.length) box.insertAdjacentHTML('beforeend', `<div class="d">산지 혈통 ${lineageNames(n.origins)} · 새끼 분양가 +30%</div>`);
@@ -6822,6 +6855,7 @@ function starter(){
 
 /* 화면 전환 */
 function show(v){
+  if (v==='vSet') $('quickFX').checked=!!S.quickFX;
   if (v === 'vHome' && S.zone === 'aq') v = 'vAqua'; if (v === 'vAqua') S.zone = 'aq'; else if (v === 'vHome') S.zone = 'viv';
   if (v !== 'vRoom' && S.room && S.room.items){ S.room.items = S.room.items.filter(o => !o.pend); rSel = -1; }
   ['vHome', 'vRoom', 'vAqua', 'vShop', 'vJob', 'vDex', 'vSet'].forEach(id => $(id).hidden = id !== v);
@@ -7497,7 +7531,7 @@ function dayTick(){
 function orderMatches(o){
   const out = [];
   S.pets.forEach(p => { if (p.sp !== o.sp || !canSell(p)) return; if ((o.bred || o.gen) && !(p.par && p.par.d)) return; if (o.gen && (p.gen || 1) < o.gen) return; if (o.colony){ if (p.colony >= o.colony + 10) out.push({p}); return; } if (p.stage < o.stage) return; if (o.morph != null && p.morph !== o.morph) return; if (o.sex && p.sex !== o.sex) return; out.push({p}); });
-  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi}); }); });
+  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.unopened || n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi}); }); });
   return out;
 }
 function fulfill(o, m){
@@ -7534,7 +7568,7 @@ function expContracts(){
 function expCands(c){
   const mo = c.morph ? mIdx(SPI[c.id], c.morph) : -1, out = [];
   if (c.k === 'f1'){
-    S.nursery.forEach(n => { if (n.sp === c.id && !n.wc && n.ready && (n.origins || []).includes(c.origin)) (n.babies || []).forEach(b => out.push({n, b, label:`${n.label || '새끼'} · ${SPI[c.id].morphs[b.morph].n}`})); });
+    S.nursery.forEach(n => { if (n.sp === c.id && !n.wc && !n.unopened && n.ready && (n.origins || []).includes(c.origin)) (n.babies || []).forEach(b => out.push({n, b, label:`${n.label || '새끼'} · ${SPI[c.id].morphs[b.morph].n}`})); });
     S.pets.forEach(p => { if (p.sp === c.id && p.par && (p.origins || []).includes(c.origin)) out.push({p, label:`${p.name} · ${SPI[c.id].morphs[p.morph].n}`}); });
   } else {
     S.nursery.forEach(n => { if (n.sp === c.id && n.wc && n.ready) (n.babies || []).forEach(b => { if (b.origin === c.origin && (mo < 0 || b.morph === mo)) out.push({n, b, label:`보관함 · ${SPI[c.id].morphs[b.morph].n}`}); }); });
@@ -10822,21 +10856,45 @@ const _adoptPick41 = adoptPick;
 adoptPick = function(sp, store){
   if (!GEN_ON(sp.id) || store == null) return _adoptPick41.apply(this, arguments);
   MKT_ON++; const base = sp.price; MKT_ON--;
+  const mystOK = !mysteryTaken(store, sp);
+  const slot = stockSlot();
   const list = genShopList(sp, store), rp = Math.round(base * 1.3), rOk = rndLeft(store, sp);
   const rows = list.map((I, k) => { const P = genPheno(sp.id, I.gt), price = Math.round(base * P.mult), het = genHetLabel(sp.id, I.gt);
     return `<div class="gen-row"><canvas id="gaCv${k}" width="84" height="52"></canvas><div class="gen-txt"><b>${P.name} ${I.sex === 'M' ? '♂' : '♀'}</b><span class="sub">${het || '숨은 유전자 없음'}</span></div><button class="hi" data-k="${k}" ${S.coins < price ? 'disabled' : ''}><i class="coin"></i>${price.toLocaleString()}</button></div>`; }).join('');
   modal(`<div class="sheet-adopt"><h2>${sp.n} 고르기</h2><p class="sub">이번 입고 개체 ${list.length}마리 · 다음 입고 ${stockNextTxt()} 뒤 (현실 시간)</p>
     <div class="gen-list">${rows || '<p class="sub">이번 입고는 다 데려갔긔</p>'}
-    <div class="gen-row gen-rnd"><div class="gen-q">?</div><div class="gen-txt"><b>랜덤 모프</b><span class="sub">어떤 모프가 나올지 몰라요 · 입고마다 1마리</span></div><button id="gaRnd" ${!rOk || S.coins < rp ? 'disabled' : ''}>${rOk ? `<i class="coin"></i>${rp.toLocaleString()}` : '품절'}</button></div></div>
+    <div class="gen-row gen-rnd"><div class="gen-q">?</div><div class="gen-txt"><b>랜덤 모프</b><span class="sub">열어서 확인하긔 · 입고마다 1마리</span></div><button id="gaRnd" ${!rOk || S.coins < rp ? 'disabled' : ''}>${rOk ? `<i class="coin"></i>${rp.toLocaleString()}` : '품절'}</button></div>
+    <div class="gen-row"><div class="gen-q">?</div><div class="gen-txt"><b>미확인 해츨링</b><span class="sub">겉은 노멀 · 숨은 유전자 확인</span></div><button id="gaMyst" ${!mystOK || S.coins < base ? 'disabled' : ''}>${mystOK ? '<i class="coin"></i>'+base : '품절'}</button></div></div>
     <button id="mClose">닫기</button></div>`);
   list.forEach((I, k) => drawThumb($('gaCv' + k), sp.id, false, genMorphIdx(sp.id, I.gt), 2));
   document.querySelectorAll('.gen-row [data-k]').forEach(b => b.onclick = () => { const I = list[+b.dataset.k], price = Math.round(base * genPheno(sp.id, I.gt).mult);
     if (!freeEncFor(sp)){ toast('빈 사육장이 없긔'); return; }
     closeModal(); const n0 = S.pets.length; GEN_NEXT = {gt:I.gt}; adopt(sp.id, price, I.sex, store); GEN_NEXT = null; if (S.pets.length > n0) shopPick(store, sp, 'pet', I.idx); save(); });
-  $('gaRnd').onclick = () => { if (!freeEncFor(sp)){ toast('빈 사육장이 없긔'); return; }
-    closeModal(); const n0 = S.pets.length; GEN_NEXT = {gt:genRandom(sp.id, 'shop')}; adopt(sp.id, rp, null, null); GEN_NEXT = null;
-    if (S.pets.length > n0){ shopPick(store, sp, 'rnd', 1); shopTrade('pet' + store); const p = S.pets[S.pets.length - 1]; save(); setTimeout(() => toast(`랜덤 모프 결과: ${sp.morphs[p.morph].n} ${p.sex === 'M' ? '♂' : '♀'}!`), 400); } };
+  function buySurprise(mystery){
+    const price = mystery ? base : rp;
+    if (slot !== stockSlot() || (mystery ? mysteryTaken(store,sp) : !rndLeft(store,sp))) {
+      closeModal(); renderShop(); return toast('입고를 다시 확인해주시긔');
+    }
+    if (S.coins < price) return toast('코인이 부족하긔');
+    if (!freeEncFor(sp)) return toast('빈 사육장이 없긔');
+    const count = S.pets.length;
+    closeModal();
+    GEN_NEXT = {gt:genRandom(sp.id, mystery ? 'mystery' : 'shop')};
+    try { adopt(sp.id, price, null, null); } finally { GEN_NEXT = null; }
+    if (S.pets.length === count) return;
+    const p = S.pets[count];
+    if (mystery) { p.stage = 0; p.xp = 0; }
+    shopPick(store, sp, mystery ? 'myst' : 'rnd', 1);
+    shopTrade('pet' + store);
+    save();
+    revealMorphs(sp.id, [p]);
+  }
+  $('gaRnd').onclick = () => buySurprise(false);
+  $('gaMyst').onclick = () => buySurprise(true);
 };
+function mysteryTaken(store, sp){
+  return S.shopPick?.slot === stockSlot() && S.shopPick.ids['myst'+store+':'+sp.id]?.length;
+}
 /* 개체 정보: 숨은 유전자 한 줄 */
 const _openInfo41 = openInfo;
 openInfo = function(id, p){
@@ -10848,6 +10906,150 @@ openInfo = function(id, p){
 const _renderAll41 = renderAll;
 renderAll = function(){ genSync(); return _renderAll41.apply(this, arguments); };   // 계정·세이브 코드로 기록을 새로 불러왔을 때
 genSync(); renderAll();   // 처음 열 때: 한정 모프까지 다 들어온 뒤 유전 모프를 만들고 다시 그리긔
+
+/* 모프 번호는 재구성되므로 기록은 종과 표현형 이름으로 찾는다. */
+function morphEntry(id, baby, nest){
+  const name = SPI[id].morphs[baby.morph].n;
+  const book = S.morphBook ||= {};
+  const key = id + ':' + name;
+  const fresh = !book[key];
+  const entry = book[key] ||= {id, name, day:realDay()};
+  if (nest && !entry.hatched) {
+    entry.hatched = nest.hatchDay;
+    entry.parents = [nest.par?.m?.n || nest.from, nest.par?.d?.n].filter(Boolean);
+  }
+  return fresh;
+}
+function openClutch(n){
+  if (!n.unopened || !S.nursery.includes(n)) return;
+  const open = () => revealMorphs(n.sp,n.babies,n);
+  if (n.kind === 'live' || S.quickFX || n.seen) return open();
+  modal('<div class="unseal"><h2>작은 소리가 들리긔</h2><button id="crack"><canvas></canvas><span>알을 톡톡 두드리긔</span></button><div class="bt"><button id="skipEgg">건너뛰기</button><button id="mClose">나중에</button></div></div>');
+  const cv = $('crack').querySelector('canvas');
+  const src = document.createElement('canvas');
+  src.width = 128; src.height = 80;
+  const g = src.getContext('2d');
+  let taps = 0, last = -1;
+  function paint(time){
+    if (!cv.isConnected || $('modal').hidden) return;
+    const tick = Math.floor(time/120);
+    if (tick !== last) {
+      last = tick;
+      const x = 64 + (tick%7 < 3 ? tick%3-1 : 0);
+      g.clearRect(0,0,128,80);
+      g.fillStyle='#1b2a22'; g.fillRect(39,61,50,4);
+      for (let y=-22;y<=22;y++){
+        const w=Math.round(Math.sqrt(484-y*y)*(.8+y*.006));
+        g.fillStyle='#473626'; g.fillRect(x-w-1,39+y,2*w+3,1);
+        g.fillStyle=y>13?'#d39460':y>7?'#efc282':'#fff0c4';
+        g.fillRect(x-w,39+y,2*w+1,1);
+      }
+      g.fillStyle='#613927';
+      for(let i=0;i<taps*10;i++) g.fillRect(x-15+i,37+(i%8<4?i%8:8-i%8),2,2);
+      g.fillStyle='#fffef1';g.fillRect(x-8,28,3,5);g.fillRect(x-6,26,4,3);
+      presentPixels(src,cv);
+    }
+    requestAnimationFrame(paint);
+  }
+  $('crack').onclick=()=>{ if (++taps>=4) open(); else last=-1; };
+  $('skipEgg').onclick=open;
+  paint(performance.now());
+}
+function revealMorphs(id, babies, nest){
+  const sp=SPI[id], state=S;
+  let index=nest?.seen || 0;
+  function done(){
+    if(nest){
+      nest.unopened=false;
+      delete nest.seen;
+      renderNursery();
+    }
+    save();
+  }
+  function showCard(){
+    if(state!==S || index>=babies.length) return;
+    const baby=babies[index], m=sp.morphs[baby.morph];
+    const value=morphValue(sp,baby.morph);
+    const tier=value>=3?2:value>=1.5?1:0;
+    const het=baby.gt && GEN_ON(id) ? genHetLabel(id,baby.gt) : '';
+    const sex=baby.sex==='M'?'수컷':baby.sex==='F'?'암컷':'군체';
+    const first=morphEntry(id,baby,nest);
+    if(nest) nest.seen=index+1;
+    const last=index+1===babies.length;
+    if(last) done(); else save();
+    modal(`<section class="reveal"><div class="sub">${sp.n} · ${index+1} / ${babies.length}</div>
+      <button id="turnCard" class="tier${tier}" aria-label="모프 카드 열기">
+        <span class="card-back">✦<br>?</span><span class="card-face">
+        <small>${first?'신규 모프!':'모프 기록'} · ${['일반','희귀','특별'][tier]}</small>
+        <canvas></canvas><strong>${m.n}</strong><span>${sex}</span><small>${het || '숨은 유전자 없음'}</small></span>
+      </button><div class="bt"><button class="hi" id="nextMorph">${last?(nest?'새끼 만나기':'사육장 보기'):'다음 카드'}</button>
+      ${last?'':'<button id="allMorph">다 열기</button>'}</div></section>`);
+    const card=$('turnCard'), cv=card.querySelector('canvas');
+    const src=document.createElement('canvas'); src.width=128; src.height=76;
+    const g=src.getContext('2d');
+    const sprite=thumbSprite(id,baby.morph,baby.stage??0);
+    const art=document.createElement('canvas');
+    art.width=84;art.height=52;
+    const ctx=art.getContext('2d');
+    sprite.draw(ctx,0,0,false);
+    const pixels=ctx.getImageData(0,0,84,52).data;
+    let left=84,right=0,top=52,bottom=0;
+    for(let i=0;i<pixels.length;i+=4){
+      if(!pixels[i+3])continue;
+      const x=i/4%84,y=Math.floor(i/336);
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    const w=right-left+1,h=bottom-top+1;
+    const scale=Math.max(1,Math.min(5,Math.floor(Math.min(104/w,48/h))));
+    g.imageSmoothingEnabled=false;
+    let lastTick=-1;
+    function paint(time){
+      if (!card.isConnected || $('modal').hidden) return;
+      const tick=Math.floor(time/150);
+      if (tick!==lastTick){
+        lastTick=tick;
+        g.clearRect(0,0,128,76);
+        g.fillStyle='#857451';g.fillRect(30,60,68,2);
+        if(w>0 && h>0) g.drawImage(art,left,top,w,h,64-Math.floor(w*scale/2),60-h*scale,w*scale,h*scale);
+        for(let i=0;i<[2,6,12][tier];i++){
+          const x=(i%2?105:4)+i*7%18, y=(i*23+9)%58+5, r=(tick+i)%4;
+          g.fillStyle=i%2?'#fffbe0':['#aecc99','#91f3f9','#ffcd57'][tier];
+          g.fillRect(x-r,y,2*r+1,1);g.fillRect(x,y-r,1,2*r+1);
+        }
+        presentPixels(src,cv);
+      }
+      if (!S.quickFX) requestAnimationFrame(paint);
+    }
+    paint(performance.now());
+    const flip=()=>{card.classList.add('shown');};
+    card.onclick=()=>{flip();card.getAnimations({subtree:true}).forEach(a=>a.finish());};
+    if(S.quickFX) card.onclick(); else setTimeout(flip,420);
+    $('nextMorph').onclick=()=>{
+      if(!card.classList.contains('shown')) return card.onclick();
+      if(last) closeModal(); else {index++;showCard();}
+    };
+    if ($('allMorph')) $('allMorph').onclick=()=>{
+      for (const b of babies.slice(index+1)) morphEntry(id,b,nest);
+      done(); closeModal();
+    };
+  }
+  showCard();
+}
+$('quickFX').onchange=()=>{S.quickFX=$('quickFX').checked;save();};
+$('morphBook').onclick=()=>{
+  const rows=Object.values(S.morphBook||{}).reverse();
+  modal('<h2>모프 기록장 · '+rows.length+'</h2><div id="morphRows"></div><button id="mClose">닫기</button>');
+  if (!rows.length) $('morphRows').textContent='알을 깨거나 가게에서 모프를 열어보시긔';
+  for(const r of rows){
+    const row=document.createElement('div');
+    row.className='ib';
+    row.innerHTML='<b></b><div class="sub"></div>';
+    row.firstChild.textContent='✦ '+SPI[r.id].n+' · '+r.name;
+    row.lastChild.textContent=r.hatched?'첫 해칭 '+r.hatched+' · '+r.parents.join(' × '):'첫 만남 '+r.day;
+    $('morphRows').append(row);
+  }
+};
 
 document.documentElement.classList.add('ready');   // 다 그리고 나서 화면을 보여주긔 (예전 화면 뼈대가 잠깐 보이지 않게)
 })();
