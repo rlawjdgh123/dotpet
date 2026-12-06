@@ -16,14 +16,14 @@ function jobCost(k){ return Math.max(5, COST[k] - (hasJG('shoes') ? 10 : 0)); }
 function renderJGear(el){
   el.innerHTML = Object.entries(JGEAR).map(([k,g])=>'<div class="ib"><div class="t"><b>'+g.n+'</b><button data-jg="'+k+'" '+(hasJG(k)||S.coins<g.price?'disabled':'')+'>'+(hasJG(k)?'보유 중':'<i class="coin"></i>'+g.price)+'</button></div><div class="d">'+g.d.split(', ').map(uiChip).join('')+'</div></div>').join('');
   el.querySelectorAll('[data-jg]').forEach(b => b.onclick = () => { const k = b.dataset.jg, G = JGEAR[k]; if (hasJG(k)){ toast(`${G.n}: ${G.d}`); return; } if (S.coins < G.price){ toast('코인이 부족하긔'); return; } spendCoins(G.price, 'gear'); S.jgear = S.jgear || {}; S.jgear[k] = 1; addLog(`알바 장비 「${G.n}」을(를) 샀긔`); save(); renderTop(); renderShop(); }); }
-const STAM_RE = {n:15, ms:10 * 60e3};   // 실제 10분마다 +15 (배속과 무관)
-function stam(){ const mx = stamMax(), now = Date.now(); let st = S.stam; if (!st || st.t == null){ st = S.stam = {v:Math.min(mx, st ? st.v : mx), t:now}; }
+const STAM_RE = {n:15, ms:10 * 3600e3};   // 게임 10시간마다 +15 (플레이 중엔 현실 10분)
+function stam(){ const mx = stamMax(), now = gNow(); let st = S.stam; if (!st || st.t == null){ st = S.stam = {v:Math.min(mx, st ? st.v : mx), t:now}; }
   if (st.v >= mx){ st.t = now; } else { const k = Math.floor((now - st.t) / STAM_RE.ms); if (k > 0){ st.v = Math.min(mx, st.v + k * STAM_RE.n); st.t = st.v >= mx ? now : st.t + k * STAM_RE.ms; } }
   return st; }
-function stamNext(){ const st = stam(); if (st.v >= stamMax()) return 0; return Math.max(1, Math.ceil((st.t + STAM_RE.ms - Date.now()) / 60e3)); }
+function stamNext(){ const st = stam(); if (st.v >= stamMax()) return 0; return Math.max(1, Math.ceil((st.t + STAM_RE.ms - gNow()) / 3600e3)); }   // 게임 시간(시간)
 function stamMax(){ return Math.min(150, 80 + Math.round((S.room ? roomComfort() : 0) * 2 / 3) + (S.room ? (roomSetOn('cafe') ? 10 : 0) + (roomHas('sofa') ? 5 : 0) + (roomHas('beanbag') ? 5 : 0) : 0)); }
 function stamMult(v){ return v >= 70 ? 1 : v >= 40 ? .85 : .7; }
-function useStam(n){ const st = stam(); if (st.v < n) return 0; const m = stamMult(st.v); if (st.v >= stamMax()) st.t = Date.now(); st.v -= n; return m; }
+function useStam(n){ const st = stam(); if (st.v < n) return 0; const m = stamMult(st.v); if (st.v >= stamMax()) st.t = gNow(); st.v -= n; return m; }
 function fatigue(){ return stamMult(stam().v); }
 function jobLeft(){ if (S.gh < (S.job.ban || 0)) return 0; return stam().v >= jobCost('job') ? 1 : 0; }
 function renderStam(){ const st = stam(), mx = stamMax(), m = stamMult(st.v); $('stamV').textContent = `${st.v}/${mx}`; $('stamBar').style.width = Math.min(100, st.v / mx * 100) + '%'; $('stamBar').style.background = st.v >= 70 ? 'var(--good)' : st.v >= 40 ? 'var(--warn)' : 'var(--bad)'; $('stamTip').innerHTML = [st.v>=mx?'체력 가득':'충전 '+stamNext()+'분', '돌봄 '+(CARE.cap-careLeft())+'/'+CARE.cap, ...(mx>80?['방 +'+(mx-80)]:[]), ...(m<1?['수입 '+Math.round(m*100)+'%']:[])].map(uiChip).join(''); }
@@ -163,7 +163,7 @@ function drawCust(cv){
 }
 
 /* ===== 근무 중 이벤트: 손님 사이사이 선택지가 생기긔 ===== */
-function isExpo(){ const d = new Date(Date.now() + 9 * 3600e3).getUTCDay(); return d === 0 || d === 6; }
+function isExpo(){ const d = gDow(); return d === 0 || d === 6; }
 const REG_NAMES = ['민지', '도윤', '서연', '하준', '지우', '은호', '수아', '태오'];
 const JEV = [
   {t:'환불해달라며 큰소리 치는 손님이 왔긔. 산 지 한 달 된 레오가 밥을 안 먹는대요', o:[

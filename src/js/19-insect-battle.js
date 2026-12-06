@@ -92,8 +92,8 @@ const RIVAL = {n:'한카이', team:[['kabuto', '꼬마 장군'], ['giraffa', '�
     ['아틀라스', '"아틀라스는 일본 교류전에서 처음 우승한 애야. 오늘 처음 졌어." 한카이가 아틀라스 등을 오래 쓰다듬었긔.'],
     ['라이벌', '"세계 챔피언이라… 그 자리, 매주 뺏으러 올 거야." 한카이가 엄지를 척 들었긔. 이제 매주 시즌 리그에서 만나긔.']]};
 function rivalBox(line, img){ return `<div class="rival-box"><img src="rival_${img}.jpg" alt="" onerror="this.remove()"><p><b>${RIVAL.n}</b> ${line}</p></div>`; }
-function league(){ const sid = Math.floor((Date.now() + 9 * 3600e3) / 864e5 / 7), L0 = S.league || {}; if (L0.sid !== sid) S.league = {sid, w:0, l:0, done:0, titles:L0.titles || 0, best:L0.best || 0}; return S.league; }
-function leagueBoard(){ const L = league(), dow = Math.floor((Date.now() + 9 * 3600e3) / 864e5 + 4) % 7, me = L.w * 3;
+function league(){ const sid = Math.floor((dayOf() - 1) / 7), L0 = S.league || {}; if (L0.sid !== sid) S.league = {sid, w:0, l:0, done:0, titles:L0.titles || 0, best:L0.best || 0}; return S.league; }
+function leagueBoard(){ const L = league(), dow = gDow(), me = L.w * 3;
   const rows = [['나', me], [RIVAL.n, 3 * Math.min(5, 1 + Math.floor(dow * .75))], ['리그 랭커 수아', 3 * Math.min(4, Math.floor(dow * .6))], ['정글의 왕 카를로스', 3 * Math.min(4, Math.floor(dow * .5) + 1)], ['리그 랭커 도윤', 3 * Math.min(3, Math.floor(dow * .4))]].sort((a, b) => b[1] - a[1]);
   return {rows, left:7 - dow, rank:rows.findIndex(r => r[0] === '나') + 1}; }
 let BAT = null, batRaf = 0;

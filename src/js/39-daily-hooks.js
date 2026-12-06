@@ -1,22 +1,18 @@
 /* ================= 다음날 기대 장치 =================
-   모두 현실 날짜(한국 시간) 기준이긔. 게임 시간(1분=1시간)으로 재면 몇 분이면 끝나 버려서.
+   모두 게임 날짜·시간 기준이긔 (게임 하루 = 현실 24분, 자리를 비우면 최대 게임 12시간만 흐르긔).
    - 요일 장날: 요일마다 할인 분류가 바뀌긔 (가게 가격에만 적용, 되팔기 값은 그대로)
    - 입고 예약: 가게에서 계약금 20%를 내고 예약하면 다음날 가게에 도착. 성별도 공짜로 고르긔
    - 떠돌이 상인: 예고 없이 하루만 동네에 오는 상인. 원정 전용 종·희귀 모프를 1마리씩 팔긔
    - 생물 나들이: 친구를 하루 동안 나들이 보내면 다음날 엽서·기념품·코인을 들고 돌아오긔
    - 채집 덫: 동네 채집 장소에 덫을 놓으면 다음날 걸린 먹이·생물을 거두긔 */
-const KST = () => new Date(Date.now() + 9 * 3600e3);
-const kstDayN = () => Math.floor((Date.now() + 9 * 3600e3) / 864e5);
+const kstDayN = () => dayOf();   // 게임 날짜 번호
 function seedRng(n){ let a = Math.imul(n | 0, 2654435761 | 0) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function readyAt(day, t, hours = 4){
-  return Math.max(Date.parse(day + 'T00:00:00+09:00') + 864e5, (t || 0) + hours * 3600e3);
+function readyAt(day, t, hours = 4){   // 다음 게임 날 0시 이후 & 놓고 나서 게임 hours시간 뒤
+  const d = /^D\d+$/.test(day || '') ? +day.slice(1) : 0;   // 예전 형식(현실 날짜) 기록은 이미 지난 것으로
+  return Math.max(d * 864e5, (t || 0) + hours * 3600e3);
 }
-const nextDayReady = (day, t, hours = 4) => Date.now() >= readyAt(day, t, hours);
-function readyLabel(day, t, hours = 4){
-  const date = new Date(readyAt(day, t, hours) + 9 * 3600e3).toISOString();
-  const today = realDay(), tomorrow = new Date(Date.parse(today + 'T00:00:00Z') + 864e5).toISOString().slice(0,10);
-  return '현실 '+(date.startsWith(today) ? '오늘' : date.startsWith(tomorrow) ? '내일' : date.slice(5,10)) + ' ' + date.slice(11,16) + ' (한국 시간)';
-}
+const nextDayReady = (day, t, hours = 4) => gNow() >= readyAt(day, t, hours);
+function readyLabel(day, t, hours = 4){ return gWhen(readyAt(day, t, hours)); }
 function tripHome(T){
   const original = S.encs.find(e => e.id === T.enc), sp = SPI[T.pet.sp];
   if (original && encOK(sp, original.type) && (!original.pid || T.shared && encPets(original).every(p => p.sp === sp.id) && encPets(original).length < cohLimit(original, sp))) return original;
@@ -33,7 +29,7 @@ const MARKET_DAY = [
   {n:'금요 장날', rare:1, off:.1, t:'희귀 이상 10% 할인'},
   {n:'토요 장날', all:1, off:.1, t:'모든 생물 10% 할인'},
 ];
-const marketToday = () => MARKET_DAY[KST().getUTCDay()];
+const marketToday = () => MARKET_DAY[gDow()];   // 게임 요일
 function marketOff(sp){ const m = marketToday(); return m.all || (m.rare && sp.rar >= 3) || (m.g && m.g.includes(sp.g)) ? m.off : 0; }
 let MKT_ON = 0;   // 가게 화면·입양 계산 중일 때만 할인 가격을 보여주긔
 SP.forEach(sp => { let base = sp.price; Object.defineProperty(sp, 'price', {configurable:true, enumerable:true,
@@ -50,17 +46,17 @@ function openResv(store){
   const r = resvOf(store), shop = PET_SHOPS[store];
   if (r) return openResvPick(store);
   const list = SP.filter(sp => shop.groups.includes(sp.g) && !EXPEDITION_ONLY.has(sp.id) && !speciesLocked(sp) && !sp.colony).sort((a, b) => a.rar - b.rar || basePrice(a) - basePrice(b));
-  modal(`<h2>입고 예약</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${shop.owner}: 원하는 친구를 말해주면 다음 입고 때 따로 빼둘게요. 계약금 20%만 먼저 받고, 성별도 골라드려요. <b>${readyLabel(realDay(), Date.now(), 0)}부터 찾으러 오세요.</b></p>
+  modal(`<h2>입고 예약</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${shop.owner}: 원하는 친구를 말해주면 다음 입고 때 따로 빼둘게요. 계약금 20%만 먼저 받고, 성별도 골라드려요. <b>${readyLabel(realDay(), gNow(), 0)}부터 찾으러 오세요.</b></p>
     <div class="resv-list">${list.map(sp => `<button class="resv-it" data-rv="${sp.id}"><canvas width="84" height="52"></canvas><b>${sp.n}</b><span>${RAR[sp.rar]} · <i class="coin"></i>${basePrice(sp)}</span></button>`).join('')}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-rv]').forEach(b => { drawThumb(b.querySelector('canvas'), b.dataset.rv, false); b.onclick = () => resvSex(store, SPI[b.dataset.rv]); });
 }
 function resvSex(store, sp){
   const dep = Math.round(basePrice(sp) * RESV_DEP);
-  modal(`<h2>${sp.n} 예약</h2><p class="sub" style="margin:0;line-height:1.6">계약금 ${dep}코인 · 찾을 때 잔금 ${basePrice(sp) - dep}코인. ${readyLabel(realDay(), Date.now(), 0)}부터 아무 때나 찾으러 오면 되긔.</p>
+  modal(`<h2>${sp.n} 예약</h2><p class="sub" style="margin:0;line-height:1.6">계약금 ${dep}코인 · 찾을 때 잔금 ${basePrice(sp) - dep}코인. ${readyLabel(realDay(), gNow(), 0)}부터 아무 때나 찾으러 오면 되긔.</p>
     <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0">${(sexable(sp) ? [['', '상관없음'], ['M', '♂ 수컷'], ['F', '♀ 암컷']] : [['', '예약하기']]).map(([k, t]) => `<button class="hi" data-rs="${k}" ${S.coins < dep ? 'disabled' : ''}>${t} · 계약금 ${dep}코인</button>`).join('')}</div><button id="mClose">취소</button>`);
   document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { if (S.coins < dep) return; spendCoins(dep, 'shop'); S.resv ||= {};
-    S.resv['pet' + store] = {sp:sp.id, sex:b.dataset.rs || null, day:realDay(), t:Date.now(), dep, price:basePrice(sp)};
-    closeModal(); addLog(`${PET_SHOPS[store].n}에 ${sp.n}을(를) 예약했긔. 내일 찾으러 가시긔`); toast('예약 완료 · ' + readyLabel(realDay(), Date.now(), 0) + '부터 수령'); save(); renderShop(); renderTop(); });
+    S.resv['pet' + store] = {sp:sp.id, sex:b.dataset.rs || null, day:realDay(), t:gNow(), dep, price:basePrice(sp)};
+    closeModal(); addLog(`${PET_SHOPS[store].n}에 ${sp.n}을(를) 예약했긔. 내일 찾으러 가시긔`); toast('예약 완료 · ' + readyLabel(realDay(), gNow(), 0) + '부터 수령'); save(); renderShop(); renderTop(); });
 }
 function openResvPick(store){
   const r = resvOf(store), sp = SPI[r.sp], shop = PET_SHOPS[store], left = r.price - r.dep;
@@ -93,8 +89,8 @@ function wmOffers(){
 function wmSold(i){ return S.wm && S.wm.day === realDay() && S.wm.sold.includes(i); }
 function openMerchant(){
   if (!wmHere()){ modal(`<h2>떠돌이 상인</h2><p>천막 자리가 비어 있긔. 언제 다시 올지는 아무도 모르긔…</p><button id="mClose">닫기</button>`); return; }
-  const O = wmOffers(), rest = Math.ceil((864e5 - (Date.now() + 9 * 3600e3) % 864e5) / 3600e3);
-  modal(`<h2>떠돌이 상인 ${WM_NAME}</h2><div class="owner-say"><b>${WM_NAME}</b>한 마리씩 데려왔어요. 자정까지 만나요. <span class="sub">(현실 ${rest}시간 남음)</span></div>
+  const O = wmOffers(), rest = Math.ceil(24 - S.gh % 24);
+  modal(`<h2>떠돌이 상인 ${WM_NAME}</h2><div class="owner-say"><b>${WM_NAME}</b>한 마리씩 데려왔어요. 자정까지 만나요. <span class="sub">(게임 ${rest}시간 남음)</span></div>
     <div class="wm-list">${O.map((o, i) => { const sp = SPI[o.sp], sold = wmSold(i), enc = freeEncFor(sp);
       return `<div class="wm-it${sold ? ' sold' : ''}"><canvas width="84" height="52" data-wmc="${i}"></canvas><div><b>${sp.n}</b><span class="sub">${sp.morphs[o.morph].n} · ${o.why}</span>
         <button class="hi" data-wmb="${i}" ${sold || !enc || S.coins < o.price ? 'disabled' : ''}>${sold ? '팔렸긔' : !enc ? '빈 사육장 필요' : `<i class="coin"></i>${o.price}`}</button></div></div>`; }).join('')}</div><button id="mClose">닫기</button>`);
@@ -129,7 +125,7 @@ function openTripSend(){
   const P = S.pets.filter(tripOK);
   if (S.pets.length <= 1){ toast('혼자 남은 친구는 나들이를 못 보내긔. 친구가 둘 이상일 때 보내시긔'); return; }
   if (!P.length){ toast('나들이 갈 수 있는 친구가 없긔 (건강하고, 새끼가 아닌 친구만)'); return; }
-  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${uiChip('도시락 🪙'+TRIP_FEE)} ${uiChip('엽서·기념품')}<br>${readyLabel(realDay(), Date.now())} 귀가</p>
+  modal(`<h2>나들이 보내기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">${uiChip('도시락 🪙'+TRIP_FEE)} ${uiChip('엽서·기념품')}<br>${readyLabel(realDay(), gNow())} 귀가</p>
     <div class="trip-pets">${P.map(p => `<button class="trip-pet" data-tp="${p.id}"><canvas width="84" height="52"></canvas><b>${p.name}</b><span>${SPI[p.sp].n}</span></button>`).join('')}</div><button id="mClose">닫기</button>`);
   document.querySelectorAll('[data-tp]').forEach(b => { const p = S.pets.find(x => x.id === b.dataset.tp); drawThumb(b.querySelector('canvas'), p.sp, false, p.morph, p.stage); b.onclick = () => tripDest(p); });
 }
@@ -143,7 +139,7 @@ function tripGo(p, k){
   const i = S.pets.indexOf(p); if (i < 0 || S.trip || S.coins < TRIP_FEE) return; spendCoins(TRIP_FEE, 'trip');
   const e = encOf(p), shared = e && encPets(e).length > 1; if (e && e.pid === p.id) encFree(e);
   S.pets.splice(i, 1); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1));
-  S.trip = {pet:p, dest:k, day:realDay(), t:Date.now(), enc:e && e.id, shared};
+  S.trip = {pet:p, dest:k, day:realDay(), t:gNow(), enc:e && e.id, shared};
   closeModal(); addLog(`${p.name}이(가) 도시락 들고 「${TRIPS[k].n}」 나들이를 떠났긔. 내일 돌아오긔`); toast(`${p.name} 출발! ${readyLabel(S.trip.day, S.trip.t)} 귀가`);
   save(); resetActor(); renderAll(); renderTownNews();
 }
@@ -208,10 +204,10 @@ function openTrap(){
   const st = trapState();
   if (st === 'set'){ toast(`${COLLECT[S.trap.k].n}에 덫을 놓아뒀긔. ${readyLabel(S.trap.day, S.trap.t)}부터 확인하시긔`); return; }
   if (st === 'ready') return trapHarvest();
-  modal(`<h2>채집 덫 놓기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">미끼(${TRAP_BAIT}코인)를 넣은 덫을 놓아두면, <b>${readyLabel(realDay(), Date.now())}</b>부터 걸린 먹이랑 생물을 거둘 수 있긔. 밤새 무엇이 걸릴지는 아무도 모르긔.</p>
+  modal(`<h2>채집 덫 놓기</h2><p class="sub" style="margin:0 0 8px;line-height:1.6">미끼(${TRAP_BAIT}코인)를 넣은 덫을 놓아두면, <b>${readyLabel(realDay(), gNow())}</b>부터 걸린 먹이랑 생물을 거둘 수 있긔. 밤새 무엇이 걸릴지는 아무도 모르긔.</p>
     <div style="display:flex;flex-direction:column;gap:6px">${TRAP_SPOTS.map(k => `<button class="hi" data-trp="${k}" ${S.coins < TRAP_BAIT ? 'disabled' : ''}>${COLLECT[k].ic} ${COLLECT[k].n}</button>`).join('')}</div><button id="mClose" style="margin-top:8px">닫기</button>`);
   document.querySelectorAll('[data-trp]').forEach(b => b.onclick = () => { if (S.coins < TRAP_BAIT) return; spendCoins(TRAP_BAIT, 'trip');
-    S.trap = {k:b.dataset.trp, day:realDay(), t:Date.now()}; closeModal(); addLog(`${COLLECT[b.dataset.trp].n}에 덫을 놓았긔. 내일 확인하시긔`); toast('덫 설치 완료 · ' + readyLabel(S.trap.day, S.trap.t) + '부터 수확'); save(); renderTop(); renderTownNews(); });
+    S.trap = {k:b.dataset.trp, day:realDay(), t:gNow()}; closeModal(); addLog(`${COLLECT[b.dataset.trp].n}에 덫을 놓았긔. 내일 확인하시긔`); toast('덫 설치 완료 · ' + readyLabel(S.trap.day, S.trap.t) + '부터 수확'); save(); renderTop(); renderTownNews(); });
 }
 function trapHarvest(){
   const T = S.trap, C = Object.assign({id:T.k}, COLLECT[T.k]), R = seedRng(Math.floor(T.t / 1000) + 3), got = [];
@@ -273,16 +269,16 @@ function renderTownNews(){
   if (!box){ box = document.createElement('div'); box.id = 'townNews'; box.className = 'tnews'; const map = town.querySelector('.pmap'); (map || town).after(box); }
   refreshHomeNote();
   const m = marketToday(), here = wmHere(), ts = tripState(), tr = trapState();
-  const K0 = KST(), real = `${K0.getUTCMonth() + 1}월 ${K0.getUTCDate()}일 ${'일월화수목금토'[K0.getUTCDay()]}요일`;
+  const C0 = gameCal(), real = `${C0.y + 1}년차 ${SEASONS[C0.s]} ${C0.d}일 ${WEEK[C0.w]}요일 · ${dayOf()}일차`;
   const rows = [
-    [`<b class="tn-real">📅 오늘 (현실 날짜) ${real}</b><span>현실은 한국 시각, 게임은 사육일기 달력을 따르긔</span>`, ''],
-    [`<b>${m.n}</b><span>${m.t} · 현실 요일 기준</span>`, ''],
-    here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 밤 12시(현실)까지 · 이틀에 한 번</span>`, '<button class="hi" data-tn="wm">천막 가긔</button>']
-         : [`<b>떠돌이 상인</b><span>오늘은 휴무 · 내일(현실) 와요</span>`, ''],
-    ts === 'none' ? [`<b>생물 나들이</b><span>현실 내일 엽서·기념품</span>`, '<button data-tn="trip">보내기</button>']
+    [`<b class="tn-real">📅 오늘 (게임) ${real}</b><span>모든 소식은 게임 달력·시계를 따르긔 (게임 하루 = 현실 24분)</span>`, ''],
+    [`<b>${m.n}</b><span>${m.t} · 게임 요일 기준</span>`, ''],
+    here ? [`<b>떠돌이 상인이 왔긔!</b><span>오늘 밤 12시(게임)까지 · 이틀에 한 번</span>`, '<button class="hi" data-tn="wm">천막 가긔</button>']
+         : [`<b>떠돌이 상인</b><span>오늘은 휴무 · 내일(게임) 와요</span>`, ''],
+    ts === 'none' ? [`<b>생물 나들이</b><span>게임 내일 엽서·기념품</span>`, '<button data-tn="trip">보내기</button>']
       : ts === 'away' ? [`<b>${S.trip.pet.name} 나들이 중</b><span>「${TRIPS[S.trip.dest].n}」 · ${readyLabel(S.trip.day, S.trip.t)} 귀가</span>`, '']
       : [`<b>${S.trip.pet.name}이(가) 돌아왔긔!</b><span>엽서가 도착했긔</span>`, '<button class="hi" data-tn="trip">맞이하기</button>'],
-    tr === 'none' ? [`<b>채집 덫</b><span>현실 내일 수확</span>`, '<button data-tn="trap">덫 놓기</button>']
+    tr === 'none' ? [`<b>채집 덫</b><span>게임 내일 수확</span>`, '<button data-tn="trap">덫 놓기</button>']
       : tr === 'set' ? [`<b>덫 설치 중</b><span>${COLLECT[S.trap.k].n} · ${readyLabel(S.trap.day, S.trap.t)} 수확</span>`, '']
       : [`<b>덫에 뭔가 걸렸긔!</b><span>${COLLECT[S.trap.k].n}</span>`, '<button class="hi" data-tn="trap">확인하기</button>'],
   ];
@@ -327,7 +323,7 @@ function refreshHomeNote(){
   const todo = () => $('bTodo').click();
   const clutch=nextClutch();
   if (!clutch && dayOf() <= 2 && !S.tut?.done && QUESTS.some(([key]) => !S.q[key])){ note.onclick = todo; return; }
-  let title = '오늘의 동네 · 현실', message = marketToday().t, action = () => show('vTown');
+  let title = '오늘의 동네 · 게임', message = marketToday().t, action = () => show('vTown');
   const order = Object.entries(S.resv || {}).find(([, r]) => resvReady(r));
   if(expoToday()&&!clutch?.unopened&&S.breeder?.expoDay!==dayOf()){title='파충류 박람회';message='게임 '+gameCal().d+'일 · 출품하긔';action=()=>openBreeder(2);}
   else if(clutch?.unopened){title='알이 흔들리긔';message=SPI[clutch.sp].n+' 만나기';action=()=>visitNest(clutch);}
@@ -335,7 +331,7 @@ function refreshHomeNote(){
   else if (trapState() === 'ready'){ title = '덫에 뭔가 걸렸긔'; message = '수확하러 가긔'; action = openTrap; }
   else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가긔'; action = () => openResv(+order[0].slice(3)); }
   else if(clutch){title='부화 예정 · '+SPI[clutch.sp].n;message=hatchLabel(clutch).replace(' 깨는 알','');action=()=>visitNest(clutch);}
-  else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '현실 자정까지 구경하긔'; action = openMerchant; }
+  else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '게임 자정까지 구경하긔'; action = openMerchant; }
   const event=S.encounters?.pending?.[0];
   if(event && !clutch?.unopened && tripState()!=='back' && trapState()!=='ready'){
     title='사육장 소식';message=incidentName(event);action=showIncidents;

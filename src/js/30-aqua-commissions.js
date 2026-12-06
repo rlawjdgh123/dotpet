@@ -126,7 +126,7 @@ function calEvents(day){ const c = gameCal(day), out = [], V = vnState(), P = aq
 function openCalendar(off = 0){
   const today = dayOf(), c0 = gameCal(today), base = today - (c0.d - 1) + off * 28, c = gameCal(base);
   const cells = Array.from({length:28}, (_, i) => { const d = base + i, ev = calEvents(d); return `<button class="cal-d${d === today ? ' today' : ''}${d < today ? ' past' : ''}" data-cd="${d}"><b>${i + 1}</b><span>${ev.map(e => e[0]).join('')}</span></button>`; }).join('');
-  modal(`<h2>게임 ${c.y + 1}년차 ${SEASONS[c.s]}</h2><p class="sub" style="margin:0 0 6px">게임 달력이긔 (게임 하루 = 현실 24분). 장날·떠돌이 상인·가게 입고는 현실 날짜 기준이라 여기 없긔</p><div class="cal-nav"><button id="calP">‹ 이전 계절</button><button id="calN">다음 계절 ›</button></div><div class="cal-w">${WEEK.map(w => `<span>${w}</span>`).join('')}</div><div class="cal-g">${cells}</div><div id="calInfo" class="sub">날짜를 누르면 그날 일정이 보이긔</div><button id="mClose">닫기</button>`);
+  modal(`<h2>게임 ${c.y + 1}년차 ${SEASONS[c.s]}</h2><p class="sub" style="margin:0 0 6px">게임 달력이긔 (게임 하루 = 현실 24분). 장날·떠돌이 상인·가게 입고도 이 게임 달력을 따르긔</p><div class="cal-nav"><button id="calP">‹ 이전 계절</button><button id="calN">다음 계절 ›</button></div><div class="cal-w">${WEEK.map(w => `<span>${w}</span>`).join('')}</div><div class="cal-g">${cells}</div><div id="calInfo" class="sub">날짜를 누르면 그날 일정이 보이긔</div><button id="mClose">닫기</button>`);
   $('calP').onclick = () => openCalendar(off - 1); $('calN').onclick = () => openCalendar(off + 1);
   document.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { const d = +b.dataset.cd, ev = calEvents(d); $('calInfo').innerHTML = `<b>${calTxt(d)}</b><br>` + (ev.length ? ev.map(e => `${e[0]} ${e[1]}`).join('<br>') : '일정 없음'); });
 }

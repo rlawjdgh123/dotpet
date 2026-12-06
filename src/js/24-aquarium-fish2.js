@@ -84,7 +84,7 @@ function fishOK(f, tk){ const w = tk.w; return {t:w.t >= f.t[0] - .5 && w.t <= f
 // 한 시간 경과
 function aqTick(){ if (S.aq && S.aq.tanks && S.aq.tanks.some(t => t.fish.some(g => !g.id))) aqMigrate();
   const A = S.aq; if (!A) return;
-  { const now = Date.now(), dm = A.mt ? Math.min(600, (now - A.mt) / 60e3) : 0; A.mt = now; if (dm > 0) for (const k in A.market) A.market[k] = Math.min(1, A.market[k] + .02 * dm); }
+  { const now = gNow(), dm = A.mt ? Math.min(600, Math.max(0, now - A.mt) / 3600e3) : 0; A.mt = now; if (dm > 0) for (const k in A.market) A.market[k] = Math.min(1, A.market[k] + .02 * dm); }
   A.tanks.forEach(tk => {
     const w = tk.w, L = tankL(tk), flt = ['sponge', 'hang', 'canister'].find(k => tk.eq[k]);
     // 수온

@@ -4,10 +4,9 @@
    - 집 화면 왼쪽 위에 「오늘 할 일」 쪽지(안 한 것 3개까지)
    - 동네는 날짜에 따라 장소가 하나씩 열리긔(1일: 파충류점·생물상회·게시판·동물병원 / 2일: 초록 온실·일꾼 공방 / 3일: 물방울·강변 수족관·정류장 / 4일: 대회장).
      예전 기록이나 테스트(S.noGuide)는 처음부터 다 열려 있긔 */
-/* 동네 장소 열림: 현실 날짜 기준(처음 시작한 날부터). 곤충 쪽(숲속 생물상회·대회장)은 2일 뒤, 아쿠아리움 쪽(물방울·강변 수족관)은 4일 뒤 */
+/* 동네 장소 열림: 게임 날짜 기준(1일차부터). 곤충 쪽(숲속 생물상회·대회장)은 2일 뒤, 아쿠아리움 쪽(물방울·강변 수족관)은 4일 뒤 */
 const TOWN_OPEN = {pet2:2, rival:2, aq0:4, aq1:4};
-const realDayN = () => Math.floor((Date.now() + 9 * 3600e3) / 864e5);
-function townDays(){ if (S.firstDay == null) S.firstDay = realDayN(); return realDayN() - S.firstDay; }
+function townDays(){ return dayOf() - 1; }   // 게임 시작부터 지난 게임 날짜
 function placeOpen(k){ return !!(S.townAll || S.noGuide || townDays() >= (TOWN_OPEN[k] || 0)); }
 function placeWait(k){ return Math.max(1, (TOWN_OPEN[k] || 0) - townDays()); }
 function paintTownLocks(){
@@ -25,7 +24,7 @@ function paintTownLocks(){
   const set = $('bSetG'); if (set){ set.innerHTML = set.querySelector('i') ? set.querySelector('i').outerHTML : '⚙'; set.classList.add('gear'); set.setAttribute('aria-label', '설정'); }
   document.querySelectorAll('#vTown [data-pl]').forEach(b => {
     const go = b.onclick;
-    b.onclick = e => { const k = b.dataset.pl; if (!placeOpen(k)){ toast(`${b.querySelector('span').dataset.n || ''}은(는) ${placeWait(k)}일 뒤에 문을 열긔 (현실 날짜 기준)`); return; } go && go.call(b, e); };
+    b.onclick = e => { const k = b.dataset.pl; if (!placeOpen(k)){ toast(`${b.querySelector('span').dataset.n || ''}은(는) ${placeWait(k)}일 뒤에 문을 열긔 (게임 날짜 기준)`); return; } go && go.call(b, e); };
   });
   paintTownLocks();
   const nav = document.querySelector('.nav');

@@ -88,10 +88,10 @@ const AQUA_SHOPS = [
   {n:'강변 수족관', owner:'민재', line:'큰 수조를 볼 때마다 강가에 앉은 기분이에요.', favorite:1},
 ];
 let petStore = 0, fishStore = 0, lastShopSlot = -1;
-/* 입고는 현실 시간으로 바뀌긔: 한국 시간 0·6·12·18시마다 새로 들어오긔 */
-const STOCK_H = 6;
-function stockSlot(){ return Math.floor((Date.now() + 9 * 3600e3) / (STOCK_H * 3600e3)); }
-function stockNextTxt(){ const ms = (stockSlot() + 1) * STOCK_H * 3600e3 - (Date.now() + 9 * 3600e3), m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; }
+/* 입고는 게임 시간으로 바뀌긔: 게임 하루(0시)마다 새로 들어오긔 */
+const STOCK_H = 24;
+function stockSlot(){ return Math.floor(gNow() / (STOCK_H * 3600e3)); }
+function stockNextTxt(){ return gLeft((stockSlot() + 1) * STOCK_H * 3600e3 - gNow()); }
 /* 한 번 입고에 종마다 들어오는 마리 수: 흔함 3 · 보통 2 · 희귀 이상 1 */
 function stockQty(sp){ return sp.rar <= 1 ? 3 : sp.rar === 2 ? 2 : 1; }
 function stockLeft(key, sp){ const L = S.sold && S.sold[key]; const sold = L && L.slot === stockSlot() ? (L.ids[sp.id] || 0) : 0; return Math.max(0, stockQty(sp) - sold); }

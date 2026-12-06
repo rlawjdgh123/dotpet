@@ -1,4 +1,4 @@
-/* 한국 시간 오전·오후에 한 번씩만 추첨한다. 재접속으로 같은 회차를 다시 뽑지 않는다. */
+/* 게임 하루의 오전·오후에 한 번씩만 추첨한다. 재접속으로 같은 회차를 다시 뽑지 않는다. */
 function encounterBook(){
   return S.encounters ||= {slots:[],pending:[],skins:[]};
 }
@@ -29,7 +29,7 @@ function startIncident(p,kind){
   if(kind==='order'){
     e.morph=SPI[p.sp].morphs[p.morph].n;
     e.price=Math.ceil(givePrice(p)*1.8);
-    e.until=Date.now()+86400000;
+    e.until=gNow()+86400000;   // 게임 하루
   }
   if(kind==='skin')p.skinAt=p.sheds;
   book.pending.push(e);
@@ -39,10 +39,10 @@ function startIncident(p,kind){
 function rollIncidents(){
   if(!S.started || !S.pets.length){refreshIncidents();return false;}
   const book=encounterBook(), day=realDay();
-  book.pending=book.pending.filter(e=>e.kind==='order'?e.until>Date.now():e.kind!=='escape'||S.pets.some(p=>p.id===e.pid));
+  book.pending=book.pending.filter(e=>e.kind==='order'?e.until>gNow():e.kind!=='escape'||S.pets.some(p=>p.id===e.pid));
   if(book.day>day){refreshIncidents();return false;}
   if(book.day!==day){book.day=day;book.slots=[];}
-  const slot=new Date(Date.now()+9*3600000).getUTCHours()<12?0:1;
+  const slot=S.gh%24<12?0:1;
   if(book.slots.includes(slot)){refreshIncidents();return false;}
   book.slots.push(slot);
   if(book.pending.length<3 && rnd()<.45 && S.gh>=24){
@@ -68,7 +68,7 @@ function finishIncident(e){
   save();closeModal();renderAll();refreshIncidents();
 }
 function fulfillGuest(e,p){
-  if(!encounterBook().pending.includes(e) || Date.now()>=e.until || !S.pets.includes(p) ||
+  if(!encounterBook().pending.includes(e) || gNow()>=e.until || !S.pets.includes(p) ||
     !canSell(p) || p.sp!==e.sp || p.gravid || p.cohab || boarded(p) || SPI[p.sp].morphs[p.morph].n!==e.morph)return false;
   const enc=encOf(p);
   if(enc?.pid===p.id)encFree(enc);
@@ -97,14 +97,14 @@ function showIncidents(){
       continue;
     }
     if(e.kind==='order'){
-      info.textContent=SPI[e.sp].n+' · '+e.morph+' · '+e.price+'코인 · '+(e.until>Date.now()?'현실 '+realDuration(Math.ceil((e.until-Date.now())/60000))+' 남음':'기한이 끝났긔');
+      info.textContent=SPI[e.sp].n+' · '+e.morph+' · '+e.price+'코인 · '+(e.until>gNow()?gLeft(e.until-gNow())+' 남음':'기한이 끝났긔');
       const match=S.pets.find(q=>q.sp===e.sp && canSell(q) && !q.gravid && !q.cohab && !boarded(q) && SPI[q.sp].morphs[q.morph].n===e.morph);
-      if(match && e.until>Date.now())button(match.name+' 보내기',()=>{
+      if(match && e.until>gNow())button(match.name+' 보내기',()=>{
         modal('<h2>손님에게 분양</h2><p id="confirmGuest"></p><button id="yesGuest">분양 확정</button><button id="mClose">취소</button>');
         $('confirmGuest').textContent=match.name+' · '+e.price+'코인 · 보내면 돌아오지 않긔';
         $('yesGuest').onclick=()=>{if(!fulfillGuest(e,match))toast('기한과 분양 상태를 확인해주시긔');};
       });
-      else if(e.until>Date.now())info.textContent+=' · 분양 대기인 개체가 필요하긔';
+      else if(e.until>gNow())info.textContent+=' · 분양 대기인 개체가 필요하긔';
     }
     if(e.kind==='lay')button('보관함',()=>{finishIncident(e);visitNest(null);});
     if(e.kind==='health' && p){
@@ -139,7 +139,9 @@ $('skinBook').onclick=()=>{
   for(const entry of skins.slice().reverse()){
     const row=document.createElement('div');row.className='ib life-row';
     row.innerHTML='<canvas></canvas><b></b>';$('skins').append(row);
-    drawThumb(row.firstChild,entry.sp,false);row.lastChild.textContent=entry.name+' · 현실 '+entry.day;
+    drawThumb(row.firstChild,entry.sp,false);row.lastChild.textContent=entry.name+' · '+dayTxt(entry.day);
   }
 };
 setInterval(()=>{if(!document.hidden && rollIncidents())save();},60000);
+
+function dayTxt(k){ return /^D\d+$/.test(k || '') ? '게임 ' + (+k.slice(1)) + '일차' : (k || ''); }   // 날짜 키 → 보기 좋은 글자

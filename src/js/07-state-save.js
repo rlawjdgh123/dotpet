@@ -3,8 +3,20 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 53;
+const SAVE_VER = 54;
 const MIGRATIONS = {
+  54: st => {   // 현실 시간 → 게임 시간: 남은 기간은 그대로 게임 기간으로 옮기고, '날짜' 기록은 오늘(게임)로
+    const now = Date.now(), g = Math.floor((st.gh || 0) * 3600e3), key = 'D' + String(Math.floor(g / 864e5) + 1).padStart(5, '0'), mv = t => t ? g + Math.max(0, t - now) : t;
+    for (const n of st.nursery || []) if (n.dueAt) n.dueAt = mv(n.dueAt);
+    for (const a of st.breeder?.offers || []) if (a.due) a.due = mv(a.due);
+    for (const e of st.encounters?.pending || []) if (e.until) e.until = mv(e.until);
+    if (st.encounters){ st.encounters.day = key; st.encounters.slots = []; }
+    for (const k of ['trap', 'trip']) if (st[k]){ st[k].day = key; st[k].t = g; }
+    for (const k in st.resv || {}) if (st.resv[k]){ st.resv[k].day = key; st.resv[k].t = g; }
+    if (st.stam) st.stam.t = g;
+    if (st.aq) st.aq.mt = g;
+    delete st.shopPick;
+  },
   53: st => {
     const b=st.breeder ||= freshBreeder();
     b.honors ||= b.result?.points ? [{...b.result,day:b.expoDay}] : [];
@@ -82,7 +94,14 @@ function tstamp(){ return `D${dayOf()} ${String(hourOf()).padStart(2, '0')}:00`;
 
 
 /* ===== 경제 공통: 실제 날짜(KST) · 코인 장부 ===== */
-function realDay(){ return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+/* 게임 시계: 모든 일정(입고·장날·떠상·알·판매대·체력 등)은 게임 시간 기준이긔. gNow()는 게임 시간을 ms로 (게임 하루 = 864e5, 1일차 0시 = 0) */
+function gNow(){ return Math.floor(S.gh * 3600e3); }
+function gDayKey(t){ return 'D' + String(Math.floor(t / 864e5) + 1).padStart(5, '0'); }
+function realDay(){ return gDayKey(gNow()); }   // 이름은 예전 그대로지만 이제 '게임 날짜' 키
+function gDow(){ return (Math.floor(S.gh / 24) % 7 + 1) % 7; }   // 0=일 ~ 6=토 (게임 달력: 1일차 = 월요일)
+function gHM(t){ const h = Math.floor(t % 864e5 / 3600e3), m = Math.floor(t % 3600e3 / 60e3); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
+function gWhen(t){ const d = Math.floor(t / 864e5) + 1, td = dayOf(); return '게임 ' + (d === td ? '오늘' : d === td + 1 ? '내일' : d + '일차') + ' ' + gHM(t); }
+function gLeft(ms){ const h = Math.max(0, ms) / 3600e3; return '게임 ' + (h >= 24 ? Math.floor(h / 24) + '일 ' + Math.round(h % 24) + '시간' : h >= 1 ? Math.ceil(h) + '시간' : Math.max(1, Math.ceil(h * 60)) + '분'); }
 function econDay(){ S.econ = S.econ || {d:{}, tot:{in:{}, out:{}}}; const k = realDay(); if (!S.econ.d[k]){ S.econ.d[k] = {in:{}, out:{}, care:0}; const ks = Object.keys(S.econ.d).sort(); while (ks.length > 60) delete S.econ.d[ks.shift()]; } return S.econ.d[k]; }
 function addCoins(n, src){ n = Math.round(n) || 0; if (!n) return 0; S.coins += n; const d = econDay(); d.in[src] = (d.in[src] || 0) + n; S.econ.tot.in[src] = (S.econ.tot.in[src] || 0) + n; return n; }
 function spendCoins(n, sink){ n = Math.round(n) || 0; if (!n) return 0; S.coins -= n; const d = econDay(); d.out[sink] = (d.out[sink] || 0) + n; S.econ.tot.out[sink] = (S.econ.tot.out[sink] || 0) + n; return n; }
@@ -390,7 +409,7 @@ function nurseryTick(realOnly=false){
   S.nursery.forEach(n => {
     if (n.ready) return;
     if (n.dueAt) {
-      if(Date.now()<n.dueAt) return;
+      if(gNow()<n.dueAt) return;
       n.t=0;
     } else if(realOnly) return;
     else n.t -= roomHas('incub') && rnd() < .1 ? 2 : 1;
@@ -400,7 +419,7 @@ function nurseryTick(realOnly=false){
       const tsd = ['leo', 'fattail'].includes(n.sp) && n.inInc;
       n.babies = n.morphs.map((m, i) => [m, n.gts ? n.gts[i] : null]).filter(() => rnd() < ok).map(([m, gt]) => ({morph:m, gt, sex:sp.colony ? null : ['stick', 'leafins'].includes(sp.id) ? 'F' : tsd ? (rnd() < .8 ? (S.inc.temp === 'low' ? 'F' : 'M') : (S.inc.temp === 'low' ? 'M' : 'F')) : (rnd() < .5 ? 'M' : 'F')})); bump('hatch', n.babies.length); if (n.babies.some(bb => sp.morphs[bb.morph] && sp.morphs[bb.morph].w === 0)) bump('combo');
       n.ready = true; changed = true;
-      n.hatchDay = koreanDate(n.dueAt || Date.now());
+      n.hatchDay = koreanDate(n.dueAt || gNow());
       n.unopened = n.babies.length > 0;
       addLog(`${sp.n} ${n.label}에서 ${n.babies.length}마리가 ${n.kind === 'live' ? '젖을 뗐긔' : '부화했긔'}!${n.need && !n.inInc ? ' (인큐베이터 없이 부화율이 낮았긔)' : ''}`);
     }
@@ -429,7 +448,7 @@ function renderNursery(){
     if (!n.ready){
       box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.dueAt ? hatchLabel(n) : '젖 떼기까지 게임 '+Math.max(0,Math.ceil(n.t))+'시간'}</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
       if (n.need && !n.inInc && S.inc.owned){ const bt = document.createElement('div'); bt.className = 'bt'; const b = document.createElement('button'); b.textContent = '인큐베이터로 옮기기'; b.onclick = () => { n.inInc = true;
-        if(n.dueAt>Date.now()) n.dueAt=Date.now()+Math.round((n.dueAt-Date.now())*.75);
+        if(n.dueAt>gNow()) n.dueAt=gNow()+Math.round((n.dueAt-gNow())*.75);
         save(); renderNursery(); }; bt.appendChild(b); box.appendChild(bt); }
     } else {
       if (!n.babies.length) {

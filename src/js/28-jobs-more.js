@@ -22,7 +22,7 @@ let MG = null;
 function miniLeft(k){ return stam().v >= jobCost(k); }
 function miniStart(k){
   const M = SHOPJOB[k]; if (MG || JOB || AJ) return;
-  if (!miniLeft(k)){ toast(`체력이 부족하긔 (${stamNext()}분 뒤 +${STAM_RE.n})`); return; }
+  if (!miniLeft(k)){ toast(`체력이 부족하긔 (게임 ${stamNext()}시간 뒤 +${STAM_RE.n})`); return; }
   const fat = useStam(jobCost(k)); if (!fat) return;
   MG = {k, t:M.secs, score:0, miss:0, fat, tick:0};
   modal(`<div class="job mg"><div class="jobst"><span>남은 시간 <b id="mgT">${M.secs}</b>초</span><span>${M.n} <b id="mgS">0</b></span></div><div class="tbar"><i id="mgBar" style="width:100%"></i></div><div id="mgBody"></div><div class="sub" id="mgFb">${M.help}</div></div>`);

@@ -55,7 +55,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
       }
       window.fixedRoll=.25; openMate(S.pets[1])`);
     await pg.getByText('메이팅 시키기',{exact:true}).last().click();
-    await E(`lay(S.pets[1]); S.nursery[0].dueAt=Date.now()-1; nurseryTick(); window.fixedRoll=null; show('vHome'); $('hsNest').click()`);
+    await E(`lay(S.pets[1]); S.nursery[0].dueAt=gNow()-1; nurseryTick(); window.fixedRoll=null; show('vHome'); $('hsNest').click()`);
     await pg.click('.ready-egg');
     for(let tap=0;tap<4;tap++) await pg.click('#crack');
     await pg.click('#turnCard');
@@ -112,12 +112,12 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     const {pg,E,errs}=await page(b);
     await pg.click('#stG button');
     ok(await E(`(()=>{const old={ver:49,saved:Date.now(),speed:2,nursery:[{kind:'egg',t:40}]};
-      runMigrations(old);return old.nursery[0].dueAt===old.saved+1200000;})()`),'이전 알의 남은 시간과 배속 환산');
-    await E(`S.noGuide=1; S.nursery=[{id:'due',sp:'leo',kind:'egg',morphs:[0,0],label:'알',from:'봄',inInc:true,dueAt:Date.now()+86400000,t:60}];save()`);
-    await pg.addInitScript(()=>{const now=Date.now.bind(Date); Date.now=()=>now()+86410000;Math.random=()=>.35;});
+      runMigrations(old);return Math.abs(old.nursery[0].dueAt-1200000)<5000;})()`),'이전 알의 남은 시간과 배속 환산(게임 시간으로)');
+    await E(`S.noGuide=1; S.nursery=[{id:'due',sp:'leo',kind:'egg',morphs:[0,0],label:'알',from:'봄',inInc:true,dueAt:gNow()+6*3600e3,t:60}];save()`);
+    await pg.addInitScript(()=>{const now=Date.now.bind(Date); Date.now=()=>now()+7*3600e3;Math.random=()=>.35;});
     await pg.reload();
     await pg.locator('#returnRows button').first().click({timeout:6000});
-    ok(await E(`S.nursery[0].ready && !!$('crack')`),'현실 하루 뒤 재접속 → 결과에서 해칭');
+    ok(await E(`S.nursery[0].ready && !!$('crack')`),'자리 비운 사이 게임 시간이 흘러 → 결과에서 해칭');
     await pg.click('#skipEgg');
     await pg.click('#allMorph');
     ok(await E(`!S.nursery[0].unopened && !nurseryTick(true)`) && !errs.length,'재접속 부화 중복 방지');
@@ -146,7 +146,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
       p.sex='F';p.gravid={t:1,dad:0};if(!startIncident(p,'lay') || !S.nursery.length)return false;
       finishIncident(book.pending[0]);if(!startIncident(p,'order'))return false;
       const order=book.pending[0],coins=S.coins;order.until=0;if(fulfillGuest(order,p))return false;
-      order.until=Date.now()+1000;return fulfillGuest(order,p) && S.coins===coins+order.price;
+      order.until=gNow()+1000;return fulfillGuest(order,p) && S.coins===coins+order.price;
     })()`),'탈출·이상 행동·허물·산란·의뢰 기한과 납품');
     ok(await E(`(()=>{S.pets.push(newPet('leo'));S.encounters=null;
       for(let i=0;i<40;i++)rollIncidents();
@@ -166,7 +166,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await row.click();
     ok(await E("!S.breeder.offers.length&&S.nursery[0].babies.length===1"),'판매대 취소 시 새끼 유지');
     await row.dblclick();
-    const coins=await E('S.breeder.offers[0].due=Date.now()-1;save();S.coins');
+    const coins=await E('S.breeder.offers[0].due=gNow()-1;save();S.coins');
     await pg.reload();await pg.waitForTimeout(950);
     ok(await E(`!settleStall()&&S.breeder.sales.length===1&&S.econ.tot.in.pet_sale===S.breeder.sales[0].price&&S.coins>=${coins}+S.econ.tot.in.pet_sale&&!S.nursery.length&&breederLevel()===2&&!speciesLocked({rar:3,g:'liz'})&&speciesLocked({rar:4,g:'liz'})`),'재접속 매출 한 번만 정산 → 명성 40 → 인증·희귀종 입고');
     await E(`closeModal();const p=newPet('leo',{morph:0});Object.assign(p,{health:100,mood:100,food:100,stage:2});S.pets.unshift(p);openBreeder(2)`);
@@ -224,10 +224,10 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
       const b=S.breeder;b.sold=3;
       const p=newPet('leo',{morph:0});Object.assign(p,{stage:2,health:100,mood:100,food:100,sick:false,name:'살구'});
       S.pets.unshift(p);openBreeder(2);
-      return stallWait()===60&&$('expoHistory').textContent.includes('첫 수상')&&$('breedRows').innerText.includes('출품 후보');
+      return stallWait()===4&&$('expoHistory').textContent.includes('첫 수상')&&$('breedRows').innerText.includes('출품 후보');
     })()`),'견습 판매대·출품 후보·첫 수상 전 안내');
     await pg.locator('#breedRows button').first().click();
-    ok(await E("breederLevel()===1&&stallWait()===45&&!!$('rankUp')&&S.breeder.honors.length===1"),'동네 승급 연출·신규 거래 시간 단축');
+    ok(await E("breederLevel()===1&&stallWait()===3&&!!$('rankUp')&&S.breeder.honors.length===1"),'동네 승급 연출·신규 거래 시간 단축');
     await pg.click('#rankUp');await pg.reload();await pg.waitForTimeout(600);
     ok(await E(`(()=>{closeModal();S.gh=150;openBreeder(2);
       const ok=$('expoHistory').textContent.includes('살구')&&!$('breedRows').querySelector('button')&&$('breedRows').innerText.includes('출품 후보');
@@ -250,19 +250,19 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await pg.waitForSelector('#awayTime',{timeout:4000});
     ok(await E(`$('awayTime').textContent.includes('현실 1일 2시간 15분')&&$('awayTime').textContent.includes('게임 12시간')&&realDuration(.5)==='1분 미만'`),'복귀 실제 부재와 게임 진행 상한을 분리');
     ok(await E(`(()=>{closeModal();S.nursery=[
-      {id:'check1',sp:'leo',label:'알',kind:'egg',morphs:[0],dueAt:Date.now()+86400000,from:'봄'},
+      {id:'check1',sp:'leo',label:'알',kind:'egg',morphs:[0],dueAt:gNow()+86400000,from:'봄'},
       {id:'check2',sp:'syrian',label:'새끼',kind:'live',morphs:[0],t:9,from:'별'}];
       visitNest(null);const text=$('nursery').textContent;
-      return text.includes('현실 내일')&&text.includes('게임 9시간')&&$('nestEmpty').hidden&&$('hsNest').textContent.includes('2');
-    })()`),'현실 부화·게임 젖 떼기 구분과 보관함 빈 안내 갱신');
-    ok(await E(`(()=>{S.gh=132;renderTownNews();return $('townNews').textContent.includes('게임 6일')&&$('townNews').textContent.includes('현실 내일')})()`),'소식판 박람회와 부화 시간 표시');
+      return text.includes('게임 내일')&&text.includes('게임 9시간')&&$('nestEmpty').hidden&&$('hsNest').textContent.includes('2');
+    })()`),'게임 부화·젖 떼기 표시와 보관함 빈 안내 갱신');
+    ok(await E(`(()=>{S.gh=132;renderTownNews();return $('townNews').textContent.includes('게임 6일')&&$('townNews').textContent.includes('게임 내일')})()`),'소식판 박람회와 부화 시간 표시');
     ok(!errs.length,'시간 표시 오류 없음 '+errs.join(','));await pg.close();
   }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);
     ok(await E('S.pets.length') === 1, '첫 친구 입양'); ok(await E('S.encs[0].decor.length') > 0, '기본 꾸미기');
-    await E('S.coins = 99999; S.stam = {v:300, t:Date.now()}; ["cgd", "jelly", "cricket", "fruit", "seed", "veg", "calc"].forEach(k => S.inv[k] = 999); save()');
+    await E('S.coins = 99999; S.stam = {v:300, t:gNow()}; ["cgd", "jelly", "cricket", "fruit", "seed", "veg", "calc"].forEach(k => S.inv[k] = 999); save()');
     console.log('동네 지도와 의뢰지');
     await pg.click('.nav button[data-pv="vTown"]'); await pg.click('[data-pl="board"]');
     await pg.locator('.town-notice summary').first().click();
@@ -275,7 +275,7 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     for (const pl of ['work', 'aq0', 'pet1']){ await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(200); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(200); await pg.click('[data-po="1"]'); await pg.waitForTimeout(500); await E(`(() => { if (AJ) AJ.t = .05; if (MG) MG.t = .05; if (JOB) JOB.left = 0; })()`); await pg.waitForTimeout(2200); await E('closeModal()'); }
     ok(await E('(S.stat.job_build || 0) >= 1 && (S.job3 && S.job3.n) >= 1'), '조립·수족관 알바 완료');
     // 가게별 새 알바 4종: 지도에서 건물 → 알바, 몇 번 눌러보고 시간을 줄여 끝내기
-    for (const [pl, k] of [['pet0', 'mist'], ['pet2', 'larva'], ['aq1', 'water'], ['rival', 'judge']]){ await E(`S.stam = {v:300, t:Date.now()}; if (JOB) endJob(); closeModal()`); await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(150); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(150); await pg.click('[data-po="1"]'); await pg.waitForTimeout(300);
+    for (const [pl, k] of [['pet0', 'mist'], ['pet2', 'larva'], ['aq1', 'water'], ['rival', 'judge']]){ await E(`S.stam = {v:300, t:gNow()}; if (JOB) endJob(); closeModal()`); await pg.click('.nav button[data-pv="vTown"]'); await pg.waitForTimeout(150); await pg.click(`[data-pl="${pl}"]`); await pg.waitForTimeout(150); await pg.click('[data-po="1"]'); await pg.waitForTimeout(300);
       const bs = await pg.$$('#mgBody button'); for (let i = 0; i < 4 && bs.length; i++){ await bs[i % bs.length].click(); await pg.waitForTimeout(80); } await E('MG && (MG.t = .05)'); await pg.waitForTimeout(400); }
     ok(await E(`['mist', 'larva', 'water', 'judge'].every(k => (S.stat['job_' + k] || 0) >= 1) && !MG`), '새 알바 4종 완료');
     await E('closeModal()');
@@ -358,10 +358,10 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E(`S.q.feed = 1; S.q.temp = 1; S.q.clean = 1; show('vHome'); openInfo(S.pets[0].sp, S.pets[0]); closeModal(); show('vTown'); S.stat.job2 = 1; enterStore('pet0'); renderShop(); document.querySelector('.phero').click(); closeModal(); openCalendar(0); closeModal(); show('vDex')`); await pg.waitForTimeout(300);
     ok(await E('S.tut.done'), '안내 끝까지 진행'); ok(await pg.$('#goalBook .goal'), '목표 수첩');
     ok(!errs.length, '안내 중 오류 없음' + (errs.length ? ': ' + errs[0] : '')); }
-  console.log('10. 실제 날짜 경계 · 나들이 자리 · 모바일 터치');
+  console.log('10. 게임 날짜 경계 · 나들이 자리 · 모바일 터치');
   { const {pg,E,errs} = await page(b);
     await pg.locator('#stG button').first().click();
-    ok(await E(`readyAt('2026-12-04', Date.parse('2026-12-04T23:50:00+09:00')) === Date.parse('2026-12-05T03:50:00+09:00') && readyAt('2026-12-04', 0, 0) === Date.parse('2026-12-05T00:00:00+09:00')`), '한국 자정 예약과 4시간 나들이 구분');
+    ok(await E(`readyAt('D00004', 3*864e5 + 23.5*3600e3) === 3*864e5 + 27.5*3600e3 && readyAt('D00004', 0, 0) === 4*864e5`), '게임 자정 예약과 게임 4시간 나들이 구분');
     ok(await E(`(() => { const p=S.pets[0], e=encOf(p); S.coins=999; tripGo(p,'camp'); if(!tripReserves(e)||freeEncFor(SPI[p.sp])===e||storeEnclosure(e))return false;
       S.trip.day='2000-01-01';S.trip.t=0;S.gh=80;renderQuests();const note=$('pNote'); if(!note.textContent.includes(p.name))return false;
       note.click();$('tbGo').click();return encOf(p)===e&&!S.trip; })()`), '나들이 자리 보호 · 집 쪽지로 원래 집에 귀가');

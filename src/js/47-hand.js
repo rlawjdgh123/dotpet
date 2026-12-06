@@ -92,9 +92,9 @@ function openHand(p){
   if(touch){
     $('stroke').onclick=()=>{
       if(curPet()!==p || p.sick || p.molt || p.shed)return closeModal();
-      const stressed=p.hT && Date.now()-p.hT<240000;
-      p.hT=Date.now();
-      if(stressed){love=food=0;startled=S.quickFX?1:4;p.mood=clamp(p.mood-5);status('지금은 쉬고 싶긔 · 현실 4분 뒤에 만나긔');}
+      const stressed=p.hT && gNow()>=p.hT && gNow()-p.hT<4*3600e3;   // 게임 4시간
+      p.hT=gNow();
+      if(stressed){love=food=0;startled=S.quickFX?1:4;p.mood=clamp(p.mood-5);status('지금은 쉬고 싶긔 · 게임 4시간 뒤에 만나긔');}
       else {p.gentleness=clamp((p.gentleness||0)+6);bondAdd(p,1);love=S.quickFX?2:8;skip=true;status('고개를 기대고 가만히 쉬긔 · 순함 '+p.gentleness+'/100');}
       save();renderPet();
     };
