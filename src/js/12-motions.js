@@ -81,8 +81,8 @@ const ACTS = {
   rollover:{n:'뒤척', T:30, sleep:1, w:(sp) => sp.g === 'rod' || sp.g === 'liz' ? 1.5 : 0, run(t, a, M){ if (t === 15) actor.dir *= -1; }},
   // 소품에서 하는 행동
   drink:{n:'물 마시기', T:36, spot:'bowl', w:() => 0, run(t, a, M, C){ if (t === 30 && C.p) C.p.water = Math.min(100, (C.p.water || 0) + 40); M.mod = t > 4 && t < 32 ? 'hd+bl' : ''; if (t > 6 && t < 32 && t % 6 < 3) M.fx.push((g, H) => { g.fillStyle = '#E8F6FF'; const r = (t % 6) + 2; g.fillRect(H.mx + H.d - r, H.foot - 2, 1, 1); g.fillRect(H.mx + H.d + r, H.foot - 2, 1, 1); }); }},
-  soak:{n:'반신욕', T:90, spot:'bowl', w:() => 0, run(t, a, M, C){ if (t === 80 && C.p){ C.p.water = Math.min(100, (C.p.water || 0) + 30); if (C.p.shed > 0) C.p.shed = Math.max(0, C.p.shed - 1); } M.dy = 3; M.under = a.o; if (t % 14 < 2) M.fx.push((g, H) => { g.fillStyle = '#E8F6FF'; g.fillRect(H.cx + ((t * 3) % 10) - 5, H.foot - 4 - (t % 14), 1, 1); }); }},
-  bask:{n:'일광욕', T:70, spot:'bask', w:() => 0, run(t, a, M){ M.dy = t > 4 ? 1 : 0; M.mod = t > 20 && t < 50 ? 'bl' : ''; if (t % 10 < 5) M.fx.push((g, H) => { g.fillStyle = '#FFE89A'; g.fillRect(H.cx - 4, H.top - 4, 1, 2); g.fillRect(H.cx + 2, H.top - 5, 1, 2); g.fillRect(H.cx + 7, H.top - 3, 1, 2); }); }},
+  soak:{n:'반신욕', T:90, spot:'bowl', w:() => 0, run(t, a, M, C){ if (t === 80 && C.p){ C.p.water = Math.min(100, (C.p.water || 0) + 30); if (C.p.shed > 0) C.p.shed = Math.max(0, C.p.shed - 1); } M.under = a.o; }},
+  bask:{n:'일광욕', T:70, spot:'bask', w:() => 0, run(){}},
   burrow:{n:'파고들기', T:60, spot:'dig', w:() => 0, run(t, a, M, C){ ACTS.dig.run(t, a, M, C); if (t > 30) M.dy = Math.min(6, (t - 30) / 3 | 0); M.under = a.o; }},
   rub:{n:'허물 비비기', T:30, w:(sp, p) => p.shed > 0 ? 6 : 0, run(t, a, M){ M.dx = Math.floor(t / 3) % 2 ? 1 : -1; M.fx.push((g, H) => { g.fillStyle = '#F2EEE0'; g.fillRect(Math.round(H.cx - 6 + hash(t, 1) * 12), Math.round(H.foot - 2 - (t % 6)), 1, 1); }); }},
   hunt:{n:'사냥 자세', T:36, w:(sp) => ['liz', 'amph'].includes(sp.g) && sp.diet && (sp.diet.cricket || sp.diet.dubia || sp.diet.meal) ? 3 : 0, run(t, a, M){ M.mod = 'hd' + (t > 6 && t % 3 === 0 ? '+tu' : t > 6 && t % 3 === 1 ? '+td' : ''); M.dy = 1; if (t > 30) M.dx = actor.dir; }},
@@ -136,7 +136,7 @@ function ctxW(id, sp, p, C){
 function startAct(p, sp, aw, spot, C){
   actor.cd = actor.cd || {};
   if (spot && aw){
-    if (spot.bowl){ const soakers = sp.g === 'snake' || sp.spr.k === 'frog' || (sp.g === 'turt' && !sp.aq); return actor.act = {id:soakers && (p.water > 60 || rnd() < .4) ? 'soak' : 'drink', t:0, o:spot.bowl}; }
+    if (spot.bowl){ return actor.act = {id:bathSpecies(sp) ? 'soak' : 'drink', t:0, o:spot.bowl}; }
     if (spot.bask) return actor.act = {id:'bask', t:0};
     if (spot.dig && !C.onPerch) return actor.act = {id:'burrow', t:0, o:spot.dig};
   }
@@ -189,9 +189,21 @@ function actorScene(p, sp, pose, extra, aw, gy){
   }
   const sp0 = portrait ? null : actor.spot;
   if (sp0 && !target0() && !(act0 && A0.wall)){ actor.tx = sp0.x; if (!aw && Math.abs(actor.x - actor.tx) <= 1) actor.wait = 99; }
-  const atSpot = sp0 && Math.abs(actor.x - sp0.x) <= 2;
-  if (atSpot && sp0.y != null) gyy = sp0.y; else if (atSpot && sp0.hide) gyy = gy;
+  const nearSpot=sp0 && Math.abs(actor.x-sp0.x)<=2;
+  const climbing=aw && sp0?.climb && sp.arb && sp0.y!=null;
+  const descending=aw && actor.onBranch && !climbing && actor.lastY<gy;
+  if(descending){actor.wait=2;actor.act=null;}
+  actor.onBranch=climbing||descending;
+  const atSpot=nearSpot && !descending && (!climbing || actor.lastY===sp0.y);
+  if(descending)gyy=Math.min(gy,actor.lastY+2);
+  else if(climbing){
+    const from=actor.lastY??gy;
+    const dest=nearSpot?sp0.y:gy;
+    gyy=from+Math.sign(dest-from)*Math.min(2,Math.abs(dest-from));
+    if(nearSpot&&!atSpot){actor.act=null;actor.wait=2;}
+  }else if (atSpot && sp0.y != null) gyy = sp0.y; else if (atSpot && sp0.hide) gyy = gy;
   else if (sp.arb && sp0 && sp0.y != null){ const t = Math.min(1, Math.abs(actor.x - sp0.x) / 30); gyy = sp0.y * (1 - t) + gy * t; }
+  if(atSpot && sp0.damp && (p.shed>0 || p.molt?.ph==='pre' || p.shedT<=3))actor.wait=8;
   if(atSpot && aw && !sp0.visited){
     sp0.visited=true;
     useSpot(p,sp0);
@@ -210,22 +222,18 @@ function actorScene(p, sp, pose, extra, aw, gy){
   if (runningWheel){ actor.x = SW - 28; gyy = 72; }
   if (aw) actor.lastY=gyy;
   else gyy=actor.lastY ?? (sp.aq ? 66 : gy);
-  const walking = moving && actor.x !== previousX;
+  const walking = moving && (actor.x !== previousX || (climbing && nearSpot && !atSpot));
   if (actor.wasAw === false && aw) actor.woke = frame; actor.wasAw = aw;
   if (atSpot && actor.lastSpot !== sp0){ actor.lastSpot = sp0; actor.arrive = frame; } else if (!atSpot && !walking && actor.wait === 1) actor.arrive = frame;
   const C = {misted:frame - (actor.mist || -9999) < 360, p, sp, dec, sp0, dig:atSpot && !!(sp0 && sp0.dig), onPerch:!!(atSpot && sp0 && sp0.y != null), inHide:!!(atSpot && sp0 && sp0.hide), bask:!!(atSpot && sp0 && sp0.bask),
     hungry:(p.food || 0) < 45, thirsty:!sp.aq && (p.water || 0) < 45, foodNear:!!foodItems.length, justAte:frame - (actor.ate || -1e9) < 200, justWoke:frame - (actor.woke || -1e9) < 160, arrived:frame - (actor.arrive || -1e9) < 60};
   // 새 행동 고르기
-  if (aw && !actor.act && !target && pose === 'idle' && frame % 2 === 0){
+  if (!descending && aw && !actor.act && !target && pose === 'idle' && frame % 2 === 0){
     const spotHere = atSpot && sp0 && (sp0.bowl || sp0.bask || sp0.dig) ? sp0 : null;
     if (spotHere && aw && !sp0.done){ sp0.done = 1; startAct(p, sp, aw, spotHere, C); }
-    else if (!walking && rnd() < (aw ? .08 : .02)) startAct(p, sp, aw, null, C);
+    else if (!walking && !(atSpot && (sp0.climb||sp0.bask||sp0.damp||sp0.bowl)) && rnd() < (aw ? .08 : .02)) startAct(p, sp, aw, null, C);
   }
   const M = {mod:'', dx:0, dy:0, sx:1, sy:1, rot:0, flipT:0, fx:[], under:null, top:TOPV.has(sp.spr.k), py:0};
-  if (atSpot && sp0.climb && aw && sp.arb && frame-actor.arrive<22){
-    M.rot=Math.PI;
-    M.dy=5;
-  }
   if(portrait){
     pose='idle';
     if(moment==='yawn')ACTS.yawn.run(10+frame%3,{},M,C);
@@ -239,33 +247,39 @@ function actorScene(p, sp, pose, extra, aw, gy){
   if (aw && !walking && actor.act && ACTS[actor.act.id] && referencePets[p.sp] && referencePets[p.sp].seq) f = Math.min(47, Math.floor(actor.act.t / ACTS[actor.act.id].T * 48));
   const activity = portrait ? moment : actor.act?.id;
   extra.artAction = walking || runningWheel ? 'walk' : activity === 'lick' ? 'tongue' : activity === 'hunt' ? 'eat' : activity || 'idle';
-  const b0 = petSprite(p, f, pose, extra), b = b0.referenceArt ? b0 : petVar(b0, portrait || aw || (actor.act && ACTS[actor.act.id] && ACTS[actor.act.id].sleep) ? M.mod : '');
+  const scaling=climbing && nearSpot && !atSpot;
+  const resting=atSpot && !walking && aw && !portrait;
+  if(resting && sp0.bask){extra.artAction='sleep';f=0;M.dy=1;}
+  if(scaling || descending){extra.artAction='walk';f=Math.floor(frame/2);}
+  if(resting && sp0.climb){extra.artAction='idle';actor.dir=sp0.object.fl?-1:1;}
+  if(resting && sp0.bowl && actor.act?.id==='soak')M.dy=decoYo(sp0.bowl,sp)-gy;
+  const tucked=resting && sp0.damp && sp0.hide;
+  const b0 = petSprite(p, f, resting&&sp0.bask?'sleep':pose, extra), b = b0.referenceArt ? b0 : petVar(b0, portrait || aw || (actor.act && ACTS[actor.act.id] && ACTS[actor.act.id].sleep) ? M.mod : '');
   let flip = actor.dir < 0; if (M.flipT) flip = !flip;
   const oy = (M.top ? gyy - 38 : gyy - 46) + M.dy, px = actor.x + M.dx;
   if (!sp.aq && !M.rot){
     if (b.artW){ const sw = Math.round(b.artW * .72 * M.sx); L.fillStyle = 'rgba(30,20,10,.3)'; L.fillRect(Math.round(actor.x - sw / 2), Math.round(gyy), sw, 1); L.fillStyle = 'rgba(30,20,10,.14)'; L.fillRect(Math.round(actor.x - sw / 2 + 2), Math.round(gyy) + 1, Math.max(2, sw - 4), 1); }   // 새 도트는 몸 크기만큼 그림자
     else { L.fillStyle = 'rgba(30,20,10,.22)'; L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1); }
   }
-  if (M.rot===Math.PI && sp0?.climb) {
-    L.save();L.translate(Math.round(px),Math.round(gyy));L.scale(1,-1);
-    b.draw(L,-42,-46,flip);L.restore();
-  } else drawPetM(b, px, oy, flip, M);
-  actor.hit = petHitBox(b, px, oy, flip, M);
-  if(actor.hit && M.rot===Math.PI && sp0?.climb){
-    const h=actor.hit;
-    [h.y0,h.y1]=[2*gyy-h.y1+M.dy,2*gyy-h.y0+M.dy];
-  }
+  if(!tucked)drawPetM(b,px,oy,flip,M);
+  actor.hit=petHitBox(b,px,oy,flip,M);
+  if(resting && sp0.bask)heatWaves(L,actor.hit,px,gyy);
   { const mo = sp.morphs[p.morph]; if (mo && (mo.c.shine || /전설/.test(mo.n)) && actor.hit) legendSparkle(L, actor.hit); }   // 터치 판정용: 생물 그림이 있는 자리
   // 물그릇·낙엽 속에 들어가 있으면 앞쪽을 다시 그려서 몸이 잠긴 것처럼
   if (M.under){ const o = M.under, A2 = decoArt(o.k, o.sz, frame), y = decoYo(o, sp), ox = Math.round(o.x - (o.fl ? A2.W - 1 - A2.cx : A2.cx)), oy2 = Math.round(y - A2.by), cut = o.k === 'bowl' ? A2.by - 3 * dScale(o.k, o.sz) : A2.by - 3;
     L.save(); L.beginPath(); L.rect(ox, oy2 + cut, A2.W, A2.H); L.clip(); A2.b.draw(L, ox, oy2, !!o.fl); L.restore(); }
+  if(M.under?.k==='bowl')waterLine(L,M.under,sp,actor.hit);
   // 은신처로 걸어 들어가면 은신처 앞면이 몸을 가리고, 입구로는 안에 있는 모습이 살짝 보이긔
-  if (sp0 && sp0.hide && !sp.aq){ const hb = decoBox(sp0.hide, sp);
+  if (!descending && sp0 && sp0.hide && !sp.aq){ const hb = decoBox(sp0.hide, sp);
     if (actor.x > hb.x0 + 3 && actor.x < hb.x1 - 3){
       decoDraw(L, sp0.hide, decoYo(sp0.hide, sp), frame);
       const dr = doorAt(sp0.hide, sp);
       L.save(); L.beginPath(); L.rect(dr.x, dr.y, dr.w, dr.h); L.clip(); L.fillStyle = 'rgba(10,8,6,.55)'; L.fillRect(dr.x, dr.y, dr.w, dr.h); drawPetM(b, px, oy, flip, M, atSpot ? .75 : 1); L.restore();
-      if (aw && atSpot && frame % 90 < 40){ // 입구로 빼꼼
+      if(tucked) {
+        actor.hit={x0:dr.x,x1:dr.x+dr.w,y0:dr.y,y1:dr.y+dr.h};
+        wetShelter(L,dr,hb);
+      }
+      if (!tucked && aw && atSpot && frame % 90 < 40){ // 입구로 빼꼼
         const hh = headOf(b), hx = flip ? px - 42 + (83 - hh.x) : px - 42 + hh.x; L.save(); L.beginPath(); L.rect(dr.x - 1, dr.y, dr.w + 2, dr.h); L.clip(); L.fillStyle = '#FFFFFF'; L.fillRect(Math.round((dr.x + dr.w / 2) + (flip ? -2 : 1)), Math.round(dr.y + dr.h * .45), 1, 1); L.fillRect(Math.round((dr.x + dr.w / 2) + (flip ? -4 : 3)), Math.round(dr.y + dr.h * .45), 1, 1); L.restore(); }
     }
   }
