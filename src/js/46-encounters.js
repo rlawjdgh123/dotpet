@@ -72,6 +72,7 @@ function fulfillGuest(e,p){
     !canSell(p) || p.sp!==e.sp || p.gravid || p.cohab || boarded(p) || SPI[p.sp].morphs[p.morph].n!==e.morph)return false;
   const enc=encOf(p);
   if(enc?.pid===p.id)encFree(enc);
+  recordSupply(p.sp,p);
   S.pets.splice(S.pets.indexOf(p),1);
   S.cur=Math.max(0,Math.min(S.cur,S.pets.length-1));
   mktSell(p.sp,2);addCoins(e.price,'pet_sale');resetActor();finishIncident(e);return true;

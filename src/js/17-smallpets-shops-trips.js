@@ -206,7 +206,7 @@ function licPanel(el, store){
   const ids = Object.keys(LICENSES).filter(id => id === 'master' || LICENSES[id].g.some(g => PET_SHOPS[store].groups.includes(g)));
   const box = document.createElement('div'); box.className = 'panel'; box.style.gridColumn = '1/-1';
   const nGot = ids.filter(hasLic).length, nReady = ids.filter(id => !hasLic(id) && licReady(id)).length;
-  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} ⓘ</span></summary><p class="sub">희귀종 입고에 필요하긔.</p>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
+  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} ⓘ</span></summary><p class="sub">자격증마다 명성 +3 · 인증 등급부터 모든 희귀종이 입고되긔.</p>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
     return `<div class="ib"><div class="t"><b>${got ? '✓ ' : ''}${L.n}</b><span class="sub">${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}</span></div>`
       + (got ? '' : L.need.map(([k, n, t]) => { const c = Math.min(n, licCount(k)); return `<div class="d">${t} ${c}/${n}</div><div class="tbar"><i style="width:${c / n * 100}%"></i></div>`; }).join('')
       + `<div class="bt"><button data-lic="${id}" class="${ok ? 'hi' : ''}" ${S.coins < L.fee ? 'disabled' : ''}>발급받기 · ${L.fee}코인</button></div>`) + '</div>'; }).join('') + '</details>';
@@ -288,6 +288,7 @@ function openInfo(id, p){
   const cv = $('mCv'); if (p) drawThumb(cv, id, false, p.morph, p.stage); else drawThumb(cv, id, false);
   if (p){
     $('mName').value = p.name;
+    $('familyTree').onclick=()=>openFamily(p);
     $('mRenameForm').onsubmit = event => {
       event.preventDefault();
       const name = $('mName').value.trim();
@@ -299,7 +300,7 @@ function openInfo(id, p){
       openInfo(id, p);
       toast('이름을 바꿨긔');
     };
-    document.querySelectorAll('.tagrow [data-tag]').forEach(b => b.onclick = () => { const t = b.dataset.tag; if (petTag(p) === 'keep' && t === 'sale' && !b.dataset.ok){ b.dataset.ok = 1; b.textContent = '대기 확정?'; return; } p.tag = petTag(p)===t?'none':t; save(); closeModal(); openInfo(id, p); });
+    document.querySelectorAll('.tagrow [data-tag]').forEach(b => b.onclick = () => { const t = b.dataset.tag; if (petTag(p) === 'keep' && t === 'sale' && !b.dataset.ok){ b.dataset.ok = 1; b.textContent = '대기 확정?'; return; } p.tag = petTag(p)===t?'none':t; if(p.tag!=='sale')delete p.stallId; save(); closeModal(); openInfo(id, p); });
     document.querySelectorAll('[data-nc]').forEach(b => b.onclick = () => { p.ncol = b.dataset.nc; save(); renderAll(); toast('이름표 색을 바꿨긔'); });
     if ($('mCoh')) $('mCoh').onclick = () => { const el = $('mCohL'), ts = cohTargets(p); el.hidden = false; el.innerHTML = ts.length ? ts.map(e => `<button class="mini" data-ce="${e.id}">${ENC[e.type].n} · ${encPets(e).map(m => m.name + (m.sex === 'M' ? '♂' : m.sex === 'F' ? '♀' : '')).join(', ')} (${encPets(e).length}/${cohLimit(e, SPI[p.sp])})</button>`).join('') : '<span class="sub">같은 종이 사는 자리 남은 사육장이 없긔</span>';
       el.querySelectorAll('[data-ce]').forEach(b => b.onclick = () => { const e = S.encs.find(x => x.id === b.dataset.ce), males = encPets(e).filter(m => m.sex === 'M' && m.stage === 2).length;
@@ -308,7 +309,7 @@ function openInfo(id, p){
     if ($('mCohX')) $('mCohX').onclick = () => { if (!cohSplit(p)){ toast('따로 지낼 빈 사육장이 필요하긔 (샵 → 사육장)'); return; } save(); closeModal(); resetActor(); renderAll(); say('혼자 쓰는 사육장으로 옮겼긔', p); };
     if ($('mGive')) $('mGive').onclick = () => { $('mGive2').hidden = false; };
     $('mGiveN').onclick = () => { $('mGive2').hidden = true; };
-    $('mGiveY').onclick = () => { const i = S.pets.indexOf(p); if (i >= 0 && canSell(p)){ const e0 = encOf(p); if (e0 && e0.pid === p.id) encFree(e0); S.pets.splice(i, 1); addCoins(givePrice(p), 'pet_sale'); if (!SPI[p.sp].colony) mktSell(p.sp, 2); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); addLog(`${p.name}을(를) 좋은 집사에게 보냈긔`); save(); closeModal(); resetActor(); renderAll(); } };
+    $('mGiveY').onclick = () => { const i = S.pets.indexOf(p); if (i >= 0 && canSell(p)){ const e0 = encOf(p); if (e0 && e0.pid === p.id) encFree(e0); S.pets.splice(i, 1); recordSupply(p.sp,p); addCoins(givePrice(p), 'pet_sale'); if (!SPI[p.sp].colony) mktSell(p.sp, 2); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); addLog(`${p.name}을(를) 좋은 집사에게 보냈긔`); save(); closeModal(); resetActor(); renderAll(); } };
   }
 }
 function parentIds(p){ return [p.par?.m?.id,p.par?.d?.id].filter(Boolean); }
@@ -364,10 +365,7 @@ function openMate(p){
 }
 
 /* ===== 혈통·브리딩 ===== */
-function pedHTML(p){ const sp = SPI[p.sp], mn = i => (sp.morphs[i] || sp.morphs[0]).n;
-  if (!p.par || !p.par.d) return p.wc ? '<div class="sub">혈통: 야생 채집 개체(WC)</div>' : p.cb ? '<div class="sub">혈통: 정식 번식 개체(CB, 수입)</div>' : '';
-  const g = x => x.gp ? ` <span class="sub">(${x.gp.join(' × ')})</span>` : '';
-  return `<div class="sub" style="line-height:1.6">혈통 F${p.gen || 1} · 엄마 <b>${p.par.m.n}</b> ${mn(p.par.m.mo)}${g(p.par.m)} × 아빠 <b>${p.par.d.n}</b> ${mn(p.par.d.mo)}${g(p.par.d)}</div>`; }
+function pedHTML(p){return '<button id="familyTree" class="mini">혈통서 · F'+(p.gen||0)+' / 라인 이름</button>';}
 function pairHTML(p){ if (!p.pairs || !p.pairs.length) return ''; const ok = p.pairs.filter(x => x.ok).length; return `<div class="sub">페어링 ${p.pairs.length}번 · 성공 ${ok}번 · 최근: ${p.pairs.slice(0, 3).map(x => `D${x.d} ${x.w} ${x.ok ? `✓${x.n != null ? ` 알 ${x.n}` : ''}` : '✗'}`).join(' / ')}</div>`; }
 function openBreeders(){
   const by = {}; S.pets.filter(p => petTag(p) === 'breed' && !SPI[p.sp].colony).forEach(p => (by[p.sp] = by[p.sp] || []).push(p));
@@ -384,7 +382,7 @@ function doMate(a, b, chance){
   if (rnd() * 100 > chance){ logPair(false); a.mood = clamp(a.mood - 5); b.mood = clamp(b.mood - 5); say('서로 관심이 없긔… 다음에 다시 해보시긔', fem); save(); renderAll(); return; }
   logPair(true);
   const gt = REP(sp.g) ? 24 : sp.g === 'rod' ? 20 : sp.g === 'amph' ? 24 : 48;
-  fem.gravid = {t:gt, dad:mal.morph, dadP:{gt:mal.gt ? JSON.parse(JSON.stringify(mal.gt)) : null, id:mal.id, parentIds:parentIds(mal), origins:mal.origins || [], n:mal.name, mo:mal.morph, gen:mal.gen || 0, genes:FIGHT[mal.sp] ? battleGenes(mal) : null, gp:mal.par ? [mal.par.m.n, mal.par.d.n] : null}}; mal.breedCD = 24;
+  fem.gravid = {t:gt, dad:mal.morph, dadP:{...familySnapshot(mal),gt:mal.gt ? JSON.parse(JSON.stringify(mal.gt)) : null, id:mal.id, parentIds:parentIds(mal), origins:mal.origins || [], n:mal.name, mo:mal.morph, gen:mal.gen || 0, genes:FIGHT[mal.sp] ? battleGenes(mal) : null, gp:mal.par ? [mal.par.m.n, mal.par.d.n] : null}}; mal.breedCD = 24;
   if (sp.spr.k === 'tara' && rnd() < .2){
     const i = S.pets.indexOf(mal); const e = encOf(mal); if (e && e.pid === mal.id) encFree(e); S.pets.splice(i, 1);
     S.cur = Math.max(0, S.pets.indexOf(fem));

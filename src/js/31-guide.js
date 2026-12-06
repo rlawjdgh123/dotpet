@@ -82,6 +82,7 @@ function goalRows(){
   return [
     ['생물 도감', 'pi-dex', dexN, SP.length, `${dexN}/${SP.length}종`, () => { document.getElementById('dexG').scrollIntoView({behavior:'smooth'}); }],
     ['물고기 도감', 'pi-fish', fishN, FISH.length, `${fishN}/${FISH.length}종`, () => { document.getElementById('fishDex').scrollIntoView({behavior:'smooth'}); }],
+    ['브리더 명성','ic-trophy',Math.min(100,breederFame()),100,'보관함에서 직접 키운 새끼를 분양하고 박람회에 출품하긔',()=>openBreeder()],
     ['사육 자격증', 'pi-todo', lic, Object.keys(LICENSES).length, `${lic}/${Object.keys(LICENSES).length} · 생물 가게 맨 아래`, () => { show('vTown'); enterStore('pet0'); }],
     ['동호회 완장', 'ic-trophy', bands, 8, `${bands}/8${insectP ? '' : ' · 곤충 성충이 있어야 도전'}`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],
     ['곤충 대회 우승', 'ic-trophy', cups, 4, `${cups}/4 (동네·구·전국·세계)`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],

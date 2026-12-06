@@ -118,9 +118,9 @@ function licReady(id){ return LICENSES[id].need.every(([k, n]) => licCount(k) >=
 function hasLic(id){ return !!(S.lic && S.lic[id]); }
 function speciesLocked(sp){
   if (!sp.rar || sp.rar < 3) return false;
-  if (sp.rar >= 4) return !hasLic('master');
+  if (sp.rar >= 4) return breederLevel()<3 && !hasLic('master');
   const id = Object.keys(LICENSES).find(k => LICENSES[k].g.includes(sp.g));
-  return id ? !hasLic(id) : false;
+  return id ? breederLevel()<2 && !hasLic(id) : false;
 }
 function shopRelation(key){
   S.shopRelations ||= {};

@@ -115,6 +115,7 @@ renderAqua = function(){ const r = _raExpo.apply(this, arguments); const b = $('
 /* ===== 달력: 위쪽 날짜를 누르면 이번 계절 28일이 보이긔 ===== */
 function calEvents(day){ const c = gameCal(day), out = [], V = vnState(), P = aqPro();
   FESTS.forEach(f => { if (f.s === c.s && f.d === c.d) out.push(['🎆', f.n]); });
+  if (expoToday(day)) out.push(['🏆','파충류 박람회 · 보관함 판매대에서 출품하긔']);
   if (isAqExpo(day)) out.push(['🐠', '아쿠아 박람회 · 어항을 비싸게 팔 수 있긔']);
   VN_KEYS.forEach(k => { const N = NPC[k]; if (N.bday && N.bday[0] === c.s && N.bday[1] === c.d) out.push(['🎂', `${N.name} 생일`]); });
   V.dates.forEach(d => { if (d.day === day) out.push(['💌', `${NPC[d.key].name}와 약속 ${d.h}시`]); });

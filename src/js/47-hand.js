@@ -91,6 +91,3 @@ function openHand(p){
   lcd.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 if(!S.encounters)encounterBook();
-resumeLife(S.saved);
-renderAll();
-refreshIncidents();

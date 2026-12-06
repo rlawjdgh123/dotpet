@@ -38,10 +38,12 @@ function dayTick(){
 function orderMatches(o){
   const out = [];
   S.pets.forEach(p => { if (p.sp !== o.sp || !canSell(p)) return; if ((o.bred || o.gen) && !(p.par && p.par.d)) return; if (o.gen && (p.gen || 1) < o.gen) return; if (o.colony){ if (p.colony >= o.colony + 10) out.push({p}); return; } if (p.stage < o.stage) return; if (o.morph != null && p.morph !== o.morph) return; if (o.sex && p.sex !== o.sex) return; out.push({p}); });
-  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.unopened || n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi}); }); });
+  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.unopened || n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi, b:bb}); }); });
   return out;
 }
 function fulfill(o, m){
+  if(!S.orders.includes(o)||!(m.p?S.pets.includes(m.p)&&canSell(m.p):S.nursery.includes(m.n)&&m.n.babies[m.bi]===m.b))return;
+  recordSupply(o.sp,m.p||m.b);
   const sp = SPI[o.sp];
   if (m.p){ if (o.colony) m.p.colony -= o.colony; else { const i = S.pets.indexOf(m.p); const e = encOf(m.p); if (e && e.pid === m.p.id) encFree(e); S.pets.splice(i, 1); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); } }
   else { m.n.babies.splice(m.bi, 1); if (!m.n.babies.length) S.nursery.splice(S.nursery.indexOf(m.n), 1); }
@@ -84,6 +86,8 @@ function expCands(c){
   return out;
 }
 function expSend(c, m){
+  if(!(m.p?S.pets.includes(m.p):S.nursery.includes(m.n)&&m.n.babies.includes(m.b)))return false;
+  recordSupply(m.p?.sp||m.n.sp,m.p||m.b);
   if (m.p){ const i = S.pets.indexOf(m.p); if (i < 0) return false; const e0 = encOf(m.p); if (e0 && e0.pid === m.p.id) encFree(e0); S.pets.splice(i, 1); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); }
   else { const i = m.n.babies.indexOf(m.b); if (i < 0) return false; m.n.babies.splice(i, 1); if (!m.n.babies.length) S.nursery.splice(S.nursery.indexOf(m.n), 1); }
   return true;
