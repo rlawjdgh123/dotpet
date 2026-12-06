@@ -383,7 +383,8 @@ const PERCH = Object.fromEntries(Object.keys(DECOR).filter(k => DECOR[k].perch).
 function idealHide(sp, st){ const z = sizeOf(sp) + (st === 0 ? -1 : 0); return z <= 1 ? 'S' : z === 2 ? 'M' : 'L'; }
 function hideFits(o, p){ const sp = SPI[p.sp], want = idealHide(sp, p.stage), order = ['S', 'M', 'L']; const d = order.indexOf(o.sz || 'M') - order.indexOf(want); return d < 0 ? 'small' : d === 0 ? 'ok' : 'big'; }
 // layer: 'back' 생물 뒤 / 'front' 생물 앞(앞줄 소품 + 천장 소품)
-function drawDecor(g, p, sp, front){ const e=encOf(p); (e?.decor || []).forEach(o => { const D = DECOR[o.k]; if (!D || o.pend) return; const isF = !!D.top || !!o.z; if (isF !== !!front) return; decoDraw(g, o, decoYo(o, sp,enclosureExtra(e)), frame); }); }
+function drawDecor(g, p, sp, front){ const e=encOf(p); (e?.decor || []).forEach(o => { const D = DECOR[o.k]; if (!D || o.pend) return; const isF = !!D.top || !!o.z; const inUse=actor.pid===p.id && actor.spot?.visited && (actor.spot.bowl===o || actor.spot.hide===o || actor.spot.object===o);
+    if ((inUse && !D.top ? false : isF) !== !!front) return; decoDraw(g, o, decoYo(o, sp,enclosureExtra(e)), frame); }); }
 
 // 비바리움 점수: 핫/쿨존 은신처, 습식 은신처, 바스킹, 오를 곳, 식물, 배경판, 바닥재
 // 비바리움 점수: 종마다 중요하게 여기는 게 달라서 항목별 가중치(★)가 다르긔

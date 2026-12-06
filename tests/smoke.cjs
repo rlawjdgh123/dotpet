@@ -174,6 +174,28 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(await E("S.pets[0].line==='살구'")&&!errs.length,'혈통서 라인 저장·페이지 오류 없음 '+errs.join(','));
     await pg.close();
   }
+  {
+
+    const {pg,E,errs}=await page(b);await pg.click('#stG button');
+    ok(await E(`(()=>{closeModal();show('vHome');S.cur=0;
+      const e=S.encs[0];
+      for(const [id,k,h] of [['crested','branch',22],['pacman','bowl',22],['beardie','rock',12],['leo','wethide',22]]){
+        const p=newPet(id),sp=SPI[id];S.gh=h;S.pets[0]=p;e.pid=p.id;e.decor=[];
+        Object.assign(p,{stage:2,shedT:k==='wethide'?2:30,water:70,temp:sp.temp[0],lamp:2});
+        resetActor();drawScene();
+        const o={k,x:Math.floor(SW*.72),sz:'L',y:k==='branch'?40:undefined};e.decor=[o];
+        for(let i=0;i<250&&!actor.spot;i++)actor.spot=pickSpot(p,sp,[o],true);
+        actor.x=o.x;actor.wait=0;actor.act=null;actor.lastY=GROUND[sp.hab];
+        for(let i=0;i<46;i++){frame++;const prev=actor.lastY;drawScene();
+          if(k==='branch' && Math.abs(prev-actor.lastY)>2)return false;}
+        if(!actor.spot?.visited || !actor.hit)return false;
+        if(k==='branch' && actor.lastY!==perchY(o,sp))return false;
+        if(k==='bowl' && actor.act?.id!=='soak')return false;
+        if(k==='rock' && actor.act?.id!=='bask')return false;
+        if(k==='wethide' && (!actor.spot.damp||actor.hit.x0!==doorAt(o,sp).x))return false;
+      }return true;})()`),'가지까지 단계별 상승·반신욕·히터 바위·탈피 직전 은신과 터치 영역');
+    ok(!errs.length,'소품별 동작 오류 없음');await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);
