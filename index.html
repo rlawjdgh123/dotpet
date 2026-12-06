@@ -9016,21 +9016,33 @@ function advance(hours){
 if (!S.bak0) S.bak0 = Date.now();
 
 let lastT = performance.now(), uiAcc = 0, saveAcc = 0;
+/* 화면 반복: 다음 프레임 예약을 맨 먼저 하고, 각 단계에서 오류가 나도 반복은 계속 돌게 (예전엔 오류 한 번이면 사육장 화면·말풍선·시계가 영원히 멈췄긔).
+   오류는 S.errs에 최근 10개를 남겨서 계정 기록으로도 원인을 볼 수 있게 */
+function tickErr(where, e){
+  try { const m = where + ': ' + (e && e.message || e) + ' @' + ((e && e.stack || '').split('\n')[1] || '').trim().slice(0, 120);
+    console.error('[tick]', m, e); S.errs = (S.errs || []).filter(x => x.m !== m).slice(-9); S.errs.push({m, t:Date.now(), v:curPet() ? curPet().sp : ''}); } catch (_){}
+}
 function tick(now){
+  requestAnimationFrame(tick);
+  try { tickBody(now); } catch (e){ tickErr('tick', e); }
+}
+function tickBody(now){
   const dt = Math.min(.25, (now - lastT) / 1000); lastT = now;
-  if ((S.pets.length || S.nursery.length || (S.aq && S.aq.tanks.length)) && S.started !== false) advance(dt * S.speed / 60);
+  if ((S.pets.length || S.nursery.length || (S.aq && S.aq.tanks.length)) && S.started !== false){ try { advance(dt * S.speed / 60); } catch (e){ tickErr('advance', e); } }
   uiAcc += dt; saveAcc += dt;
   if (uiAcc > .125){
     uiAcc = 0; frame++;
+    if (bubT && now > bubT){ $('bubble').classList.add('off'); bubT = 0; }
     [mistT, sparkT, heartT, angryT, reactT, rollT, runT, curlT, hissT, wheelT, cheekT] = [mistT, sparkT, heartT, angryT, reactT, rollT, runT, curlT, hissT, wheelT, cheekT].map(v => Math.max(0, v - 1));
-    drawScene(); roomTick();
+    try { drawScene(); } catch (e){ tickErr('drawScene', e); }
+    try { roomTick(); } catch (e){ tickErr('roomTick', e); }
+    try {
     if (!$('vAqua').hidden){ const tk = curTank(); if (tk) aqShow(tk, true); if (frame % 40 === 0) renderAqua(); }
     if (frame % 8 === 0){ renderTop(); if (!$('vHome').hidden && frame % 16 === 0) renderHud(); if (!$('vHome').hidden && frame % 16 === 0) renderPetLight(); if (XL && frame % 16 === 0) renderXL(); if (frame % 40 === 0 && !$('vHome').hidden) renderNursery(); }
     if (!$('vShop').hidden && lastShopSlot !== stockSlot() && $('modal').hidden) renderShop();
-    if (bubT && now > bubT){ $('bubble').classList.add('off'); bubT = 0; }
+    } catch (e){ tickErr('ui', e); }
   }
   if (saveAcc > 8){ saveAcc = 0; save(); }
-  requestAnimationFrame(tick);
 }
 let lastSig = '';
 function renderHud(){
