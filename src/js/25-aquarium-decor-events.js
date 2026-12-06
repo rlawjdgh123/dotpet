@@ -177,11 +177,15 @@ function renderHud(){
 }
 let homeTab = 'env';
 document.querySelectorAll('#homeSeg button').forEach(b => b.onclick = () => { homeTab = b.dataset.h; renderHomeTab(); });
+function refreshNestCount(){
+  const count=S.nursery.length+storedEnclosures().length;
+  $('hsNest').textContent=count?'보관함 '+count:'보관함';
+  $('nestEmpty').hidden=count>0||!$('nurseryPanel').hidden;
+}
 function renderHomeTab(){
   $('homePane').dataset.tab = homeTab;
   document.querySelectorAll('#homeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.h === homeTab));
-  renderStoredEnclosures();const nn = S.nursery.length+storedEnclosures().length; $('hsNest').textContent = nn ? `보관함 ${nn}` : '보관함';
-  $('nestEmpty').hidden = !$('nurseryPanel').hidden||storedEnclosures().length>0;
+  renderStoredEnclosures();refreshNestCount();
   if (homeTab === 'diary') renderDiary();
 }
 function roomTick(){ if (!$('vRoom').hidden && frame % 4 === 0) drawRoom(); }

@@ -419,6 +419,7 @@ function babyPrice(sp, n, m){ const k = {sac:.07, spawn:.14, egg:.24, live:.2}[n
 function renderNursery(){
   const el = $('nursery'); if (!el) return;
   $('nurseryPanel').hidden = !S.nursery.length && !S.inc.owned && !S.pets.some(p => petTag(p) === 'breed' && !SPI[p.sp].colony);
+  refreshNestCount();
   $('incInfo').innerHTML = (S.inc.owned ? `인큐베이터 ${S.inc.temp === 'low' ? '27°C' : '32°C'} <button class="mini" id="incT">온도 바꾸기</button>` : '인큐베이터 없음') + ' <button class="mini" id="bBreeders">🧬 브리딩 후보</button>'; $('bBreeders').onclick = openBreeders;
   if ($('incT')) $('incT').onclick = () => { S.inc.temp = S.inc.temp === 'low' ? 'high' : 'low'; save(); renderNursery(); say(S.inc.temp === 'low' ? '27°C로 맞췄긔. 레오·팻테일은 암컷이 많이 나오긔' : '32°C로 맞췄긔. 레오·팻테일은 수컷이 많이 나오긔'); };
   el.innerHTML = S.nursery.length ? '' : '<div class="sub">비어 있긔. 메이팅에 성공하면 여기로 알이나 새끼가 들어오긔</div>';
@@ -426,7 +427,7 @@ function renderNursery(){
     const sp = SPI[n.sp];
     const box = document.createElement('div'); box.className = 'ib';
     if (!n.ready){
-      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.dueAt ? hatchLabel(n) : '젖 떼기까지 '+Math.max(0,Math.ceil(n.t))+'시간'}</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
+      box.innerHTML = `<div class="t"><b>${sp.n} ${n.label}</b><span class="sub">${n.dueAt ? hatchLabel(n) : '젖 떼기까지 게임 '+Math.max(0,Math.ceil(n.t))+'시간'}</span></div><div class="d">엄마: ${n.from} · ${n.morphs.length}개${n.need ? (n.inInc ? ' · 인큐베이터 안' : ' · <span class="tagno">인큐베이터 밖 (부화율 40%)</span>') : ''}</div>`;
       if (n.need && !n.inInc && S.inc.owned){ const bt = document.createElement('div'); bt.className = 'bt'; const b = document.createElement('button'); b.textContent = '인큐베이터로 옮기기'; b.onclick = () => { n.inInc = true;
         if(n.dueAt>Date.now()) n.dueAt=Date.now()+Math.round((n.dueAt-Date.now())*.75);
         save(); renderNursery(); }; bt.appendChild(b); box.appendChild(bt); }

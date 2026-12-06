@@ -169,7 +169,7 @@ function openBreeder(tab=0){
     if(!stock.length)breedHint('집에서 부화한 새끼를 공개하거나 직접 번식한 건강한 개체에 분양 태그를 달아주긔');
     for(const item of stock){
       const {p,id,n}=item,sp=SPI[id],a=pending.get(p.stallId),q=quoteStall(item);
-      const note=a?Math.ceil((a.due-Date.now())/60000)+'분 뒤':n?'새끼':p.name;
+      const note=a?'현실 '+Math.ceil((a.due-Date.now())/60000)+'분 뒤':n?'새끼':p.name;
       breedRow(id,sp.morphs[p.morph].n+(p.sex==='F'?' ♀':p.sex==='M'?' ♂':''),sp.n+' · '+note+' · 예상 '+q.price+'코인'+(q.first?' · 첫 콤보 +30%':'')+(familyPremium(n||p)>1?' · 수상 혈통 +25%':''),p.morph,n?0:p.stage,a?'취소':'올리기',btn=>{
         if(b!==S.breeder)return closeModal();
         if(a)b.offers=b.offers.filter(o=>o!==a);
@@ -184,7 +184,7 @@ function openBreeder(tab=0){
     }
     if(stock.length)breedHint('입양·직접 분양하거나 보호로 바꾸면 등록이 취소되긔');
   }else if(tab===1){
-    breedHint('현실 월요일에 갱신되긔 · 같은 모프를 분양할 때마다 이번 주 시세가 8%p 내려가긔');
+    breedHint('현실 월요일 0시에 갱신되긔 · 같은 모프를 분양할 때마다 이번 주 시세가 8%p 내려가긔');
     const list=new Map();
     const owned=new Set(S.pets.map(p=>breedKey(p.sp,p)));
     for(const n of S.nursery)if(!n.unopened)for(const baby of n.babies||[])owned.add(breedKey(n.sp,baby));
@@ -217,7 +217,7 @@ function openBreeder(tab=0){
     if(!b.sales.length)breedHint('첫 손님을 기다리고 있긔');
     for(const x of b.sales){
       const i=SPI[x.id].morphs.findIndex(m=>m.n===x.name);
-      breedRow(x.id,x.name+' · +'+x.price+'코인',SPI[x.id].n+' · '+x.day,Math.max(0,i));
+      breedRow(x.id,x.name+' · +'+x.price+'코인',SPI[x.id].n+' · 현실 '+x.day,Math.max(0,i));
     }
   }
 }
