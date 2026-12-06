@@ -131,16 +131,16 @@ $('morphBook').onclick=()=>{
   }
 };
 
-function portraitBounds(sprite){
+function portraitBounds(sprite,res=1){
     const art=document.createElement('canvas');
-    art.width=84;art.height=52;
+    art.width=84*res;art.height=62*res;
     const ctx=art.getContext('2d');
-    sprite.draw(ctx,0,0,false);
-    const pixels=ctx.getImageData(0,0,84,52).data;
-    let left=84,right=0,top=52,bottom=0;
+    ctx.scale(res,res);sprite.draw(ctx,0,0,false);
+    const pixels=ctx.getImageData(0,0,art.width,art.height).data;
+    let left=art.width,right=0,top=art.height,bottom=0;
     for(let i=0;i<pixels.length;i+=4){
       if(!pixels[i+3])continue;
-      const x=i/4%84,y=Math.floor(i/336);
+      const x=i/4%art.width,y=Math.floor(i/4/art.width);
       left=Math.min(left,x);right=Math.max(right,x);
       top=Math.min(top,y);bottom=Math.max(bottom,y);
     }
