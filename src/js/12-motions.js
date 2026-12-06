@@ -352,7 +352,7 @@ function drawScene(){
       const b = petSprite(p, aw ? a.f : 0, aw ? 'idle' : 'sleep', {rolled,artAction:aw && !rolled ? 'walk' : 'idle'});
       b.draw(L, a.x - 8, a.y - 6, a.tx < a.x);
     }
-  } else { drawMates(p, sp, aw, gy); actorScene(p, sp, pose, extra, aw, gy); }
+  } else { drawMates(p, sp, aw, gy); if (!isMissing(p)) actorScene(p, sp, pose, extra, aw, gy); else actor.hit=null; }
   // 분무
   if (mistT > 0){ L.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 24; i++) L.fillRect(Math.floor(hash(i, frame) * SW), Math.floor(hash(i + 5, frame) * (80+extraH))-extraH, 1, 2); }
   if (p.hum > 75 && !sp.aq){ L.fillStyle = 'rgba(230,245,255,.55)'; for (let i = 0; i < 18; i++) L.fillRect(Math.floor(hash(i, 9) * SW), Math.floor(hash(i, 10) * (70+extraH))-extraH, 1, 1); }

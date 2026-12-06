@@ -27,3 +27,9 @@
 #nursery .ready-egg b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nursery .ready-egg span{white-space:nowrap}
 body.proto #vTown .tn-row .tn-real{color:#704021}
+
+#palm{display:block;width:100%;height:auto;aspect-ratio:128/84}
+#lifeMail,#skinBook{width:100%;margin:5px 0}
+#lifeMail{color:#ffdf99}
+#mbox .life-row canvas{width:54px;height:34px;background:transparent}
+#handStatus{min-height:24px;text-align:center}

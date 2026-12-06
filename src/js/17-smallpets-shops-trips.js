@@ -267,6 +267,7 @@ function openInfo(id, p){
   if(p) facts.push(['성별',p.sex==='M'?'수컷':p.sex==='F'?'암컷':'군체'],['성격',p.known.trait?p.pers.trait:'???'],
     ['선호 환경',p.known.pref?prefT(p).toFixed(1)+'°C'+(sp.aq?'':' · '+prefH(p)+'%'):'???'],['최애 먹이',p.known.fav?FOODS[p.pers.fav].n:'???'],['입양일','DAY '+(Math.floor(p.born/24)+1)]);
   if(p && !sp.colony && !sp.aq) facts.push(['좋아하는 자리',favoritePlace(p)]);
+  if(p && canHold(p)) facts.push(['순함',(p.gentleness||0)+'/100 · 길게 누르기']);
   if(p?.known.hate && p.pers.hate) facts.push(['싫은 먹이',FOODS[p.pers.hate].n]);
   if(p && FIGHT[p.sp]) facts.push(['배틀',(p.bw||0)+'승 '+(p.bl||0)+'패']);
   modal(`<header class="pet-id"><canvas id="mCv"></canvas><div><h2 id="petInfoName"></h2>${p?'<span class="sub">'+sp.n+'</span>':''}</div>${p?'<button id="editPetName" aria-label="이름 바꾸기">✎</button>':''}</header>
@@ -316,7 +317,7 @@ function closeRelatives(a,b){
   const ids = new Set(ancestry(a));
   return ancestry(b).some(id => ids.has(id));
 }
-function mateOK(a){ const sp = SPI[a.sp]; return a.stage === 2 && !a.sick && !a.gravid && a.breedCD <= 0 && a.health > 55 && !sp.colony && a.sex; }
+function mateOK(a){ if(isMissing(a))return false; const sp = SPI[a.sp]; return a.stage === 2 && !a.sick && !a.gravid && a.breedCD <= 0 && a.health > 55 && !sp.colony && a.sex; }
 function morphOdds(sp, a, b){
   const d = {}; let rem = 1; const add = (k, v) => d[k] = (d[k] || 0) + v;
   const na = sp.morphs[a].n, nb = sp.morphs[b].n;

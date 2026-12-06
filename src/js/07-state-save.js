@@ -3,8 +3,12 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 50;
+const SAVE_VER = 51;
 const MIGRATIONS = {
+  51: st => {
+    st.encounters ||= {slots:[],pending:[],skins:[]};
+    for(const p of st.pets||[]) p.gentleness ??= 0;
+  },
   50: st => {
     for(const n of st.nursery||[]){
       if(n.ready || n.kind==='live' || n.dueAt) continue;
@@ -95,7 +99,7 @@ function careSnap(p){ return p ? {food:p.food, clean:p.clean, water:p.water} : n
 const PET_NAMES = ['콩이', '두부', '망고', '호떡', '깨비', '모찌', '젤리', '라떼', '보리', '감자', '쿠키', '도토리', '콩떡', '솜이', '먼지', '꼬물', '방울', '단추', '깜이', '누룽지', '알밤', '찹쌀', '쑥떡', '봉봉', '치즈', '구름'];
 const TAG = {keep:['❤️', '분양 보호'], breed:['🧬', '브리딩 참여'], sale:['🏷️', '분양 대기'], none:['·', '미분류']};
 function petTag(p){ return p.tag || (SPI[p.sp] && SPI[p.sp].colony ? 'breed' : 'keep'); }
-function canSell(p){ const t = petTag(p); return t === 'sale' || (SPI[p.sp].colony && t === 'breed'); }
+function canSell(p){ if(isMissing(p))return false; const t = petTag(p); return t === 'sale' || (SPI[p.sp].colony && t === 'breed'); }
 function tagRow(p){ return `<div class="row tagrow" style="display:flex;gap:4px;flex-wrap:wrap">${Object.entries(TAG).filter(([k])=>k!=='none').map(([k, [e, n]]) => `<button class="mini${petTag(p) === k ? ' on' : ''}" aria-pressed="${petTag(p) === k}" data-tag="${k}">${e} ${n}</button>`).join('')}</div>`; }
 function newPet(spId, o = {}){
   const sp = SPI[spId];

@@ -3,6 +3,7 @@ const curPet = () => S.pets[S.cur];
 function act(kind, arg){ const p0 = curPet(), pre = careSnap(p0); actCore(kind, arg); if (p0 && ['feed', 'clean', 'change', 'dish', 'mist'].includes(kind)){ const g = careReward(p0, pre); if (g){ renderTop(); } } }
 function actCore(kind, arg){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
+  if(isMissing(p)){ showIncidents(); return; }
   const aw = awake(sp);
   if (kind === 'feed'){
     const fd = FOODS[arg];
@@ -65,6 +66,7 @@ function actCore(kind, arg){
     if (p.molt && p.molt.ph !== 'done'){ say('탈피 시기엔 절대 만지면 안 되긔!', p); return; }
     reactT = 18;
     const sleepy = !aw, nowT = Date.now(), tooSoon = p.hT && nowT - p.hT < 4 * 60e3; p.hT = nowT;
+    if (!tooSoon && !sleepy && canHold(p)) p.gentleness=clamp((p.gentleness||0)+4);
     if (tooSoon && sp.handle !== 'no'){ p.mood = clamp(p.mood - 8); bondAdd(p, -.3); say(pick(['방금 만졌잖긔… 좀 쉬게 해주시긔', '자꾸 꺼내니까 지쳤긔. 몇 분 쉬게 두시긔', '손이 또 오니까 움찔하긔']), p); return; }
     if (!sleepy && ['love', 'ok', 'roll'].includes(sp.handle)) bondAdd(p, sp.handle === 'love' ? 2.5 : 1.2); else if (sleepy) bondAdd(p, -.5);
     switch (sp.handle){

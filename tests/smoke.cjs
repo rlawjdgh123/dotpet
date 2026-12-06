@@ -6,7 +6,7 @@ const URL = 'file://' + path.resolve(__dirname, '../dist/debug.html');
 const OLD = fs.readFileSync(path.resolve(__dirname, 'fixtures/save-v33.json'), 'utf8');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
 async function page(b, init){ const ctx = await b.newContext({viewport:{width:390, height:844}}); const pg = await ctx.newPage(); const errs = [];
-  pg.on('pageerror', e => errs.push(e.message.slice(0, 200)));
+  pg.on('pageerror', e => errs.push((e.stack || e.message).slice(0, 550)));
   await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
   if (init) await pg.addInitScript(init);
   await pg.goto(URL); await pg.waitForTimeout(900);
@@ -121,6 +121,33 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await pg.click('#skipEgg');
     await pg.click('#allMorph');
     ok(await E(`!S.nursery[0].unopened && !nurseryTick(true)`) && !errs.length,'재접속 부화 중복 방지');
+    await pg.close();
+  }
+  {
+
+    const {pg,E,errs}=await page(b);
+    await pg.click('#stG button');
+    await E(`closeModal();show('vHome');const petTest=newPet('leo');S.pets[0]=petTest;S.encs[0].pid=petTest.id;
+      Object.assign(petTest,{stage:2,health:95,food:20,sheds:1,tag:'sale'}); S.gh=43;resetActor();renderAll();closeModal();openHand(petTest)`);
+    await pg.click('#stroke');
+    await pg.click('#stroke');
+    ok(await E(`curPet().gentleness===6 && $('handStatus').innerText.includes('쉬고')`),'손 교감과 연속 터치 스트레스');
+    ok(await E(`(()=>{closeModal(); const p=curPet();openHand(newPet('rose'));closeModal();
+      if(canHold(newPet('rose')) || canHold(newPet('pacman')))return false;
+      const book=encounterBook();book.pending=[];
+      if(!startIncident(p,'escape'))return false;
+      const e=book.pending[0];show('vRoom');drawRoom();if(!findLostPet(e.x,e.y) || isMissing(p))return false;
+      if(!startIncident(p,'health'))return false;finishIncident(book.pending[0]);
+      if(!startIncident(p,'skin'))return false;showIncidents();$('incidentList').querySelector('button').click();
+      if(book.skins.length!==1)return false;
+      p.sex='F';p.gravid={t:1,dad:0};if(!startIncident(p,'lay') || !S.nursery.length)return false;
+      finishIncident(book.pending[0]);if(!startIncident(p,'order'))return false;
+      const order=book.pending[0],coins=S.coins;order.until=0;if(fulfillGuest(order,p))return false;
+      order.until=Date.now()+1000;return fulfillGuest(order,p) && S.coins===coins+order.price;
+    })()`),'탈출·이상 행동·허물·산란·의뢰 기한과 납품');
+    ok(await E(`(()=>{S.pets.push(newPet('leo'));S.encounters=null;
+      for(let i=0;i<40;i++)rollIncidents();
+      return encounterBook().slots.length===1 && encounterBook().pending.length<=1;})()`) && !errs.length,'같은 반나절 중복 추첨 방지');
     await pg.close();
   }
   console.log('1. 새로 시작');

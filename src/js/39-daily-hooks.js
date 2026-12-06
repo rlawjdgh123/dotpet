@@ -122,7 +122,7 @@ const TRIPS = {
     sv:[['leaf', '단풍잎 책갈피'], ['stone', '반들반들 강돌'], ['acorn', '도토리 모자'], ['feather', '파랑새 깃털']]},
 };
 const TRIP_FEE = 30;   // 도시락값
-function tripOK(p){ const sp = SPI[p.sp]; return sp && !sp.colony && !sp.aq && !p.cohab && !p.gravid && !(p.molt && p.molt.ph === 'molt') && !p.sick && (p.health || 0) >= 50 && (p.stage || 0) >= 1; }
+function tripOK(p){ if(isMissing(p))return false; const sp = SPI[p.sp]; return sp && !sp.colony && !sp.aq && !p.cohab && !p.gravid && !(p.molt && p.molt.ph === 'molt') && !p.sick && (p.health || 0) >= 50 && (p.stage || 0) >= 1; }
 function tripState(){ const T = S.trip; return !T ? 'none' : nextDayReady(T.day, T.t) ? 'back' : 'away'; }
 function openTripSend(){
   if (S.trip) return tripState() === 'back' ? openTripBack() : toast(`${S.trip.pet.name}은(는) 나들이 중이긔. ${readyLabel(S.trip.day, S.trip.t)} 귀가`);
@@ -334,6 +334,10 @@ function refreshHomeNote(){
   else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가긔'; action = () => openResv(+order[0].slice(3)); }
   else if(clutch){title=hatchLabel(clutch);message=SPI[clutch.sp].n;action=()=>visitNest(clutch);}
   else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '오늘의 천막 구경하기'; action = openMerchant; }
+  const event=S.encounters?.pending?.[0];
+  if(event && !clutch?.unopened && tripState()!=='back' && trapState()!=='ready'){
+    title='사육장 소식';message=incidentName(event);action=showIncidents;
+  }
   const heading = document.createElement('b'), line = document.createElement('span');
   heading.textContent = title; line.textContent = message; note.replaceChildren(heading, line); note.onclick = action;
 }
