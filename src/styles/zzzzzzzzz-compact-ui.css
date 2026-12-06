@@ -17,3 +17,9 @@ button[data-ar] canvas{width:32px;height:24px;object-fit:contain;image-rendering
 #mbox :is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc]){text-align:left;word-break:keep-all}
 
 .xl-sheets span,.xl-tabs span{white-space:nowrap;flex-shrink:0}.xl-sheets{overflow-x:auto}
+
+.shop-counter{position:relative}
+body.proto #storeTop .shop-counter .counter-job{z-index:3}
+body.proto #storeTop .shop-counter .pbub{box-sizing:border-box;max-width:calc(100% - 110px)}
+body.proto #storeTop .store-tools:empty{display:none}
+#pRel .vn-choices button{white-space:normal;word-break:keep-all}

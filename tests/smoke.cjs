@@ -13,6 +13,36 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
   const E = s => pg.evaluate(s => window.__ev(s), s); await E('S.noGuide = 1'); return {pg, E, errs, ctx}; }
 (async () => {
   const b = await chromium.launch();
+  console.log('상점 포스트잇과 사장님 대화');
+  {
+    const {pg,E,errs}=await page(b);
+    await pg.click('#stG button');
+    for (const key of ['pet0','pet1','pet2','aq0','aq1','work','rival']){
+      await E(`closeModal(); S.gh=NPC['${key}'].open; if(!npcStatus('${key}').in) S.gh+=24; enterStore('${key}')`);
+      const counter=pg.locator('#storeTop .shop-counter');
+      const note=counter.locator('.counter-job');
+      await note.click({trial:true,timeout:3000});
+      const rect=await note.boundingBox(), speech=await counter.locator('.pbub').boundingBox();
+      ok(rect.x>speech.x+speech.width, key+' 알바 포스트잇과 말풍선 분리');
+      await counter.locator('.phero').click();
+      const owner=pg.locator('#pRel');
+      await owner.getByText('오늘의 안부',{exact:true}).click({timeout:3000});
+      ok(await E(`!$('pRel').innerText.includes('오늘의 안부') && $('pRel').innerText.includes(vnRel('${key}').lastLine) && vnRel('${key}').xp>0`),key+' 안부 답변과 친밀도 갱신');
+      if(key!=='rival'){
+        await owner.getByText(await E(`SHOP_PROJECTS['${key}'][0]+' ›'`),{exact:true}).click({timeout:3000});
+        await owner.locator('.vn-choices button').first().click();
+        ok(await E(`vnRel('${key}').project.phase===1 && $('pRel').innerText.includes('준비할 일')`),key+' 전시 준비 단계 표시');
+      }
+      await pg.click('#pRelX');
+      await E(`S.speed=1; S.gh=24*3+NPC['${key}'].after[0]; vnRel('${key}').xp=100; renderShop()`);
+      await counter.locator('.phero').click();
+      await owner.getByText(/1장 ·/).click({timeout:3000});
+      await pg.locator('[data-vo]').first().click({timeout:3000});
+      ok(await E(`!!vnRel('${key}').after[0] && $('mbox').innerText.includes(vnRel('${key}').lastLine)`),key+' 마감 후 이야기 선택 결과');
+    }
+    ok(!errs.length,'사장님 대화 오류 없음');
+    await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);

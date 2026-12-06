@@ -1054,6 +1054,12 @@ button[data-ar] canvas{width:32px;height:24px;object-fit:contain;image-rendering
 #mbox :is([data-vo],[data-dc],[data-ec],[data-gc],[data-cc]){text-align:left;word-break:keep-all}
 
 .xl-sheets span,.xl-tabs span{white-space:nowrap;flex-shrink:0}.xl-sheets{overflow-x:auto}
+
+.shop-counter{position:relative}
+body.proto #storeTop .shop-counter .counter-job{z-index:3}
+body.proto #storeTop .shop-counter .pbub{box-sizing:border-box;max-width:calc(100% - 110px)}
+body.proto #storeTop .store-tools:empty{display:none}
+#pRel .vn-choices button{white-space:normal;word-break:keep-all}
 </style><div id="boot"><img src="icons/icon-192.png" width="72" height="72" alt="" style="image-rendering:pixelated"><div>도트 사육일기 여는 중…</div></div>
 
 
@@ -6256,7 +6262,21 @@ function vnCard(el, key, intro){
   el.append(card); card.querySelector('b').textContent = N.name; card.querySelector('.vn-name span').textContent = '♥ ' + rel.xp + '/' + VN_MAX + ' · ' + vnTier(rel.xp); card.querySelector('.vn-st').textContent = st.txt;
   const line = card.querySelector('.vn-line'), choices = card.querySelector('.vn-choices');
   const button = (label, fn, dis) => { const b = document.createElement('button'); b.textContent = label; if (dis) b.disabled = true; else b.onclick = fn; choices.append(b); return b; };
-  const finish = (words, gain = 10) => { rel.lastLine = words; vnGain(rel, gain); save(); renderAll(); if (storeKey) renderShop(); };
+  const finish = (words, gain = 10) => {
+    rel.lastLine = words;
+    vnGain(rel, gain);
+    save();
+    renderAll();
+    if (storeKey) renderShop();
+    // The owner dialog lives outside the shop that renderShop rebuilds.
+    if (el.isConnected && el.id === 'pRel') {
+      el.replaceChildren();
+      shopTrustPanel(el, key.startsWith('aq'));
+      const reply = el.querySelector('.vn-line');
+      if (!reply.textContent.includes(words)) reply.prepend(words + ' ');
+      reply.scrollIntoView({block:'nearest'});
+    }
+  };
   line.textContent = st.in || st.after ? (rel.lastLine || intro || N.talk.a[0]) : `(${N.name}은(는) 지금 자리에 없긔) ${rel.lastLine ? '· 마지막으로 들은 말: "' + rel.lastLine + '"' : ''}`;
   const here = st.in || st.after;
   // 이야기(챕터)
@@ -9257,11 +9277,12 @@ requestAnimationFrame(tick);
     hero.innerHTML = vnPic(k) + `<span class="pbub"><b>${ownerOf(k)}</b>${line}</span>${inS ? '' : '<span class="psign">자리 비움</span>'}`;
     hero.dataset.venue=k;
     hero.onclick = () => openOwner(k, false);
-    top.prepend(hero); if(hd)hero.insertAdjacentHTML('afterbegin','<span class="pname">'+hd.textContent+'</span>');
+    const counter = document.createElement("div"); counter.className = "shop-counter";
+    top.prepend(counter); counter.append(hero); if(hd)hero.insertAdjacentHTML('afterbegin','<span class="pname">'+hd.textContent+'</span>');
     const [id,ico,name]=JOBAT[k], job=document.createElement('button');
     job.className='counter-job';job.dataset.po='1';job.innerHTML=(SHOPJOB[id]?ic(ico):activityIcon(ico))+'<span>'+name+'</span>';
     job.onclick=()=>startCounterJob(k);
-    const tools=document.createElement('div');tools.className='store-tools';hero.after(tools);tools.append(job);
+    const tools=document.createElement('div');tools.className='store-tools';counter.after(tools);counter.append(job);
     const symbols={pet:pi('viv'),gear:pi('viv'),fish:pi('fish'),tank:pi('viv'),food:ic('a-feed'),aqfood:ic('a-feed'),hotel:pi('home'),farm:pi('deco'),aqjob:activityIcon('note'),rival:ic('a-fight'),work:activityIcon('tool')};
     for(const b of $('shopSeg').querySelectorAll('[data-s]'))b.insertAdjacentHTML('afterbegin',symbols[b.dataset.s]||'');
   };

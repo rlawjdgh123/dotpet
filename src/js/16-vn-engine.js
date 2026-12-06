@@ -40,7 +40,21 @@ function vnCard(el, key, intro){
   el.append(card); card.querySelector('b').textContent = N.name; card.querySelector('.vn-name span').textContent = '♥ ' + rel.xp + '/' + VN_MAX + ' · ' + vnTier(rel.xp); card.querySelector('.vn-st').textContent = st.txt;
   const line = card.querySelector('.vn-line'), choices = card.querySelector('.vn-choices');
   const button = (label, fn, dis) => { const b = document.createElement('button'); b.textContent = label; if (dis) b.disabled = true; else b.onclick = fn; choices.append(b); return b; };
-  const finish = (words, gain = 10) => { rel.lastLine = words; vnGain(rel, gain); save(); renderAll(); if (storeKey) renderShop(); };
+  const finish = (words, gain = 10) => {
+    rel.lastLine = words;
+    vnGain(rel, gain);
+    save();
+    renderAll();
+    if (storeKey) renderShop();
+    // The owner dialog lives outside the shop that renderShop rebuilds.
+    if (el.isConnected && el.id === 'pRel') {
+      el.replaceChildren();
+      shopTrustPanel(el, key.startsWith('aq'));
+      const reply = el.querySelector('.vn-line');
+      if (!reply.textContent.includes(words)) reply.prepend(words + ' ');
+      reply.scrollIntoView({block:'nearest'});
+    }
+  };
   line.textContent = st.in || st.after ? (rel.lastLine || intro || N.talk.a[0]) : `(${N.name}은(는) 지금 자리에 없긔) ${rel.lastLine ? '· 마지막으로 들은 말: "' + rel.lastLine + '"' : ''}`;
   const here = st.in || st.after;
   // 이야기(챕터)
