@@ -3,8 +3,9 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 48;
+const SAVE_VER = 49;
 const MIGRATIONS = {
+  49: st => { for (const p of st.pets || []) p.visits ||= {}; },
   48: st => { st.morphBook ||= {}; st.quickFX ??= false; },
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
@@ -295,7 +296,7 @@ function hourTick(p){
   }
   // 탈피(파충류)
   if (sp.shed === 1){
-    if (p.shed > 0){ p.shed--; if (p.shed === 0){ if (p.hum < sp.hum[0] - (decoFx(p).shed ? 12 : 5)){ p.stuck = true; say('탈피 껍질이 발가락에 남았긔! 습도가 너무 낮았긔. "탈피 돕기"를 눌러주시긔', p); } else { say(sp.g === 'liz' ? '탈피 완료! 벗은 허물은 냠냠 먹어버렸긔' : '탈피 완료긔', p); p.sheds = (p.sheds || 0) + 1; if (p.sheds === 1 || p.sheds % 5 === 0) diaryAdd(p, `${p.sheds}번째 탈피를 깔끔하게 끝냈긔`); } } }
+    if (p.shed > 0){ p.shed--; if (p.shed === 0){ if (p.hum < sp.hum[0] - (decoFx(p).shed ? 12 : 5) - (p.dampUntil>=S.gh?3:0)){ p.stuck = true; say('탈피 껍질이 발가락에 남았긔! 습도가 너무 낮았긔. "탈피 돕기"를 눌러주시긔', p); } else { say(sp.g === 'liz' ? '탈피 완료! 벗은 허물은 냠냠 먹어버렸긔' : '탈피 완료긔', p); p.sheds = (p.sheds || 0) + 1; if (p.sheds === 1 || p.sheds % 5 === 0) diaryAdd(p, `${p.sheds}번째 탈피를 깔끔하게 끝냈긔`); } } }
     else { p.shedT--; if (p.shedT <= 0){ p.shed = 6; p.shedT = (p.stage === 0 ? 50 : 90) + Math.floor(rnd() * 30); say('몸이 하얗게 뿌옇긔. 탈피 시작이긔! 습도를 올려주시긔', p); } }
     if (p.stuck) p.health = clamp(p.health - 1);
   }

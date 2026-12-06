@@ -523,7 +523,9 @@ function drawBuild(){
 // 3x5 픽셀 글자 (영문 대문자 몇 개만)
 const PXF = {C:'111100100100111', O:'111101101101111', L:'100100100100111', H:'101101111101101', T:'111010010010010'};
 function pixText(g, x, y, s){ [...s].forEach((ch, k) => { const m = PXF[ch]; if (!m) return; for (let i = 0; i < 15; i++) if (m[i] === '1') g.fillRect(x + k * 4 + i % 3, y + Math.floor(i / 3), 1, 1); }); }
-function decorEffects(k){
+function decorEffects(k,sp){
+  const use=spotUse(k,sp);
+  if(use) return uiChip(use);
   const fx=DFX[k]||{}, labels=Object.entries({hide:'은신',shed:'탈피 도움',bask:'일광욕',climb:'등반',dig:'굴 파기',hum:'습도 유지',rest:'휴식',clean:'청결 유지',water:'물',plant:'식물'}).filter(([key])=>fx[key]).map(([,v])=>v);
   if(k==='cork'||k==='log')labels.push('등반');
   return (labels.length?labels:['장식']).slice(0,2).map(uiChip).join('');
@@ -607,7 +609,7 @@ function renderBuild(){
     const b = document.createElement('button'); b.className = 'dc';
     b.appendChild(decoThumb(k, 'M'));
     const own = Object.keys(S.dinv).filter(x => x.split(':')[0] === k).reduce((t, x) => t + S.dinv[x], 0);
-    b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">${decorEffects(k)}</small><span>${own ? `보관 ${own} · ` : ''}<i class="coin"></i>${D.price}~</span>`);
+    b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">${decorEffects(k,sp)}</small><span>${own ? `보관 ${own} · ` : ''}<i class="coin"></i>${D.price}~</span>`);
     b.disabled = e.decor.filter(o => !o.pend).length >= lim;
     b.onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; if (e.decor.length >= lim) return; const gy = decoY(sp); e.decor.push({k, x:Math.round((40 + rnd() * 48) * encW(e) / 128), y:D.wall ? gy - 22 : null, pend:1, sz:DFX[k] && DFX[k].hide ? idealHide(sp, p.stage) : 'M'}); bSel = e.decor.length - 1; renderBuild(); };
     grid.appendChild(b);

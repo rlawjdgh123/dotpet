@@ -92,6 +92,21 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(await E('!actor.meal') && !errs.length,'탭으로 사냥 연출 종료');
     await pg.close();
   }
+  {
+
+    const {pg,E,errs}=await page(b);
+    await pg.click('#stG button');
+    ok(await E(`(()=>{
+      closeModal();show('vHome'); const p=newPet('leo'),e=S.encs[0]; S.cur=0;S.pets[0]=p;e.pid=p.id;e.decor=[];
+      S.gh=21;resetActor();drawScene();if(pickSpot(p,SPI.leo,[],true))return false;
+      e.decor=[{k:'wethide',sz:'L',x:62}];p.shed=5;actor.spot=pickSpot(p,SPI.leo,e.decor,true);
+      actor.x=62;drawScene();drawScene();
+      if(p.visits?.wethide!==1 || p.dampUntil<=S.gh || favoritePlace(p)!==DECOR.wethide.n)return false;
+      e.decor=[];drawScene();return !actor.spot && favoritePlace(p)==='관찰 중';
+    })()`),'빈 사육장·탈피 전 습식 은신·보너스 중복 방지·소품 회수');
+    ok(!errs.length,'소품 행동 오류 없음');
+    await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);
