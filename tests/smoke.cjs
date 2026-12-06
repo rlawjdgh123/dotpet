@@ -75,6 +75,23 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     ok(!errs.length,'공개 화면 오류 없음');
     await pg.close();
   }
+  {
+
+    const {pg,E,errs}=await page(b);
+    await pg.click('#stG button');
+    await E("closeModal();show('vHome')");
+    for(const [id,fid,mode] of [['veiled','cricket','tongue'],['ballpy','mouse','strike'],['pacman','cricket','gulp'],['leo','meal','run'],['rose','dubia','pounce'],['sulcata','veg','dish']]){
+      ok(await E(`(()=>{closeModal();const p=newPet('${id}'); S.pets[0]=p; S.encs[0].pid=p.id;resetActor(); p.food=10;p.fast=0;p.molt=null; S.inv.${fid}=5;act('feed','${fid}');const m=actor.meal;
+        if(m?.mode!=='${mode}' || p.food<=10)return false;
+        for(const t of [1,8,14,17,30]){m.start=frame-t;drawScene();}
+        return !actor.meal;})()`),id+' 사냥·식사');
+    }
+    ok(await E(`(()=>{const p=curPet();p.food=100;const before=S.inv.veg;act('feed','veg');if(!actor.meal?.refused)return false;
+      p.food=25;p.fast=5;act('feed','veg');return actor.meal.refused && p.food===25 && S.inv.veg===before})()`),'포만·거식 거절 시 재고 보존');
+    await pg.click('#lcd');
+    ok(await E('!actor.meal') && !errs.length,'탭으로 사냥 연출 종료');
+    await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);

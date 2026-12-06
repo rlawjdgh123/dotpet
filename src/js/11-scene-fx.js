@@ -5,12 +5,24 @@ const actor = {x:64, tx:64, dir:1, wait:0, pid:null};
 let swarm = [];
 function resetActor(){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
-  actor.pid = p.id; actor.x = SW / 2 + (sp.arb ? 6 : 0); actor.tx = actor.x; actor.wait = 10;
+  actor.meal = null; actor.pid = p.id; actor.x = encW(encOf(p)) / 2 + (sp.arb ? 6 : 0); actor.tx = actor.x; actor.wait = 10;
   actor.lastY=null; actor.spot=null; actor.act=null;
   swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * (SW - 38), y:70 + rnd() * 20, tx:20 + rnd() * (SW - 38), ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
   foodItems = []; uvOn = false;
 }
-function spawnFood(fid, sp){
+function spawnFood(fid, sp, refused=false){
+  if (!sp.colony){
+    const width=encW(encOf(curPet()));
+    const dir = actor.x > width/2 ? -1 : 1;
+    const mode = sp.id==='veiled' ? 'tongue' : sp.g==='snake' ? 'strike' :
+      sp.spr.k==='frog' || sp.id==='pacman' ? 'gulp' : sp.spr.k==='tara' ? 'pounce' :
+      FOODS[fid].ins && !['rod','turt'].includes(sp.g) ? 'run' : 'dish';
+    actor.act=null;
+    actor.spot=null;
+    actor.meal={fid,mode,refused,dir,start:frame,x:actor.x,y:actor.lastY,
+      target:Math.max(18,Math.min(width-18,actor.x+dir*42)),short:S.quickFX};
+    return;
+  }
   const fd = FOODS[fid], gy = GROUND[sp.hab];
   if (fd.ins){ for (let i = 0; i < 3; i++) foodItems.push({k:'bug', x:20 + rnd() * (SW - 38), y:gy - 1, col:fd.col, t:40 + i * 8, vx:(rnd() < .5 ? -1 : 1) * .6}); }
   else if (fid === 'worm') foodItems.push({k:'worm', x:actor.x + 12, y:30, col:fd.col, t:40});
