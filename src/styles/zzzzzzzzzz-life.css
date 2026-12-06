@@ -47,3 +47,6 @@ body.proto #vTown .tn-row .tn-real{color:#704021}
 #mbox #breedRows .life-row canvas{width:84px;height:52px;image-rendering:pixelated;background:#222a26}
 #mbox #breedRows .life-row b{font-size:15px}
 #mbox #breedRows .life-row button{padding:6px 4px;font-size:14px}
+
+#mbox #handStatus+.bt{display:flex;gap:8px;margin-bottom:10px}
+#mbox #handStatus+.bt button{flex:1}

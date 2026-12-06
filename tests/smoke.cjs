@@ -130,6 +130,9 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
     await E(`closeModal();show('vHome');const petTest=newPet('leo');S.pets[0]=petTest;S.encs[0].pid=petTest.id;
       Object.assign(petTest,{stage:2,health:95,food:20,sheds:1,tag:'sale'}); S.gh=43;resetActor();renderAll();closeModal();openHand(petTest)`);
     await pg.click('#stroke');
+    await pg.waitForSelector('#palm[data-action=look]',{timeout:3000});
+    await pg.waitForSelector('#palm[data-action=sleep]',{timeout:3000});
+    ok(await E("curPet().gentleness===6"),'쓰다듬으면 고개를 들고 편하게 엎드림');
     await pg.click('#stroke');
     ok(await E(`curPet().gentleness===6 && $('handStatus').innerText.includes('쉬고')`),'손 교감과 연속 터치 스트레스');
     ok(await E(`(()=>{closeModal(); const p=curPet();openHand(newPet('rose'));closeModal();
