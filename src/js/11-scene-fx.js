@@ -3,9 +3,12 @@ let frame = 0, mistT = 0, sparkT = 0, heartT = 0, angryT = 0, reactT = 0, rollT 
 let foodItems = [];
 const actor = {x:64, tx:64, dir:1, wait:0, pid:null};
 let swarm = [];
+const APOS = new Map();   // 생물마다 마지막 자리 (다른 사육장 보고 와도 그 자리에 그대로 있게)
 function resetActor(){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
+  if (actor.pid != null && actor.x != null) APOS.set(actor.pid, {x:actor.x, d:actor.dir, s:actor.sleepX});
   actor.meal = null; actor.pid = p.id; actor.x = encW(encOf(p)) / 2 + (sp.arb ? 6 : 0); actor.tx = actor.x; actor.wait = 10;
+  const o = APOS.get(p.id); actor.sleepX = null; if (o && o.x <= encW(encOf(p))){ actor.x = actor.tx = o.x; actor.dir = o.d || 1; actor.sleepX = o.s ?? null; }
   actor.scanAt=null;actor.onBranch=false;actor.lastY=null; actor.spot=null; actor.act=null;
   swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * (SW - 38), y:70 + rnd() * 20, tx:20 + rnd() * (SW - 38), ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
   foodItems = []; uvOn = false;

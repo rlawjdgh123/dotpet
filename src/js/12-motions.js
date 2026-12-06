@@ -181,7 +181,13 @@ function actorScene(p, sp, pose, extra, aw, gy){
   const act0 = actor.act, A0 = act0 && ACTS[act0.id];
   const moving = aw && (pose === 'idle' || pose === 'shed') && !wheelT && !(sp.handle === 'hate' && angryT);
   let gyy = sp.aq ? 66 + Math.sin(frame / 10) * 3 : gy;
-  if (!actor.spot || actor.spot.pid!==p.id || actor.spot.aw!==aw){
+  /* 자는 동안: 목적지를 고르지 않고 잠자리에 그대로 (은신처가 있으면 그 앞, 없으면 있던 자리). 깨면 다시 돌아다니긔.
+     예전엔 자는 생물도 목적지를 골라놓고 못 움직여서 사육장 한가운데(물그릇 위)에 굳어 있었긔 */
+  if (!aw && !sp.aq){
+    if (actor.sleepX == null){ const h = dec.find(o => !o.pend && DFX[o.k] && DFX[o.k].hide), W = encW(encOf(p)); actor.sleepX = h ? Math.max(14, Math.min(W - 14, h.x + (h.x > W / 2 ? -16 : 16))) : actor.x; }
+    actor.x = actor.tx = actor.sleepX; actor.spot = null; actor.onBranch = false;
+  } else actor.sleepX = null;
+  if (aw && (!actor.spot || actor.spot.pid!==p.id || actor.spot.aw!==aw)){
     if (actor.spot || actor.scanAt==null || frame>=actor.scanAt){
       actor.spot=pickSpot(p,sp,dec.filter(o=>!o.pend && DECOR[o.k]),aw);
       actor.scanAt=frame+16;
@@ -255,6 +261,7 @@ function actorScene(p, sp, pose, extra, aw, gy){
   if(resting && sp0.bowl && actor.act?.id==='soak')M.dy=decoYo(sp0.bowl,sp)-gy;
   const tucked=resting && sp0.damp && sp0.hide;
   const b0 = petSprite(p, f, resting&&sp0.bask?'sleep':pose, extra), b = b0.referenceArt ? b0 : petVar(b0, portrait || aw || (actor.act && ACTS[actor.act.id] && ACTS[actor.act.id].sleep) ? M.mod : '');
+  if (!aw && !actor.act && !sp.aq){ if (Math.floor(frame / 9) % 4 === 0) M.dy += 1; if (frame % 420 === 210) actor.dir = -actor.dir; }   // 자는 동안 숨쉬기(1칸 오르내림) + 가끔 몸 돌리기
   let flip = actor.dir < 0; if (M.flipT) flip = !flip;
   const oy = (M.top ? gyy - 38 : gyy - 46) + M.dy, px = actor.x + M.dx;
   if (!sp.aq && !M.rot){
