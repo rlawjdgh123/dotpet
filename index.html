@@ -8148,19 +8148,21 @@ function colDig(){
   $('colDone').onclick = () => { if (FIELD) cancelAnimationFrame(FIELD.raf); FIELD = null; colEnd(); };
 }
 function fieldStartCatch(s, sp, photo){
-  const zone = Math.max(10, 34 - AGI(sp) * .6 + COL.luck * 3 + (hasGear('net') ? 8 : 0) + (photo ? 10 : 0) + (s.regional ? 8 : 0)), speed = 1.2 + AGI(sp) / 18 + (photo ? -.3 : 0);
+  /* 속도는 초당 %로(화면 주사율과 무관), 판정은 손가락이 닿은 순간 기준 — 예전엔 프레임마다 움직여서 120Hz 폰에선 두 배 빨랐고, 탭 지연만큼 늦게 판정돼서 희귀종은 거의 못 잡았긔 */
+  const zone = Math.max(14, 36 - AGI(sp) * .6 + COL.luck * 3 + (hasGear('net') ? 8 : 0) + (photo ? 10 : 0) + (s.regional ? 8 : 0)), speed = 40 + AGI(sp) * 1.5 - (photo ? 12 : 0);
   const z0 = 8 + rnd() * (92 - zone - 8);
-  FIELD.catching = {s, sp, photo, zone, z0, pos:0, dir:1, speed, tries:(hasGear('kit') || s.regional) && !photo ? 2 : 1};
+  FIELD.catching = {s, sp, photo, zone, z0, pos:0, speed, t0:performance.now(), tries:(hasGear('kit') || s.regional) && !photo ? 2 : 1};
   $('fCatch').hidden = false; $('fWait').disabled = true; $('fZone').style.left = z0 + '%'; $('fZone').style.width = zone + '%'; $('fGrab').textContent = photo ? '📷 찰칵!' : '잡기!';
-  $('fGrab').onclick = () => fieldGrab();
+  const g = $('fGrab'); g.onclick = null; g.onpointerdown = ev => { ev.preventDefault(); fieldGrab(ev.timeStamp); };   // 누르는 순간 바로 (click은 손 뗄 때라 늦음)
 }
-function fieldCatchTick(){ const K = FIELD && FIELD.catching; if (!K) return; K.pos += K.dir * K.speed; if (K.pos >= 98){ K.pos = 98; K.dir = -1; } if (K.pos <= 0){ K.pos = 0; K.dir = 1; } const m = $('fMark'); if (m) m.style.left = K.pos + '%'; }
-function fieldGrab(){
-  const K = FIELD && FIELD.catching; if (!K) return; const T = COL, hit = K.pos >= K.z0 - 1 && K.pos <= K.z0 + K.zone + 1, fb = m => { $('colFb').textContent = m; };
+function catchPos(K, t){ const d = Math.max(0, t - K.t0) / 1000 * K.speed, c = d % 196; return c <= 98 ? c : 196 - c; }
+function fieldCatchTick(){ const K = FIELD && FIELD.catching; if (!K) return; K.pos = catchPos(K, performance.now()); const m = $('fMark'); if (m) m.style.left = K.pos + '%'; }
+function fieldGrab(at){
+  const K = FIELD && FIELD.catching; if (!K) return; const pos = catchPos(K, at || performance.now()), T = COL, hit = pos >= K.z0 - 3 && pos <= K.z0 + K.zone + 3, fb = m => { $('colFb').textContent = m; };
   if (hit){ K.s.done = 2;
     if (K.photo){ T.obs.push(K.sp.id); S.dex[K.sp.id] = S.dex[K.sp.id] || 0; fb(`야생 ${K.sp.n}을(를) 선명하게 찍었긔! 📷`); }
     else { colCatch(K.sp.id, K.s.regional); fb(`${K.sp.n}을(를) 조심스럽게 잡았긔!${K.sp.rar >= 3 ? ' 희귀종이긔!!' : ''} (보관함으로)`); } }
-  else if (--K.tries > 0){ fb('아깝긔! 한 번 더!'); K.speed *= 1.15; return; }
+  else if (--K.tries > 0){ fb('아깝긔! 한 번 더!'); K.t0 = performance.now(); K.speed *= 1.1; return; }
   else { K.s.done = 1; fb(K.photo ? '흔들려서 사진이 안 나왔긔… 날아가버렸긔' : pick([`${K.sp.n}이(가) 후다닥 도망갔긔!`, '손끝에서 빠져나갔긔…', '폴짝 뛰어서 사라졌긔']));
     if (K.sp.g === 'snake' && !K.photo && rnd() < .3){ const st = stam(); st.v = Math.max(0, st.v - 6); fb(`${K.sp.n}한테 살짝 물렸긔… 독은 없지만 따끔하긔 (체력 −6)`); } }
   FIELD.catching = null; $('fCatch').hidden = true; $('fWait').disabled = T.left <= 0; if (T.left <= 0) $('colDone').hidden = false;
