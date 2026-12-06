@@ -1090,6 +1090,12 @@ body.proto #storeTop .store-tools:empty{display:none}
 #nursery .ready-egg b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nursery .ready-egg span{white-space:nowrap}
 body.proto #vTown .tn-row .tn-real{color:#704021}
+
+#palm{display:block;width:100%;height:auto;aspect-ratio:128/84}
+#lifeMail,#skinBook{width:100%;margin:5px 0}
+#lifeMail{color:#ffdf99}
+#mbox .life-row canvas{width:54px;height:34px;background:transparent}
+#handStatus{min-height:24px;text-align:center}
 </style><div id="boot"><img src="icons/icon-192.png" width="72" height="72" alt="" style="image-rendering:pixelated"><div>도트 사육일기 여는 중…</div></div>
 
 
@@ -1151,6 +1157,7 @@ body.proto #vTown .tn-row .tn-real{color:#704021}
       <div id="extraBox"></div>
     </div>
     <div id="evCard"></div>
+    <button id="lifeMail" hidden></button>
     <div class="tabseg hseg" id="homeSeg"><button data-h="env" class="sel">환경</button><button data-h="diary">사육일지</button><button data-h="nest" id="hsNest">보관함</button></div>
     <div class="panel hpane" id="homePane" data-tab="env">
       <div data-pane="env"><h3><span>사육 환경</span><span class="sub" id="pAct"></span></h3><div class="env" id="env"></div></div>
@@ -1231,6 +1238,7 @@ body.proto #vTown .tn-row .tn-real{color:#704021}
   </section>
 
   <section id="vDex" hidden>
+    <button id="skinBook">탈피 수첩 ›</button>
     <button id="morphBook">모프 기록장 ›</button>
     <div class="panel"><h3>도감 <span class="sub" id="dexInfo"></span></h3><div class="filters" id="dexF"></div></div>
     <div class="dexgrid" id="dexG" style="margin-top:10px"></div>
@@ -3217,8 +3225,12 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 50;
+const SAVE_VER = 51;
 const MIGRATIONS = {
+  51: st => {
+    st.encounters ||= {slots:[],pending:[],skins:[]};
+    for(const p of st.pets||[]) p.gentleness ??= 0;
+  },
   50: st => {
     for(const n of st.nursery||[]){
       if(n.ready || n.kind==='live' || n.dueAt) continue;
@@ -3309,7 +3321,7 @@ function careSnap(p){ return p ? {food:p.food, clean:p.clean, water:p.water} : n
 const PET_NAMES = ['콩이', '두부', '망고', '호떡', '깨비', '모찌', '젤리', '라떼', '보리', '감자', '쿠키', '도토리', '콩떡', '솜이', '먼지', '꼬물', '방울', '단추', '깜이', '누룽지', '알밤', '찹쌀', '쑥떡', '봉봉', '치즈', '구름'];
 const TAG = {keep:['❤️', '분양 보호'], breed:['🧬', '브리딩 참여'], sale:['🏷️', '분양 대기'], none:['·', '미분류']};
 function petTag(p){ return p.tag || (SPI[p.sp] && SPI[p.sp].colony ? 'breed' : 'keep'); }
-function canSell(p){ const t = petTag(p); return t === 'sale' || (SPI[p.sp].colony && t === 'breed'); }
+function canSell(p){ if(isMissing(p))return false; const t = petTag(p); return t === 'sale' || (SPI[p.sp].colony && t === 'breed'); }
 function tagRow(p){ return `<div class="row tagrow" style="display:flex;gap:4px;flex-wrap:wrap">${Object.entries(TAG).filter(([k])=>k!=='none').map(([k, [e, n]]) => `<button class="mini${petTag(p) === k ? ' on' : ''}" aria-pressed="${petTag(p) === k}" data-tag="${k}">${e} ${n}</button>`).join('')}</div>`; }
 function newPet(spId, o = {}){
   const sp = SPI[spId];
@@ -3709,6 +3721,7 @@ const curPet = () => S.pets[S.cur];
 function act(kind, arg){ const p0 = curPet(), pre = careSnap(p0); actCore(kind, arg); if (p0 && ['feed', 'clean', 'change', 'dish', 'mist'].includes(kind)){ const g = careReward(p0, pre); if (g){ renderTop(); } } }
 function actCore(kind, arg){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
+  if(isMissing(p)){ showIncidents(); return; }
   const aw = awake(sp);
   if (kind === 'feed'){
     const fd = FOODS[arg];
@@ -3771,6 +3784,7 @@ function actCore(kind, arg){
     if (p.molt && p.molt.ph !== 'done'){ say('탈피 시기엔 절대 만지면 안 되긔!', p); return; }
     reactT = 18;
     const sleepy = !aw, nowT = Date.now(), tooSoon = p.hT && nowT - p.hT < 4 * 60e3; p.hT = nowT;
+    if (!tooSoon && !sleepy && canHold(p)) p.gentleness=clamp((p.gentleness||0)+4);
     if (tooSoon && sp.handle !== 'no'){ p.mood = clamp(p.mood - 8); bondAdd(p, -.3); say(pick(['방금 만졌잖긔… 좀 쉬게 해주시긔', '자꾸 꺼내니까 지쳤긔. 몇 분 쉬게 두시긔', '손이 또 오니까 움찔하긔']), p); return; }
     if (!sleepy && ['love', 'ok', 'roll'].includes(sp.handle)) bondAdd(p, sp.handle === 'love' ? 2.5 : 1.2); else if (sleepy) bondAdd(p, -.5);
     switch (sp.handle){
@@ -4700,7 +4714,7 @@ function roomSetOn(id){ return roomSetCount(id) >= 3; }
 function roomExtraComfort(){ let c = 0; if (!S.room) return 0; if (!isNight() && (roomHas('window') || roomHas('cwin'))) c += 2; if (isNight() && (roomHas('lamp') || roomHas('lights') || roomHas('neon'))) c += 2; return c; }
 /* 방 산책 · 손님 */
 const RWALK = new Map();
-function roomWalkers(){ return S.pets.filter(p => { const sp = SPI[p.sp]; if (!sp || sp.aq || sp.colony || boarded(p) || p.sick) return false; if (ROD[p.sp]) return (p.tame || 0) >= 4; return ['liz', 'turt'].includes(sp.g) && bondLv(p) >= 4; }).slice(0, 3); }
+function roomWalkers(){ return S.pets.filter(p => { if(isMissing(p))return false; const sp = SPI[p.sp]; if (!sp || sp.aq || sp.colony || boarded(p) || p.sick) return false; if (ROD[p.sp]) return (p.tame || 0) >= 4; return ['liz', 'turt'].includes(sp.g) && bondLv(p) >= 4; }).slice(0, 3); }
 function roomWalkDraw(g, list){ const ws = roomWalkers(); ws.forEach((p, i) => { let w = RWALK.get(p.id); if (!w){ w = {x:40 + i * 50, y:RFL + 30 + i * 12, tx:120, ty:RFL + 40, dir:1, nap:0}; RWALK.set(p.id, w); }
     if (!awake(SPI[p.sp]) || p.fastK==='brum'){ list.push({y:w.y,walk:{p,w,pose:'sleep',action:'idle'}}); return; }
     const previousX=w.x, previousY=w.y;
@@ -4834,7 +4848,7 @@ function drawCage(g, o, idx){
       if(d && !item.pend && !!(d.top || item.z)===front)decoDraw(g,item,decoYo(item,habitat,extra),frame);
     });
     layer(false);
-    if(p){
+    if(p && !isMissing(p)){
       const active=awake(sp) && p.fastK!=='brum',t=frame/60+idx*1.7;
       const px=active?64+Math.sin(t)*23:64;
       const actor=petSprite(p,active?Math.floor(frame/5)%4:0,active?'idle':'sleep',{artAction:active?'walk':'idle',noTail:p.tail===false});
@@ -4896,6 +4910,7 @@ function drawRoom(cv = $('roomCv'), preview = false){
     g.restore();
   }
   if (preview) return;
+  drawLostPet(g);
   // 선택 표시
   const sel = (x0, y0, x1, y1) => { g.fillStyle = '#FFD447'; for (let x = x0; x <= x1; x += 2){ g.fillRect(x, y0, 1, 1); g.fillRect(x, y1, 1, 1); } for (let y = y0; y <= y1; y += 2){ g.fillRect(x0, y, 1, 1); g.fillRect(x1, y, 1, 1); } };
   if (rSel >= 0 && r.items[rSel]){ const o = r.items[rSel], D = FURN[o.k]; sel(Math.round(o.x - D.w - 1), Math.round(o.y - D.h - 2), Math.round(o.x + D.w + 1), Math.round(o.y + 2)); }
@@ -4970,6 +4985,7 @@ document.querySelectorAll('#rSeg button').forEach(b => b.onclick = () => { rTab 
   const cv = $('roomCv'), pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * RW, (ev.clientY - r.top) / r.height * RH]; };
   cv.addEventListener('pointerdown', ev => {
     const [x, y] = pos(ev), r = S.room;
+    if (findLostPet(x,y)) return;
     // 앞에 있는 것부터 (가구·사육장 섞어서 y 큰 순)
     const objs = roomObjs(), cand = [];
     (r.items || []).forEach((o, i) => { const D = FURN[o.k]; if (D && x > o.x - D.w - 1 && x < o.x + D.w + 1 && y > o.y - D.h - 2 && y < o.y + 3) cand.push({y:D.wall ? -1 : o.y, i}); });
@@ -5524,7 +5540,7 @@ function drawScene(){
       const b = petSprite(p, aw ? a.f : 0, aw ? 'idle' : 'sleep', {rolled,artAction:aw && !rolled ? 'walk' : 'idle'});
       b.draw(L, a.x - 8, a.y - 6, a.tx < a.x);
     }
-  } else { drawMates(p, sp, aw, gy); actorScene(p, sp, pose, extra, aw, gy); }
+  } else { drawMates(p, sp, aw, gy); if (!isMissing(p)) actorScene(p, sp, pose, extra, aw, gy); else actor.hit=null; }
   // 분무
   if (mistT > 0){ L.fillStyle = 'rgba(220,240,255,.9)'; for (let i = 0; i < 24; i++) L.fillRect(Math.floor(hash(i, frame) * SW), Math.floor(hash(i + 5, frame) * (80+extraH))-extraH, 1, 2); }
   if (p.hum > 75 && !sp.aq){ L.fillStyle = 'rgba(230,245,255,.55)'; for (let i = 0; i < 18; i++) L.fillRect(Math.floor(hash(i, 9) * SW), Math.floor(hash(i, 10) * (70+extraH))-extraH, 1, 1); }
@@ -6775,6 +6791,7 @@ function openInfo(id, p){
   if(p) facts.push(['성별',p.sex==='M'?'수컷':p.sex==='F'?'암컷':'군체'],['성격',p.known.trait?p.pers.trait:'???'],
     ['선호 환경',p.known.pref?prefT(p).toFixed(1)+'°C'+(sp.aq?'':' · '+prefH(p)+'%'):'???'],['최애 먹이',p.known.fav?FOODS[p.pers.fav].n:'???'],['입양일','DAY '+(Math.floor(p.born/24)+1)]);
   if(p && !sp.colony && !sp.aq) facts.push(['좋아하는 자리',favoritePlace(p)]);
+  if(p && canHold(p)) facts.push(['순함',(p.gentleness||0)+'/100 · 길게 누르기']);
   if(p?.known.hate && p.pers.hate) facts.push(['싫은 먹이',FOODS[p.pers.hate].n]);
   if(p && FIGHT[p.sp]) facts.push(['배틀',(p.bw||0)+'승 '+(p.bl||0)+'패']);
   modal(`<header class="pet-id"><canvas id="mCv"></canvas><div><h2 id="petInfoName"></h2>${p?'<span class="sub">'+sp.n+'</span>':''}</div>${p?'<button id="editPetName" aria-label="이름 바꾸기">✎</button>':''}</header>
@@ -6824,7 +6841,7 @@ function closeRelatives(a,b){
   const ids = new Set(ancestry(a));
   return ancestry(b).some(id => ids.has(id));
 }
-function mateOK(a){ const sp = SPI[a.sp]; return a.stage === 2 && !a.sick && !a.gravid && a.breedCD <= 0 && a.health > 55 && !sp.colony && a.sex; }
+function mateOK(a){ if(isMissing(a))return false; const sp = SPI[a.sp]; return a.stage === 2 && !a.sick && !a.gravid && a.breedCD <= 0 && a.health > 55 && !sp.colony && a.sex; }
 function morphOdds(sp, a, b){
   const d = {}; let rem = 1; const add = (k, v) => d[k] = (d[k] || 0) + v;
   const na = sp.morphs[a].n, nb = sp.morphs[b].n;
@@ -10646,7 +10663,7 @@ const TRIPS = {
     sv:[['leaf', '단풍잎 책갈피'], ['stone', '반들반들 강돌'], ['acorn', '도토리 모자'], ['feather', '파랑새 깃털']]},
 };
 const TRIP_FEE = 30;   // 도시락값
-function tripOK(p){ const sp = SPI[p.sp]; return sp && !sp.colony && !sp.aq && !p.cohab && !p.gravid && !(p.molt && p.molt.ph === 'molt') && !p.sick && (p.health || 0) >= 50 && (p.stage || 0) >= 1; }
+function tripOK(p){ if(isMissing(p))return false; const sp = SPI[p.sp]; return sp && !sp.colony && !sp.aq && !p.cohab && !p.gravid && !(p.molt && p.molt.ph === 'molt') && !p.sick && (p.health || 0) >= 50 && (p.stage || 0) >= 1; }
 function tripState(){ const T = S.trip; return !T ? 'none' : nextDayReady(T.day, T.t) ? 'back' : 'away'; }
 function openTripSend(){
   if (S.trip) return tripState() === 'back' ? openTripBack() : toast(`${S.trip.pet.name}은(는) 나들이 중이긔. ${readyLabel(S.trip.day, S.trip.t)} 귀가`);
@@ -10858,6 +10875,10 @@ function refreshHomeNote(){
   else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가긔'; action = () => openResv(+order[0].slice(3)); }
   else if(clutch){title=hatchLabel(clutch);message=SPI[clutch.sp].n;action=()=>visitNest(clutch);}
   else if (wmHere()){ title = '떠돌이 상인이 왔긔'; message = '오늘의 천막 구경하기'; action = openMerchant; }
+  const event=S.encounters?.pending?.[0];
+  if(event && !clutch?.unopened && tripState()!=='back' && trapState()!=='ready'){
+    title='사육장 소식';message=incidentName(event);action=showIncidents;
+  }
   const heading = document.createElement('b'), line = document.createElement('span');
   heading.textContent = title; line.textContent = message; note.replaceChildren(heading, line); note.onclick = action;
 }
@@ -11264,7 +11285,10 @@ function resumeLife(saved){
   const before=count(), original=new Set(S.nursery);
   if(hours>=1){advance(hours);addLog('자리 비운 사이 게임 '+Math.floor(hours)+'시간이 지났긔');}
   const hatched=nurseryTick(true);
-  const after=count(), rows=[];
+  const rows=[];
+  const rolled=rollIncidents();
+  if(S.encounters?.pending.length)rows.push(['사육장 소식 · '+S.encounters.pending.length+'건','확인',showIncidents]);
+  const after=count();
   const eggs=S.nursery.filter(n=>n.unopened);
   const laid=S.nursery.filter(n=>!original.has(n) && !n.ready);
   for(const n of eggs)rows.push([SPI[n.sp].n+' · '+(n.kind==='live'?'젖 떼기':'부화'),'만나기',()=>visitNest(n),n.sp]);
@@ -11282,7 +11306,7 @@ function resumeLife(saved){
   const backupDays=Math.floor((Date.now()-(S.bak||S.bak0||Date.now()))/86400000);
   if(S.pets.length>=3 && backupDays>=3)rows.push(['백업 후 '+backupDays+'일','설정',()=>show('vSet')]);
   if(!rows.length)rows.push(['다들 편히 쉬고 있었긔']);
-  if(hours>=1 || hatched){
+  if(hours>=1 || hatched || rolled){
     S.saved=Date.now();
     try {localStorage.setItem(KEY,serializeSave(S));} catch {}
   }
@@ -11313,8 +11337,248 @@ document.addEventListener('visibilitychange',()=>{
 setInterval(()=>{
   if(!document.hidden && S.nursery.length && nurseryTick(true)){save();renderQuests();}
 },15000);
+
+/* 한국 시간 오전·오후에 한 번씩만 추첨한다. 재접속으로 같은 회차를 다시 뽑지 않는다. */
+function encounterBook(){
+  return S.encounters ||= {slots:[],pending:[],skins:[]};
+}
+function isMissing(p){
+  return !!p && S.encounters?.pending?.some(e=>e.kind==='escape' && e.pid===p.id);
+}
+function incidentName(e){
+  return {lay:'몰래 낳은 알',escape:'방에 숨은 친구',skin:'통 탈피 껍질',order:'손님의 특별 의뢰',health:'평소와 다른 행동'}[e.kind];
+}
+function incidentChoices(p){
+  if(!p || boarded(p) || isMissing(p) || SPI[p.sp].colony || p.cohab)return [];
+  const sp=SPI[p.sp], list=[];
+  if(p.gravid && p.gravid.t<=8 && sp.g!=='rod' && sp.id!=='bts')list.push('lay');
+  if(!sp.aq && !p.gravid && !p.sick && !p.molt && p.health>=75 && p.stage>=1)list.push('escape');
+  if((p.sheds||0)>(p.skinAt||0) && sp.shed)list.push('skin');
+  if(!p.sick && (p.health<75 || p.food<28 || p.clean<35))list.push('health');
+  if(!p.gravid && !p.molt && p.stage>=1)list.push('order');
+  return list;
+}
+function startIncident(p,kind){
+  const book=encounterBook();
+  if(!S.pets.includes(p) || !incidentChoices(p).includes(kind) || book.pending.some(e=>e.kind===kind || e.pid===p.id))return false;
+  const e={kind,pid:p.id,sp:p.sp,day:realDay(),name:p.name};
+  if(kind==='lay')lay(p);
+  if(kind==='escape'){
+    e.x=24+Math.floor(rnd()*(RW-48));e.y=RH-12-Math.floor(rnd()*18);
+  }
+  if(kind==='order'){
+    e.morph=SPI[p.sp].morphs[p.morph].n;
+    e.price=Math.ceil(givePrice(p)*1.8);
+    e.until=Date.now()+86400000;
+  }
+  if(kind==='skin')p.skinAt=p.sheds;
+  book.pending.push(e);
+  addLog(incidentName(e)+' · '+p.name);
+  return true;
+}
+function rollIncidents(){
+  if(!S.started || !S.pets.length){refreshIncidents();return false;}
+  const book=encounterBook(), day=realDay();
+  book.pending=book.pending.filter(e=>e.kind==='order'?e.until>Date.now():e.kind!=='escape'||S.pets.some(p=>p.id===e.pid));
+  if(book.day>day){refreshIncidents();return false;}
+  if(book.day!==day){book.day=day;book.slots=[];}
+  const slot=new Date(Date.now()+9*3600000).getUTCHours()<12?0:1;
+  if(book.slots.includes(slot)){refreshIncidents();return false;}
+  book.slots.push(slot);
+  if(book.pending.length<3 && rnd()<.45 && S.gh>=24){
+    const choices=[];
+    for(const p of S.pets){
+      if(book.pending.some(e=>e.pid===p.id))continue;
+      for(const kind of incidentChoices(p))if(!book.pending.some(e=>e.kind===kind))choices.push([p,kind]);
+    }
+    if(choices.length)startIncident(...pick(choices));
+  }
+  refreshIncidents();
+  return true;
+}
+function refreshIncidents(){
+  const box=$('lifeMail'), list=S.encounters?.pending||[];
+  box.hidden=!list.length;
+  box.textContent=list.length?'✦ '+incidentName(list[0])+' · '+list.length+'건 ›':'';
+  if(typeof refreshHomeNote==='function')refreshHomeNote();
+}
+function finishIncident(e){
+  const book=encounterBook();
+  book.pending=book.pending.filter(x=>x!==e);
+  save();closeModal();renderAll();refreshIncidents();
+}
+function fulfillGuest(e,p){
+  if(!encounterBook().pending.includes(e) || Date.now()>=e.until || !S.pets.includes(p) ||
+    !canSell(p) || p.sp!==e.sp || p.gravid || p.cohab || boarded(p) || SPI[p.sp].morphs[p.morph].n!==e.morph)return false;
+  const enc=encOf(p);
+  if(enc?.pid===p.id)encFree(enc);
+  S.pets.splice(S.pets.indexOf(p),1);
+  S.cur=Math.max(0,Math.min(S.cur,S.pets.length-1));
+  mktSell(p.sp,2);addCoins(e.price,'pet_sale');resetActor();finishIncident(e);return true;
+}
+function showIncidents(){
+  const book=encounterBook();
+  modal('<h2>사육장 소식</h2><div id="incidentList"></div><button id="mClose">닫기</button>');
+  if(!book.pending.length)$('incidentList').textContent='아직 새 소식이 없긔';
+  for(const e of book.pending){
+    const row=document.createElement('div'),p=S.pets.find(x=>x.id===e.pid);
+    row.className='ib';row.innerHTML='<div class="life-row"><canvas></canvas><b></b></div><p class="sub"></p><div class="bt"></div>';
+    $('incidentList').append(row);
+    row.querySelector('b').textContent=incidentName(e)+' · '+e.name;
+    drawThumb(row.querySelector('canvas'),e.sp,false,p?.morph||0,p?.stage??2);
+    const info=row.querySelector('p');
+    const button=(label,fn)=>{
+      const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.lastChild.append(b);
+    };
+    if(e.kind==='escape'){
+      info.textContent='내 방 바닥에서 반짝이는 친구를 찾아 톡 눌러주시긔';
+      button('찾으러 가긔',()=>{closeModal();show('vRoom');$('roomCv').scrollIntoView({block:'center'});});
+      continue;
+    }
+    if(e.kind==='order'){
+      info.textContent=SPI[e.sp].n+' · '+e.morph+' · '+e.price+'코인 · '+Math.max(0,Math.ceil((e.until-Date.now())/3600000))+'시간 남음';
+      const match=S.pets.find(q=>q.sp===e.sp && canSell(q) && !q.gravid && !q.cohab && !boarded(q) && SPI[q.sp].morphs[q.morph].n===e.morph);
+      if(match && e.until>Date.now())button(match.name+' 보내기',()=>{
+        modal('<h2>손님에게 분양</h2><p id="confirmGuest"></p><button id="yesGuest">분양 확정</button><button id="mClose">취소</button>');
+        $('confirmGuest').textContent=match.name+' · '+e.price+'코인 · 보내면 돌아오지 않긔';
+        $('yesGuest').onclick=()=>{if(!fulfillGuest(e,match))toast('기한과 분양 상태를 확인해주시긔');};
+      });
+      else info.textContent+=' · 분양 대기인 개체가 필요하긔';
+    }
+    if(e.kind==='lay')button('보관함',()=>{finishIncident(e);visitNest(null);});
+    if(e.kind==='health' && p){
+      info.textContent=p.food<28?'밥을 잘 못 먹었긔':p.clean<35?'청소가 필요하긔':'컨디션이 떨어졌긔';
+      button('살펴보기',()=>{S.cur=S.pets.indexOf(p);finishIncident(e);resetActor();setZone('viv');show('vHome');});
+    }
+    if(e.kind==='skin')button('수첩에 보관',()=>{
+      if(!book.pending.includes(e))return;
+      book.skins.push({sp:e.sp,name:e.name,day:e.day});finishIncident(e);$('skinBook').click();
+    });
+    button(e.kind==='order'?'거절':'확인했긔',()=>finishIncident(e));
+  }
+}
+function drawLostPet(g){
+  const e=S.encounters?.pending.find(a=>a.kind==='escape');
+  if(!e)return;
+  const p=S.pets.find(q=>q.id===e.pid);if(!p)return;
+  thumbSprite(p.sp,p.morph,p.stage).draw(g,e.x-42,e.y-46,false);
+  g.fillStyle='#ffdd6e';const y=e.y-23-(frame%8<4?2:0);
+  g.fillRect(e.x-2,y,5,1);g.fillRect(e.x,y-2,1,5);
+}
+function findLostPet(x,y){
+  const e=S.encounters?.pending.find(a=>a.kind==='escape');
+  if(!e || Math.abs(x-e.x)>23 || Math.abs(y-e.y+10)>20)return false;
+  finishIncident(e);drawRoom();toast(e.name+' 찾았긔! 사육장에 돌아갔긔');return true;
+}
+$('lifeMail').onclick=showIncidents;
+$('skinBook').onclick=()=>{
+  const skins=encounterBook().skins;
+  modal('<h2>탈피 수첩 · '+skins.length+'</h2><div id="skins"></div><button id="mClose">닫기</button>');
+  if(!skins.length)$('skins').textContent='통으로 벗은 허물을 발견하면 여기 모을 수 있긔';
+  for(const entry of skins.slice().reverse()){
+    const row=document.createElement('div');row.className='ib life-row';
+    row.innerHTML='<canvas></canvas><b></b>';$('skins').append(row);
+    drawThumb(row.firstChild,entry.sp,false);row.lastChild.textContent=entry.name+' · '+entry.day;
+  }
+};
+setInterval(()=>{if(!document.hidden && rollIncidents())save();},60000);
+
+function canHold(p){
+  const sp=SPI[p.sp];
+  return !sp.aq && !sp.colony && !['arth','amph'].includes(sp.g) && ['ok','love','roll'].includes(sp.handle);
+}
+function openHand(p){
+  if(curPet()!==p || isMissing(p))return;
+  const sp=SPI[p.sp], touch=canHold(p) && !p.molt && !p.sick && !p.shed && !boarded(p);
+  modal('<h2 id="handName"></h2><canvas id="palm" aria-label="친구 가까이 보기"></canvas><p id="handStatus"></p>'+
+    (touch?'<div class="bt"><button class="hi" id="stroke">쓰다듬기</button><button id="treat">간식 주기</button></div>':'<p class="sub">손에 올리기 어려워서 눈으로만 만나긔</p>')+
+    '<button id="mClose">닫기</button>');
+  $('handName').textContent=p.name+(touch?' · 손 위에서':' · 가까이 보기');
+  const cv=$('palm'),src=document.createElement('canvas');
+  src.width=128;src.height=84;
+  const g=src.getContext('2d');
+  let tick=0,love=0,food=0,skip=!!S.quickFX;
+  function draw(){
+    if(!cv.isConnected || $('modal').hidden || curPet()!==p)return;
+    g.fillStyle='#21392f';g.fillRect(0,0,128,84);
+    if(touch){
+      for(const [color,inset] of [['#492a24',0],['#d38b62',2],['#ffc69b',4]]){
+        g.fillStyle=color;
+        for(let i=0;i<4;i++){
+          const left=[13,5,9,17][i], y=46+i*7;
+          g.fillRect(left+inset,y+Math.floor(inset/2),69-left,11-inset);
+        }
+        g.fillRect(42+inset,44+inset,57,33-inset*2);
+        for(let i=0;i<34;i++)g.fillRect(90+i,50+Math.floor(i*.4)+inset,1,26-inset*2);
+        g.fillRect(81+inset,37+inset,13-inset*2,22);
+        g.fillRect(74+inset,34+inset,17-inset,11-inset);
+      }
+    }else{g.fillStyle='#82a27b';g.fillRect(12,53,104,2);}
+    const calm=(p.gentleness||0)>=60;
+    const moving=touch && !skip && tick<7;
+    const x=moving?16+tick*7:58;
+    const artAction=moving?'walk':food?'eat':calm?'sleep':'look';
+    const b=petSprite(p,tick%48,calm&&!moving&&!food?'sleep':'idle',{artAction});
+    b.draw(g,x-42,(touch?46:53)-46,false);
+    if(love>0){
+      g.fillStyle='#ff8596';const y=8+love;
+      for(const [a,b] of [[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]])g.fillRect(58+2*a,y+2*b,2,2);
+      love--;
+    }
+    if(food>0){g.fillStyle='#edb253';g.fillRect(77,41,4,3);food--;}
+    presentPixels(src,cv);tick++;
+    setTimeout(draw,140);
+  }
+  function status(msg){
+    $('handStatus').textContent=msg || (touch?'순함 '+(p.gentleness||0)+'/100 · '+((p.gentleness||0)>=60?'편하게 쉬고 있긔':'천천히 다가가시긔'):'조용히 관찰 중이긔');
+  }
+  cv.onclick=()=>{skip=true;};
+  if(touch){
+    $('stroke').onclick=()=>{
+      if(curPet()!==p || p.sick || p.molt || p.shed)return closeModal();
+      const stressed=p.hT && Date.now()-p.hT<240000;
+      p.hT=Date.now();
+      if(stressed){p.mood=clamp(p.mood-5);status('지금은 쉬고 싶긔 · 잠시 기다려주시긔');}
+      else {p.gentleness=clamp((p.gentleness||0)+6);bondAdd(p,1);love=8;status();}
+      save();renderPet();
+    };
+    $('treat').onclick=()=>{
+      if(curPet()!==p || p.sick || p.molt || p.shed)return closeModal();
+      const diet=sp.beetle?(p.stage===0?LARVA_DIET:{jelly:1}):sp.diet;
+      const k=[p.pers?.fav,...Object.keys(diet)].find(k=>diet[k]>0 && S.inv[k]>0);
+      if(!k)return status('먹을 수 있는 간식이 없긔');
+      const count=S.inv[k];
+      act('feed',k);
+      if(S.inv[k]===count){status(actor.meal?.reply || $('bubble').textContent);actor.meal=null;return;}
+      actor.meal=null;food=6;status(FOODS[k].n+' 잘 먹었긔');
+    };
+  }
+  status();draw();
+}
+(function bindHold(){
+  let start=null,timer=0,consume=false;
+  function cancel(){clearTimeout(timer);start=null;}
+  lcd.addEventListener('pointerdown',e=>{
+    cancel();consume=false;
+    const p=curPet();
+    if(!p || !e.isPrimary || actor.meal || pinchOn() || !lcdHitsPet(e))return;
+    start={x:e.clientX,y:e.clientY};
+    timer=setTimeout(()=>{
+      if(!start || pinchOn() || !$('modal').hidden || curPet()!==p)return;
+      consume=true;openHand(p);
+    },550);
+  });
+  lcd.addEventListener('pointermove',e=>{
+    if(start && Math.hypot(e.clientX-start.x,e.clientY-start.y)>9)cancel();
+  });
+  for(const k of ['pointerup','pointercancel','pointerleave'])lcd.addEventListener(k,cancel);
+  lcd.addEventListener('click',e=>{if(consume){consume=false;e.stopImmediatePropagation();}},true);
+  lcd.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+if(!S.encounters)encounterBook();
 resumeLife(S.saved);
 renderAll();
+refreshIncidents();
 
 document.documentElement.classList.add('ready');   // 다 그리고 나서 화면을 보여주긔 (예전 화면 뼈대가 잠깐 보이지 않게)
 })();

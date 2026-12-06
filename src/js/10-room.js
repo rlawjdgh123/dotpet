@@ -77,7 +77,7 @@ function roomSetOn(id){ return roomSetCount(id) >= 3; }
 function roomExtraComfort(){ let c = 0; if (!S.room) return 0; if (!isNight() && (roomHas('window') || roomHas('cwin'))) c += 2; if (isNight() && (roomHas('lamp') || roomHas('lights') || roomHas('neon'))) c += 2; return c; }
 /* 방 산책 · 손님 */
 const RWALK = new Map();
-function roomWalkers(){ return S.pets.filter(p => { const sp = SPI[p.sp]; if (!sp || sp.aq || sp.colony || boarded(p) || p.sick) return false; if (ROD[p.sp]) return (p.tame || 0) >= 4; return ['liz', 'turt'].includes(sp.g) && bondLv(p) >= 4; }).slice(0, 3); }
+function roomWalkers(){ return S.pets.filter(p => { if(isMissing(p))return false; const sp = SPI[p.sp]; if (!sp || sp.aq || sp.colony || boarded(p) || p.sick) return false; if (ROD[p.sp]) return (p.tame || 0) >= 4; return ['liz', 'turt'].includes(sp.g) && bondLv(p) >= 4; }).slice(0, 3); }
 function roomWalkDraw(g, list){ const ws = roomWalkers(); ws.forEach((p, i) => { let w = RWALK.get(p.id); if (!w){ w = {x:40 + i * 50, y:RFL + 30 + i * 12, tx:120, ty:RFL + 40, dir:1, nap:0}; RWALK.set(p.id, w); }
     if (!awake(SPI[p.sp]) || p.fastK==='brum'){ list.push({y:w.y,walk:{p,w,pose:'sleep',action:'idle'}}); return; }
     const previousX=w.x, previousY=w.y;
@@ -211,7 +211,7 @@ function drawCage(g, o, idx){
       if(d && !item.pend && !!(d.top || item.z)===front)decoDraw(g,item,decoYo(item,habitat,extra),frame);
     });
     layer(false);
-    if(p){
+    if(p && !isMissing(p)){
       const active=awake(sp) && p.fastK!=='brum',t=frame/60+idx*1.7;
       const px=active?64+Math.sin(t)*23:64;
       const actor=petSprite(p,active?Math.floor(frame/5)%4:0,active?'idle':'sleep',{artAction:active?'walk':'idle',noTail:p.tail===false});
@@ -273,6 +273,7 @@ function drawRoom(cv = $('roomCv'), preview = false){
     g.restore();
   }
   if (preview) return;
+  drawLostPet(g);
   // 선택 표시
   const sel = (x0, y0, x1, y1) => { g.fillStyle = '#FFD447'; for (let x = x0; x <= x1; x += 2){ g.fillRect(x, y0, 1, 1); g.fillRect(x, y1, 1, 1); } for (let y = y0; y <= y1; y += 2){ g.fillRect(x0, y, 1, 1); g.fillRect(x1, y, 1, 1); } };
   if (rSel >= 0 && r.items[rSel]){ const o = r.items[rSel], D = FURN[o.k]; sel(Math.round(o.x - D.w - 1), Math.round(o.y - D.h - 2), Math.round(o.x + D.w + 1), Math.round(o.y + 2)); }
@@ -347,6 +348,7 @@ document.querySelectorAll('#rSeg button').forEach(b => b.onclick = () => { rTab 
   const cv = $('roomCv'), pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * RW, (ev.clientY - r.top) / r.height * RH]; };
   cv.addEventListener('pointerdown', ev => {
     const [x, y] = pos(ev), r = S.room;
+    if (findLostPet(x,y)) return;
     // 앞에 있는 것부터 (가구·사육장 섞어서 y 큰 순)
     const objs = roomObjs(), cand = [];
     (r.items || []).forEach((o, i) => { const D = FURN[o.k]; if (D && x > o.x - D.w - 1 && x < o.x + D.w + 1 && y > o.y - D.h - 2 && y < o.y + 3) cand.push({y:D.wall ? -1 : o.y, i}); });

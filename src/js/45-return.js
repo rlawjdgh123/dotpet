@@ -35,7 +35,10 @@ function resumeLife(saved){
   const before=count(), original=new Set(S.nursery);
   if(hours>=1){advance(hours);addLog('자리 비운 사이 게임 '+Math.floor(hours)+'시간이 지났긔');}
   const hatched=nurseryTick(true);
-  const after=count(), rows=[];
+  const rows=[];
+  const rolled=rollIncidents();
+  if(S.encounters?.pending.length)rows.push(['사육장 소식 · '+S.encounters.pending.length+'건','확인',showIncidents]);
+  const after=count();
   const eggs=S.nursery.filter(n=>n.unopened);
   const laid=S.nursery.filter(n=>!original.has(n) && !n.ready);
   for(const n of eggs)rows.push([SPI[n.sp].n+' · '+(n.kind==='live'?'젖 떼기':'부화'),'만나기',()=>visitNest(n),n.sp]);
@@ -53,7 +56,7 @@ function resumeLife(saved){
   const backupDays=Math.floor((Date.now()-(S.bak||S.bak0||Date.now()))/86400000);
   if(S.pets.length>=3 && backupDays>=3)rows.push(['백업 후 '+backupDays+'일','설정',()=>show('vSet')]);
   if(!rows.length)rows.push(['다들 편히 쉬고 있었긔']);
-  if(hours>=1 || hatched){
+  if(hours>=1 || hatched || rolled){
     S.saved=Date.now();
     try {localStorage.setItem(KEY,serializeSave(S));} catch {}
   }
@@ -84,5 +87,3 @@ document.addEventListener('visibilitychange',()=>{
 setInterval(()=>{
   if(!document.hidden && S.nursery.length && nurseryTick(true)){save();renderQuests();}
 },15000);
-resumeLife(S.saved);
-renderAll();
