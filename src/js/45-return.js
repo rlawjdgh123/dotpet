@@ -32,10 +32,12 @@ function resumeLife(saved){
     farm:Object.values(S.farm||{}).reduce((a,f)=>a+f.pop,0),
     colony:S.pets.reduce((a,p)=>a+(p.colony||0),0), help:S.helper?.n||0
   });
+  const sales=settleStall();
   const before=count(), original=new Set(S.nursery);
   if(hours>=1){advance(hours);addLog('자리 비운 사이 게임 '+Math.floor(hours)+'시간이 지났긔');}
   const hatched=nurseryTick(true);
   const rows=[];
+  if(sales)rows.push(['판매대 매출 +'+sales+'코인','내역',()=>openBreeder(3)]);
   const rolled=rollIncidents();
   if(S.encounters?.pending.length)rows.push(['사육장 소식 · '+S.encounters.pending.length+'건','확인',showIncidents]);
   const after=count();

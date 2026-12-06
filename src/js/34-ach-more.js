@@ -30,6 +30,8 @@ achAdd('수집', [
   ['wcabr', '해외 원정대', '해외 원정에서 생물 채집하기', 120, () => ST('wcabr') >= 1],
 ]);
 achAdd('성장·번식', [
+  ['stallFirst','첫 단골','브리더 판매대에서 처음 분양하기',30,()=>S.breeder?.sold>0],
+  ['expoFirst','우리 집 스타','파충류 박람회에서 입상하기',50,()=>S.breeder?.awards>0],
   ...step('lay', '산란', '알·새끼를 #번 받기', 20, () => Object.keys(S.stat || {}).filter(k => k.startsWith('lay_')).reduce((t, k) => t + S.stat[k], 0), [[1, 30, '첫 산란'], [10, 80, '번식 궤도']]),
   ...step('hatchs', '해칭', '새끼 #마리 태어나게 하기', 20, () => ST('hatch'), [[5, 40, '북적북적'], [20, 100, '어린이집 원장']]),
   ...step('adults', '성체', '성체로 키운 친구 #마리', 20, () => Object.keys(S.stat || {}).filter(k => k.startsWith('adult_')).reduce((t, k) => t + S.stat[k], 0), [[3, 40, '잘 키웠긔'], [10, 100, '성장 전문가']]),

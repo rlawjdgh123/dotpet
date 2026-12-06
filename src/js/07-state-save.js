@@ -3,8 +3,10 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 51;
+const SAVE_VER = 52;
 const MIGRATIONS = {
+  52: st => { st.breeder ||= freshBreeder();
+    st.breeder.discoveries=Object.values(st.morphBook||{}).filter(e=>e.hatched&&e.parents?.length===2).length; },
   51: st => {
     st.encounters ||= {slots:[],pending:[],skins:[]};
     for(const p of st.pets||[]) p.gentleness ??= 0;
@@ -347,7 +349,7 @@ function lay(p){
     if (useGen){ const dg = (g.dadP && g.dadP.gt) || genFromLegacy(sp.id, (sp.morphs[g.dad] || sp.morphs[0]).n), c = genBreed(sp.id, p.gt, dg); if (!c) dead++; else { morphs.push(genMorphIdx(sp.id, c)); gts.push(c); } continue; }
     const m = childMorph(sp, p.morph, g.dad); if (m < 0) dead++; else morphs.push(m); }
   const need = kind === 'egg' && REP(sp.g);
-  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, gts:useGen ? gts : null, t, dueAt:kind==='live'?null:eggDeadline(sp,need && S.inc.owned), need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
+  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, gts:useGen ? gts : null, t, dueAt:kind==='live'?null:eggDeadline(sp,need && S.inc.owned), need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{...familySnapshot(p),id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
   if (p.pairs && p.pairs[0] && p.pairs[0].ok && p.pairs[0].n == null) p.pairs[0].n = morphs.length;
   let msg = `${label} ${n}${kind === 'sac' ? '개 분량' : '개'}를 낳았긔!`;
   if (kind === 'live') msg = `${label} ${n}마리가 태어났긔!`;
@@ -409,7 +411,7 @@ function mktMult(id, extra = 0){ return 1 / (1 + (mktSold(id) + extra) / MKT_K);
 function mktSell(id, k){ S.babyMkt = S.babyMkt || {}; S.babyMkt[id] = mktSold(id) + k; }
 function mktHour(){ const M = S.babyMkt; if (!M) return; for (const k in M){ M[k] *= Math.pow(.8, 1 / 24); if (M[k] < .05) delete M[k]; } }
 function mktTotal(sp, n, list){ let t = 0; list.forEach((b, i) => { t += babyPrice(sp, n, b.morph) * mktMult(sp.id, i); }); return t; }
-function babyPrice(sp, n, m){ const k = {sac:.07, spawn:.14, egg:.24, live:.2}[n.kind] || .2; return Math.max(3, Math.round(sp.price * k * morphValue(sp, m) * (n.origins?.length ? 1.3 : 1))); }
+function babyPrice(sp, n, m){ const k = {sac:.07, spawn:.14, egg:.24, live:.2}[n.kind] || .2; return Math.max(3, Math.round(familyPremium(n) * sp.price * k * morphValue(sp, m) * (n.origins?.length ? 1.3 : 1))); }
 function renderNursery(){
   const el = $('nursery'); if (!el) return;
   $('nurseryPanel').hidden = !S.nursery.length && !S.inc.owned && !S.pets.some(p => petTag(p) === 'breed' && !SPI[p.sp].colony);
@@ -449,7 +451,7 @@ function renderNursery(){
         b.innerHTML = `${n.wc ? (bb.stage === 0 ? '유체' : bb.stage === 1 ? '아성체' : '성체') + (bb.origin ? ' · ' + sp.morphs[bb.morph].n : '') : sp.morphs[bb.morph].n}${bb.sex === 'M' ? ' ♂' : bb.sex === 'F' ? ' ♀' : ''} 데려오기`;
         const enc = freeEncFor(sp);
         b.disabled = !enc;
-        b.onclick = () => { const e2 = freeEncFor(sp); if (!e2) return; const np = newPet(n.sp, {morph:bb.morph, sex:bb.sex, gt:bb.gt}); if (n.par && n.par.d){ if (n.par.m.genes && n.par.d.genes) np.bgenes = inheritBattleGenes(n.par.m.genes,n.par.d.genes); np.par = n.par; np.gen = Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1; } if (n.origins?.length){ np.origins = [...n.origins]; np.health = 100; } if (bb.origin){ np.origins = [bb.origin]; np.expeditionWC = bb.origin; } if (n.cb) np.cb = 1; if (n.wc){ np.wc = 1; if (n.abr && FIGHT[n.sp]) np.bgenes = Object.fromEntries(BATTLE_GENES.map(k => [k, 7 + Math.floor(rnd() * 4)])); np.stage = bb.stage || 0; np.xp = [0, 70, 200][np.stage]; np.mood = 40; np.bond = 0; if (rnd() < (n.kit ? .1 : .3)) np.sick = true; diaryAdd(np, `${n.from}에서 채집해 왔긔 (야생 개체)`); } else diaryAdd(np, '우리 집에서 태어났긔!'); S.pets.push(np); e2.pid = np.id; autoLamp(np); S.dex[n.sp] = 1; n.babies.splice(bi, 1); if (!n.babies.length) S.nursery.splice(ni, 1); S.cur = S.pets.length - 1; save(); resetActor(); renderAll(); renderNursery(); say(`${sp.morphs[bb.morph].n} 새끼를 데려왔긔! 이름을 지어주시긔`, np); };
+        b.onclick = () => { const e2 = freeEncFor(sp); if (!e2) return; const np = newPet(n.sp, {morph:bb.morph, sex:bb.sex, gt:bb.gt}); if (n.par && n.par.d){ if (n.par.m.genes && n.par.d.genes) np.bgenes = inheritBattleGenes(n.par.m.genes,n.par.d.genes); np.par = n.par; np.line=n.par.m.line||n.par.d.line||''; np.gen = Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1; } if (n.origins?.length){ np.origins = [...n.origins]; np.health = 100; } if (bb.origin){ np.origins = [bb.origin]; np.expeditionWC = bb.origin; } if (n.cb) np.cb = 1; if (n.wc){ np.wc = 1; if (n.abr && FIGHT[n.sp]) np.bgenes = Object.fromEntries(BATTLE_GENES.map(k => [k, 7 + Math.floor(rnd() * 4)])); np.stage = bb.stage || 0; np.xp = [0, 70, 200][np.stage]; np.mood = 40; np.bond = 0; if (rnd() < (n.kit ? .1 : .3)) np.sick = true; diaryAdd(np, `${n.from}에서 채집해 왔긔 (야생 개체)`); } else diaryAdd(np, '우리 집에서 태어났긔!'); S.pets.push(np); e2.pid = np.id; autoLamp(np); S.dex[n.sp] = 1; n.babies.splice(bi, 1); if (!n.babies.length) S.nursery.splice(ni, 1); S.cur = S.pets.length - 1; save(); resetActor(); renderAll(); renderNursery(); say(`${sp.morphs[bb.morph].n} 새끼를 데려왔긔! 이름을 지어주시긔`, np); };
         list.appendChild(b);
         if (!n.wc){ const tg = document.createElement('button'); tg.className = 'mini' + (bb.sale ? ' on' : ''); tg.title = '분양 대기'; tg.textContent = bb.sale ? '🏷️ 분양 대기' : '· 미분류'; tg.onclick = () => { bb.sale = !bb.sale; save(); renderNursery(); }; list.appendChild(tg); }
       });
@@ -465,7 +467,9 @@ function renderNursery(){
       }
       const row = document.createElement('div'); row.className = 'bt';
       const sell = document.createElement('button'); sell.className = 'hi'; sell.textContent = n.wc ? (n.rescue ? '구조 단체에 맡기기' : '전부 놓아주기') : saleB.length ? `분양 대기 ${saleB.length}마리 분양 (+${total})` : '분양 대기 새끼 없음'; if (!n.wc && !saleB.length) sell.disabled = true;
-      sell.onclick = () => { if (n.wc){ S.nursery.splice(ni, 1); save(); renderNursery(); renderHomeTab(); say('잡았던 곳에 조심히 놓아줬긔. 잘 살아라긔'); return; } if (!sell.dataset.ok){ sell.dataset.ok = 1; sell.textContent = `정말 ${saleB.length}마리 보내긔? (되돌릴 수 없긔)`; return; } addCoins(total, 'baby_sale'); mktSell(sp.id, saleB.length); n.babies = n.babies.filter(b => !b.sale); if (!n.babies.length) S.nursery.splice(ni, 1); save(); renderNursery(); renderTop(); say(`분양 대기 새끼 ${saleB.length}마리를 좋은 집사들에게 보내고 ${total}코인 받았긔${n.babies.length ? ` · 남은 ${n.babies.length}마리는 그대로 있긔` : ''}`); };
+      sell.onclick = () => { if (n.wc){ S.nursery.splice(ni, 1); save(); renderNursery(); renderHomeTab(); say('잡았던 곳에 조심히 놓아줬긔. 잘 살아라긔'); return; } if (!sell.dataset.ok){ sell.dataset.ok = 1; sell.textContent = `정말 ${saleB.length}마리 보내긔? (되돌릴 수 없긔)`; return; } if(!S.nursery.includes(n)||saleB.some(b=>!n.babies.includes(b)))return renderNursery();
+      for(const b of saleB) recordSupply(n.sp,b);
+      addCoins(total, 'baby_sale'); mktSell(sp.id, saleB.length); n.babies = n.babies.filter(b => !b.sale); if (!n.babies.length) S.nursery.splice(ni, 1); save(); renderNursery(); renderTop(); say(`분양 대기 새끼 ${saleB.length}마리를 좋은 집사들에게 보내고 ${total}코인 받았긔${n.babies.length ? ` · 남은 ${n.babies.length}마리는 그대로 있긔` : ''}`); };
       row.appendChild(sell); box.appendChild(row);
       if (!freeEncFor(sp)) box.insertAdjacentHTML('beforeend', `<div class="d">데려오려면 빈 사육장(${encChoices(sp).map(t => ENC[t].n).join(' / ')})이 필요하긔</div>`);
     }
@@ -482,7 +486,7 @@ function rainbow(p){
   resetActor(); renderAll();
 }
 function givePrice(p){ return Math.round(givePrice0(p) * (SPI[p.sp].colony ? 1 : mktMult(p.sp))); }
-function givePrice0(p){ const sp = SPI[p.sp]; const bzv = BSIZE[p.sp] && p.stage === 2 ? .8 + .6 * beetleR(p) : 1; const group = sp.colony ? Math.min(1.65, Math.floor(p.colony || 0) * .019) : 1; return Math.round(sp.price * .55 * [.3, .6, 1][p.stage] * morphValue(sp, p.morph) * (p.health / 100) * group * bzv * (p.gen && p.origins?.length ? 1.3 : 1)); }
+function givePrice0(p){ const sp = SPI[p.sp]; const bzv = BSIZE[p.sp] && p.stage === 2 ? .8 + .6 * beetleR(p) : 1; const group = sp.colony ? Math.min(1.65, Math.floor(p.colony || 0) * .019) : 1; return Math.round(familyPremium(p) * sp.price * .55 * [.3, .6, 1][p.stage] * morphValue(sp, p.morph) * (p.health / 100) * group * bzv * (p.gen && p.origins?.length ? 1.3 : 1)); }
 function vetCost(sp){ return Math.round((30 + sp.rar * 15) * (S.room && typeof roomSetOn === 'function' && roomSetOn('lab') ? .7 : 1)); }
 function growMsg(p){
   const sp = SPI[p.sp];

@@ -150,6 +150,30 @@ async function page(b, init){ const ctx = await b.newContext({viewport:{width:39
       return encounterBook().slots.length===1 && encounterBook().pending.length<=1;})()`) && !errs.length,'같은 반나절 중복 추첨 방지');
     await pg.close();
   }
+  {
+
+    const {pg,E,errs}=await page(b);
+    await pg.click('#stG button');
+    await E(`closeModal();S.gh=5*24+12;S.lic={};S.breeder=freshBreeder();S.breeder.sold=19;
+      S.nursery=[{id:'test',kind:'egg',label:'알',sp:'leo',ready:true,from:'엄마',par:{m:{n:'봄',mo:0},d:{n:'별',mo:0}},babies:[{morph:0,sex:'F'}]}];
+      openBreeder()`);
+    const row=pg.locator('#breedRows button').first();
+    await row.dblclick();
+    ok(await E("S.breeder.offers.length===1&&breederLevel()===1&&!settleStall()"),'판매대 등록 직후에는 정산하지 않음');
+    await row.click();
+    ok(await E("!S.breeder.offers.length&&S.nursery[0].babies.length===1"),'판매대 취소 시 새끼 유지');
+    await row.dblclick();
+    const coins=await E('S.breeder.offers[0].due=Date.now()-1;save();S.coins');
+    await pg.reload();await pg.waitForTimeout(950);
+    ok(await E(`!settleStall()&&S.breeder.sales.length===1&&S.econ.tot.in.pet_sale===S.breeder.sales[0].price&&S.coins>=${coins}+S.econ.tot.in.pet_sale&&!S.nursery.length&&breederLevel()===2&&!speciesLocked({rar:3,g:'liz'})&&speciesLocked({rar:4,g:'liz'})`),'재접속 매출 한 번만 정산 → 명성 40 → 인증·희귀종 입고');
+    await E(`closeModal();const p=newPet('leo',{morph:0});Object.assign(p,{health:100,mood:100,food:100,stage:2});S.pets.unshift(p);openBreeder(2)`);
+    await row.click();
+    ok(await E("enterExpo(S.pets[0]);S.breeder.awards===1&&familyPremium({par:{m:familySnapshot(S.pets[0])}})>1"),'박람회 중복 출품 방지·수상 혈통 보너스');
+    await E('openInfo(S.pets[0].sp,S.pets[0])');
+    await pg.click('#familyTree');await pg.fill('#lineName','살구');await pg.click('#lineSave');
+    ok(await E("S.pets[0].line==='살구'")&&!errs.length,'혈통서 라인 저장·페이지 오류 없음 '+errs.join(','));
+    await pg.close();
+  }
   console.log('1. 새로 시작');
   { const {pg, E, errs} = await page(b);
     ok(await pg.$('#stG button'), '첫 친구 고르기 창'); await pg.click('#stG button:nth-child(1)'); await pg.waitForTimeout(300);

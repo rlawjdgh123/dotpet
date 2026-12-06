@@ -6,7 +6,8 @@ function morphEntry(id, baby, nest){
   const fresh = !book[key];
   const entry = book[key] ||= {id, name, day:realDay()};
   if (nest && !entry.hatched) {
-    entry.hatched = nest.hatchDay;
+    entry.hatched = nest.hatchDay||realDay();
+    if(nest.par?.d) breederBook().discoveries++;
     entry.parents = [nest.par?.m?.n || nest.from, nest.par?.d?.n].filter(Boolean);
   }
   return fresh;
@@ -79,19 +80,7 @@ function revealMorphs(id, babies, nest){
     const src=document.createElement('canvas'); src.width=128; src.height=76;
     const g=src.getContext('2d');
     const sprite=thumbSprite(id,baby.morph,baby.stage??0);
-    const art=document.createElement('canvas');
-    art.width=84;art.height=52;
-    const ctx=art.getContext('2d');
-    sprite.draw(ctx,0,0,false);
-    const pixels=ctx.getImageData(0,0,84,52).data;
-    let left=84,right=0,top=52,bottom=0;
-    for(let i=0;i<pixels.length;i+=4){
-      if(!pixels[i+3])continue;
-      const x=i/4%84,y=Math.floor(i/336);
-      left=Math.min(left,x);right=Math.max(right,x);
-      top=Math.min(top,y);bottom=Math.max(bottom,y);
-    }
-    const w=right-left+1,h=bottom-top+1;
+    const {art,left,top,w,h}=portraitBounds(sprite);
     const scale=Math.max(1,Math.min(5,Math.floor(Math.min(104/w,48/h))));
     g.imageSmoothingEnabled=false;
     let lastTick=-1;
@@ -141,3 +130,20 @@ $('morphBook').onclick=()=>{
     $('morphRows').append(row);
   }
 };
+
+function portraitBounds(sprite){
+    const art=document.createElement('canvas');
+    art.width=84;art.height=52;
+    const ctx=art.getContext('2d');
+    sprite.draw(ctx,0,0,false);
+    const pixels=ctx.getImageData(0,0,84,52).data;
+    let left=84,right=0,top=52,bottom=0;
+    for(let i=0;i<pixels.length;i+=4){
+      if(!pixels[i+3])continue;
+      const x=i/4%84,y=Math.floor(i/336);
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    const w=right-left+1,h=bottom-top+1;
+    return {art,left,top,w,h};
+}

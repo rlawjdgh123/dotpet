@@ -33,3 +33,17 @@ body.proto #vTown .tn-row .tn-real{color:#704021}
 #lifeMail{color:#ffdf99}
 #mbox .life-row canvas{width:54px;height:34px;background:transparent}
 #handStatus{min-height:24px;text-align:center}
+
+#stallGo,.stall #mClose{width:100%;margin:6px 0}
+.stallTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
+#mbox .stallTabs button{padding:7px 1px;min-width:0}
+.stallBar{height:9px;background:#302737;border:2px solid #271f2e;margin:6px 0}
+.stallBar i{display:block;background:#ffd477;height:100%}
+#breedRows .life-row>div{flex:1;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+#breedRows .life-row button{flex:none}
+#breedRows .life-row canvas{flex:none}
+#lineName{max-width:65%}
+#mbox #breedRows .life-row{display:flex;flex-direction:row;gap:7px;padding:7px;text-align:left;align-items:center}
+#mbox #breedRows .life-row canvas{width:84px;height:52px;image-rendering:pixelated;background:#222a26}
+#mbox #breedRows .life-row b{font-size:15px}
+#mbox #breedRows .life-row button{padding:6px 4px;font-size:14px}

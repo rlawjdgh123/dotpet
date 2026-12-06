@@ -1096,6 +1096,20 @@ body.proto #vTown .tn-row .tn-real{color:#704021}
 #lifeMail{color:#ffdf99}
 #mbox .life-row canvas{width:54px;height:34px;background:transparent}
 #handStatus{min-height:24px;text-align:center}
+
+#stallGo,.stall #mClose{width:100%;margin:6px 0}
+.stallTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
+#mbox .stallTabs button{padding:7px 1px;min-width:0}
+.stallBar{height:9px;background:#302737;border:2px solid #271f2e;margin:6px 0}
+.stallBar i{display:block;background:#ffd477;height:100%}
+#breedRows .life-row>div{flex:1;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+#breedRows .life-row button{flex:none}
+#breedRows .life-row canvas{flex:none}
+#lineName{max-width:65%}
+#mbox #breedRows .life-row{display:flex;flex-direction:row;gap:7px;padding:7px;text-align:left;align-items:center}
+#mbox #breedRows .life-row canvas{width:84px;height:52px;image-rendering:pixelated;background:#222a26}
+#mbox #breedRows .life-row b{font-size:15px}
+#mbox #breedRows .life-row button{padding:6px 4px;font-size:14px}
 </style><div id="boot"><img src="icons/icon-192.png" width="72" height="72" alt="" style="image-rendering:pixelated"><div>도트 사육일기 여는 중…</div></div>
 
 
@@ -1162,7 +1176,7 @@ body.proto #vTown .tn-row .tn-real{color:#704021}
     <div class="panel hpane" id="homePane" data-tab="env">
       <div data-pane="env"><h3><span>사육 환경</span><span class="sub" id="pAct"></span></h3><div class="env" id="env"></div></div>
       <div data-pane="diary"><h3>사육일지</h3><div id="diary"></div><details class="ib"><summary>전체 사육 기록</summary><div class="log" id="log"></div></details></div>
-      <div data-pane="nest"><div id="storedHouses" hidden></div><div id="nurseryPanel" hidden><h3>알·새끼 보관함 <span class="sub" id="incInfo"></span></h3><div id="nursery"></div></div><div class="sub" id="nestEmpty">보관함이 비어 있긔. 메이팅에 성공하면 알·새끼가 여기로 오긔</div></div>
+      <div data-pane="nest"><button id="stallGo" class="hi"><i class="ic ic-trophy"></i> 브리더 판매대 · 시세 · 박람회</button><div id="storedHouses" hidden></div><div id="nurseryPanel" hidden><h3>알·새끼 보관함 <span class="sub" id="incInfo"></span></h3><div id="nursery"></div></div><div class="sub" id="nestEmpty">보관함이 비어 있긔. 메이팅에 성공하면 알·새끼가 여기로 오긔</div></div>
     </div>
   </section>
 
@@ -3225,8 +3239,10 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 51;
+const SAVE_VER = 52;
 const MIGRATIONS = {
+  52: st => { st.breeder ||= freshBreeder();
+    st.breeder.discoveries=Object.values(st.morphBook||{}).filter(e=>e.hatched&&e.parents?.length===2).length; },
   51: st => {
     st.encounters ||= {slots:[],pending:[],skins:[]};
     for(const p of st.pets||[]) p.gentleness ??= 0;
@@ -3569,7 +3585,7 @@ function lay(p){
     if (useGen){ const dg = (g.dadP && g.dadP.gt) || genFromLegacy(sp.id, (sp.morphs[g.dad] || sp.morphs[0]).n), c = genBreed(sp.id, p.gt, dg); if (!c) dead++; else { morphs.push(genMorphIdx(sp.id, c)); gts.push(c); } continue; }
     const m = childMorph(sp, p.morph, g.dad); if (m < 0) dead++; else morphs.push(m); }
   const need = kind === 'egg' && REP(sp.g);
-  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, gts:useGen ? gts : null, t, dueAt:kind==='live'?null:eggDeadline(sp,need && S.inc.owned), need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
+  vnNews('birth'); S.nursery.push({id:'n' + Date.now().toString(36) + Math.floor(rnd() * 999), sp:p.sp, kind, label, morphs, gts:useGen ? gts : null, t, dueAt:kind==='live'?null:eggDeadline(sp,need && S.inc.owned), need, inInc:need && S.inc.owned, from:p.name, origins:[...new Set([...(p.origins || []), ...(g.dadP?.origins || [])])], ready:false, babies:null, par:{m:{...familySnapshot(p),id:p.id, parentIds:parentIds(p), n:p.name, mo:p.morph, gen:p.gen || 0, genes:FIGHT[p.sp] ? battleGenes(p) : null, gp:p.par ? [p.par.m.n, p.par.d.n] : null}, d:g.dadP || null}});
   if (p.pairs && p.pairs[0] && p.pairs[0].ok && p.pairs[0].n == null) p.pairs[0].n = morphs.length;
   let msg = `${label} ${n}${kind === 'sac' ? '개 분량' : '개'}를 낳았긔!`;
   if (kind === 'live') msg = `${label} ${n}마리가 태어났긔!`;
@@ -3631,7 +3647,7 @@ function mktMult(id, extra = 0){ return 1 / (1 + (mktSold(id) + extra) / MKT_K);
 function mktSell(id, k){ S.babyMkt = S.babyMkt || {}; S.babyMkt[id] = mktSold(id) + k; }
 function mktHour(){ const M = S.babyMkt; if (!M) return; for (const k in M){ M[k] *= Math.pow(.8, 1 / 24); if (M[k] < .05) delete M[k]; } }
 function mktTotal(sp, n, list){ let t = 0; list.forEach((b, i) => { t += babyPrice(sp, n, b.morph) * mktMult(sp.id, i); }); return t; }
-function babyPrice(sp, n, m){ const k = {sac:.07, spawn:.14, egg:.24, live:.2}[n.kind] || .2; return Math.max(3, Math.round(sp.price * k * morphValue(sp, m) * (n.origins?.length ? 1.3 : 1))); }
+function babyPrice(sp, n, m){ const k = {sac:.07, spawn:.14, egg:.24, live:.2}[n.kind] || .2; return Math.max(3, Math.round(familyPremium(n) * sp.price * k * morphValue(sp, m) * (n.origins?.length ? 1.3 : 1))); }
 function renderNursery(){
   const el = $('nursery'); if (!el) return;
   $('nurseryPanel').hidden = !S.nursery.length && !S.inc.owned && !S.pets.some(p => petTag(p) === 'breed' && !SPI[p.sp].colony);
@@ -3671,7 +3687,7 @@ function renderNursery(){
         b.innerHTML = `${n.wc ? (bb.stage === 0 ? '유체' : bb.stage === 1 ? '아성체' : '성체') + (bb.origin ? ' · ' + sp.morphs[bb.morph].n : '') : sp.morphs[bb.morph].n}${bb.sex === 'M' ? ' ♂' : bb.sex === 'F' ? ' ♀' : ''} 데려오기`;
         const enc = freeEncFor(sp);
         b.disabled = !enc;
-        b.onclick = () => { const e2 = freeEncFor(sp); if (!e2) return; const np = newPet(n.sp, {morph:bb.morph, sex:bb.sex, gt:bb.gt}); if (n.par && n.par.d){ if (n.par.m.genes && n.par.d.genes) np.bgenes = inheritBattleGenes(n.par.m.genes,n.par.d.genes); np.par = n.par; np.gen = Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1; } if (n.origins?.length){ np.origins = [...n.origins]; np.health = 100; } if (bb.origin){ np.origins = [bb.origin]; np.expeditionWC = bb.origin; } if (n.cb) np.cb = 1; if (n.wc){ np.wc = 1; if (n.abr && FIGHT[n.sp]) np.bgenes = Object.fromEntries(BATTLE_GENES.map(k => [k, 7 + Math.floor(rnd() * 4)])); np.stage = bb.stage || 0; np.xp = [0, 70, 200][np.stage]; np.mood = 40; np.bond = 0; if (rnd() < (n.kit ? .1 : .3)) np.sick = true; diaryAdd(np, `${n.from}에서 채집해 왔긔 (야생 개체)`); } else diaryAdd(np, '우리 집에서 태어났긔!'); S.pets.push(np); e2.pid = np.id; autoLamp(np); S.dex[n.sp] = 1; n.babies.splice(bi, 1); if (!n.babies.length) S.nursery.splice(ni, 1); S.cur = S.pets.length - 1; save(); resetActor(); renderAll(); renderNursery(); say(`${sp.morphs[bb.morph].n} 새끼를 데려왔긔! 이름을 지어주시긔`, np); };
+        b.onclick = () => { const e2 = freeEncFor(sp); if (!e2) return; const np = newPet(n.sp, {morph:bb.morph, sex:bb.sex, gt:bb.gt}); if (n.par && n.par.d){ if (n.par.m.genes && n.par.d.genes) np.bgenes = inheritBattleGenes(n.par.m.genes,n.par.d.genes); np.par = n.par; np.line=n.par.m.line||n.par.d.line||''; np.gen = Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1; } if (n.origins?.length){ np.origins = [...n.origins]; np.health = 100; } if (bb.origin){ np.origins = [bb.origin]; np.expeditionWC = bb.origin; } if (n.cb) np.cb = 1; if (n.wc){ np.wc = 1; if (n.abr && FIGHT[n.sp]) np.bgenes = Object.fromEntries(BATTLE_GENES.map(k => [k, 7 + Math.floor(rnd() * 4)])); np.stage = bb.stage || 0; np.xp = [0, 70, 200][np.stage]; np.mood = 40; np.bond = 0; if (rnd() < (n.kit ? .1 : .3)) np.sick = true; diaryAdd(np, `${n.from}에서 채집해 왔긔 (야생 개체)`); } else diaryAdd(np, '우리 집에서 태어났긔!'); S.pets.push(np); e2.pid = np.id; autoLamp(np); S.dex[n.sp] = 1; n.babies.splice(bi, 1); if (!n.babies.length) S.nursery.splice(ni, 1); S.cur = S.pets.length - 1; save(); resetActor(); renderAll(); renderNursery(); say(`${sp.morphs[bb.morph].n} 새끼를 데려왔긔! 이름을 지어주시긔`, np); };
         list.appendChild(b);
         if (!n.wc){ const tg = document.createElement('button'); tg.className = 'mini' + (bb.sale ? ' on' : ''); tg.title = '분양 대기'; tg.textContent = bb.sale ? '🏷️ 분양 대기' : '· 미분류'; tg.onclick = () => { bb.sale = !bb.sale; save(); renderNursery(); }; list.appendChild(tg); }
       });
@@ -3687,7 +3703,9 @@ function renderNursery(){
       }
       const row = document.createElement('div'); row.className = 'bt';
       const sell = document.createElement('button'); sell.className = 'hi'; sell.textContent = n.wc ? (n.rescue ? '구조 단체에 맡기기' : '전부 놓아주기') : saleB.length ? `분양 대기 ${saleB.length}마리 분양 (+${total})` : '분양 대기 새끼 없음'; if (!n.wc && !saleB.length) sell.disabled = true;
-      sell.onclick = () => { if (n.wc){ S.nursery.splice(ni, 1); save(); renderNursery(); renderHomeTab(); say('잡았던 곳에 조심히 놓아줬긔. 잘 살아라긔'); return; } if (!sell.dataset.ok){ sell.dataset.ok = 1; sell.textContent = `정말 ${saleB.length}마리 보내긔? (되돌릴 수 없긔)`; return; } addCoins(total, 'baby_sale'); mktSell(sp.id, saleB.length); n.babies = n.babies.filter(b => !b.sale); if (!n.babies.length) S.nursery.splice(ni, 1); save(); renderNursery(); renderTop(); say(`분양 대기 새끼 ${saleB.length}마리를 좋은 집사들에게 보내고 ${total}코인 받았긔${n.babies.length ? ` · 남은 ${n.babies.length}마리는 그대로 있긔` : ''}`); };
+      sell.onclick = () => { if (n.wc){ S.nursery.splice(ni, 1); save(); renderNursery(); renderHomeTab(); say('잡았던 곳에 조심히 놓아줬긔. 잘 살아라긔'); return; } if (!sell.dataset.ok){ sell.dataset.ok = 1; sell.textContent = `정말 ${saleB.length}마리 보내긔? (되돌릴 수 없긔)`; return; } if(!S.nursery.includes(n)||saleB.some(b=>!n.babies.includes(b)))return renderNursery();
+      for(const b of saleB) recordSupply(n.sp,b);
+      addCoins(total, 'baby_sale'); mktSell(sp.id, saleB.length); n.babies = n.babies.filter(b => !b.sale); if (!n.babies.length) S.nursery.splice(ni, 1); save(); renderNursery(); renderTop(); say(`분양 대기 새끼 ${saleB.length}마리를 좋은 집사들에게 보내고 ${total}코인 받았긔${n.babies.length ? ` · 남은 ${n.babies.length}마리는 그대로 있긔` : ''}`); };
       row.appendChild(sell); box.appendChild(row);
       if (!freeEncFor(sp)) box.insertAdjacentHTML('beforeend', `<div class="d">데려오려면 빈 사육장(${encChoices(sp).map(t => ENC[t].n).join(' / ')})이 필요하긔</div>`);
     }
@@ -3704,7 +3722,7 @@ function rainbow(p){
   resetActor(); renderAll();
 }
 function givePrice(p){ return Math.round(givePrice0(p) * (SPI[p.sp].colony ? 1 : mktMult(p.sp))); }
-function givePrice0(p){ const sp = SPI[p.sp]; const bzv = BSIZE[p.sp] && p.stage === 2 ? .8 + .6 * beetleR(p) : 1; const group = sp.colony ? Math.min(1.65, Math.floor(p.colony || 0) * .019) : 1; return Math.round(sp.price * .55 * [.3, .6, 1][p.stage] * morphValue(sp, p.morph) * (p.health / 100) * group * bzv * (p.gen && p.origins?.length ? 1.3 : 1)); }
+function givePrice0(p){ const sp = SPI[p.sp]; const bzv = BSIZE[p.sp] && p.stage === 2 ? .8 + .6 * beetleR(p) : 1; const group = sp.colony ? Math.min(1.65, Math.floor(p.colony || 0) * .019) : 1; return Math.round(familyPremium(p) * sp.price * .55 * [.3, .6, 1][p.stage] * morphValue(sp, p.morph) * (p.health / 100) * group * bzv * (p.gen && p.origins?.length ? 1.3 : 1)); }
 function vetCost(sp){ return Math.round((30 + sp.rar * 15) * (S.room && typeof roomSetOn === 'function' && roomSetOn('lab') ? .7 : 1)); }
 function growMsg(p){
   const sp = SPI[p.sp];
@@ -6023,9 +6041,9 @@ function licReady(id){ return LICENSES[id].need.every(([k, n]) => licCount(k) >=
 function hasLic(id){ return !!(S.lic && S.lic[id]); }
 function speciesLocked(sp){
   if (!sp.rar || sp.rar < 3) return false;
-  if (sp.rar >= 4) return !hasLic('master');
+  if (sp.rar >= 4) return breederLevel()<3 && !hasLic('master');
   const id = Object.keys(LICENSES).find(k => LICENSES[k].g.includes(sp.g));
-  return id ? !hasLic(id) : false;
+  return id ? breederLevel()<2 && !hasLic(id) : false;
 }
 function shopRelation(key){
   S.shopRelations ||= {};
@@ -6730,7 +6748,7 @@ function licPanel(el, store){
   const ids = Object.keys(LICENSES).filter(id => id === 'master' || LICENSES[id].g.some(g => PET_SHOPS[store].groups.includes(g)));
   const box = document.createElement('div'); box.className = 'panel'; box.style.gridColumn = '1/-1';
   const nGot = ids.filter(hasLic).length, nReady = ids.filter(id => !hasLic(id) && licReady(id)).length;
-  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} ⓘ</span></summary><p class="sub">희귀종 입고에 필요하긔.</p>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
+  box.innerHTML = `<details${nReady ? ' open' : ''}><summary><b>자격증</b> <span class="sub">${nGot}/${ids.length}${nReady ? ` · 발급 가능 ${nReady}` : ''} ⓘ</span></summary><p class="sub">자격증마다 명성 +3 · 인증 등급부터 모든 희귀종이 입고되긔.</p>` + ids.map(id => { const L = LICENSES[id], got = hasLic(id), ok = licReady(id);
     return `<div class="ib"><div class="t"><b>${got ? '✓ ' : ''}${L.n}</b><span class="sub">${L.g.length ? L.g.map(g => G[g]).join('·') + ' 희귀종' : '전설종'}</span></div>`
       + (got ? '' : L.need.map(([k, n, t]) => { const c = Math.min(n, licCount(k)); return `<div class="d">${t} ${c}/${n}</div><div class="tbar"><i style="width:${c / n * 100}%"></i></div>`; }).join('')
       + `<div class="bt"><button data-lic="${id}" class="${ok ? 'hi' : ''}" ${S.coins < L.fee ? 'disabled' : ''}>발급받기 · ${L.fee}코인</button></div>`) + '</div>'; }).join('') + '</details>';
@@ -6812,6 +6830,7 @@ function openInfo(id, p){
   const cv = $('mCv'); if (p) drawThumb(cv, id, false, p.morph, p.stage); else drawThumb(cv, id, false);
   if (p){
     $('mName').value = p.name;
+    $('familyTree').onclick=()=>openFamily(p);
     $('mRenameForm').onsubmit = event => {
       event.preventDefault();
       const name = $('mName').value.trim();
@@ -6823,7 +6842,7 @@ function openInfo(id, p){
       openInfo(id, p);
       toast('이름을 바꿨긔');
     };
-    document.querySelectorAll('.tagrow [data-tag]').forEach(b => b.onclick = () => { const t = b.dataset.tag; if (petTag(p) === 'keep' && t === 'sale' && !b.dataset.ok){ b.dataset.ok = 1; b.textContent = '대기 확정?'; return; } p.tag = petTag(p)===t?'none':t; save(); closeModal(); openInfo(id, p); });
+    document.querySelectorAll('.tagrow [data-tag]').forEach(b => b.onclick = () => { const t = b.dataset.tag; if (petTag(p) === 'keep' && t === 'sale' && !b.dataset.ok){ b.dataset.ok = 1; b.textContent = '대기 확정?'; return; } p.tag = petTag(p)===t?'none':t; if(p.tag!=='sale')delete p.stallId; save(); closeModal(); openInfo(id, p); });
     document.querySelectorAll('[data-nc]').forEach(b => b.onclick = () => { p.ncol = b.dataset.nc; save(); renderAll(); toast('이름표 색을 바꿨긔'); });
     if ($('mCoh')) $('mCoh').onclick = () => { const el = $('mCohL'), ts = cohTargets(p); el.hidden = false; el.innerHTML = ts.length ? ts.map(e => `<button class="mini" data-ce="${e.id}">${ENC[e.type].n} · ${encPets(e).map(m => m.name + (m.sex === 'M' ? '♂' : m.sex === 'F' ? '♀' : '')).join(', ')} (${encPets(e).length}/${cohLimit(e, SPI[p.sp])})</button>`).join('') : '<span class="sub">같은 종이 사는 자리 남은 사육장이 없긔</span>';
       el.querySelectorAll('[data-ce]').forEach(b => b.onclick = () => { const e = S.encs.find(x => x.id === b.dataset.ce), males = encPets(e).filter(m => m.sex === 'M' && m.stage === 2).length;
@@ -6832,7 +6851,7 @@ function openInfo(id, p){
     if ($('mCohX')) $('mCohX').onclick = () => { if (!cohSplit(p)){ toast('따로 지낼 빈 사육장이 필요하긔 (샵 → 사육장)'); return; } save(); closeModal(); resetActor(); renderAll(); say('혼자 쓰는 사육장으로 옮겼긔', p); };
     if ($('mGive')) $('mGive').onclick = () => { $('mGive2').hidden = false; };
     $('mGiveN').onclick = () => { $('mGive2').hidden = true; };
-    $('mGiveY').onclick = () => { const i = S.pets.indexOf(p); if (i >= 0 && canSell(p)){ const e0 = encOf(p); if (e0 && e0.pid === p.id) encFree(e0); S.pets.splice(i, 1); addCoins(givePrice(p), 'pet_sale'); if (!SPI[p.sp].colony) mktSell(p.sp, 2); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); addLog(`${p.name}을(를) 좋은 집사에게 보냈긔`); save(); closeModal(); resetActor(); renderAll(); } };
+    $('mGiveY').onclick = () => { const i = S.pets.indexOf(p); if (i >= 0 && canSell(p)){ const e0 = encOf(p); if (e0 && e0.pid === p.id) encFree(e0); S.pets.splice(i, 1); recordSupply(p.sp,p); addCoins(givePrice(p), 'pet_sale'); if (!SPI[p.sp].colony) mktSell(p.sp, 2); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); addLog(`${p.name}을(를) 좋은 집사에게 보냈긔`); save(); closeModal(); resetActor(); renderAll(); } };
   }
 }
 function parentIds(p){ return [p.par?.m?.id,p.par?.d?.id].filter(Boolean); }
@@ -6888,10 +6907,7 @@ function openMate(p){
 }
 
 /* ===== 혈통·브리딩 ===== */
-function pedHTML(p){ const sp = SPI[p.sp], mn = i => (sp.morphs[i] || sp.morphs[0]).n;
-  if (!p.par || !p.par.d) return p.wc ? '<div class="sub">혈통: 야생 채집 개체(WC)</div>' : p.cb ? '<div class="sub">혈통: 정식 번식 개체(CB, 수입)</div>' : '';
-  const g = x => x.gp ? ` <span class="sub">(${x.gp.join(' × ')})</span>` : '';
-  return `<div class="sub" style="line-height:1.6">혈통 F${p.gen || 1} · 엄마 <b>${p.par.m.n}</b> ${mn(p.par.m.mo)}${g(p.par.m)} × 아빠 <b>${p.par.d.n}</b> ${mn(p.par.d.mo)}${g(p.par.d)}</div>`; }
+function pedHTML(p){return '<button id="familyTree" class="mini">혈통서 · F'+(p.gen||0)+' / 라인 이름</button>';}
 function pairHTML(p){ if (!p.pairs || !p.pairs.length) return ''; const ok = p.pairs.filter(x => x.ok).length; return `<div class="sub">페어링 ${p.pairs.length}번 · 성공 ${ok}번 · 최근: ${p.pairs.slice(0, 3).map(x => `D${x.d} ${x.w} ${x.ok ? `✓${x.n != null ? ` 알 ${x.n}` : ''}` : '✗'}`).join(' / ')}</div>`; }
 function openBreeders(){
   const by = {}; S.pets.filter(p => petTag(p) === 'breed' && !SPI[p.sp].colony).forEach(p => (by[p.sp] = by[p.sp] || []).push(p));
@@ -6908,7 +6924,7 @@ function doMate(a, b, chance){
   if (rnd() * 100 > chance){ logPair(false); a.mood = clamp(a.mood - 5); b.mood = clamp(b.mood - 5); say('서로 관심이 없긔… 다음에 다시 해보시긔', fem); save(); renderAll(); return; }
   logPair(true);
   const gt = REP(sp.g) ? 24 : sp.g === 'rod' ? 20 : sp.g === 'amph' ? 24 : 48;
-  fem.gravid = {t:gt, dad:mal.morph, dadP:{gt:mal.gt ? JSON.parse(JSON.stringify(mal.gt)) : null, id:mal.id, parentIds:parentIds(mal), origins:mal.origins || [], n:mal.name, mo:mal.morph, gen:mal.gen || 0, genes:FIGHT[mal.sp] ? battleGenes(mal) : null, gp:mal.par ? [mal.par.m.n, mal.par.d.n] : null}}; mal.breedCD = 24;
+  fem.gravid = {t:gt, dad:mal.morph, dadP:{...familySnapshot(mal),gt:mal.gt ? JSON.parse(JSON.stringify(mal.gt)) : null, id:mal.id, parentIds:parentIds(mal), origins:mal.origins || [], n:mal.name, mo:mal.morph, gen:mal.gen || 0, genes:FIGHT[mal.sp] ? battleGenes(mal) : null, gp:mal.par ? [mal.par.m.n, mal.par.d.n] : null}}; mal.breedCD = 24;
   if (sp.spr.k === 'tara' && rnd() < .2){
     const i = S.pets.indexOf(mal); const e = encOf(mal); if (e && e.pid === mal.id) encFree(e); S.pets.splice(i, 1);
     S.cur = Math.max(0, S.pets.indexOf(fem));
@@ -7627,10 +7643,12 @@ function dayTick(){
 function orderMatches(o){
   const out = [];
   S.pets.forEach(p => { if (p.sp !== o.sp || !canSell(p)) return; if ((o.bred || o.gen) && !(p.par && p.par.d)) return; if (o.gen && (p.gen || 1) < o.gen) return; if (o.colony){ if (p.colony >= o.colony + 10) out.push({p}); return; } if (p.stage < o.stage) return; if (o.morph != null && p.morph !== o.morph) return; if (o.sex && p.sex !== o.sex) return; out.push({p}); });
-  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.unopened || n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi}); }); });
+  if (!o.colony && o.stage === 0) S.nursery.forEach(n => { if (n.unopened || n.sp !== o.sp || !n.babies) return; if ((o.bred || o.gen) && !(n.par && n.par.d)) return; if (o.gen && Math.max(n.par.m.gen || 0, n.par.d.gen || 0) + 1 < o.gen) return; n.babies.forEach((bb, bi) => { if (bb.sale && (o.morph == null || bb.morph === o.morph) && (!o.sex || bb.sex === o.sex)) out.push({n, bi, b:bb}); }); });
   return out;
 }
 function fulfill(o, m){
+  if(!S.orders.includes(o)||!(m.p?S.pets.includes(m.p)&&canSell(m.p):S.nursery.includes(m.n)&&m.n.babies[m.bi]===m.b))return;
+  recordSupply(o.sp,m.p||m.b);
   const sp = SPI[o.sp];
   if (m.p){ if (o.colony) m.p.colony -= o.colony; else { const i = S.pets.indexOf(m.p); const e = encOf(m.p); if (e && e.pid === m.p.id) encFree(e); S.pets.splice(i, 1); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); } }
   else { m.n.babies.splice(m.bi, 1); if (!m.n.babies.length) S.nursery.splice(S.nursery.indexOf(m.n), 1); }
@@ -7673,6 +7691,8 @@ function expCands(c){
   return out;
 }
 function expSend(c, m){
+  if(!(m.p?S.pets.includes(m.p):S.nursery.includes(m.n)&&m.n.babies.includes(m.b)))return false;
+  recordSupply(m.p?.sp||m.n.sp,m.p||m.b);
   if (m.p){ const i = S.pets.indexOf(m.p); if (i < 0) return false; const e0 = encOf(m.p); if (e0 && e0.pid === m.p.id) encFree(e0); S.pets.splice(i, 1); S.cur = Math.max(0, Math.min(S.cur, S.pets.length - 1)); }
   else { const i = m.n.babies.indexOf(m.b); if (i < 0) return false; m.n.babies.splice(i, 1); if (!m.n.babies.length) S.nursery.splice(S.nursery.indexOf(m.n), 1); }
   return true;
@@ -9877,6 +9897,7 @@ renderAqua = function(){ const r = _raExpo.apply(this, arguments); const b = $('
 /* ===== 달력: 위쪽 날짜를 누르면 이번 계절 28일이 보이긔 ===== */
 function calEvents(day){ const c = gameCal(day), out = [], V = vnState(), P = aqPro();
   FESTS.forEach(f => { if (f.s === c.s && f.d === c.d) out.push(['🎆', f.n]); });
+  if (expoToday(day)) out.push(['🏆','파충류 박람회 · 보관함 판매대에서 출품하긔']);
   if (isAqExpo(day)) out.push(['🐠', '아쿠아 박람회 · 어항을 비싸게 팔 수 있긔']);
   VN_KEYS.forEach(k => { const N = NPC[k]; if (N.bday && N.bday[0] === c.s && N.bday[1] === c.d) out.push(['🎂', `${N.name} 생일`]); });
   V.dates.forEach(d => { if (d.day === day) out.push(['💌', `${NPC[d.key].name}와 약속 ${d.h}시`]); });
@@ -9977,6 +9998,7 @@ function goalRows(){
   return [
     ['생물 도감', 'pi-dex', dexN, SP.length, `${dexN}/${SP.length}종`, () => { document.getElementById('dexG').scrollIntoView({behavior:'smooth'}); }],
     ['물고기 도감', 'pi-fish', fishN, FISH.length, `${fishN}/${FISH.length}종`, () => { document.getElementById('fishDex').scrollIntoView({behavior:'smooth'}); }],
+    ['브리더 명성','ic-trophy',Math.min(100,breederFame()),100,'보관함에서 직접 키운 새끼를 분양하고 박람회에 출품하긔',()=>openBreeder()],
     ['사육 자격증', 'pi-todo', lic, Object.keys(LICENSES).length, `${lic}/${Object.keys(LICENSES).length} · 생물 가게 맨 아래`, () => { show('vTown'); enterStore('pet0'); }],
     ['동호회 완장', 'ic-trophy', bands, 8, `${bands}/8${insectP ? '' : ' · 곤충 성충이 있어야 도전'}`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],
     ['곤충 대회 우승', 'ic-trophy', cups, 4, `${cups}/4 (동네·구·전국·세계)`, () => { if (insectP) openArena(insectP); else { show('vTown'); enterStore('rival'); } }],
@@ -10120,6 +10142,8 @@ achAdd('수집', [
   ['wcabr', '해외 원정대', '해외 원정에서 생물 채집하기', 120, () => ST('wcabr') >= 1],
 ]);
 achAdd('성장·번식', [
+  ['stallFirst','첫 단골','브리더 판매대에서 처음 분양하기',30,()=>S.breeder?.sold>0],
+  ['expoFirst','우리 집 스타','파충류 박람회에서 입상하기',50,()=>S.breeder?.awards>0],
   ...step('lay', '산란', '알·새끼를 #번 받기', 20, () => Object.keys(S.stat || {}).filter(k => k.startsWith('lay_')).reduce((t, k) => t + S.stat[k], 0), [[1, 30, '첫 산란'], [10, 80, '번식 궤도']]),
   ...step('hatchs', '해칭', '새끼 #마리 태어나게 하기', 20, () => ST('hatch'), [[5, 40, '북적북적'], [20, 100, '어린이집 원장']]),
   ...step('adults', '성체', '성체로 키운 친구 #마리', 20, () => Object.keys(S.stat || {}).filter(k => k.startsWith('adult_')).reduce((t, k) => t + S.stat[k], 0), [[3, 40, '잘 키웠긔'], [10, 100, '성장 전문가']]),
@@ -10827,13 +10851,14 @@ function renderTownNews(){
       : tr === 'set' ? [`<b>덫 설치 중</b><span>${COLLECT[S.trap.k].n} · ${readyLabel(S.trap.day, S.trap.t)} 수확</span>`, '']
       : [`<b>덫에 뭔가 걸렸긔!</b><span>${COLLECT[S.trap.k].n}</span>`, '<button class="hi" data-tn="trap">확인하기</button>'],
   ];
+  if(expoToday()||S.breeder?.offers.length) rows.splice(2,0,[expoToday()?'<b>파충류 박람회</b><span>오늘 한 마리 출품할 수 있긔</span>':'<b>판매대 · '+S.breeder.offers.length+'마리</b>', '<button data-tn="stall">보러 가긔</button>']);
   const rv = Object.entries(S.resv || {}).filter(([k, r]) => resvReady(r));
   rv.forEach(([k, r]) => rows.push([`<b>예약한 ${SPI[r.sp].n} 도착!</b><span>${PET_SHOPS[+k.slice(3)].n}에 찾으러 가시긔</span>`, `<button class="hi" data-tn="${k}">가게로</button>`]));
   const clutch=nextClutch();
   if (clutch) rows.splice(1,0,['<b>'+hatchLabel(clutch)+'</b><span>'+SPI[clutch.sp].n+'</span>','<button data-tn="nest">보관함</button>']);
   box.innerHTML = rows.map(([a, b]) => `<div class="tn-row">${a ? `<div class="tn-t">${a}</div>` : ''}${b}</div>`).join('') + '<div class="tn-row tn-foot"><button data-tn="cards">엽서첩</button></div>';
   box.querySelectorAll('[data-tn]').forEach(b => b.onclick = () => { const k = b.dataset.tn;
-    if (k==='nest') visitNest(nextClutch()); else if (k === 'wm') openMerchant(); else if (k === 'trip') openTripSend(); else if (k === 'trap') openTrap(); else if (k === 'cards') openCards();
+    if(k==='stall')openBreeder(expoToday()?2:0);else if (k==='nest') visitNest(nextClutch()); else if (k === 'wm') openMerchant(); else if (k === 'trip') openTripSend(); else if (k === 'trap') openTrap(); else if (k === 'cards') openCards();
     else if (k.startsWith('pet')){ const t = town.querySelector(`[data-pl="${k}"]`); if (t) t.click(); } });
   // 지도 위 천막
   const map = town.querySelector('.pmap'); let tent = $('wmTent');
@@ -10869,7 +10894,8 @@ function refreshHomeNote(){
   if (!clutch && dayOf() <= 2 && !S.tut?.done && QUESTS.some(([key]) => !S.q[key])){ note.onclick = todo; return; }
   let title = '오늘의 동네', message = marketToday().t, action = () => show('vTown');
   const order = Object.entries(S.resv || {}).find(([, r]) => resvReady(r));
-  if(clutch?.unopened){title='알이 흔들리긔';message=SPI[clutch.sp].n+' 만나기';action=()=>visitNest(clutch);}
+  if(expoToday()&&!clutch?.unopened&&S.breeder?.expoDay!==dayOf()){title='파충류 박람회';message='오늘의 주인공을 골라보긔';action=()=>openBreeder(2);}
+  else if(clutch?.unopened){title='알이 흔들리긔';message=SPI[clutch.sp].n+' 만나기';action=()=>visitNest(clutch);}
   else if (tripState() === 'back'){ title = '엽서가 왔긔'; message = S.trip.pet.name + ' 맞이하기'; action = openTripBack; }
   else if (trapState() === 'ready'){ title = '덫에 뭔가 걸렸긔'; message = '수확하러 가긔'; action = openTrap; }
   else if (order){ title = '예약한 친구 도착'; message = SPI[order[1].sp].n + ' 데리러 가긔'; action = () => openResv(+order[0].slice(3)); }
@@ -10999,7 +11025,8 @@ function morphEntry(id, baby, nest){
   const fresh = !book[key];
   const entry = book[key] ||= {id, name, day:realDay()};
   if (nest && !entry.hatched) {
-    entry.hatched = nest.hatchDay;
+    entry.hatched = nest.hatchDay||realDay();
+    if(nest.par?.d) breederBook().discoveries++;
     entry.parents = [nest.par?.m?.n || nest.from, nest.par?.d?.n].filter(Boolean);
   }
   return fresh;
@@ -11072,19 +11099,7 @@ function revealMorphs(id, babies, nest){
     const src=document.createElement('canvas'); src.width=128; src.height=76;
     const g=src.getContext('2d');
     const sprite=thumbSprite(id,baby.morph,baby.stage??0);
-    const art=document.createElement('canvas');
-    art.width=84;art.height=52;
-    const ctx=art.getContext('2d');
-    sprite.draw(ctx,0,0,false);
-    const pixels=ctx.getImageData(0,0,84,52).data;
-    let left=84,right=0,top=52,bottom=0;
-    for(let i=0;i<pixels.length;i+=4){
-      if(!pixels[i+3])continue;
-      const x=i/4%84,y=Math.floor(i/336);
-      left=Math.min(left,x);right=Math.max(right,x);
-      top=Math.min(top,y);bottom=Math.max(bottom,y);
-    }
-    const w=right-left+1,h=bottom-top+1;
+    const {art,left,top,w,h}=portraitBounds(sprite);
     const scale=Math.max(1,Math.min(5,Math.floor(Math.min(104/w,48/h))));
     g.imageSmoothingEnabled=false;
     let lastTick=-1;
@@ -11134,6 +11149,23 @@ $('morphBook').onclick=()=>{
     $('morphRows').append(row);
   }
 };
+
+function portraitBounds(sprite){
+    const art=document.createElement('canvas');
+    art.width=84;art.height=52;
+    const ctx=art.getContext('2d');
+    sprite.draw(ctx,0,0,false);
+    const pixels=ctx.getImageData(0,0,84,52).data;
+    let left=84,right=0,top=52,bottom=0;
+    for(let i=0;i<pixels.length;i+=4){
+      if(!pixels[i+3])continue;
+      const x=i/4%84,y=Math.floor(i/336);
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    const w=right-left+1,h=bottom-top+1;
+    return {art,left,top,w,h};
+}
 
 /* 재고와 포만감은 actCore에서 한 번만 처리한다. 이 동작은 언제든 중단 가능하다. */
 lcd.addEventListener('click',e=>{
@@ -11282,10 +11314,12 @@ function resumeLife(saved){
     farm:Object.values(S.farm||{}).reduce((a,f)=>a+f.pop,0),
     colony:S.pets.reduce((a,p)=>a+(p.colony||0),0), help:S.helper?.n||0
   });
+  const sales=settleStall();
   const before=count(), original=new Set(S.nursery);
   if(hours>=1){advance(hours);addLog('자리 비운 사이 게임 '+Math.floor(hours)+'시간이 지났긔');}
   const hatched=nurseryTick(true);
   const rows=[];
+  if(sales)rows.push(['판매대 매출 +'+sales+'코인','내역',()=>openBreeder(3)]);
   const rolled=rollIncidents();
   if(S.encounters?.pending.length)rows.push(['사육장 소식 · '+S.encounters.pending.length+'건','확인',showIncidents]);
   const after=count();
@@ -11412,6 +11446,7 @@ function fulfillGuest(e,p){
     !canSell(p) || p.sp!==e.sp || p.gravid || p.cohab || boarded(p) || SPI[p.sp].morphs[p.morph].n!==e.morph)return false;
   const enc=encOf(p);
   if(enc?.pid===p.id)encFree(enc);
+  recordSupply(p.sp,p);
   S.pets.splice(S.pets.indexOf(p),1);
   S.cur=Math.max(0,Math.min(S.cur,S.pets.length-1));
   mktSell(p.sp,2);addCoins(e.price,'pet_sale');resetActor();finishIncident(e);return true;
@@ -11576,6 +11611,235 @@ function openHand(p){
   lcd.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 if(!S.encounters)encounterBook();
+
+/* 판매대는 개체를 복제하지 않는다. 거래 때 현재 소유·보호 상태와 모프를 다시 확인한다. */
+function freshBreeder(){
+  return {offers:[],sales:[],sold:0,discoveries:0,awards:0,points:0,supply:{},first:{},serial:0};
+}
+function breederBook(){return S.breeder ||= freshBreeder();}
+function breederFame(){
+  const b=S.breeder;
+  return (b?b.sold*2+b.discoveries*3+b.points:0)+Object.values(S.lic||{}).filter(Boolean).length*3;
+}
+function breederLevel(){
+  const n=breederFame();
+  return n>=100?3:n>=40?2:n>=10?1:0;
+}
+function familySnapshot(p){
+  return {line:p.line||'',star:p.star||0,morphName:SPI[p.sp].morphs[p.morph]?.n};
+}
+function familyPremium(o){return o.par?.m?.star||o.par?.d?.star?1.25:1;}
+function expoToday(day=dayOf()){return [6,20].includes(gameCal(day).d);}
+function marketWeek(){return Math.floor((Date.now()+9*3600000+3*86400000)/604800000);}
+function breedKey(id,p){return id+':'+SPI[id].morphs[p.morph].n;}
+function weeklyRate(key){
+  let hash=0;
+  for(const c of key)hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+  const week=marketWeek(), b=breederBook();
+  const count=b.week===week?b.supply[key]||0:0;
+  return Math.max(55,80+((hash+week*17)%9)*5-count*8);
+}
+function recordSupply(id,p){
+  const b=breederBook(),key=breedKey(id,p);
+  if(b.week!==marketWeek()){b.week=marketWeek();b.supply={};}
+  b.supply[key]=(b.supply[key]||0)+1;
+}
+function stallEligible(p){
+  return p.par?.d && petTag(p)==='sale' && canSell(p) && !p.sick && !p.gravid &&
+    !boarded(p) && p.health>0 && !p.cohab && S.trip?.pet?.id!==p.id;
+}
+function stallStock(){
+  const stock=[];
+  for(const n of S.nursery){
+    if(!n.ready||n.unopened||!n.par?.d||n.wc||n.cb||n.gift)continue;
+    for(const p of n.babies)stock.push({p,n,id:n.sp});
+  }
+  for(const p of S.pets)if(stallEligible(p))stock.push({p,id:p.sp});
+  return stock;
+}
+function quoteStall({p,n,id}){
+  const sp=SPI[id],key=breedKey(id,p),b=breederBook();
+  const combo=p.gt && GEN[id] && Object.values(genPheno(id,p.gt).vis).filter(Boolean).length>=2;
+  const first=combo&&!b.first[key];
+  const base=n?babyPrice(sp,n,p.morph):givePrice0(p);
+  const price=Math.max(1,Math.round(base*weeklyRate(key)/100*(1+breederLevel()*.1)*(first?1.3:1)));
+  return {price,first,key};
+}
+function settleStall(){
+  const b=S.breeder;
+  if(!b?.offers.length)return 0;
+  const stock=new Map(stallStock().map(o=>[o.p.stallId,o]));
+  const focus=S.pets[S.cur],keep=[];
+  let total=0;
+  for(const a of b.offers){
+    const item=stock.get(a.uid);
+    if(!item||breedKey(item.id,item.p)!==a.key)continue;
+    if(a.due>Date.now()){keep.push(a);continue;}
+    const {p,id,n}=item, {price,first,key}=quoteStall(item);
+    if(n){
+      n.babies.splice(n.babies.indexOf(p),1);
+      if(!n.babies.length)S.nursery.splice(S.nursery.indexOf(n),1);
+    }else{
+      const e=encOf(p);
+      if(e?.pid===p.id)encFree(e);
+      S.pets.splice(S.pets.indexOf(p),1);
+    }
+    stock.delete(a.uid);
+    if(first)b.first[key]=1;
+    b.sold++; total+=price;
+    recordSupply(id,p);mktSell(id,n?1:2);
+    b.sales.unshift({id,name:SPI[id].morphs[p.morph].n,price,day:realDay()});
+    b.sales.length=Math.min(b.sales.length,20);
+  }
+  if(b.offers.length===keep.length)return 0;
+  b.offers=keep;
+  if(total){
+    S.cur=Math.max(0,S.pets.indexOf(focus));
+    if(S.pets[S.cur]!==focus)resetActor();
+    addCoins(total,'pet_sale');addLog('판매대에서 분양했긔 · +'+total+'코인');
+  }
+  save();
+  return total;
+}
+function expoScore(p){
+  const rarity=Math.min(30,Math.round(5*morphValue(SPI[p.sp],p.morph)+(SPI[p.sp].rar||1)*3));
+  const condition=Math.round((p.health*2+p.mood+p.food)/10);
+  const traits=Object.values(p.gt?.q||{});
+  const quality=traits.length?traits.reduce((a,v)=>a+v,0)/traits.length:Math.min(100,45+15*p.stage);
+  const finish=Math.min(30,Math.round(quality*.2+5*p.stage));
+  return {rarity,condition,finish,score:rarity+condition+finish};
+}
+function expoPet(p){
+  return ['liz','snake','turt'].includes(SPI[p.sp].g)&&!isMissing(p)&&!boarded(p)&&!p.sick&&p.health>0;
+}
+function enterExpo(p){
+  const b=breederBook();
+  if(!expoToday()||b.expoDay===dayOf()||!S.pets.includes(p)||!expoPet(p))return openBreeder(2);
+  const r=expoScore(p),points=r.score>=85?15:r.score>=70?10:r.score>=55?5:0;
+  b.expoDay=dayOf();b.points+=points;
+  b.result={...r,id:p.sp,morphName:SPI[p.sp].morphs[p.morph].n,name:p.name,points,award:points===15?'금상':points===10?'은상':points?'동상':'참가'};
+  if(points){
+    b.awards++;p.star=Math.max(p.star||0,points);
+    diaryAdd(p,'파충류 박람회 '+b.result.award+'을 받았긔!');
+  }
+  addLog(p.name+' · 박람회 '+b.result.award+' · 명성 +'+points);
+  save();renderAll();openBreeder(2);
+}
+
+function breedRow(id,title,detail,morph=0,stage=2,label,action){
+  const row=document.createElement('div');row.className='ib life-row';
+  row.innerHTML='<canvas></canvas><div><b></b><div class="sub"></div></div>';
+  const cv=row.firstChild;cv.width=84;cv.height=52;
+  const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+  const {art,left,top,w,h}=portraitBounds(thumbSprite(id,morph,stage));
+  const k=Math.max(1,Math.floor(Math.min(80/w,48/h)));
+  if(w>0&&h>0)ctx.drawImage(art,left,top,w,h,42-Math.floor(w*k/2),26-Math.floor(h*k/2),w*k,h*k);
+  row.querySelector('b').textContent=title;
+  row.querySelector('.sub').textContent=detail;
+  if(label){
+    const btn=document.createElement('button');btn.textContent=label;
+    btn.className='hi';btn.onclick=()=>action(btn);row.append(btn);
+  }
+  $('breedRows').append(row);
+}
+function breedHint(text){
+  const el=document.createElement('p');el.className='sub';el.textContent=text;$('breedRows').append(el);
+}
+function openFamily(p){
+  modal('<h2>혈통서 · F'+(p.gen||0)+'</h2><div id="breedRows"></div><label>라인 이름 <input id="lineName" maxlength="12" placeholder="예) 살구"></label><div class="bt"><button class="hi" id="lineSave">이름 저장</button><button id="mClose">닫기</button></div>');
+  $('lineName').value=p.line||'';
+  const sp=SPI[p.sp];
+  breedRow(p.sp,p.name,sp.morphs[p.morph].n+(p.star?' · 박람회 수상':'')+(p.line?' · '+p.line+' 라인':''),p.morph,p.stage);
+  if(!p.par?.d)breedHint(p.wc?'야생 채집 개체(WC)':p.cb?'정식 번식 개체(CB, 수입)':'처음 시작하는 혈통이긔');
+  else for(const [role,a] of [['엄마',p.par.m],['아빠',p.par.d]]){
+    const i=a.morphName?sp.morphs.findIndex(m=>m.n===a.morphName):a.mo;
+    breedRow(p.sp,role+' · '+a.n,(a.morphName||sp.morphs[i]?.n||'기록 없음')+(a.line?' · '+a.line+' 라인':'')+(a.gp?' / 조부모 '+a.gp.join(' × '):''),sp.morphs[i]?i:0);
+  }
+  breedHint('다음 세대는 엄마의 라인, 없으면 아빠의 라인을 잇긔');
+  $('lineSave').onclick=()=>{
+    if(!S.pets.includes(p))return closeModal();
+    p.line=$('lineName').value.trim().replace(/[<>&]/g,'');save();openInfo(p.sp,p);
+  };
+}
+function openBreeder(tab=0){
+  if(settleStall())renderAll();
+  const b=breederBook(),lv=breederLevel(),fame=breederFame(),next=[10,40,100][lv];
+  modal('<section class="stall"><h2><i class="ic ic-trophy"></i> '+['견습','동네','인증','마스터'][lv]+' 브리더</h2>'+
+    '<div class="sub">명성 '+fame+(next?' / '+next:' · 전설종 입고')+'　분양 '+b.sold+' · 첫 부화 '+b.discoveries+' · 입상 '+b.awards+'</div>'+
+    '<div class="stallBar"><i style="width:'+Math.min(100,100*fame/(next||100))+'%"></i></div>'+
+    '<div class="stallTabs">'+['판매대','시세','박람회','내역'].map((name,i)=>'<button class="'+(tab===i?'hi':'')+'">'+name+'</button>').join('')+'</div>'+
+    '<div id="breedRows"></div><button id="mClose">닫기</button></section>');
+  $('mbox').scrollTop=0;
+  document.querySelectorAll('.stallTabs button').forEach((btn,i)=>btn.onclick=()=>openBreeder(i));
+  if(tab===0){
+    breedHint('손님은 현실 1시간 뒤 오긔. 시세와 상태에 따라 실제 금액이 달라지긔');
+    const stock=stallStock(),pending=new Map(b.offers.map(a=>[a.uid,a]));
+    stock.sort((a,c)=>Number(pending.has(c.p.stallId))-Number(pending.has(a.p.stallId)));
+    if(!stock.length)breedHint('집에서 부화한 새끼를 공개하거나 직접 번식한 건강한 개체에 분양 태그를 달아주긔');
+    for(const item of stock){
+      const {p,id,n}=item,sp=SPI[id],a=pending.get(p.stallId),q=quoteStall(item);
+      const note=a?Math.ceil((a.due-Date.now())/60000)+'분 뒤':n?'새끼':p.name;
+      breedRow(id,sp.morphs[p.morph].n+(p.sex==='F'?' ♀':p.sex==='M'?' ♂':''),sp.n+' · '+note+' · 예상 '+q.price+'코인'+(q.first?' · 첫 콤보 +30%':'')+(familyPremium(n||p)>1?' · 수상 혈통 +25%':''),p.morph,n?0:p.stage,a?'취소':'올리기',btn=>{
+        if(b!==S.breeder)return closeModal();
+        if(a)b.offers=b.offers.filter(o=>o!==a);
+        else {
+          if(!btn.dataset.confirm){btn.dataset.confirm=1;btn.textContent='분양 확정';return;}
+          if(!stallStock().some(o=>o.p===p)||b.offers.some(o=>o.uid===p.stallId))return openBreeder();
+          p.stallId=++b.serial;
+          b.offers.push({uid:p.stallId,key:q.key,due:Date.now()+3600000});
+        }
+        save();openBreeder();
+      });
+    }
+    if(stock.length)breedHint('입양·직접 분양하거나 보호로 바꾸면 등록이 취소되긔');
+  }else if(tab===1){
+    breedHint('현실 월요일에 갱신되긔 · 같은 모프를 분양할 때마다 이번 주 시세가 8%p 내려가긔');
+    const list=new Map();
+    for(const id of new Set([...S.pets.map(p=>p.sp),...S.nursery.map(n=>n.sp),...Object.keys(S.dex).filter(k=>S.dex[k])])){
+      SPI[id]?.morphs.forEach((m,i)=>list.set(id+':'+m.n,{id,i,name:m.n,rate:weeklyRate(id+':'+m.n)}));
+    }
+    if(!list.size)breedHint('첫 생물을 입양하면 시세가 열리긔');
+    const rows=[...list.values()].sort((x,y)=>y.rate-x.rate);
+    let cursor=0;
+    function more(){
+      for(const {id,i,name,rate} of rows.slice(cursor,cursor+12)){
+        breedRow(id,name+' · '+rate+'%',SPI[id].n+' · '+(rate>=110?'인기':rate<=90?'공급 과잉':'보통'),i);
+      }
+      cursor+=12;
+      if(cursor<rows.length){
+        const btn=document.createElement('button');btn.textContent='더 보기';btn.onclick=()=>{btn.remove();more();};$('breedRows').append(btn);
+      }
+    }
+    more();
+  }else if(tab===2){
+    const open=expoToday()&&b.expoDay!==dayOf(),r=b.result;
+    breedHint('파충류 박람회 · 매 계절 6일과 20일 / 지금 '+gameCal().d+'일');
+    if(r)breedRow(r.id,r.award+' · '+r.name+' · 명성 +'+r.points,'완성도 '+r.finish+' + 상태 '+r.condition+' + 희귀도 '+r.rarity+' = '+r.score+'점',Math.max(0,SPI[r.id].morphs.findIndex(m=>m.n===r.morphName)));
+    if(open){
+      const pets=S.pets.filter(expoPet);
+      breedHint(pets.length?'오늘 한 마리만 출품할 수 있긔. 입상하면 다음 새끼 값이 25% 오르긔':'건강한 도마뱀·거북·뱀과 함께 오시긔');
+      for(const p of pets)breedRow(p.sp,p.name,SPI[p.sp].morphs[p.morph].n+' · 건강 '+Math.round(p.health),p.morph,p.stage,'출품',()=>enterExpo(p));
+    }else breedHint(expoToday()?'오늘 심사를 마쳤긔':'다음 박람회까지 게임 '+((6-gameCal().d+14)%14)+'일 남았긔');
+  }else{
+    breedHint('분양 +2 · 첫 모프 부화와 자격증 각각 +3 · 입상 +5~15');
+    breedHint('10 동네 / 40 인증 · 희귀종 / 100 마스터 · 전설종. 등급마다 판매가가 10%씩 오르긔');
+    if(!b.sales.length)breedHint('첫 손님을 기다리고 있긔');
+    for(const x of b.sales){
+      const i=SPI[x.id].morphs.findIndex(m=>m.n===x.name);
+      breedRow(x.id,x.name+' · +'+x.price+'코인',SPI[x.id].n+' · '+x.day,Math.max(0,i));
+    }
+  }
+}
+$('stallGo').onclick=()=>openBreeder();
+setInterval(()=>{
+  if(document.hidden||!S.breeder?.offers.length||CL?.choice)return;
+  if(!$('modal').hidden&&!document.querySelector('.stall'))return;
+  const paid=settleStall();
+  if(paid){
+    renderAll();toast('분양했긔 · +'+paid+'코인');
+    if(document.querySelector('.stall'))openBreeder(3);
+  }
+},30000);
 resumeLife(S.saved);
 renderAll();
 refreshIncidents();
