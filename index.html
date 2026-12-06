@@ -3207,8 +3207,9 @@ const KEY = 'dotpet-v1';
 let S = null;
 function fresh(){ return {ver:2, coins:120, gh:8, speed:1, pets:[], encs:[], cur:0, dex:{}, log:[], inv:{calc:0}, nursery:[], inc:{owned:false, temp:'low'}, job:{day:0, n:0, best:0, total:0, trust:50, shifts:0, ban:0}, q:{}, memorial:[], farm:{}, isoMarket:{}, ach:{}, stat:{}, album:[], room:{wall:'cream', floor:'wood', items:[], own:{walls:['cream'], floors:['wood']}}, rep:{xp:0}, orders:[], saved:Date.now(), started:false}; }
 /* 저장 데이터 버전: 구조가 바뀌면 SAVE_VER를 올리고 MIGRATIONS에 변환 함수를 추가하긔 */
-const SAVE_VER = 48;
+const SAVE_VER = 49;
 const MIGRATIONS = {
+  49: st => { for (const p of st.pets || []) p.visits ||= {}; },
   48: st => { st.morphBook ||= {}; st.quickFX ??= false; },
   // 예) 42: st => { st.newField ??= 0; },
   // 42: 곤충 동호회 완장 도입. 이미 대회를 올라간 기록이면 그 단계에 필요한 완장만큼 채워주긔
@@ -3499,7 +3500,7 @@ function hourTick(p){
   }
   // 탈피(파충류)
   if (sp.shed === 1){
-    if (p.shed > 0){ p.shed--; if (p.shed === 0){ if (p.hum < sp.hum[0] - (decoFx(p).shed ? 12 : 5)){ p.stuck = true; say('탈피 껍질이 발가락에 남았긔! 습도가 너무 낮았긔. "탈피 돕기"를 눌러주시긔', p); } else { say(sp.g === 'liz' ? '탈피 완료! 벗은 허물은 냠냠 먹어버렸긔' : '탈피 완료긔', p); p.sheds = (p.sheds || 0) + 1; if (p.sheds === 1 || p.sheds % 5 === 0) diaryAdd(p, `${p.sheds}번째 탈피를 깔끔하게 끝냈긔`); } } }
+    if (p.shed > 0){ p.shed--; if (p.shed === 0){ if (p.hum < sp.hum[0] - (decoFx(p).shed ? 12 : 5) - (p.dampUntil>=S.gh?3:0)){ p.stuck = true; say('탈피 껍질이 발가락에 남았긔! 습도가 너무 낮았긔. "탈피 돕기"를 눌러주시긔', p); } else { say(sp.g === 'liz' ? '탈피 완료! 벗은 허물은 냠냠 먹어버렸긔' : '탈피 완료긔', p); p.sheds = (p.sheds || 0) + 1; if (p.sheds === 1 || p.sheds % 5 === 0) diaryAdd(p, `${p.sheds}번째 탈피를 깔끔하게 끝냈긔`); } } }
     else { p.shedT--; if (p.shedT <= 0){ p.shed = 6; p.shedT = (p.stage === 0 ? 50 : 90) + Math.floor(rnd() * 30); say('몸이 하얗게 뿌옇긔. 탈피 시작이긔! 습도를 올려주시긔', p); } }
     if (p.stuck) p.health = clamp(p.health - 1);
   }
@@ -4498,7 +4499,9 @@ function drawBuild(){
 // 3x5 픽셀 글자 (영문 대문자 몇 개만)
 const PXF = {C:'111100100100111', O:'111101101101111', L:'100100100100111', H:'101101111101101', T:'111010010010010'};
 function pixText(g, x, y, s){ [...s].forEach((ch, k) => { const m = PXF[ch]; if (!m) return; for (let i = 0; i < 15; i++) if (m[i] === '1') g.fillRect(x + k * 4 + i % 3, y + Math.floor(i / 3), 1, 1); }); }
-function decorEffects(k){
+function decorEffects(k,sp){
+  const use=spotUse(k,sp);
+  if(use) return uiChip(use);
   const fx=DFX[k]||{}, labels=Object.entries({hide:'은신',shed:'탈피 도움',bask:'일광욕',climb:'등반',dig:'굴 파기',hum:'습도 유지',rest:'휴식',clean:'청결 유지',water:'물',plant:'식물'}).filter(([key])=>fx[key]).map(([,v])=>v);
   if(k==='cork'||k==='log')labels.push('등반');
   return (labels.length?labels:['장식']).slice(0,2).map(uiChip).join('');
@@ -4582,7 +4585,7 @@ function renderBuild(){
     const b = document.createElement('button'); b.className = 'dc';
     b.appendChild(decoThumb(k, 'M'));
     const own = Object.keys(S.dinv).filter(x => x.split(':')[0] === k).reduce((t, x) => t + S.dinv[x], 0);
-    b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">${decorEffects(k)}</small><span>${own ? `보관 ${own} · ` : ''}<i class="coin"></i>${D.price}~</span>`);
+    b.insertAdjacentHTML('beforeend', `${D.n}<small class="fxs">${decorEffects(k,sp)}</small><span>${own ? `보관 ${own} · ` : ''}<i class="coin"></i>${D.price}~</span>`);
     b.disabled = e.decor.filter(o => !o.pend).length >= lim;
     b.onclick = () => { e.decor = e.decor.filter(o => !o.pend); delete e._pv; delete e._psub; if (e.decor.length >= lim) return; const gy = decoY(sp); e.decor.push({k, x:Math.round((40 + rnd() * 48) * encW(e) / 128), y:D.wall ? gy - 22 : null, pend:1, sz:DFX[k] && DFX[k].hide ? idealHide(sp, p.stage) : 'M'}); bSel = e.decor.length - 1; renderBuild(); };
     grid.appendChild(b);
@@ -5086,7 +5089,7 @@ let swarm = [];
 function resetActor(){
   const p = curPet(); if (!p) return; const sp = SPI[p.sp];
   actor.meal = null; actor.pid = p.id; actor.x = encW(encOf(p)) / 2 + (sp.arb ? 6 : 0); actor.tx = actor.x; actor.wait = 10;
-  actor.lastY=null; actor.spot=null; actor.act=null;
+  actor.scanAt=null;actor.lastY=null; actor.spot=null; actor.act=null;
   swarm = []; for (let i = 0; i < 16; i++) swarm.push({x:20 + rnd() * (SW - 38), y:70 + rnd() * 20, tx:20 + rnd() * (SW - 38), ty:70 + rnd() * 20, f:Math.floor(rnd() * 4)});
   foodItems = []; uvOn = false;
 }
@@ -5118,21 +5121,23 @@ function pickSpot(p, sp, dec, aw){
   const z = zoneOf(p), want = z === 'hot' ? (x => x > SW * .55) : z === 'cool' ? (x => x < SW * .45) : (() => true);
   const hides = dec.filter(o => DFX[o.k] && DFX[o.k].hide && hideFits(o, p) !== 'small');
   if (!aw){ const h = hides.filter(o => want(o.x))[0] || hides[0]; return h ? {pid:p.id, aw, x:h.x, y:null, hide:h} : null; }
+  const damp=dec.find(o=>o.k==='moss' || (DFX[o.k]?.wet && hideFits(o,p)!=='small'));
+  if (damp && (p.shed>0 || p.shedT<=3 && sp.shed===1 || p.molt?.ph==='pre')){
+    return {pid:p.id,aw,x:damp.x,object:damp,hide:damp.k==='moss'?null:damp,damp:true};
+  }
   const bowls0 = dec.filter(o => DFX[o.k] && DFX[o.k].water);
   if ((p.water || 0) < 45 && bowls0.length){ const o = bowls0[0], soak = sp.g === 'snake' || sp.spr.k === 'frog'; return {pid:p.id, aw, x:soak ? o.x : Math.max(12, o.x - 12), y:null, bowl:o}; }   // 목마르면 물그릇부터
-  const wet = dec.filter(o => DFX[o.k] && DFX[o.k].wet && hideFits(o, p) !== 'small');
-  if (p.shed > 0 && wet.length && rnd() < .7) return {pid:p.id, aw, x:wet[0].x, y:null, hide:wet[0]};                                                             // 탈피 중엔 습식 은신처
-  if (frame - (actor.ate || -1e9) < 240 && sp.act === 'd' && REP(sp.g)){ const rk = dec.filter(o => DFX[o.k] && DFX[o.k].bask && perch(o) != null); if (rk.length) return {pid:p.id, aw, x:rk[0].x, y:perch(rk[0]), bask:1}; } // 먹고 나면 일광욕으로 소화
+  if ((frame - (actor.ate || -1e9) < 240 || p.temp<sp.temp[0]+2) && sp.act === 'd' && REP(sp.g)){ const rk = dec.filter(o => DFX[o.k] && DFX[o.k].bask && perch(o) != null); if (rk.length){ const o=rk.sort((a,b)=>b.x-a.x)[0]; return {pid:p.id,aw,x:o.x,y:perch(o),bask:1,object:o}; } } // 먹고 나면 일광욕으로 소화
   const climbs = dec.filter(o => DFX[o.k] && (DFX[o.k].climb || DFX[o.k].perch) && perch(o) != null);
-  if (sp.arb && climbs.length && rnd() < .8){ const o = pick(climbs); return {pid:p.id, aw, x:o.x + Math.round((rnd() - .5) * 10), y:perch(o)}; }
-  const rocks = dec.filter(o => DFX[o.k] && DFX[o.k].bask && o.x > 70);
-  if (sp.act === 'd' && REP(sp.g) && rocks.length && rnd() < .6){ const o = pick(rocks); return {pid:p.id, aw, x:o.x, y:perch(o), bask:1}; }
-  if ((p.pers || {}).trait === '겁쟁이' && hides.length && rnd() < .4){ const h = pick(hides); return {pid:p.id, aw, x:h.x, y:null, hide:h}; }
+  if (sp.arb && climbs.length && rnd() < .8){ const o = pick(climbs); return {pid:p.id, aw, x:o.x, y:perch(o), object:o, climb:true}; }
+  const rocks = dec.filter(o => DFX[o.k] && DFX[o.k].bask && o.x > SW*.55);
+  if (sp.act === 'd' && REP(sp.g) && rocks.length && rnd() < .6){ const o = pick(rocks); return {pid:p.id, aw, x:o.x, y:perch(o), bask:1, object:o}; }
+  if (hides.length && rnd() < (p.food<35 ? .04 : p.pers?.trait==='겁쟁이' ? .55 : .24)){ const h = pick(hides); return {pid:p.id, aw, x:h.x, y:null, hide:h}; }
   const bowls = dec.filter(o => DFX[o.k] && DFX[o.k].water && !sp.aq);
   if (bowls.length && rnd() < .12){ const o = pick(bowls), soak = sp.g === 'snake' || sp.spr.k === 'frog'; return {pid:p.id, aw, x:soak ? o.x : Math.max(12, o.x - 12), y:null, bowl:o}; }
   const digs = dec.filter(o => DFX[o.k] && DFX[o.k].dig);
   if (digs.length && rnd() < .2 && (sp.g === 'rod' || BURROW.has(sp.id) || sp.g === 'amph')){ const o = pick(digs); return {pid:p.id, aw, x:o.x, y:null, dig:o}; }
-  if (!sp.arb && rnd() < .3){ const o = dec.filter(o => PERCH[o.k] != null && !DECOR[o.k].wall && !DECOR[o.k].top)[0]; if (o) return {pid:p.id, aw, x:o.x, y:perch(o)}; }
+  if (!sp.arb && rnd() < .3){ const o = dec.filter(o => !DFX[o.k]?.climb && PERCH[o.k] != null && !DECOR[o.k].wall && !DECOR[o.k].top)[0]; if (o) return {pid:p.id, aw, x:o.x, y:perch(o)}; }
   return null;
 }
 
@@ -5312,24 +5317,36 @@ function actorScene(p, sp, pose, extra, aw, gy){
   const moment=p.ev?.k, portrait=aw && pose==='idle' && (moment==='yawn'||moment==='lick') && (!portraitMoments.has(p.ev)||frame-portraitMoments.get(p.ev).frame<12);
   if (!aw) actor.act=null;
   const previousX=actor.x;
-  const dec = ((encOf(p) || {}).decor || []).filter(o => !o.pend && DECOR[o.k]);
+  const dec = encOf(p)?.decor || [];
+  const oldSpot=actor.spot;
+  const item=oldSpot && (oldSpot.object || oldSpot.hide || oldSpot.bowl || oldSpot.dig);
+  if(item && (item.pend || !dec.includes(item))){ actor.spot=null;actor.act=null;actor.wait=0; }
   const act0 = actor.act, A0 = act0 && ACTS[act0.id];
-  const moving = aw && pose === 'idle' && !wheelT && !(sp.handle === 'hate' && angryT);
+  const moving = aw && (pose === 'idle' || pose === 'shed') && !wheelT && !(sp.handle === 'hate' && angryT);
   let gyy = sp.aq ? 66 + Math.sin(frame / 10) * 3 : gy;
-  if (aw && (!actor.spot || actor.spot.pid !== p.id || actor.spot.aw !== aw)) actor.spot = pickSpot(p, sp, dec, aw);
+  if (!actor.spot || actor.spot.pid!==p.id || actor.spot.aw!==aw){
+    if (actor.spot || actor.scanAt==null || frame>=actor.scanAt){
+      actor.spot=pickSpot(p,sp,dec.filter(o=>!o.pend && DECOR[o.k]),aw);
+      actor.scanAt=frame+16;
+    }
+  }
   const sp0 = portrait ? null : actor.spot;
   if (sp0 && !target0() && !(act0 && A0.wall)){ actor.tx = sp0.x; if (!aw && Math.abs(actor.x - actor.tx) <= 1) actor.wait = 99; }
   const atSpot = sp0 && Math.abs(actor.x - sp0.x) <= 2;
   if (atSpot && sp0.y != null) gyy = sp0.y; else if (atSpot && sp0.hide) gyy = gy;
   else if (sp.arb && sp0 && sp0.y != null){ const t = Math.min(1, Math.abs(actor.x - sp0.x) / 30); gyy = sp0.y * (1 - t) + gy * t; }
+  if(atSpot && aw && !sp0.visited){
+    sp0.visited=true;
+    useSpot(p,sp0);
+  }
   const target = foodItems[0];
   if (target && aw && pose === 'idle'){ actor.tx = target.x - actor.dir * 10; if (actor.act && !ACTS[actor.act.id].spot) actor.act = null; }
   const busy = actor.act && !['zoom', 'glass', 'hop'].includes(actor.act.id);
   if (moving && !busy){
     if (actor.wait > 0) actor.wait--;
     else if (Math.abs(actor.x - actor.tx) > 1){ const spd = (sp.id === 'robo' ? 1.2 : sp.g === 'rod' ? .8 : .5) * (actor.act && actor.act.id === 'zoom' ? 2.4 : 1); actor.dir = actor.tx > actor.x ? 1 : -1; actor.x += actor.dir * spd; }
-    else if (!actor.act && sp0 && atSpot && !sp0.stay){ sp0.stay = 1; actor.wait = 70 + Math.floor(rnd() * 90); }   // 목적지에 왔으면 한동안 머물긔
-    else if (!actor.act){ actor.wait = 30 + Math.floor(rnd() * 50); actor.spot = rnd() < .6 ? pickSpot(p, sp, dec, aw) : null; if (!actor.spot){ const zz = sp.aq ? 'mid' : zoneOf(p); actor.tx = zz === 'hot' ? SW - 46 + rnd() * 24 : zz === 'cool' ? 22 + rnd() * 26 : 34 + rnd() * (SW - 68); } }
+    else if (!actor.act && sp0 && atSpot && !sp0.stay){ sp0.stay = 1; actor.wait = sp.act==='n' && isNight() ? 25+Math.floor(rnd()*40) : 70+Math.floor(rnd()*90); }   // 목적지에 왔으면 한동안 머물긔
+    else if (!actor.act){ actor.wait = 30 + Math.floor(rnd() * 50); actor.spot = rnd() < .6 ? pickSpot(p, sp, dec.filter(o=>!o.pend && DECOR[o.k]), aw) : null; if (!actor.spot){ const zz = sp.aq ? 'mid' : zoneOf(p); actor.tx = zz === 'hot' ? SW - 46 + rnd() * 24 : zz === 'cool' ? 22 + rnd() * 26 : 34 + rnd() * (SW - 68); } }
   }
   if (aw && target && Math.abs(actor.x + actor.dir * 10 - target.x) < 6){ target.t = 0; actor.ate = frame; actor.act = null; }
   const runningWheel=aw && pose==='idle' && wheelT>0 && sp.hab==='cage';
@@ -5348,6 +5365,10 @@ function actorScene(p, sp, pose, extra, aw, gy){
     else if (!walking && rnd() < (aw ? .08 : .02)) startAct(p, sp, aw, null, C);
   }
   const M = {mod:'', dx:0, dy:0, sx:1, sy:1, rot:0, flipT:0, fx:[], under:null, top:TOPV.has(sp.spr.k), py:0};
+  if (atSpot && sp0.climb && aw && sp.arb && frame-actor.arrive<22){
+    M.rot=Math.PI;
+    M.dy=5;
+  }
   if(portrait){
     pose='idle';
     if(moment==='yawn')ACTS.yawn.run(10+frame%3,{},M,C);
@@ -5368,8 +5389,15 @@ function actorScene(p, sp, pose, extra, aw, gy){
     if (b.artW){ const sw = Math.round(b.artW * .72 * M.sx); L.fillStyle = 'rgba(30,20,10,.3)'; L.fillRect(Math.round(actor.x - sw / 2), Math.round(gyy), sw, 1); L.fillStyle = 'rgba(30,20,10,.14)'; L.fillRect(Math.round(actor.x - sw / 2 + 2), Math.round(gyy) + 1, Math.max(2, sw - 4), 1); }   // 새 도트는 몸 크기만큼 그림자
     else { L.fillStyle = 'rgba(30,20,10,.22)'; L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1); }
   }
-  drawPetM(b, px, oy, flip, M);
+  if (M.rot===Math.PI && sp0?.climb) {
+    L.save();L.translate(Math.round(px),Math.round(gyy));L.scale(1,-1);
+    b.draw(L,-42,-46,flip);L.restore();
+  } else drawPetM(b, px, oy, flip, M);
   actor.hit = petHitBox(b, px, oy, flip, M);
+  if(actor.hit && M.rot===Math.PI && sp0?.climb){
+    const h=actor.hit;
+    [h.y0,h.y1]=[2*gyy-h.y1+M.dy,2*gyy-h.y0+M.dy];
+  }
   { const mo = sp.morphs[p.morph]; if (mo && (mo.c.shine || /전설/.test(mo.n)) && actor.hit) legendSparkle(L, actor.hit); }   // 터치 판정용: 생물 그림이 있는 자리
   // 물그릇·낙엽 속에 들어가 있으면 앞쪽을 다시 그려서 몸이 잠긴 것처럼
   if (M.under){ const o = M.under, A2 = decoArt(o.k, o.sz, frame), y = decoYo(o, sp), ox = Math.round(o.x - (o.fl ? A2.W - 1 - A2.cx : A2.cx)), oy2 = Math.round(y - A2.by), cut = o.k === 'bowl' ? A2.by - 3 * dScale(o.k, o.sz) : A2.by - 3;
@@ -6717,6 +6745,7 @@ function openInfo(id, p){
     ['온도',sp.temp.join('~')+'°C'],['습도',sp.aq?'수중':sp.hum.join('~')+'%']];
   if(p) facts.push(['성별',p.sex==='M'?'수컷':p.sex==='F'?'암컷':'군체'],['성격',p.known.trait?p.pers.trait:'???'],
     ['선호 환경',p.known.pref?prefT(p).toFixed(1)+'°C'+(sp.aq?'':' · '+prefH(p)+'%'):'???'],['최애 먹이',p.known.fav?FOODS[p.pers.fav].n:'???'],['입양일','DAY '+(Math.floor(p.born/24)+1)]);
+  if(p && !sp.colony && !sp.aq) facts.push(['좋아하는 자리',favoritePlace(p)]);
   if(p?.known.hate && p.pers.hate) facts.push(['싫은 먹이',FOODS[p.pers.hate].n]);
   if(p && FIGHT[p.sp]) facts.push(['배틀',(p.bw||0)+'승 '+(p.bl||0)+'패']);
   modal(`<header class="pet-id"><canvas id="mCv"></canvas><div><h2 id="petInfoName"></h2>${p?'<span class="sub">'+sp.n+'</span>':''}</div>${p?'<button id="editPetName" aria-label="이름 바꾸기">✎</button>':''}</header>
@@ -11153,6 +11182,36 @@ function drawMeal(p,sp,extra,ground){
     }
   }
   return true;
+}
+
+function spotUse(k,sp){
+  const fx=DFX[k]||{};
+  if (sp.colony || sp.aq) return '';
+  if (k==='moss' || fx.wet) return '탈피 전 쉬기';
+  if (fx.hide) return '숨기·빼꼼';
+  if (fx.water) return sp.g==='snake' || sp.spr.k==='frog' || sp.g==='turt' ? '몸 담그기' : '물 마시기';
+  if (fx.bask && sp.act==='d' && REP(sp.g)) return '배 데우기';
+  if (fx.climb || fx.perch) return sp.arb ? '등반·매달리기' : '풍경 장식';
+  return '';
+}
+function useSpot(p,spot){
+  const o=spot.object || spot.hide || spot.bowl || spot.dig;
+  if(!o || o.pend) return;
+  if(spot.damp) p.dampUntil=S.gh+10;
+  if(S.gh<(p.restUntil||0)) return;
+  const visits=p.visits ||= {};
+  visits[o.k]=(visits[o.k]||0)+1;
+  p.restUntil=S.gh+2;
+  p.mood=clamp(p.mood+1);
+}
+function favoritePlace(p){
+  const places=encOf(p)?.decor || [];
+  let best=0,name='관찰 중';
+  for(const o of places){
+    const visits=p.visits?.[o.k]||0;
+    if (!o.pend && visits>best && DECOR[o.k]) {best=visits;name=DECOR[o.k].n;}
+  }
+  return name;
 }
 
 document.documentElement.classList.add('ready');   // 다 그리고 나서 화면을 보여주긔 (예전 화면 뼈대가 잠깐 보이지 않게)

@@ -174,24 +174,36 @@ function actorScene(p, sp, pose, extra, aw, gy){
   const moment=p.ev?.k, portrait=aw && pose==='idle' && (moment==='yawn'||moment==='lick') && (!portraitMoments.has(p.ev)||frame-portraitMoments.get(p.ev).frame<12);
   if (!aw) actor.act=null;
   const previousX=actor.x;
-  const dec = ((encOf(p) || {}).decor || []).filter(o => !o.pend && DECOR[o.k]);
+  const dec = encOf(p)?.decor || [];
+  const oldSpot=actor.spot;
+  const item=oldSpot && (oldSpot.object || oldSpot.hide || oldSpot.bowl || oldSpot.dig);
+  if(item && (item.pend || !dec.includes(item))){ actor.spot=null;actor.act=null;actor.wait=0; }
   const act0 = actor.act, A0 = act0 && ACTS[act0.id];
-  const moving = aw && pose === 'idle' && !wheelT && !(sp.handle === 'hate' && angryT);
+  const moving = aw && (pose === 'idle' || pose === 'shed') && !wheelT && !(sp.handle === 'hate' && angryT);
   let gyy = sp.aq ? 66 + Math.sin(frame / 10) * 3 : gy;
-  if (aw && (!actor.spot || actor.spot.pid !== p.id || actor.spot.aw !== aw)) actor.spot = pickSpot(p, sp, dec, aw);
+  if (!actor.spot || actor.spot.pid!==p.id || actor.spot.aw!==aw){
+    if (actor.spot || actor.scanAt==null || frame>=actor.scanAt){
+      actor.spot=pickSpot(p,sp,dec.filter(o=>!o.pend && DECOR[o.k]),aw);
+      actor.scanAt=frame+16;
+    }
+  }
   const sp0 = portrait ? null : actor.spot;
   if (sp0 && !target0() && !(act0 && A0.wall)){ actor.tx = sp0.x; if (!aw && Math.abs(actor.x - actor.tx) <= 1) actor.wait = 99; }
   const atSpot = sp0 && Math.abs(actor.x - sp0.x) <= 2;
   if (atSpot && sp0.y != null) gyy = sp0.y; else if (atSpot && sp0.hide) gyy = gy;
   else if (sp.arb && sp0 && sp0.y != null){ const t = Math.min(1, Math.abs(actor.x - sp0.x) / 30); gyy = sp0.y * (1 - t) + gy * t; }
+  if(atSpot && aw && !sp0.visited){
+    sp0.visited=true;
+    useSpot(p,sp0);
+  }
   const target = foodItems[0];
   if (target && aw && pose === 'idle'){ actor.tx = target.x - actor.dir * 10; if (actor.act && !ACTS[actor.act.id].spot) actor.act = null; }
   const busy = actor.act && !['zoom', 'glass', 'hop'].includes(actor.act.id);
   if (moving && !busy){
     if (actor.wait > 0) actor.wait--;
     else if (Math.abs(actor.x - actor.tx) > 1){ const spd = (sp.id === 'robo' ? 1.2 : sp.g === 'rod' ? .8 : .5) * (actor.act && actor.act.id === 'zoom' ? 2.4 : 1); actor.dir = actor.tx > actor.x ? 1 : -1; actor.x += actor.dir * spd; }
-    else if (!actor.act && sp0 && atSpot && !sp0.stay){ sp0.stay = 1; actor.wait = 70 + Math.floor(rnd() * 90); }   // 목적지에 왔으면 한동안 머물긔
-    else if (!actor.act){ actor.wait = 30 + Math.floor(rnd() * 50); actor.spot = rnd() < .6 ? pickSpot(p, sp, dec, aw) : null; if (!actor.spot){ const zz = sp.aq ? 'mid' : zoneOf(p); actor.tx = zz === 'hot' ? SW - 46 + rnd() * 24 : zz === 'cool' ? 22 + rnd() * 26 : 34 + rnd() * (SW - 68); } }
+    else if (!actor.act && sp0 && atSpot && !sp0.stay){ sp0.stay = 1; actor.wait = sp.act==='n' && isNight() ? 25+Math.floor(rnd()*40) : 70+Math.floor(rnd()*90); }   // 목적지에 왔으면 한동안 머물긔
+    else if (!actor.act){ actor.wait = 30 + Math.floor(rnd() * 50); actor.spot = rnd() < .6 ? pickSpot(p, sp, dec.filter(o=>!o.pend && DECOR[o.k]), aw) : null; if (!actor.spot){ const zz = sp.aq ? 'mid' : zoneOf(p); actor.tx = zz === 'hot' ? SW - 46 + rnd() * 24 : zz === 'cool' ? 22 + rnd() * 26 : 34 + rnd() * (SW - 68); } }
   }
   if (aw && target && Math.abs(actor.x + actor.dir * 10 - target.x) < 6){ target.t = 0; actor.ate = frame; actor.act = null; }
   const runningWheel=aw && pose==='idle' && wheelT>0 && sp.hab==='cage';
@@ -210,6 +222,10 @@ function actorScene(p, sp, pose, extra, aw, gy){
     else if (!walking && rnd() < (aw ? .08 : .02)) startAct(p, sp, aw, null, C);
   }
   const M = {mod:'', dx:0, dy:0, sx:1, sy:1, rot:0, flipT:0, fx:[], under:null, top:TOPV.has(sp.spr.k), py:0};
+  if (atSpot && sp0.climb && aw && sp.arb && frame-actor.arrive<22){
+    M.rot=Math.PI;
+    M.dy=5;
+  }
   if(portrait){
     pose='idle';
     if(moment==='yawn')ACTS.yawn.run(10+frame%3,{},M,C);
@@ -230,8 +246,15 @@ function actorScene(p, sp, pose, extra, aw, gy){
     if (b.artW){ const sw = Math.round(b.artW * .72 * M.sx); L.fillStyle = 'rgba(30,20,10,.3)'; L.fillRect(Math.round(actor.x - sw / 2), Math.round(gyy), sw, 1); L.fillStyle = 'rgba(30,20,10,.14)'; L.fillRect(Math.round(actor.x - sw / 2 + 2), Math.round(gyy) + 1, Math.max(2, sw - 4), 1); }   // 새 도트는 몸 크기만큼 그림자
     else { L.fillStyle = 'rgba(30,20,10,.22)'; L.fillRect(Math.round(actor.x - 10 * M.sx), Math.round(gyy), Math.round(20 * M.sx), 1); }
   }
-  drawPetM(b, px, oy, flip, M);
+  if (M.rot===Math.PI && sp0?.climb) {
+    L.save();L.translate(Math.round(px),Math.round(gyy));L.scale(1,-1);
+    b.draw(L,-42,-46,flip);L.restore();
+  } else drawPetM(b, px, oy, flip, M);
   actor.hit = petHitBox(b, px, oy, flip, M);
+  if(actor.hit && M.rot===Math.PI && sp0?.climb){
+    const h=actor.hit;
+    [h.y0,h.y1]=[2*gyy-h.y1+M.dy,2*gyy-h.y0+M.dy];
+  }
   { const mo = sp.morphs[p.morph]; if (mo && (mo.c.shine || /전설/.test(mo.n)) && actor.hit) legendSparkle(L, actor.hit); }   // 터치 판정용: 생물 그림이 있는 자리
   // 물그릇·낙엽 속에 들어가 있으면 앞쪽을 다시 그려서 몸이 잠긴 것처럼
   if (M.under){ const o = M.under, A2 = decoArt(o.k, o.sz, frame), y = decoYo(o, sp), ox = Math.round(o.x - (o.fl ? A2.W - 1 - A2.cx : A2.cx)), oy2 = Math.round(y - A2.by), cut = o.k === 'bowl' ? A2.by - 3 * dScale(o.k, o.sz) : A2.by - 3;
