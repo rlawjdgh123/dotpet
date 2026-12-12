@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>도트 사육일기 — 새 주소로 이사했긔</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1c1712;color:#ffe9b0;font:16px/1.6 system-ui,sans-serif;text-align:center}a{color:#ffd27a}main{padding:24px;max-width:340px}</style></head>
+<body><main><h1 style="font-size:20px">도트 사육일기가 새 주소로 이사했긔</h1><p id="m">이 기기에 남은 기록을 챙겨서 옮기는 중이긔…</p>
+<p><a id="go" href="https://dotpet.pages.dev/">새 주소로 바로 가기 ›</a></p></main>
+<script>
+/* 옛 주소(rlawjdgh123.github.io/dotpet)에 남은 기기 저장을 새 주소로 넘기고, 예전 오프라인 저장(서비스워커·캐시)을 지우긔 */
+(async () => {
+  const NEW = 'https://dotpet.pages.dev/';
+  try { const rs = await navigator.serviceWorker?.getRegistrations?.(); for (const r of rs || []) await r.unregister(); } catch (e) {}
+  try { for (const k of await caches.keys()) if (k.startsWith('dotpet')) await caches.delete(k); } catch (e) {}
+  let url = NEW;
+  try {
+    const txt = localStorage.getItem('dotpet-v1');
+    if (txt && txt.length > 20) {
+      let enc;
+      if (window.CompressionStream) {
+        const buf = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+        let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+        enc = 'g.' + btoa(s);
+      } else {
+        const b = new TextEncoder().encode(txt); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); enc = btoa(s);
+      }
+      url = NEW + '#move=' + enc.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+  } catch (e) {}
+  document.getElementById('go').href = url;
+  location.replace(url);
+})();
+</script></body></html>
